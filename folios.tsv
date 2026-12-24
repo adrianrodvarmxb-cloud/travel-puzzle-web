@@ -10496,3 +10496,4 @@ REQ-12364	claude/project-thread-s4spdz-auditoria24	2026-12-24 06:43
 REQ-12365	claude/project-thread-s4spdz-auditoria24	2026-12-24 06:43	
 REQ-12390	claude/correos-pendientes-1797974621	2026-12-24 06:50	cobrar desde el panel cierra la reserva en revision
 REQ-12391	claude/correos-pendientes-1797974621	2026-12-24 06:50	carrito: precio de Tangol segun personas
+REQ-12392	local/carrito-tangol-personas	2026-12-24 10:41	tangol: no mostrar 00:00 como hora de salida
