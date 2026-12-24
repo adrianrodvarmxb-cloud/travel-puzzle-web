@@ -1,4 +1,5 @@
 /** Solicitudes de cotización (gate M): validar contra el viaje, guardar y avisar. Dependencias por parámetro. */
+import { porGrupo } from "./lib/pricing";
 import { isDateOpen, availableTimes, estimateFor, requestRef, guardarConFolioUnico } from "./lib/request";
 import { hasChildRule } from "./lib/minors";
 import { guardianRecord } from "./lib/guardian";
@@ -12,6 +13,8 @@ import { addonChoices, addonsLine, addonsTotal, pickedAddons, ADDONS_NOTE_PREFIX
 interface PublicTrip {
   id: string; code: string; titleEs: string; kind: string; currency: "MXN" | "USD" | "EUR"; minNoticeHours: number; path: string;
   options: TripOption[]; availability: DayAvailability & { slots: { time: string; capacity: number | null }[] };
+  /** REQ-11962: la nota del precio dice si es por grupo privado. */
+  priceNote?: string | null;
   /** REQ-11224: adicionales del proveedor (precio público). */
   extras?: unknown;
 }
@@ -58,7 +61,8 @@ export async function submitRequest(r: RequestInput, d: RequestDeps): Promise<{ 
     if (option && hasChildRule(option) && r.childAges.some((a) => a < option!.childAgeMin || a > option!.childAgeMax)) {
       return { ok: false, error: `Los niños de esta opción son de ${option.childAgeMin} a ${option.childAgeMax} años; los mayores cuentan como adultos.` };
     }
-    est = estimateFor(option, r, r.date, trip.availability); // REQ-3454
+    est = estimateFor(option, r, r.date, trip.availability, porGrupo(trip.priceNote)); // REQ-11962
+    // REQ-3454
     // REQ-11224: los adicionales elegidos (solo con la bandera) se validan contra el viaje y suman al estimado con su precio público.
     if (d.addonsEnabled && r.addonIds.length) {
       picked = pickedAddons(addonChoices(trip.extras, { date: r.date }).choices, r.addonIds);

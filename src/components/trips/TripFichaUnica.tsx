@@ -35,6 +35,7 @@ import { TripCalendarioSolicitud } from '@/components/trips/TripCalendarioSolici
 import { BigBusBuyBox } from '@/components/trips/BigBusBuyBox';
 import { ProviderDateCalendar } from '@/components/tours/one/ProviderDateCalendar';
 import { calendarViewFinal } from '@/ficha/lib/calendar-pesos'; // REQ-11458
+import { porGrupo } from '@/trips/lib/pricing'; // REQ-11962
 import { isTripCalendarEnabled, tripCalendar } from '@/trips/lib/trip-calendar'; // REQ-10863
 import { bigBusRefForTrip } from '@/octo/lib/public-view';
 import { bigBusOctoConfig } from '@/octo/lib/config';
@@ -131,7 +132,7 @@ export async function TripFichaUnica({ data, path, query, cityId, crumbs, finTri
     const conAdicionales = addonsPickOn(env.FICHA_ADDONS_ENABLED, h.get('host'));
     const calendario = isTripCalendarEnabled(env.TRIP_CALENDAR_ENABLED)
         ? (() => {
-            const cal = tripCalendar({ availability: trip.availability, options: trip.options, currency: trip.currency, minNoticeHours: trip.minNoticeHours }, { today: new Date().toISOString().slice(0, 10), months: 6 });
+            const cal = tripCalendar({ availability: trip.availability, options: trip.options, currency: trip.currency, minNoticeHours: trip.minNoticeHours, porGrupo: porGrupo(trip.priceNote) }, { today: new Date().toISOString().slice(0, 10), months: 6 });
             if (!cal) return null;
             const vista = calendarViewFinal(cal, fx, lang); // REQ-11458: pesos finales y moneda del proveedor
             return conAdicionales ? markSpecialDays(vista, (d) => isSpecialDay(d, trip), lang) : vista;
@@ -151,6 +152,7 @@ export async function TripFichaUnica({ data, path, query, cityId, crumbs, finTri
         minNoticeHours: trip.minNoticeHours, hotelPickup: trip.hotelPickup, policy,
         policyItems: cancel, policyTitle: c.cancellation, closeLabel: 'OK', bookTitle: steps.formTitle, bookNote: steps.formNote, prellenado,
         rates: fx, cardHold: isCardHoldEnabled(env.STRIPE_HOLD_ENABLED), // REQ-11374
+        porGrupo: porGrupo(trip.priceNote), // REQ-11962
         // REQ-11223 / REQ-11226: los adicionales del proveedor se eligen en el panel solo con FICHA_ADDONS_ENABLED ("panel"/"panel-preview").
         ...(conAdicionales && trip.extras.length > 0
             ? { addons: { extras: trip.extras, durationDays: trip.durationDays, texts: trip.extras.map((x, i) => ({ name: L(`extras.${i}.name`, x.name), condition: x.condition ? L(`extras.${i}.condition`, x.condition) : null })) } }

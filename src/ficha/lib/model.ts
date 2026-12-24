@@ -168,6 +168,8 @@ export interface FichaModel {
   hotelPickup?: boolean | null;
   // 12 Opciones y precios
   price: FichaPrice | null;
+  /** REQ-11967, REQ-11968: a qué grupo o temporada corresponde el precio, ya en el idioma. */
+  priceFor?: string;
   options: FichaOption[];
   /** REQ-10881 (ola 12, REQ-10636): adicionales del proveedor a precio final; opcional para no romper a quien arma el modelo. */
   addons?: FichaAddon[];

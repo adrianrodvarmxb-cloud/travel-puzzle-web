@@ -13,6 +13,7 @@ import { LocalPrice, PriceNote } from './LocalPrice';
 export function PricePanel({ price, cancellation, children }: { price: PriceView | null; cancellation: string | null; children?: React.ReactNode }) {
     return (
         <aside id="reserva" data-panel="reserva" className="scroll-mt-20 rounded-xl border border-white/10 bg-white/5 p-6">
+            {price?.desde && <p data-desde className="text-sm text-[#E3E9F7]">{price.desde}</p>}
             {price && (
                 <p data-precio className="font-display text-2xl font-bold text-white">
                     {price.localUrl ? <LocalPrice text={price.text} localUrl={price.localUrl} note={price.note} withNote /> : <>{price.text}{price.note && <PriceNote text={price.note} />}</>}

@@ -41,6 +41,8 @@ export interface ProviderCalendar {
   currency: string | null;
   /** Índice del primer mes con alguna fecha que se ofrece. */
   start: number;
+  /** REQ-11962: el precio de cada día es del grupo entero. */
+  porGrupo?: true;
 }
 
 /**

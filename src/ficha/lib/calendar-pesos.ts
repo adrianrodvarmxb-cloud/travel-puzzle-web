@@ -19,6 +19,16 @@ const NOTE: Record<string, string> = {
   it: "Prezzo per adulto per ogni data, prezzo finale in pesos messicani. La data si conferma alla prenotazione.",
 };
 
+// REQ-11962
+const NOTE_GRUPO: Record<string, string> = {
+  es: "Precio por grupo de cada fecha, en pesos finales. La fecha se confirma al apartar.",
+  en: "Price per group for each date, final price in Mexican pesos. The date is confirmed when you book.",
+  pt: "Preço por grupo em cada data, preço final em pesos mexicanos. A data se confirma na reserva.",
+  de: "Preis pro Gruppe für jedes Datum, Endpreis in mexikanischen Pesos. Das Datum wird bei der Buchung bestätigt.",
+  fr: "Prix par groupe pour chaque date, prix final en pesos mexicains. La date est confirmée à la réservation.",
+  it: "Prezzo per gruppo per ogni data, prezzo finale in pesos messicani. La data si conferma alla prenotazione.",
+};
+
 const miles = (n: number): string => {
   const fixed = Number.isInteger(n) ? String(n) : (Math.round(n * 100) / 100).toFixed(2);
   const [int, dec] = fixed.split(".");
@@ -43,7 +53,7 @@ export function calendarViewFinal(cal: ProviderCalendar, fx: FxRates | null, lan
   return {
     ...base,
     currency: "MXN",
-    copy: { ...base.copy, note: NOTE[lang] ?? NOTE.en },
+    copy: { ...base.copy, note: (cal.porGrupo ? NOTE_GRUPO : NOTE)[lang] ?? (cal.porGrupo ? NOTE_GRUPO : NOTE).en },
     months: base.months.map((m) => ({
       ...m,
       cells: m.cells.map((c) => {

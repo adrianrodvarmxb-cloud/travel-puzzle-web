@@ -48,6 +48,7 @@ export const fichaSchema = z.object({
   meetingText: z.string().nullable().optional(), // REQ-11071 (pedido de ficha C3)
   hotelPickup: z.boolean().nullable().optional(), // REQ-10908
   price: price.nullable(),
+  priceFor: z.string().min(1).optional(), // REQ-11967, REQ-11968
   options: z.array(z.object({ id: z.string().min(1), name: z.string().min(1), price: price.nullable(), transferIncluded: z.boolean().nullable(), startTime: z.string().nullable() })),
   providerId: z.string().nullable().optional(), // REQ-10889
   // REQ-10921: guía de propina del free tour; opcional.

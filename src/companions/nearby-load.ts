@@ -6,6 +6,7 @@
  * (la tarjeta cae al asesor) y se registra; nunca rompe la página.
  */
 import { z } from "zod";
+import { compraVencida } from "@/trips/lib/compra-vencida"; // REQ-11963
 import { esCombinable } from "@/cart/lib/combinable";
 import { tripPath } from "@/trips/lib/public";
 import { imageUrl } from "@/trips/lib/image";
@@ -19,7 +20,7 @@ export interface NearbyDb {
       where: { status: "published" };
       select: {
         id: true; slug: true; kind: true; titleEs: true; countries: true; cities: true; priceFrom: true; currency: true;
-        images: true; meetingPoints: true; durationDays: true; agency: { select: { id: true; name: true } };
+        images: true; meetingPoints: true; durationDays: true; importantInfo: true; agency: { select: { id: true; name: true } };
       };
       take: number;
     }): Promise<unknown[]>;
@@ -57,7 +58,7 @@ export async function loadNearbyCandidates(db: NearbyDb, vis: Visibility): Promi
   try {
     const rows = await db.trip.findMany({
       where: { status: "published" },
-      select: { id: true, slug: true, kind: true, titleEs: true, countries: true, cities: true, priceFrom: true, currency: true, images: true, meetingPoints: true, durationDays: true, agency: { select: { id: true, name: true } } },
+      select: { id: true, slug: true, kind: true, titleEs: true, countries: true, cities: true, priceFrom: true, currency: true, images: true, meetingPoints: true, durationDays: true, importantInfo: true, agency: { select: { id: true, name: true } } },
       take: 500,
     });
     return rows.flatMap((raw) => {
@@ -73,7 +74,8 @@ export async function loadNearbyCandidates(db: NearbyDb, vis: Visibility): Promi
       return [{
         provider: "trip", id: t.id, kind: t.kind, title: t.titleEs, path: tripPath({ slug: t.slug, countries: t.countries }),
         image: t.images[0] ? imageUrl(t.images[0].key) : null, cities: t.cities, countries: t.countries.map((c) => c.toUpperCase()),
-        point: tripPoint(t.meetingPoints), priceFrom: t.priceFrom, currency: t.currency, durationDays: t.durationDays, agencyName: t.agency?.name ?? null,
+        point: tripPoint(t.meetingPoints), priceFrom: compraVencida((raw as { importantInfo?: string }).importantInfo, new Date()) ? null : t.priceFrom, // REQ-11963
+         currency: t.currency, durationDays: t.durationDays, agencyName: t.agency?.name ?? null,
       }];
     });
   } catch (error) {
