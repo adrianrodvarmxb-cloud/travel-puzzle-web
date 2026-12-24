@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { buildFieldPatchSql, filterRefs } from "./field-patch";
+import { EDITADO } from "./editado";
 
 const rows = [
   { ref: "FCH-R1", trip: { minPax: 2, importantInfo: "Lleva pasaporte.\nHabitación triple: es una doble con cama plegable.", titleEs: "No se toca" } },
@@ -11,7 +12,7 @@ describe("REQ-10726 corrección puntual de campos de viajes", () => {
   it("REQ-10726: escribe solo los campos pedidos, por id y agencia", () => {
     const r = buildFieldPatchSql(rows, "FCH", ["minPax", "importantInfo"], "ag-fch");
     expect(r.ids).toEqual(["fch-fch-r1", "fch-fch-l9"]);
-    expect(r.sql[0]).toBe(`UPDATE "Trip" SET "minPax"=2,"importantInfo"='Lleva pasaporte.\nHabitación triple: es una doble con cama plegable.' WHERE "id"='fch-fch-r1' AND "agencyId"='ag-fch';`);
+    expect(r.sql[0]).toBe(`UPDATE "Trip" SET "minPax"=2,"importantInfo"='Lleva pasaporte.\nHabitación triple: es una doble con cama plegable.',${EDITADO} WHERE "id"='fch-fch-r1' AND "agencyId"='ag-fch';`);
     expect(r.sql.join("\n")).not.toMatch(/titleEs|status|slug|code|images|difficultyLevel|category/);
   });
   it("REQ-10726: escapa las comillas", () => {
@@ -36,7 +37,7 @@ describe("REQ-11106 cambio del «desde» de un viaje ya publicado (R2 de Fantás
   it("REQ-11106: «options» se escribe como JSON y arrastra «priceFrom» (el mínimo de las opciones), sin tocar nada más", () => {
     const r = buildFieldPatchSql([{ ref: "FCH-R2", trip: { options: opts, titleEs: "No se toca" } }], "FCH", ["options"], "ag-fch");
     expect(r.ids).toEqual(["fch-fch-r2"]);
-    expect(r.sql[0]).toBe(`UPDATE "Trip" SET "options"='${JSON.stringify(opts)}',"priceFrom"=1548 WHERE "id"='fch-fch-r2' AND "agencyId"='ag-fch';`);
+    expect(r.sql[0]).toBe(`UPDATE "Trip" SET "options"='${JSON.stringify(opts)}',"priceFrom"=1548,${EDITADO} WHERE "id"='fch-fch-r2' AND "agencyId"='ag-fch';`);
     expect(r.sql[0]).not.toMatch(/titleEs|status|availability/);
   });
   it("REQ-11106: rechaza opciones sin precio de adulto", () => {
@@ -51,7 +52,7 @@ describe("REQ-11106 cambio del «desde» de un viaje ya publicado (R2 de Fantás
     expect(() => filterRefs(b.trips, "FCH-R2,FCH-NO")).toThrow(/FCH-NO/);
     const r = buildFieldPatchSql(solo, b.agency.initials, ["options"], b.agency.id);
     expect(r.sql).toHaveLength(1);
-    expect(r.sql[0]).toContain(`"priceFrom"=1548 WHERE "id"='fch-fch-r2' AND "agencyId"='ag-fch';`);
+    expect(r.sql[0]).toContain(`"priceFrom"=1548,${EDITADO} WHERE "id"='fch-fch-r2' AND "agencyId"='ag-fch';`);
     expect(r.sql[0]).toContain(`"adult":1548`);
   });
 
@@ -64,3 +65,13 @@ describe("REQ-11106 cambio del «desde» de un viaje ya publicado (R2 de Fantás
   });
 });
 
+
+describe("REQ-11835 corrección de fichas dadas de alta a mano (Big Bus)", () => {
+  it("REQ-11835: usa el id real del viaje si el archivo lo trae; sin él, el de la carga", () => {
+    const b = JSON.parse(readFileSync("imports/bigbus-2026.json", "utf8")) as { agency: { idProduccion: string; initials: string }; trips: { ref: string; id: string; trip: Record<string, unknown> }[] };
+    const r = buildFieldPatchSql(filterRefs(b.trips, "LON"), b.agency.initials, ["importantInfo"], b.agency.idProduccion);
+    expect(r.ids).toEqual(["cmw1i8wlt0008psp75joe3p6h"]);
+    expect(r.sql[0]).toMatch(/WHERE "id"='cmw1i8wlt0008psp75joe3p6h' AND "agencyId"='cmw1i6ny60000psp7qpewtc21';$/);
+    expect(new Set(b.trips.map((t) => t.id)).size).toBe(29);
+  });
+});

@@ -7,6 +7,7 @@
  * `difficultyLevel`), código Travel Puzzle visible, itinerario por día en circuitos. Sin neto (REQ-10636): solo precios
  * finales que ya están en la fila pública.
  */
+import { idiomasSegunIncluye, lineasDeUnaCiudad, sinExtrasNoNombrados, sinGuiaEnEspanol } from "../lib/promesas"; // REQ-11964, REQ-11969
 import { descripcionPropiaHtml } from "../lib/descripciones-propias"; // REQ-11744
 import type { FichaLang, FichaModel, FichaOption, FichaSection } from "../lib/model";
 import type { TaxonomyBlock } from "@/taxonomy/lib/block";
@@ -29,6 +30,8 @@ export const TRANSFER_FORMATS = new Set(["transporte", "traslado"]);
 
 export interface TripRow {
   id: string; slug: string; code: string; agencyId: string | null; kind: string; purchaseMode: string;
+  /** REQ-11964: ciudades del programa. */
+  cities?: unknown;
   durationDays: number | null; priceFrom: number | null; currency: string; priceNote: string;
   meetingPoints: unknown; hotelPickup: boolean | number; itinerary: unknown; includes: unknown; excludes: unknown;
   highlights: unknown; importantInfo: string; whatToBring: string; accessibility: string; difficultyLevel: number | null;
@@ -88,14 +91,14 @@ const CONDICIONES_ESPECIALES: Record<string, string> = {
 
 // REQ-10890: «partial» y «none» salen con su texto real en el idioma de la ficha (`tripCopy`), nunca la clave interna
 // («Cancelación: none» en SIN-01, revisión visual del PO del 26-11-2026); sin política, null y la línea no se muestra.
-function cancellation(v: unknown, lang: FichaLang, ids: { tripId: string; agencyId: string | null } = { tripId: "", agencyId: null }): FichaModel["cancellation"] {
+export function fichaCancellation(v: unknown, lang: FichaLang, ids: { tripId: string; agencyId: string | null } = { tripId: "", agencyId: null }): FichaModel["cancellation"] {
   const p = v as Partial<CancellationPolicy> | null;
   if (!p || typeof p !== "object" || !p.type) return null;
   const pol = politicaConRespaldo({ type: p.type, tiers: Array.isArray(p.tiers) ? p.tiers : [], note: typeof p.note === "string" ? p.note : undefined, noteEn: typeof p.noteEn === "string" ? p.noteEn : undefined }, ids); // REQ-11465
   const s = policySummary(pol);
   // REQ-11331: con nota del proveedor, la nota completa va en Condiciones y junto al precio la etiqueta corta («Reembolso parcial…»).
   const note = policyNote(pol, lang);
-  if (note) return { hours: null, text: note, tag: policyText(s, tripCopy(lang)) };
+  if (note && !pol.conditional /* REQ-11835: ese texto ya sale en los 6 idiomas, abajo */) return { hours: null, text: note, tag: policyText(s, tripCopy(lang)) };
   // REQ-10915: con más de un tramo, todos salen a la vista en «Condiciones», incluido el «sin cargo».
   const tramos = pol.type === "custom" ? tramosReembolso(pol.tiers, lang).map(({ plazo, reembolso }) => ({ plazo, reembolso })) : [];
   const tiers = tramos.length > 1 ? { tiers: tramos } : {};
@@ -127,6 +130,10 @@ export function tripToFicha(i: TripInput): FichaModel {
     .filter(Boolean).join("\n\n"));
   // REQ-11166: la edad de niño solo sale de una opción con tarifa de niño del proveedor (sin ella no se inventa el 3–11).
   const endText = htmlToText(i.texts.endPoint ?? r.endPoint ?? "").trim(); // REQ-10901
+  // REQ-11964: destacados e «Incluye» sin lo que un programa de una sola ciudad no puede cumplir.
+  const deLaCiudad = (v: unknown) => lineasDeUnaCiudad(strs(v), Array.isArray(r.cities) ? strs(r.cities) : [], r.durationDays);
+  const includes = sinExtrasNoNombrados(deLaCiudad(r.includes), options.map((o) => o.name)); // REQ-11972
+  const languages = idiomasSegunIncluye(strs(r.languages).map((l) => l.toLowerCase()), includes); // REQ-11969
   const ages = options.length ? (r.options as RawOption[]).map((o) => childRange({ child: typeof o.child === "number" ? o.child : null, infant: null, childAgeMin: o.childAgeMin as number, childAgeMax: o.childAgeMax as number })).find((x) => x !== null) ?? null : null;
 
   return {
@@ -136,22 +143,22 @@ export function tripToFicha(i: TripInput): FichaModel {
     gallery: i.gallery.filter((g) => /^https?:\/\//.test(g.url)),
     title: htmlToText(i.texts.title),
     rating: null,
-    taxonomy: i.taxonomy,
+    taxonomy: sinGuiaEnEspanol(i.taxonomy, languages), // REQ-11969
     facts: {
       durationMinutes: r.durationDays && r.durationDays > 0 ? r.durationDays * 24 * 60 : null,
       durationText: i.durationText ?? null, // REQ-10870
       schedule: infoDepartureTime(r.importantInfo), // REQ-10898
-      languages: strs(r.languages).map((l) => l.toLowerCase()),
+      languages,
       season: tripSeason(r.availability, i.today, i.lang), // REQ-10598: solo si opera unos meses (opción B, 16-12-2026)
       difficulty: level(r.difficultyLevel),
       ages,
       minPax: typeof r.minPax === "number" && r.minPax > 0 ? r.minPax : null, // REQ-10898
     },
     brief: htmlToText(i.texts.summary) || null,
-    highlights: strs(r.highlights),
+    highlights: deLaCiudad(r.highlights),
     descriptionHtml: descripcionPropiaHtml(TRIP_PROVIDER, r.code, i.lang) ?? sanitizeHtml(/<[a-z][\s\S]*>/i.test(i.texts.description ?? "") ? i.texts.description : (i.texts.description ? `<p>${htmlToText(i.texts.description)}</p>` : null)),
     itinerary: days,
-    includes: strs(r.includes),
+    includes,
     excludes: strs(r.excludes),
     meeting: i.map?.kind === "exact" ? { kind: "exact", lat: i.map.lat, lng: i.map.lng, title: meetingTitle }
       : i.map?.kind === "zone" ? { kind: "zone", lat: i.map.lat, lng: i.map.lng, radiusM: i.map.radiusM, title: meetingTitle }
@@ -164,7 +171,7 @@ export function tripToFicha(i: TripInput): FichaModel {
     whatToBring: htmlToLines(r.whatToBring),
     visa: tripVisa(i), // REQ-10907 + REQ-11473 (el texto del gestor tal cual; sin él, por país; VISA_ENABLED no cambia)
     requirements: htmlToLines(r.accessibility),
-    cancellation: cancellation(r.cancellation, i.lang, { tripId: r.id, agencyId: r.agencyId ?? null }), // REQ-10890, REQ-11465
+    cancellation: fichaCancellation(r.cancellation, i.lang, { tripId: r.id, agencyId: r.agencyId ?? null }), // REQ-10890, REQ-11465
     // REQ-10901: el punto final ya no va como nota suelta: va al bloque 11 («Termina en» o «Regresa al mismo punto»).
     notes: [...htmlToLines(r.importantInfo), ...(r.priceNote ? [htmlToText(r.priceNote)] : [])],
     endPoint: endText ? { text: endText, lat: null, lng: null } : null, // REQ-10901 (los viajes no traen coordenadas del final)

@@ -152,3 +152,12 @@ describe("REQ-11410: el alta de la reserva guarda la confirmación del tutor con
     expect(intentos).toBe(2);
   });
 });
+
+describe("REQ-12333: precio por grupo de Tangol", () => {
+  it("REQ-12333: no se retiene nada aunque se envíe el formulario directo", async () => {
+    const { d, saved } = deps({ findTour: async () => ({ id: "tour_g", slug: "tour-ejemplo", title: "Traslado", externalId: 9974, ages: { childFrom: 3, childTo: 11 } }) });
+    expect(await startTangolPurchase(input, 150, d)).toEqual({ ok: false, code: "disabled" });
+    expect(saved).toHaveLength(0);
+    expect(d.createHold).not.toHaveBeenCalled();
+  });
+});
