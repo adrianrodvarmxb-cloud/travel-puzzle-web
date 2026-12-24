@@ -86,4 +86,35 @@ describe("REQ-11409: ronda de la lista de espera", () => {
     expect(estado()).toEqual({ chico: "offered", grande: "waiting", viejo: "expired" });
     expect(mails.map((m) => m.to)).toEqual(["chico@x.mx"]);
   });
+  it("REQ-11984: si ningún canal sale, la fila vuelve a «waiting», sin enlace vivo, y avisa al PO una sola vez", async () => {
+    const { add, deps, estado, db } = setup();
+    add("a", 30);
+    const avisos: string[] = [];
+    const d = deps({ correo: async () => { throw new Error("Resend 500"); }, avisarPO: async (x) => { avisos.push(x.texto); } });
+    expect(await runWaitlistRound(d)).toMatchObject({ ofertas: 1, errores: 1 });
+    expect(estado()).toEqual({ a: "waiting" });
+    expect(db.raw.prepare(`SELECT "tokenHash","expiresAt" FROM "WaitlistEntry"`).all()[0]).toMatchObject({ tokenHash: null, expiresAt: null });
+    await runWaitlistRound(d);
+    expect(avisos).toHaveLength(1);
+  });
+  it("REQ-11984: al tercer intento fallido deja vencer esa oferta para no atorar la fila", async () => {
+    const { add, deps, estado } = setup();
+    add("a", 30); add("b", 10);
+    const avisos: string[] = [];
+    const d = deps({ correo: async (m) => { if ((m as Mail).to === "a@x.mx") throw new Error("dirección rechazada"); }, avisarPO: async (x) => { avisos.push(x.asunto); } });
+    for (let i = 0; i < 3; i++) await runWaitlistRound(d);
+    expect(estado()).toEqual({ a: "offered", b: "waiting" });
+    expect(avisos).toHaveLength(2);
+    await runWaitlistRound(deps({ now: new Date(T0.getTime() + 2 * 3600_000 + 1) }));
+    expect(estado()).toEqual({ a: "expired", b: "offered" });
+  });
+  it("REQ-11984: un WhatsApp que no sale y sin correo también devuelve la fila; si el correo sí salió, la oferta se queda", async () => {
+    const { add, deps, estado } = setup();
+    add("a", 30, { email: null, whatsapp: "525550000001" });
+    expect(await runWaitlistRound(deps({ whatsapp: async () => false }))).toMatchObject({ ofertas: 1, errores: 1 });
+    expect(estado()).toEqual({ a: "waiting" });
+    add("b", 40, { whatsapp: "525550000002" });
+    await runWaitlistRound(deps({ whatsapp: async () => false }));
+    expect(estado()).toEqual({ a: "waiting", b: "offered" });
+  });
 });

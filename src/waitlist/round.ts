@@ -21,6 +21,8 @@ export interface RoundDeps {
   /** REQ-11178 REQ-11389: número de WhatsApp del sitio (WHATSAPP_NUMBER) para el botón de Mila del correo. */
   numeroWhatsapp?: string;
   log?: (m: string) => void;
+  /** REQ-11984: aviso al PO cuando una oferta no le llegó a nadie por ningún canal. */
+  avisarPO?: (x: { asunto: string; texto: string }) => Promise<unknown>;
 }
 
 export interface RoundSummary { grupos: number; ofertas: number; vencidas: number; correos: number; whatsapps: number; errores: number; cerradas: number }
@@ -52,11 +54,13 @@ export async function runWaitlistRound(d: RoundDeps): Promise<RoundSummary> {
         if (!(await d.repo.setStatus(e.id, "waiting", "offered", o.expiresAt, await hashToken(token), nowIso))) continue; // otra ronda ya la tomó
         s.ofertas++;
         const reservarUrl = `${site}/lista-de-espera/${token}`;
+        let salio = false;
         if (o.channels.includes("email") && e.email) {
           try {
             await d.correo(buildOfferEmail({ to: e.email, nombre: e.nombre, titulo: e.titulo, fecha: e.fecha, hora: e.hora, personas: e.adultos + e.menores, idioma: e.idioma,
               expiresAt: o.expiresAt, reservarUrl, bajaUrl: `${reservarUrl}?baja=1`, logoUrl: `${site}/brand/logo-tp-oscuro.png`, siteUrl: site, whatsapp: d.numeroWhatsapp /* REQ-11178 */ }));
             s.correos++;
+            salio = true;
             await d.repo.logAviso(e.id, { canal: "email", resultado: "enviado", at: nowIso });
           } catch (x) {
             s.errores++;
@@ -65,8 +69,18 @@ export async function runWaitlistRound(d: RoundDeps): Promise<RoundSummary> {
         }
         if (o.channels.includes("whatsapp") && d.whatsapp) {
           const ok = await d.whatsapp({ ...e, reservarUrl, expiresAt: o.expiresAt, oferta: e.ofertas + 1 }).catch(() => false);
-          if (ok) s.whatsapps++;
+          if (ok) { s.whatsapps++; salio = true; }
           await d.repo.logAviso(e.id, { canal: "whatsapp", resultado: ok ? "enviado" : "no salió", at: nowIso });
+        }
+        // REQ-11984: nadie se enteró. Vuelve a la fila (3 intentos; al tercero la oferta vence sola para no atorar a los demás).
+        if (!salio) {
+          if (!o.channels.includes("email")) s.errores++; // el fallo del correo ya se contó
+          const ultimo = e.ofertas >= 2;
+          if (!ultimo) await d.repo.setStatus(e.id, "offered", "waiting", null, null, nowIso);
+          if (e.ofertas === 0 || ultimo) await d.avisarPO?.({
+            asunto: `Lista de espera: no salió el aviso (${e.titulo}, ${e.fecha})`,
+            texto: `${e.nombre} no recibió su oferta por ningún canal. ${ultimo ? "Fue el tercer intento: contáctale a mano." : "Volvió a la fila y se reintenta."} Registro: ${e.id}.`,
+          })?.catch((x) => d.log?.(`[lista-espera] aviso al PO: ${(x as Error).message}`));
         }
       }
     } catch (x) {
