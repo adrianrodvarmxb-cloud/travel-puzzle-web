@@ -54,7 +54,7 @@ export const GUIAS_PILAR: Record<string, GuiaPilar> = {
   colombia: {
     aprobado: true, // OK de Adri y Claudia, 22-12-2026 08:31 UTC
     apertura: "Reunimos más de 240 experiencias en Colombia. Entre Bogotá, Medellín y Cartagena, vuela: por carretera se te va el viaje.",
-    respuesta: "Entras sin visa como turista y con una semana alcanza para combinar dos o tres regiones, si las unes en avión. En diciembre de 2026, un circuito de 8 días por el Caribe colombiano está desde MXN $20,318 por persona, según [su ficha](/destinos/co/cartagena/colombia-tres-perlas-del-caribe-8-dias-dco-co-c08-004).",
+    respuesta: "Entras sin visa como turista y con una semana alcanza para combinar dos o tres regiones, si las unes en avión. En diciembre de 2026, el [tour a las Islas del Rosario y Playa Blanca](/destinos/co/cartagena-co/tour-a-las-islas-del-rosario-y-playa-blanca) desde Cartagena está desde MXN $830 por persona.",
     portada: "visita-guiada-ciudad-amurallada-cartagena/portada-cartagena",
     sections: [
       { h2: "¿Qué documentos me piden?", answer: "Pasaporte, boleto de salida y prueba de que puedes pagar tu estancia, según la [Guía del Viajero de la SRE](https://portales.sre.gob.mx/guiadeviaje/103-ficha-de-paises/255-colombia). Puedes quedarte hasta 90 días. El [Check-Mig](https://www.migracioncolombia.gov.co/tramites-y-servicios/aplicativos/checkmig) es un prerregistro en línea sin costo; conviene llenarlo antes del vuelo." },
@@ -64,9 +64,10 @@ export const GUIAS_PILAR: Record<string, GuiaPilar> = {
         "**[Medellín](/destinos/co/medellin):** la Comuna 13, a la que se llega por la estación de metro San Javier, según [Medellín.Travel](https://www.medellin.travel/comuna-13-3/?lang=en).",
         "**[Cartagena](/destinos/co/cartagena-co):** la ciudad amurallada y las Islas del Rosario, a unos 45 minutos en lancha, según [Colombia Travel](https://colombia.travel/pt/cartagena/ilhas-do-rosario-e-sao-bernardo).",
       ] },
-      { h2: "¿Cuántos días necesito y cuánto cuesta?", answer: "Con ocho o nueve días recorres una región con calma o unes varias. En diciembre de 2026, estos circuitos están, por persona y en pesos mexicanos:", list: [
-        "**Caribe colombiano, 8 días:** [Tres Perlas del Caribe](/destinos/co/cartagena/colombia-tres-perlas-del-caribe-8-dias-dco-co-c08-004), desde $20,318.",
-        "**Montaña, café y mar:** [Medellín, Eje Cafetero y Cartagena](/destinos/co/medellin/colombia-imperdible-medellin-eje-cafetero-y-cartagena-dco-co-c09-009), desde $20,503.",
+      { h2: "¿Cuántos días necesito y cuánto cuesta?", answer: "Con ocho o nueve días recorres una región con calma o unes varias. En diciembre de 2026, estas excursiones de un día están, por persona y en pesos mexicanos:", list: [
+        "**Desde Bogotá:** [centro histórico y Monserrate](/destinos/co/bogota/centro-historico-de-bogota-y-monserrate-en-un-dia), desde $1,064.",
+        "**Desde Medellín:** [Guatapé y La Piedra con almuerzo](/destinos/co/medellin/excursion-desde-medellin-guatape-la-piedra-y-almuerzo), desde $787.",
+        "**Desde Cartagena:** [Islas del Rosario y Playa Blanca](/destinos/co/cartagena-co/tour-a-las-islas-del-rosario-y-playa-blanca), desde $830.",
       ], foto: "islas-del-rosario-desde-cartagena/portada-lancha-cartagena" },
       { h2: "¿Qué reviso antes de reservar?", foto: "excursiones-de-un-dia-desde-bogota/frailejon-sumapaz", answer: "Que la ficha diga si la entrada y el traslado van incluidos. Para el Parque Chingaza hace falta reserva confirmada, seguro y guía, según [Parques Nacionales](https://www.parquesnacionales.gov.co/wp-content/uploads/2025/07/ABC_visita_Parque-Nacional-Natural-Chingaza.pdf)." },
     ],
