@@ -1,22 +1,27 @@
 /**
- * REQ-12333 · Tours de Tangol cuya tarifa pública es por GRUPO, no por persona (tabla «per group (1-N passengers)» de
- * la página de cada tour en tangol.com, leída el 24-12-2026). Sin esto el sitio dice «por persona» y multiplica el
- * precio del grupo por cada viajero; mientras tanto no se cobran en línea. Puro.
- * shortcut: lista fija; la API no la distingue en lo que leemos. Quitar al cobrar por grupo con `PaxFrom`/`PaxTo`.
+ * REQ-12334 · Tours de Tangol cuya tarifa pública es por GRUPO, con el cupo de ese grupo: [id, máximo de pasajeros].
+ * Fuente: tabla «per group (1-N passengers)» de la página de cada tour en tangol.com, leída el 24-12-2026. El precio
+ * se cobra una sola vez; sobre el cupo no se cobra en línea (la API trae otra tarifa que no está verificada). Puro.
+ * shortcut: lista fija; la API no distingue la tarifa de grupo en lo que leemos. Un tour por grupo nuevo no entra solo.
  */
-const POR_GRUPO: ReadonlySet<number> = new Set([
-  469, 878, 1644, 1705, 1829, 1851, 1864, 1865, 1866, 1878, 1882, 1885,
-  1887, 1889, 1891, 1896, 1947, 1948, 2169, 2177, 2178, 2180, 2181, 2182,
-  2191, 2192, 2197, 2198, 2211, 2212, 2316, 2317, 2320, 2378, 2381, 2385,
-  3861, 3864, 5114, 5115, 5116, 5119, 5120, 5121, 5124, 5127, 5129, 6556,
-  6557, 6561, 6562, 6576, 6582, 6646, 6668, 6851, 6852, 9974, 9975, 11013,
-  11026, 12046, 12047, 12048, 12049, 12054, 12058, 12063, 12064, 12066, 12067, 14110,
-  14112, 14113, 14114, 14115, 15112, 16117, 16118, 18133, 25223, 25224, 28316, 32343,
-  33345, 36547, 36548, 36553, 36554, 36555, 36557, 37653, 44718, 47820, 47867, 47868,
-  47869, 47870, 47926, 47981, 47997, 49140, 49142, 49143, 49199,
+const CUPO: ReadonlyMap<number, number> = new Map([
+  [469, 6], [878, 1], [1644, 4], [1705, 4], [1829, 2], [1851, 3], [1864, 2], [1865, 2],
+  [1866, 2], [1878, 4], [1882, 2], [1885, 2], [1887, 3], [1889, 3], [1891, 3], [1896, 3],
+  [1947, 3], [1948, 3], [2169, 2], [2177, 3], [2178, 3], [2180, 4], [2181, 13], [2182, 13],
+  [2191, 3], [2192, 3], [2197, 4], [2198, 4], [2211, 2], [2212, 2], [2316, 2], [2317, 2],
+  [2320, 2], [2378, 2], [2381, 2], [2385, 2], [3861, 2], [3864, 2], [5114, 3], [5115, 3],
+  [5116, 3], [5119, 3], [5120, 3], [5121, 3], [5124, 3], [5127, 3], [5129, 3], [6556, 5],
+  [6557, 5], [6561, 5], [6562, 5], [6576, 4], [6582, 4], [6646, 1], [6668, 2], [6851, 8],
+  [6852, 8], [9974, 7], [9975, 7], [11013, 2], [11026, 4], [12046, 3], [12047, 4], [12048, 3],
+  [12049, 3], [12054, 3], [12058, 3], [12063, 3], [12064, 3], [12066, 3], [12067, 3], [14110, 4],
+  [14112, 4], [14113, 4], [14114, 4], [14115, 4], [15112, 4], [16117, 3], [16118, 3], [18133, 4],
+  [25223, 2], [25224, 2], [28316, 10], [32343, 2], [33345, 1], [36547, 4], [36548, 4], [36553, 3],
+  [36554, 3], [36555, 4], [36557, 4], [37653, 4], [44718, 4], [47820, 2], [47867, 2], [47868, 2],
+  [47869, 2], [47870, 2], [47926, 2], [47981, 2], [47997, 3], [49140, 3], [49142, 3], [49143, 3],
+  [49199, 1],
 ]);
 
-// REQ-12333
-export function esPrecioPorGrupo(externalId: number): boolean {
-  return POR_GRUPO.has(externalId);
+// REQ-12334
+export function cupoDelGrupo(externalId: number): number | null {
+  return CUPO.get(externalId) ?? null;
 }

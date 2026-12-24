@@ -10,6 +10,7 @@ import { apiSuelta, decidirGestion, type AccionGestion, type PagoGestion, type P
 import { ejecutarGestion, type GestionDeps, type ResultadoGestion } from './gestion';
 import { dineroEncendido, verificarTitular, type SolicitudCliente, type Verificacion } from './lib/cliente';
 import { registrarDevolucion, type D1Devolucion } from './devolucion-store';
+import { zonasDeViajes, type D1Zonas } from './zonas'; // REQ-12341
 import { politicaDeFicha, politicaDeTour, politicaVigente } from './lib/estado-proveedor';
 import { diagnosticoConfigReserva } from '@/reservas-proveedor/lib/config';
 import { cancelarTangolPorMila, type SalidaCancelTangol } from './cancelar-tangol';
@@ -80,7 +81,8 @@ export async function gestionarSolicitud(donde: { ref: string } | { id: string }
   const filaProveedor = trip?.agencyId ? await d1.prepare('SELECT * FROM "Proveedor" WHERE "agencyId" = ? LIMIT 1').bind(trip.agencyId).first<Record<string, unknown>>().catch(() => null) : null;
   const vigente = politicaVigente({ convenio: diagnosticoConfigReserva(filaProveedor).terminos, ficha, tour: tour?.politica ?? null });
 
-  const solicitud = { id: r.id, ref: r.ref, status: r.status, date: r.date, endDate: r.endDate, time: r.time, tripTitle: r.tripTitle };
+  const zona = r.tripId ? (await zonasDeViajes(d1 as unknown as D1Zonas, [r.tripId])).get(r.tripId) : null; // REQ-12341
+  const solicitud = { id: r.id, ref: r.ref, status: r.status, date: r.date, endDate: r.endDate, time: r.time, tripTitle: r.tripTitle, zona };
   const ahora = new Date();
   const plan = decidirGestion({
     accion: pedido.accion, solicitud, pagos, politica: vigente.politica, politicaFuente: vigente.fuente ?? undefined, terminosConvenio: vigente.terminosConvenio, reservaApi, ahora, // REQ-11350, REQ-11351
