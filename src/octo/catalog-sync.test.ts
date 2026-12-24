@@ -119,3 +119,13 @@ describe("barrera de cordura de Big Bus (sitio-catalogo-multiproveedor §9)", ()
     expect(store.saved).toHaveLength(1);
   });
 });
+
+describe("REQ-11914: sin el catálogo anterior no se escribe", () => {
+  it("REQ-11914: si falla la lectura del plan anterior, devuelve error y no guarda", async () => {
+    const store = memStore();
+    store.load = async () => { throw new Error("KV caído"); };
+    const r = await runBigBusCatalogSync({ api: apiWith([]), store, cityRefs: ["NYC"], map, now, runId: "r" });
+    expect(r).toEqual({ status: "error", message: "KV caído" });
+    expect(store.saved).toEqual([]);
+  });
+});

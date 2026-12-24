@@ -7,6 +7,7 @@
     "prebuild": "tsx src/scripts/search-index.ts",
     "build": "next build",
     "start": "next start",
+    "typecheck": "node --stack-size=8000 node_modules/typescript/bin/tsc --noEmit",
     "sync:tours": "tsx src/scripts/sync-tours.ts",
     "fix:country-names": "tsx src/scripts/fix-country-names.ts",
     "countries:generate": "tsx src/scripts/generate-countries.ts",

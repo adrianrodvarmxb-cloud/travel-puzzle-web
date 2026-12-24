@@ -468,3 +468,31 @@ describe("retención al solicitar (REQ-3482)", () => {
     sinEfectos(d);
   });
 });
+
+describe("REQ-11641: una falla de la base después de marcar el pago no deja mudo el aviso", () => {
+  const ev = (hold: boolean) => JSON.stringify({ type: "checkout.session.completed", data: { object: { id: "cs_1", amount_total: 150000, payment_status: "paid", payment_intent: "pi_1", metadata: { payment_id: "pay_1", ...(hold ? { hold: "1" } : {}) } } } });
+  const pago = { id: "pay_1", requestId: "req_1", kind: "total" as const, amountCentavos: 150000, currency: "MXN", originalAmount: 1500, originalCurrency: "MXN" };
+  const base = (over: Partial<WebhookDeps>): WebhookDeps => ({
+    enabled: true, secret: "s", now: new Date("2026-12-23T00:00:00Z"), siteUrl: "https://t.example", logoUrl: "https://t.example/l.png",
+    verify: vi.fn(async () => true), markPaid: vi.fn(async () => pago), markHeld: vi.fn(async () => pago), markExpired: vi.fn(async () => undefined),
+    findRequest: vi.fn(async () => request), setRequestStatus: vi.fn(async () => undefined),
+    sendCustomer: vi.fn(async () => "m"), sendTeam: vi.fn(async () => "m"), sleep: async () => undefined, ...over,
+  });
+  for (const hold of [true, false]) {
+    const que = hold ? "retención" : "cobro";
+    it(`REQ-11641: ${que}: si el estado de la solicitud no se guarda, se reintenta, se avisa al equipo y el cliente recibe su correo`, async () => {
+      const d = base({ setRequestStatus: vi.fn(async () => { throw new Error("D1"); }) });
+      expect(await handleStripeWebhook(ev(hold), "sig", d)).toBe(hold ? "held" : "paid");
+      expect(d.setRequestStatus).toHaveBeenCalledTimes(3);
+      expect(d.sendCustomer).toHaveBeenCalledOnce();
+      const asuntos = vi.mocked(d.sendTeam).mock.calls.map((c) => (c[0] as { subject: string }).subject);
+      expect(asuntos.some((s) => s.includes("sin anotar"))).toBe(true);
+    });
+    it(`REQ-11641: ${que}: si la solicitud no se puede leer, el equipo recibe el identificador del pago`, async () => {
+      const d = base({ findRequest: vi.fn(async () => { throw new Error("D1"); }) });
+      expect(await handleStripeWebhook(ev(hold), "sig", d)).toBe(hold ? "held" : "paid");
+      expect(vi.mocked(d.sendTeam).mock.calls.map((c) => (c[0] as { text: string }).text).join()).toContain("pay_1");
+      expect(d.sendCustomer).not.toHaveBeenCalled();
+    });
+  }
+});

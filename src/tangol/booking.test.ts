@@ -156,3 +156,11 @@ describe("REQ-11325: el cliente recibe el voucher de Tangol cuando se cobró", (
     expect(await reserveAfterHold("TP-1001", deps())).toEqual({ ok: true, result: "captured", bookingConfirmation: "TG-1" });
   });
 });
+
+describe("REQ-11641: cobrado y confirmado sin voucher", () => {
+  it("REQ-11641: si el voucher falla, el equipo recibe el aviso para reenviarlo", async () => {
+    const d = deps({ notifyCustomer: vi.fn(async () => { throw new Error("Resend 500"); }) });
+    expect(await reserveAfterHold("TP-1001", d)).toEqual({ ok: true, result: "captured", bookingConfirmation: "TG-1" });
+    expect(d.notifyTeam).toHaveBeenCalledWith(expect.objectContaining({ subject: "Tangol TP-1001: cobrada y confirmada, el voucher NO salió" }));
+  });
+});

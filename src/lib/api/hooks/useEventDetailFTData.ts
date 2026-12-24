@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import { IzFTEventDetail, zFTEventDetail } from "../schemas/FTEvent.Schema";
+import { HttpError } from '@/lib/api/lib/http-error';
 
 interface FreeTourEventDetailResponse {
     data: IzFTEventDetail;
@@ -13,9 +14,7 @@ export function useEventDetailFTData(eventId: string) {
             const response = await fetch(`/api/freetour/event/${eventId}`);
             if (!response.ok) {
                 const errorData = await response.json().catch(() => ({}));
-                const error = new Error(errorData.error || `Failed to fetch event detail: ${response.statusText}`);
-                (error as any).status = response.status;
-                throw error;
+                throw new HttpError(errorData.error || `Failed to fetch event detail: ${response.statusText}`, response.status);
             }
             const responseData = await response.json();
             // The API route already parses the data, so we just return it

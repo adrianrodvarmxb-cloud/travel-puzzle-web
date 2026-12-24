@@ -143,7 +143,7 @@ export function createTangolReserveDeps(o: TangolReserveOptions): ReserveDeps {
       ? {
           notifyCustomer: async (c: CapturedBooking) => {
             const l = loaded.get(c.ref);
-            if (!l || !l.request.email) return;
+            if (!l || !l.request.email) throw new Error("sin correo del cliente para el voucher"); // REQ-11641
             const { email, ...request } = l.request;
             // REQ-11357 · REQ-11358: datos de la ficha y calendario; si algo falla, el voucher sale como antes.
             const ctx = o.contextoVoucher && l.tripId ? await o.contextoVoucher({ tripId: l.tripId, optionId: l.optionId, lang: idiomaCompra(request.language) /* REQ-11539 */ }).catch(() => null) : null;

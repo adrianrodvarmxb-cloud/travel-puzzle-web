@@ -35,6 +35,7 @@ env:
 # REQ-11024/REQ-11023 (auditoría 4-12-2026, H23): GITHUB_TOKEN con permisos mínimos (solo lee el repo; subir artefactos no requiere más).
 permissions:
   contents: read
+  actions: read # REQ-307: ver si hay importaciones que escriben
 
 jobs:
   deploy:
@@ -68,6 +69,17 @@ jobs:
       # REQ-224 (INC-001): un error de tipos detiene el deploy antes de migraciones y build.
       - name: Tipos (tsc)
         run: npx tsc --noEmit
+
+      - name: Esperar importaciones que escriben (REQ-307)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 70); do
+            n=$(gh api "repos/${{ github.repository }}/actions/workflows/importar-viajes.yml/runs?status=in_progress&per_page=20" --jq '[.workflow_runs[] | select(.display_title | contains("(escribe)"))] | length')
+            [ "$n" -eq 0 ] && exit 0
+            echo "Importación escribiendo: espero 30 s ($i)"; sleep 30
+          done
+          echo "::error::La importación sigue escribiendo tras 35 min: no se publica (REQ-307)."; exit 1
 
       # REQ-3323: respaldo antes de tocar datos (regla del PO). Anota el punto de regreso de D1 (Time Travel)
       # ANTES de migrar y lo deja en el resumen de la corrida; si la migración sale mal, se restaura a ese bookmark

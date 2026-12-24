@@ -30,7 +30,7 @@ import { loadTourFicha, tourFichaDeps } from '@/ficha/source-tour';
 
 /**
  * REQ-10958 · Ola 8, paso de reserva único, PR 2: la página `/reservar/<slug>` tras `BOOKING_FLOW_UNICO_ENABLED`
- * ("false" en producción: la ruta no existe, 404; "preview" solo en versiones sin tráfico). Orquesta y no calcula:
+ * ("true" en producción desde el 12-12-2026, REQ-11328; "false" = 404; "preview" = solo versiones sin tráfico). Orquesta y no calcula:
  * 1. la bandera y el host deciden si la página existe (`bookingFlowUnicoOn`);
  * 2. el modelo de la ficha sale de `loadTourFicha` (REQ-10844: esquema, mínimo de calidad; otro proveedor o tour
  *    retirado → 404), el lector de la página de reserva (`readBooking`, REQ-10826) y el plan del flujo (`bookingFlow`);
@@ -39,8 +39,8 @@ import { loadTourFicha, tourFichaDeps } from '@/ficha/source-tour';
  *    `loadTangolRates`) y `tangolSteps` arma «fecha y horario» y «personas»; si no cargan, no se registra ningún
  *    cuerpo y todo cae al asesor.
  * 5. REQ-10962 («tus datos»): con fecha, opción y total válidos, `tangolDetailsModel` arma el formulario del titular y
- *    los viajeros (G8 = B) con la leyenda de datos (G9 = B); se manda a `/api/tangol/compra`, que hoy contesta
- *    «disabled» (el cobro con Stripe es el PR 4). Nada cobra.
+ *    los viajeros (G8 = B) con la leyenda de datos (G9 = B); se manda a `/api/tangol/compra`. Desde el 12-12-2026
+ *    (REQ-11328) esto retiene la tarjeta y reserva con Tangol en real.
  * 6. REQ-11324: el FIX de Banxico (`loadFx`, la misma caché que la ficha) entra a `tangolSteps` para mostrar los precios
  *    en pesos finales con el 3 % (REQ-11211, opción A); si Banxico falla, `null` y se queda la moneda del proveedor.
  * Solo tours (`Tour`); los viajes de agencia y Big Bus (`Trip`) entran cuando su cuerpo exista.

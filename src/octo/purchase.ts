@@ -303,19 +303,25 @@ export async function cancelPurchase(p: { ref: string; email: string }, d: Purch
   if (!req || !b || b.status !== "CONFIRMED") return "not_found";
   try {
     const live = await d.api.getBooking(b.uuid);
-    if (!live.cancellable) return "not_cancellable";
-    await d.api.cancel(b.uuid, "Cancelación del cliente");
+    // REQ-11916: si un intento anterior canceló y falló la base, Big Bus ya la da por cancelada: solo falta anotarla.
+    if (live.status !== "CANCELLED") {
+      if (!live.cancellable) return "not_cancellable";
+      await d.api.cancel(b.uuid, "Cancelación del cliente");
+    }
   } catch (e) {
     log(`cancelar ${req.ref}`, e);
     return "error";
   }
-  await d.updateBooking(b.id, { status: "CANCELLED" });
-  await d.setRequestStatus(req.id, "cancel_refund_pending");
+  // REQ-11916: ya cancelada en Big Bus, una falla de la base no corta la devolución ni los avisos.
+  let sinGuardar = false;
+  const anotar = (p: Promise<unknown>, que: string) => p.catch((e) => { sinGuardar = true; log(`${que} ${req.ref}`, e); });
+  await anotar(d.updateBooking(b.id, { status: "CANCELLED" }), "anotar cancelación");
+  await anotar(d.setRequestStatus(req.id, "cancel_refund_pending"), "anotar estado");
   // REQ-11369: queda «devolución pedida» al proveedor (REQ-11213: se reembolsa solo lo que devuelva). No mueve dinero.
   if (d.registrarDevolucion) {
     await d.registrarDevolucion(req.id, `Cancelada por el cliente en Big Bus (OCTO ${b.uuid}); reembolso según lo que devuelva el operador.`).catch((e) => log(`devolución pedida ${req.ref}`, e));
   }
   await d.sendCustomer({ to: req.email, ...buildCancelCustomerEmail({ ref: req.ref, title: req.tripTitle, firstName: req.firstName, logoUrl: d.logoUrl, lang: idiomaCliente(req) /* REQ-11538 */, ...(d.whatsapp ? { whatsapp: d.whatsapp } : {}) /* REQ-11178 */ }) }).catch((e) => log(`correo de cancelación ${req.ref}`, e));
-  await alertTeam(d, req.ref, "Cancelación de compra directa: procesar el reembolso", b);
+  await alertTeam(d, req.ref, "Cancelación de compra directa: procesar el reembolso", b, sinGuardar ? "Cancelada en Big Bus, pero no se guardó en la base: corrige el estado a mano." : undefined);
   return "cancelled";
 }

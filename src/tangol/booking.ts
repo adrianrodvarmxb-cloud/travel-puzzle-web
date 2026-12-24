@@ -107,7 +107,14 @@ export async function reserveAfterHold(ref: string, d: ReserveDeps): Promise<Res
   if (s.ok) {
     await save("CONFIRMED", conf);
     // REQ-11325: voucher al cliente solo cuando se cobró; si el correo falla, la reserva y el cobro no cambian.
-    if (d.notifyCustomer && !s.duplicate) await quiet(`voucher ${ref}`, () => d.notifyCustomer!({ ref, bookingConfirmation: conf, centavos: s.centavos, ...(s.original ? { original: s.original } : {}) /* REQ-11458 */, input, made }));
+    if (d.notifyCustomer && !s.duplicate) {
+      try { await d.notifyCustomer({ ref, bookingConfirmation: conf, centavos: s.centavos, ...(s.original ? { original: s.original } : {}) /* REQ-11458 */, input, made }); }
+      catch (e) {
+        console.error(`[tangol-reserva] voucher ${ref}:`, (e as Error).message);
+        // REQ-11641: cobrado y confirmado sin voucher: alguien tiene que reenviarlo.
+        await tell("cobrada y confirmada, el voucher NO salió", `Tangol confirmó (${conf}) y se cobró, pero el voucher al cliente no salió. Reenvíaselo.`);
+      }
+    }
     return { ok: true, result: "captured", bookingConfirmation: conf };
   }
   if (s.code === "needs_po") {

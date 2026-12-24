@@ -241,6 +241,10 @@ export async function runTangolSyncStep(deps: TangolSyncDeps): Promise<TangolSyn
             }
           }
           lista.items = lista.items.map((t) => ({ ...t, details: porId.get(t.tourId) ?? t.details }));
+          // REQ-11641: un tour que la respuesta omite tampoco se reescribe vacío (misma regla que REQ-11516).
+          const omitidos = lista.items.filter((t) => !t.details).map((t) => t.tourId);
+          for (const id of omitidos) sinDetalle.add(id);
+          if (omitidos.length > 0) errores.push({ donde: `detalle de tours del destino ${destino.id} (${destino.name})`, error: `la respuesta omitió los tours ${omitidos.join(", ")}` });
         } catch (e) {
           // REQ-11516 (PO 18-12-2026: «Conservar la ficha anterior»): sin detalle no se reescribe; solo cuenta como visto.
           for (const t of lista.items) sinDetalle.add(t.tourId);

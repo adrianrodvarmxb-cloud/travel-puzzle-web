@@ -16,3 +16,13 @@ describe("REQ-11051: ventana de reintentos del catálogo de Big Bus", () => {
     expect(planBigBus({ now: t(12, 50), okHoy: false })).toEqual({ correr: true, ultimo: true });
   });
 });
+
+import { avisoCatalogo } from "./sync-window";
+describe("REQ-11915: catálogo conservado", () => {
+  it("REQ-11915: «se conservó» y la falla del último intento avisan; el éxito y los reintentos no", () => {
+    expect(avisoCatalogo({ status: "kept", reason: "vacío" }, false)?.asunto).toBe("Big Bus: el catálogo no se actualizó");
+    expect(avisoCatalogo({ status: "error", message: "timeout" }, true)?.texto).toContain("timeout");
+    expect(avisoCatalogo({ status: "error", message: "timeout" }, false)).toBeNull();
+    expect(avisoCatalogo({ status: "ok" }, true)).toBeNull();
+  });
+});
