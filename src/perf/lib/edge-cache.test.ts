@@ -11,7 +11,7 @@ describe('REQ-3318: qué peticiones se guardan en el borde (gates B y C)', () =>
     for (const p of ['/', '/tours', '/viajes/malasia/x', '/destinos/japon', '/blog/algo', '/legal/terminos', '/ayuda']) expect(edgeCacheHeader(req(p)), p).toBe(EDGE_CACHE_VALUE);
   });
   it('REQ-3318: rutas privadas o de operación nunca', () => {
-    for (const p of ['/admin', '/admin/viajes', '/api/x', '/mi-cuenta', '/mi-cuenta/reservas', '/reserva/abc', '/reserva/abc/modificar', '/login', '/signup', '/bookings', '/profile', '/dashboard', '/events/123', '/viajes/gracias', '/arma-tu-viaje']) expect(edgeCacheHeader(req(p)), p).toBeNull();
+    for (const p of ['/admin', '/admin/viajes', '/api/x', '/mi-cuenta', '/mi-cuenta/reservas', '/reserva/abc', '/reserva/abc/modificar', '/login', '/signup', '/bookings', '/profile', '/dashboard', '/events/123', '/viajes/gracias', '/arma-tu-viaje', '/itinerario/SOL-1', '/itinerario/compartido' /* REQ-12288 */]) expect(edgeCacheHeader(req(p)), p).toBeNull();
   });
   it('REQ-3318: con cookie de sesión nunca, aunque la ruta sea pública', () => {
     for (const c of ['authjs.session-token', '__Secure-authjs.session-token', 'next-auth.session-token', '__Secure-next-auth.session-token']) expect(hasSessionCookie([c]), c).toBe(true);

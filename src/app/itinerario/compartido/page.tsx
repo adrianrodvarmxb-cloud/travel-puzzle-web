@@ -16,8 +16,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<Rec
     const t = (await searchParams).t;
     const env = process.env as Record<string, string | undefined>;
     const now = new Date();
-    const ref = typeof t === 'string' ? await leerAcompanante(t, linkSecret(env, 'itinerary-link'), now) : null;
-    const data = ref ? await cargarItinerario(ref, env, now) : null;
-    if (!data) notFound();
-    return <><Navbar /><ItinerarioView data={paraAcompanante(data)} whatsapp={env.WHATSAPP_NUMBER ?? null} /></>;
+    const enlace = typeof t === 'string' ? await leerAcompanante(t, linkSecret(env, 'itinerary-link'), now) : null;
+    const data = enlace ? await cargarItinerario(enlace.ref, env, now) : null;
+    if (!enlace || !data) notFound();
+    return <><Navbar /><ItinerarioView data={paraAcompanante(data, enlace.vence)} whatsapp={env.WHATSAPP_NUMBER ?? null} /></>;
 }

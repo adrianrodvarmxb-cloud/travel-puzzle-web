@@ -80,3 +80,10 @@ describe("REQ-11313: Google Analytics 4 con consentimiento", () => {
     expect(csp).toContain("https://www.googletagmanager.com");
   });
 });
+
+describe("itinerario fuera de Google Analytics", () => {
+  it("REQ-12281: tampoco en el login que regresa al itinerario", () => {
+    const path = "/mi-cuenta/entrar?volver=%2Fitinerario%2FSOL-1%3Fs%3Dx";
+    expect(debeCargarGa({ host: "travelpuzzle.com.mx", consentimiento: "aceptadas", path })).toBe(false);
+  });
+});

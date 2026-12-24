@@ -12,6 +12,6 @@ export const HOSTS_PRODUCCION: readonly string[] = ["travelpuzzle.com.mx", "www.
 // REQ-11313: GA se carga solo en producción y solo si el visitante pulsó «Aceptar».
 // REQ-12281: nunca en el itinerario: su URL firmada abre datos del viajero y no debe llegar a terceros.
 export function debeCargarGa(d: { host: string; consentimiento: Consentimiento | null; path?: string }): boolean {
-  if (d.path?.startsWith("/itinerario/")) return false;
+  if (/itinerario(\/|%2F)/i.test(d.path ?? "")) return false; // también en el ?volver= del login
   return HOSTS_PRODUCCION.includes(d.host.toLowerCase()) && d.consentimiento === "aceptadas";
 }

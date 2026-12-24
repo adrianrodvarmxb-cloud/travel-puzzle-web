@@ -15,6 +15,13 @@ export const metadata: Metadata = { title: 'Tu itinerario', robots: { index: fal
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? '';
 
+// REQ-12282: aviso en el idioma de la compra.
+const OTRO: Record<string, [string, string]> = { es: ['Este itinerario es de otro correo.', 'Entrar con el correo de la compra'], en: ['This itinerary belongs to another email.', 'Sign in with the purchase email'], pt: ['Este roteiro é de outro e-mail.', 'Entrar com o e-mail da compra'], fr: ['Cet itinéraire appartient à une autre adresse.', 'Se connecter avec l’adresse de l’achat'], de: ['Dieser Reiseplan gehört zu einer anderen E-Mail.', 'Mit der Kauf-E-Mail anmelden'], it: ['Questo itinerario è di un’altra email.', 'Accedi con l’email dell’acquisto'] };
+function OtroCorreo({ idioma }: { idioma: string }) {
+    const [texto, liga] = OTRO[idioma.slice(0, 2)] ?? OTRO.es;
+    return <div style={{ padding: 32 }} lang={idioma}><p>{texto}</p><a href="/mi-cuenta" style={{ display: 'inline-block', padding: '12px 0', textDecoration: 'underline' }}>{liga}</a></div>;
+}
+
 export default async function Page({ params, searchParams }: { params: Promise<{ ref: string }>; searchParams: Promise<Record<string, string | string[] | undefined>> }) {
     if (!ITINERARIO_ON) notFound();
     const [{ ref }, q] = await Promise.all([params, searchParams]);
@@ -27,12 +34,12 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     const sesion = (await auth().catch(() => null))?.user?.email;
     const aqui = `/itinerario/${encodeURIComponent(ref)}?e=${one(q.e)}&s=${one(q.s)}`;
     if (!sesion) redirect(loginUrlFor(aqui));
-    if (!esDueno(sesion, dueno.email)) return <><Navbar /><p style={{ padding: 32 }}>Este itinerario es de otro correo. Entra a <a href="/mi-cuenta">Mi cuenta</a> con el correo de la compra.</p></>;
+    if (!esDueno(sesion, dueno.email)) return <><Navbar /><OtroCorreo idioma={dueno.language} /></>;
     const data = await cargarItinerario(ref, env, now);
     if (!data) notFound();
     // REQ-12288: el comprador comparte la vista de acompañante.
     const fin = ultimaFecha(data.dias);
     const site = (env.SITE_URL ?? 'https://travelpuzzle.com.mx').replace(/\/+$/, '');
-    const compartir = fin ? { url: `${site}/itinerario/compartido?t=${await tokenAcompanante(ref, venceAcompanante(fin), linkSecret(env, 'itinerary-link'))}`, vence: venceAcompanante(fin) } : null;
+    const compartir = fin && linkSecret(env, 'itinerary-link') ? { url: `${site}/itinerario/compartido?t=${await tokenAcompanante(ref, venceAcompanante(fin), linkSecret(env, 'itinerary-link'))}`, vence: venceAcompanante(fin) } : null;
     return <><Navbar /><ItinerarioView data={data} whatsapp={env.WHATSAPP_NUMBER ?? null} compartir={compartir} /></>;
 }

@@ -1,8 +1,10 @@
 /** Puro · REQ-12288: lo que ve un acompañante: días, horarios y mapas; sin folios, nombre, hotel ni mensajes del guía. */
 import type { Dia } from "./view";
 
-export function paraAcompanante<T extends { nombre: string; dias: Dia[] }>(it: T): T {
-  return { ...it, nombre: "", dias: it.dias.map((d) => ({ ...d, piezas: d.piezas.map((p) => ({ ...p, ref: "", hotel: null, avisos: [] })) })) };
+export function paraAcompanante<T extends { nombre: string; dias: Dia[] }>(it: T, vence = "9999-12-31"): T {
+  // Solo el viaje que se compartió: nada que empiece después de su última fecha (vence - 7 días).
+  const hasta = vence.startsWith("9999") ? vence : new Date(Date.parse(`${vence}T00:00:00Z`) - 7 * 24 * 3600_000).toISOString().slice(0, 10);
+  return { ...it, nombre: "", dias: it.dias.filter((d) => d.fecha <= hasta).map((d) => ({ ...d, piezas: d.piezas.map((p) => ({ ...p, ref: "", hotel: null, avisos: [], extras: null })) })) };
 }
 
 /** Última fecha del viaje (para la vigencia del enlace); null sin actividades. */

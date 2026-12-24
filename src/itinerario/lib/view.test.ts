@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { itinerario, type Pieza } from "./view";
+import { ordenarDias, itinerario, type Pieza } from "./view";
 
 const ficha = (extra: object = {}) => ({
   provider: "agency", city: { slug: "tokio", name: "Tokio" }, country: { code: "JP", name: "Japón" },
@@ -38,5 +38,17 @@ describe("catálogo", () => {
   it("REQ-12283: una compra de un proveedor nuevo aparece en el itinerario, sin foto mientras no haya permiso", () => {
     const [d] = itinerario([{ ref: "SOL-1", titulo: "Nuevo", opcion: null, fecha: "2027-01-02", fechaFin: null, hora: null, estado: "confirmada", hotel: null, proveedor: "proveedor-nuevo", operador: null, ficha: null, avisos: [] }], "es");
     expect(d.piezas[0]).toMatchObject({ titulo: "Nuevo", foto: null });
+  });
+});
+
+// REQ-12281
+describe("UX del itinerario", () => {
+  const d = (fecha: string, fechaFin: string | null = null) => ({ fecha, piezas: [{ fechaFin }] }) as never;
+  it("REQ-12281: los días ya pasados van al final; un viaje de varios días sigue arriba", () => {
+    const orden = ordenarDias([d("2027-03-01"), d("2027-03-05", "2027-03-12"), d("2027-03-11")], "2027-03-11").map((x) => x.fecha);
+    expect(orden).toEqual(["2027-03-05", "2027-03-11", "2027-03-01"]);
+  });
+  it("REQ-12280: el crédito de la foto va en el idioma del viajero", () => {
+    expect(itinerario([pieza({ proveedor: "ag-fch" })], "en")[0].piezas[0].credito).toBe("Photo: Fantástica China");
   });
 });

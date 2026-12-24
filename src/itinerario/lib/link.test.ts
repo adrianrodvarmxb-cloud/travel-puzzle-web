@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { estadoDeSolicitud, rutaItinerario, enlaceValido, ITINERARIO_ON } from "./link";
+import { estadoDeFreetour, estadoDeSolicitud, rutaItinerario, enlaceValido, ITINERARIO_ON } from "./link";
 
 const now = new Date("2026-12-23T00:00:00Z");
 describe("enlace del itinerario", () => {
@@ -29,5 +29,11 @@ describe("Mila lo manda primero", () => {
     expect(enlaceAviso("confirmada", null, "https://x.mx", ruta)).toBe(ruta);
     expect(enlaceAviso("confirmada", null, "https://x.mx", null)).toBe(ENLACE_MI_CUENTA);
     expect(enlaceAviso("rechazada", null, "https://x.mx", ruta)).toBeUndefined();
+  });
+});
+
+describe("free tour", () => {
+  it("REQ-12283: un pago pendiente sale «por confirmar», no «cancelada»", () => {
+    expect(["active", "pending_payment", "cancel_requested", "cancelled", "rejected"].map(estadoDeFreetour)).toEqual(["confirmada", "pendiente", "pendiente", "cancelada", "cancelada"]);
   });
 });

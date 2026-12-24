@@ -39,12 +39,13 @@ export async function tokenAcompanante(ref: string, vence: string, secret: strin
 
 /** El folio del token; null si está alterado o vencido. */
 // REQ-12288
-export async function leerAcompanante(token: string, secret: string, now: Date): Promise<string | null> {
+export async function leerAcompanante(token: string, secret: string, now: Date): Promise<{ ref: string; vence: string } | null> {
+  if (!secret) return null; // sin secreto la llave sería pública
   try {
     const u = unb64(token);
     const p = await crypto.subtle.decrypt({ name: "AES-GCM", iv: u.slice(0, 12) }, await llave(secret), u.slice(12));
     const [ref, vence] = new TextDecoder().decode(p).split("|");
-    return ref && now.toISOString().slice(0, 10) <= vence ? ref : null;
+    return ref && now.toISOString().slice(0, 10) <= vence ? { ref, vence } : null;
   } catch {
     return null;
   }
@@ -54,4 +55,10 @@ export async function leerAcompanante(token: string, secret: string, now: Date):
 export function estadoDeSolicitud(status: string, operador: string | undefined): EstadoPieza {
   if (operador === "CANCELLED" || /cancel|refund|failed|expired/.test(status)) return "cancelada";
   return status === "paid" || status === "confirmed" || operador === "CONFIRMED" ? "confirmada" : "pendiente";
+}
+
+// REQ-12283
+export function estadoDeFreetour(status: string): EstadoPieza {
+  if (status === "active") return "confirmada";
+  return /^(cancell?ed|rejected|expired|failed|refunded)$/.test(status) ? "cancelada" : "pendiente";
 }

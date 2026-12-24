@@ -19,11 +19,13 @@ export interface Pieza {
   operador: string | null;
   ficha: FichaItinerario | null;
   avisos: string[];
+  /** REQ-12280: adicionales elegidos en la solicitud (solo esa línea de las notas). */
+  extras?: string | null;
 }
 
 export interface PiezaVista {
   ref: string; titulo: string; opcion: string | null; hora: string | null; fechaFin: string | null; estado: EstadoPieza;
-  hotel: string | null; ciudad: string | null; foto: string | null; credito: string | null; punto: string | null; mapa: string | null;
+  hotel: string | null; extras: string | null; ciudad: string | null; foto: string | null; credito: string | null; punto: string | null; mapa: string | null;
   duracion: string | null; incluye: string[]; queLlevar: string[]; operador: string | null; avisos: string[];
 }
 export interface Dia { fecha: string; piezas: PiezaVista[] }
@@ -40,8 +42,8 @@ function vista(p: Pieza, lang: DetalleLang): PiezaVista {
   const d = p.ficha ? detalleDeFicha(p.ficha, p.opcion, lang) : null;
   const foto = viva && conPermiso ? (p.ficha?.gallery[0]?.url ?? null) : null;
   return {
-    ref: p.ref, titulo: p.titulo, opcion: p.opcion, hora: p.hora, fechaFin: p.fechaFin, estado: p.estado, hotel: p.hotel, avisos: p.avisos,
-    ciudad: d?.ciudad ?? null, foto, credito: foto && alta && CREDITO[alta.id] ? `Foto: ${CREDITO[alta.id]}` : null,
+    ref: p.ref, titulo: p.titulo, opcion: p.opcion, hora: p.hora, fechaFin: p.fechaFin, estado: p.estado, hotel: p.hotel, avisos: p.avisos, extras: p.extras ?? null,
+    ciudad: d?.ciudad ?? null, foto, credito: foto && alta && CREDITO[alta.id] ? `${lang === "en" || lang === "fr" ? "Photo" : "Foto"}: ${CREDITO[alta.id]}` : null,
     punto: viva ? (d?.puntoEncuentro ?? null) : null, mapa: viva ? (d?.mapsUrl ?? null) : null, duracion: d?.duracion ?? null,
     incluye: p.ficha?.includes ?? [], queLlevar: d?.queLlevar ?? [], operador: lineaOperador(p.ficha?.operator ?? p.operador, lang),
   };
@@ -54,4 +56,12 @@ export function itinerario(piezas: Pieza[], lang: DetalleLang): Dia[] {
     dias.set(p.fecha, [...(dias.get(p.fecha) ?? []), vista(p, lang)]);
   }
   return [...dias].map(([fecha, ps]) => ({ fecha, piezas: ps }));
+}
+
+/** Los días terminados (antes de ayer, por el huso) van al final: lo que sigue se ve primero. */
+// REQ-12281
+export function ordenarDias(dias: Dia[], al: string): Dia[] {
+  const corte = new Date(Date.parse(`${al}T00:00:00Z`) - 24 * 3600_000).toISOString().slice(0, 10);
+  const pasado = (d: Dia) => Number([d.fecha, ...d.piezas.map((p) => p.fechaFin ?? "")].sort().at(-1)! < corte);
+  return [...dias].sort((a, b) => pasado(a) - pasado(b));
 }
