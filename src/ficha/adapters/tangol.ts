@@ -5,7 +5,7 @@
  * Reglas firmadas que aplica: nota oculta (decisión 18), operador discreto (38), una sola cancelación (34),
  * dificultad 1–5 (12), marca blanca (REQ-10540: sin teléfonos ni correos), nada inventado (dato ausente → null/[]).
  */
-import { esPrecioPorGrupo } from "@/tangol/lib/por-grupo";
+import { cupoDelGrupo } from "@/tangol/lib/por-grupo";
 import { idiomasSegunIncluye, sinGuiaEnEspanol, tituloCorregido } from "../lib/promesas"; // REQ-11969, REQ-11970
 import { descripcionPropiaHtml } from "../lib/descripciones-propias"; // REQ-11744
 import type { FichaLang, FichaModel, FichaOption } from "../lib/model";
@@ -89,7 +89,7 @@ export function tangolToFicha(i: TangolInput): FichaModel {
   const dif = dificultadDesdeTexto(r.difficulty ?? r.physicalRequirements);
   const price = num(r.priceValue);
   const partido = (r.providerId ?? "").trim().toLowerCase() === TANGOL_PARTIDOS; // REQ-11173
-  const grupo = esPrecioPorGrupo(Number(r.externalId)); // REQ-12333: sin cobro en línea
+  const grupo = cupoDelGrupo(Number(r.externalId)) !== null; // REQ-12334
   // REQ-11835: la nota del proveedor y las 24 h del acuerdo cuentan junto con las horas de la API; vale lo más estricto. Los partidos tienen su propia regla.
   const nota = partido ? null : politicaTangol(Number(r.externalId));
   const plazo = singleCancellation({ structuredHours: opts.map((o) => (partido ? num(o.hoursCancelation) : plazoTangol(Number(r.externalId), num(o.hoursCancelation)))), text: r.cancellationPolicy });
@@ -128,7 +128,7 @@ export function tangolToFicha(i: TangolInput): FichaModel {
       : i.map?.kind === "zone" ? { kind: "zone", lat: i.map.lat, lng: i.map.lng, radiusM: i.map.radiusM, title: meetingTitle }
       : { kind: "none", title: meetingTitle },
     meetingText: multilineText(r.meetingPoint?.title), // REQ-11071 (pedido de ficha C3)
-    price: price !== null && price > 0 && r.priceCurrency ? { amount: price, currency: r.priceCurrency, per: grupo ? "group" : "person" } : null, // REQ-12333
+    price: price !== null && price > 0 && r.priceCurrency ? { amount: price, currency: r.priceCurrency, per: grupo ? "group" : "person" } : null, // REQ-12334
     options: options.length > 1 ? options : [],
     // REQ-10881 (ola 12): el traslado como adicional, solo cuando las opciones traen precio y dato de traslado (REQ-10944: desde `TourOption`).
     addons: [transferAddonFromOptions(options, i.lang)].filter((a): a is NonNullable<typeof a> => a !== null),
@@ -139,7 +139,7 @@ export function tangolToFicha(i: TangolInput): FichaModel {
     notes: htmlToLines(r.providerNotes),
     operator: operatorLine(r.providerId, r.providerTitle),
     // REQ-11173: el partido lo confirma un asesor (sin cobro en línea); el tour sigue como solicitud que cobra Travel Puzzle.
-    booking: partido || grupo
+    booking: partido
       ? { mode: "advisor", chargedBy: "none", leadHours: lead.length ? Math.max(...lead) : null }
       : { mode: "request", chargedBy: "travelpuzzle", leadHours: lead.length ? Math.max(...lead) : null },
   };

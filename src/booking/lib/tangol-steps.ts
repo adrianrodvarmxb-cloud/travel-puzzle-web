@@ -13,6 +13,7 @@
  *   total y se dice por qué: nunca se inventa un precio (REQ-076, G10 = A: el precio se pide en vivo, no de la base).
  * Lo que no hace: no llama a Tangol ni a Stripe, no reserva (`MakeBooking` es del siguiente PR) y no cobra.
  */
+import { cupoDelGrupo } from "@/tangol/lib/por-grupo";
 import type { TangolRates } from "@/tangol/lib/schemas";
 import { normalizeCurrency } from "@/tangol/lib/currency";
 import type { FxRates } from "@/trips/lib/money";
@@ -44,7 +45,7 @@ export interface TangolOptionChoice {
   href: string;
 }
 
-export type QuoteLineKind = "adult" | "child" | "infant";
+export type QuoteLineKind = "adult" | "child" | "infant" | "group";
 export interface QuoteLine { kind: QuoteLineKind; count: number; unit: number; subtotal: number }
 export type QuoteReason = "not-offered" | "no-adults" | "no-range" | "no-children" | "no-infants";
 
@@ -66,6 +67,8 @@ export interface TangolStepsModel {
   option: TangolOptionChoice | null;
   /** REQ-11835: política escrita del tour sin cancelación sin cargo; null si hay plazo. */
   cancelText: string | null;
+  /** REQ-12334: la tarifa es por grupo (no «por adulto»). */
+  group: boolean;
   people: TangolPeople;
   ages: { childFrom: number; childTo: number; infantFrom?: number; infantTo?: number } | null; // REQ-10646
   childrenOffered: boolean;
@@ -183,9 +186,15 @@ export function tangolPeopleQuote(rates: TangolRates, i: { date: string; option:
   if (!opcionesDelDia(s, i.date, new Date(0)).some((o) => o.code === i.option)) return sin("not-offered");
   if (i.adults < 1) return sin("no-adults");
   const pax = i.adults + i.children;
+  const cupo = cupoDelGrupo(rates.tourId); // REQ-12334
+  if (cupo !== null && pax > cupo) return sin("no-range");
   const candidatas = s.rates.filter((r) => r.option === i.option && cubre(r, i.date) && enRango(r, pax));
   if (!candidatas.length) return sin("no-range");
   const r = candidatas.reduce((a, b) => (b.rackAdult < a.rackAdult ? b : a));
+  // REQ-12334: la tarifa de grupo se cobra una sola vez, vayan los que vayan dentro del cupo.
+  if (cupo !== null) {
+    return { ok: true, lines: [{ kind: "group", count: 1, unit: r.rackAdult, subtotal: r.rackAdult }], total: r.rackAdult, currency: rateCurrency(r, rates), reason: null };
+  }
   if (i.children > 0 && r.rackChild === null) return sin("no-children");
   if (i.infants > 0 && r.rackInfant === null) return sin("no-infants");
   const lines: QuoteLine[] = [{ kind: "adult", count: i.adults, unit: r.rackAdult, subtotal: i.adults * r.rackAdult }];
@@ -202,6 +211,16 @@ const NOTA_ELIGE: Record<FichaLang, string> = {
   fr: "Choisissez une date. Prix par adulte pour chaque date ; le total s'affiche avec les personnes.",
   de: "Wählen Sie ein Datum. Preis pro Erwachsenen je Datum; die Summe ergibt sich mit den Personen.",
   it: "Scegli una data. Prezzo per adulto per ogni data; il totale esce con le persone.",
+};
+
+// REQ-12334
+const NOTA_GRUPO: Record<FichaLang, string> = {
+  es: "Elige una fecha. El precio de cada fecha es por el grupo completo.",
+  en: "Choose a date. Each date shows the price for the whole group.",
+  pt: "Escolha uma data. O preço de cada data é pelo grupo inteiro.",
+  fr: "Choisissez une date. Le prix de chaque date est pour tout le groupe.",
+  de: "Wählen Sie ein Datum. Der Preis je Datum gilt für die ganze Gruppe.",
+  it: "Scegli una data. Il prezzo di ogni data è per tutto il gruppo.",
 };
 
 /** Personas de la URL (adultos 1–20, niños y bebés 0–20); lo inválido vuelve al valor por omisión. */
@@ -240,7 +259,7 @@ export function tangolSteps(i: {
   const people = tangolPeopleFromQuery(i.query, i.prefill);
   const cal = tangolCalendar(i.rates, { today: i.today, now: i.now, months: i.months });
   const calendar = cal ? calendarViewInPesos(cal, i.fx, i.lang) : null; // REQ-11324
-  if (calendar) calendar.copy = { ...calendar.copy, note: NOTA_ELIGE[i.lang] ?? NOTA_ELIGE.es };
+  if (calendar) calendar.copy = { ...calendar.copy, note: (cupoDelGrupo(i.rates.tourId) === null ? NOTA_ELIGE : NOTA_GRUPO)[i.lang] };
 
   const pedida = uno(i.query, "fecha");
   const fecha = pedida && FECHA.test(pedida) ? pedida : null;
@@ -265,6 +284,7 @@ export function tangolSteps(i: {
     options,
     option,
     cancelText: i.cancelText ?? null,
+    group: cupoDelGrupo(i.rates.tourId) !== null, // REQ-12334
     people,
     ages: i.ages,
     childrenOffered,
