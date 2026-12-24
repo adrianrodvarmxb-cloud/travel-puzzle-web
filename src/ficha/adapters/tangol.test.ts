@@ -112,3 +112,12 @@ describe("descripción propia", () => {
     expect(tangolToFicha(otro).descriptionHtml).toContain("Texto del proveedor");
   });
 });
+
+describe("REQ-12333: precio por grupo de Tangol", () => {
+  it("REQ-12333: un tour con tarifa de grupo dice «por grupo» y se aparta sin cobro en línea", () => {
+    const b = base();
+    const f = tangolToFicha({ ...b, row: { ...b.row, externalId: 9974 } });
+    expect(f.price?.per).toBe("group");
+    expect(f.booking).toMatchObject({ mode: "advisor", chargedBy: "none" });
+  });
+});
