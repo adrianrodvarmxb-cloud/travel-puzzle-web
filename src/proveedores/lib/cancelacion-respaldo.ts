@@ -38,6 +38,9 @@ export const CANCELACION_VER_POLITICA: Readonly<Record<string, string>> = {
   "iwp-prog-iwp-01": MACHU_PICCHU, "iwp-prog-iwp-02": MACHU_PICCHU, "iwp-prog-iwp-04": MACHU_PICCHU,
 };
 
+/** REQ-11871: el importe de cancelación se fija por escrito en cada confirmación (v6, cl. 4.1 y Anexo 5): hay que pedírselo. */
+export const pideCancelacionPorReserva = (tripId: string | null | undefined): boolean => CANCELACION_VER_POLITICA[tripId ?? ""] === GRAN_LUJO;
+
 /** Tramos corregidos cuando el import trae una tabla que ya no rige. */
 // REQ-11465
 export const CANCELACION_TRAMOS_CORREGIDOS: Readonly<Record<string, { tiers: { daysBefore: number; refundPct: number }[]; fuente: string }>> = {
