@@ -174,7 +174,7 @@ export function fichaViews(i: Omit<PageViewsInput, "visitorCountry" | "fx"> & { 
     galeria: { layout: galleryLayout(f.gallery), title: f.title },
     titulo: { view: titleView({ title: f.title, rating: f.rating, provider: f.provider, lang }) },
     taxonomia: { chips: taxonomyChips(f.taxonomy, f.provider) },
-    "datos-clave": { rows: keyFactsRows(f.facts, lang, { cancellationHours: f.cancellation?.hours ?? null, cancellationTiers: f.cancellation?.tiers ? f.cancellation.text : null /* REQ-12342 */ }) }, // REQ-11065 (pedido de ficha M1)
+    "datos-clave": { rows: keyFactsRows(f.facts, lang, { cancellationHours: f.cancellation?.hours ?? null, cancellationTiers: f.cancellation?.tiers ? f.cancellation.text : null /* REQ-12344 */ }) }, // REQ-11065 (pedido de ficha M1)
     "en-breve": enBreveView(briefText({ brief: f.brief, provider: f.provider, operator: f.operator }), lang), // REQ-11070 (pedido de ficha C2)
     destacado: { items: highlightItems(f.highlights), heading: contentHeading("destacado", lang) },
     descripcion: { html: descriptionHtml(f.descriptionHtml, f.provider), heading: contentHeading("descripcion", lang) },

@@ -9,7 +9,7 @@ import { policyLines, type CancellationPolicy } from "@/trips/lib/cancel-policy"
 const HORAS_GENERAL = 24; // cl. 5.1
 
 /**
- * REQ-12342: cargos de los «Términos Generales» de Tangol (tangol.com/Terms, sección C, leída el 24-12-2026): 20 % con 30 días
+ * REQ-12344: cargos de los «Términos Generales» de Tangol (tangol.com/Terms, sección C, leída el 24-12-2026): 20 % con 30 días
  * o más, 30 % de 29 a 21, 60 % de 20 a 15, 75 % de 14 a 9 y 100 % con 8 o menos. Aquí, lo que se devuelve.
  */
 const TERMINOS_GENERALES: CancellationPolicy["tiers"] = [{ daysBefore: 30, refundPct: 80 }, { daysBefore: 21, refundPct: 70 }, { daysBefore: 15, refundPct: 40 }, { daysBefore: 9, refundPct: 25 }, { daysBefore: 0, refundPct: 0 }];
@@ -23,7 +23,7 @@ const PROGRAMAS_TERMINOS_GENERALES = [1489, 5192, 5193, 5194, 5237, 6340, 6352, 
 /** Por id de tour de Tangol; `fuente`: nota del proveedor (Tour.providerNotes, D1 de producción, 22-12-2026). */
 // REQ-11835
 export const CANCELACION_TANGOL: Readonly<Record<number, { tiers: CancellationPolicy["tiers"]; fuente: string }>> = {
-  ...Object.fromEntries(PROGRAMAS_TERMINOS_GENERALES.map((id) => [id, { tiers: TERMINOS_GENERALES, fuente: "«Términos Generales» de Tangol, sección C" }])), // REQ-12342
+  ...Object.fromEntries(PROGRAMAS_TERMINOS_GENERALES.map((id) => [id, { tiers: TERMINOS_GENERALES, fuente: "«Términos Generales» de Tangol, sección C" }])), // REQ-12344
   48: { tiers: [], fuente: "«Este tour no admite cancelaciones»" },
   2090: { tiers: [], fuente: "«no permite cancelaciones»" },
   47981: { tiers: [], fuente: "«Las tarifas no son reembolsables»" },
