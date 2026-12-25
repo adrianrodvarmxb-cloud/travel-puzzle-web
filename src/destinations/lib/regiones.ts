@@ -7,7 +7,7 @@
  * tienen página; solo se pintan las que existen en el árbol.
  * Puro.
  */
-import type { Continent } from "@/home/lib/continents";
+import { continentOf, type Continent } from "@/home/lib/continents";
 import type { SupportedLanguage } from "@/types";
 
 export type RegionSlug = "europa" | "sudamerica" | "asia";
@@ -37,6 +37,10 @@ export const regionPath = (r: Pick<Region, "slug">) => `/destinos/${r.slug}`;
 // REQ-11609: los países usan su código ISO de 2 letras; una región nunca choca con un país.
 export const regionBySlug = (slug: string): Region | null => REGIONES.find((r) => r.slug === slug) ?? null;
 
+// REQ-11955: la región con página de un país (null: África, Oceanía, Norteamérica) y la de una guía pilar del blog.
+export const regionDePais = (iso: string): Region | null => REGIONES.find((r) => r.continent === continentOf(iso)) ?? null;
+export const regionDePilar = (slug: string): Region | null => REGIONES.find((r) => r.pillars.includes(slug)) ?? null;
+
 const L = (t: Txt, lang: string) => t[lang as SupportedLanguage] ?? t.en;
 
 // REQ-11609: título para Google con la búsqueda primero; si no cabe en 60 con «: circuitos y tours», va sin eso.
@@ -55,7 +59,9 @@ const DESC: Txt = {
   it: "{h1}: tour, circuiti, free tour e trasferimenti in {paises}, con Mila, assistente con IA, su WhatsApp.",
 };
 // REQ-11609
-export const regionDescription = (r: Region, lang: string, paises: string) => L(DESC, lang).replace("{h1}", L(r.h1, lang)).replace("{paises}", paises);
+// REQ-12247: fuera del español, los países van entre paréntesis («en Japon», «in Vereinigte Staaten» no concuerdan).
+export const regionDescription = (r: Region, lang: string, paises: string) =>
+  (lang === "es" ? L(DESC, lang) : L(DESC, lang).replace(/ (?:em|en|in) \{paises\}/, " ({paises})")).replace("{h1}", L(r.h1, lang)).replace("{paises}", paises);
 export const regionNav = (r: Region, lang: string) => L(r.nav, lang);
 export const regionH1 = (r: Region, lang: string) => L(r.h1, lang);
 

@@ -11,14 +11,14 @@ describe("pilares del blog (REQ-11268)", () => {
       ["colombia", "viajar a colombia desde mexico", "activo"],
       ["europa", "viajar a europa desde mexico", "activo"],
       ["mexico", "que hacer en la ciudad de mexico", "activo"],
-      ["free-tours", "que es un free tour", "bloqueado"],
+      ["free-tours", "que es un free tour", "activo"],
     ]);
   });
 
-  it("REQ-11268: 10 pilares activos con término único, página comercial por país y versión en inglés", () => {
+  it("REQ-11268: 11 pilares activos con término único, página comercial por país y versión en inglés", () => {
     const activos = PILLARS.filter((p) => p.status === "activo");
     expect(activos.map((p) => p.slug)).toEqual(expect.arrayContaining(["argentina", "brasil", "chile", "ecuador", "caribe-mexicano"]));
-    expect(activos).toHaveLength(10);
+    expect(activos).toHaveLength(11);
     for (const p of PILLARS) {
       const others = PILLARS.filter((x) => x.slug !== p.slug).map((x) => ({ term: x.term, label: x.slug }));
       expect(termConflicts(p.term, others), p.slug).toEqual([]);
