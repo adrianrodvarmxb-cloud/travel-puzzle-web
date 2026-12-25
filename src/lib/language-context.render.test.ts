@@ -99,8 +99,9 @@ describe("REQ-10884: LanguageProvider sin repintar a sus consumidores", () => {
     const setLanguage = api!.setLanguage;
     await act(async () => {
       api!.setLanguage("en");
-      await sleep(50);
     });
+    // El diccionario en inglés baja bajo demanda: se espera a que llegue, no un tiempo fijo (con la máquina cargada no alcanzaban 50 ms).
+    for (let i = 0; i < 200 && api!.language !== "en"; i++) await act(() => sleep(20));
     expect(api!.language).toBe("en");
     expect(document.getElementById("probe")?.textContent).toBe("Home");
     // setLanguage es estable entre pintadas (no cambia la identidad del valor por sí sola)
