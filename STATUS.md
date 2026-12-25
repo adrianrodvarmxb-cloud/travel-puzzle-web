@@ -10,6 +10,11 @@
 | REQ-12400 | Corregir los textos de las fichas que lo requieren | NUEVO | imports/{extime,fantasticachina,exoticescapes}, src/ficha/lib/descripciones-propias.ts | descripciones-propias.test.ts | EN CURSO: la ficha ya sale corregida (REQ-12401); falta recargar D1 con OK del PO |
 
 Pendiente del PO: confirmar o corregir la decisión del coordinador (25-12): «salidas garantizadas» y el descuento de niños valen en viajes de agencia; las fichas que se sincronizan por API (Tangol, free tours) no pasan por este candado.
+## 24-12-2026 (constructora): fichas sin 500 durante el import de la base
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11898 | Reintentar lecturas mientras D1 importa | NUEVO (reemplaza PR #1750) | src/lib/d1/reintento.ts, src/lib/prisma.ts | src/lib/d1/reintento.test.ts | EN CURSO |
 
 ## Al 23-12-2026: auditorías de accesibilidad, promesas de ficha, SEO de código y código engañoso (solo foliado)
 
