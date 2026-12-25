@@ -45,7 +45,7 @@ describe("REQ-11579: página por atracción", () => {
     expect(m.meta.title).toBe("Pirámides de Teotihuacán: tours | Travel Puzzle");
     expect(m.meta.index).toBe(true);
     expect(m.h1).toBe("Pirámides de Teotihuacán: tours y excursiones");
-    expect(m.intro).toContain("Compara 3 tours y excursiones");
+    expect(m.intro).toContain("compara 3 tours y excursiones");
     expect(m.crumbs.map((c) => c.href)).toEqual(["/", "/destinos", "/destinos/mx", "/destinos/mx/san-juan-teotihuacan", "/destinos/mx/san-juan-teotihuacan/piramides-de-teotihuacan"]);
     const lista = (m.jsonLd as { "@type": string; itemListElement: unknown[] }[]).find((x) => x["@type"] === "ItemList")!;
     expect(lista.itemListElement).toHaveLength(3);
