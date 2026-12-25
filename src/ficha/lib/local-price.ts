@@ -84,6 +84,11 @@ export function masCambioTexto(lang: FichaLang | string, pct = FX_CUSHION_PCT_DE
   return (COPY[lang as FichaLang] ?? COPY.en).masCambio(pct);
 }
 
+/** REQ-11837: «Se cobra en pesos», el mismo texto de la ficha para el total del carrito. */
+export function cobroPesosTexto(lang: FichaLang | string): string {
+  return (COPY[lang as FichaLang] ?? COPY.en).cobroPesos;
+}
+
 /** REQ-11458: «USD $98» → «$98 USD» (el orden de «Equivale a $98 USD»). */
 const amountFirst = (formatted: string): string => {
   const m = /^([A-Z]{3})\s+(.+)$/.exec(formatted.trim());
