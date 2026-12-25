@@ -158,6 +158,7 @@ export function stripeChargeMXN(price: Pick<FichaPrice, "amount" | "currency">, 
 // REQ-10874, REQ-11211 (`cobro=stripe`: el precio final en pesos)
 export function localPriceUrl(price: FichaPrice, lang: FichaLang, o: { cobroStripe?: boolean } = {}): string {
   const p = new URLSearchParams({ amount: String(price.amount), currency: price.currency, per: price.per, lang });
+  if (price.upTo) p.set("upTo", String(price.upTo)); // REQ-12348
   if (o.cobroStripe) p.set("cobro", "stripe");
   return `/api/precio-local?${p.toString()}`;
 }
