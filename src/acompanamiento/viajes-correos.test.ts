@@ -180,6 +180,13 @@ describe("REQ-11789: viajes bajo solicitud confirmados y pagados reciben el corr
     expect(await runTripEmails(t.d)).toMatchObject({ sent: 0 });
   });
 
+  it("REQ-11872: el teléfono que el operador dio al confirmar sale en el correo de la mañana del viaje", async () => {
+    const dco = { proveedorId: "destino-colombia", proveedor: "Destino Colombia", confirmacion: "DC-9", zona: "America/Bogota", emergencia: { telefono: "+57 300 1234567" } };
+    const t = deps("2026-12-20T12:05:00Z", [viaje({ solicitud: dco })], { contexto: vi.fn(async () => sinZona) });
+    expect(await runTripEmails(t.d)).toMatchObject({ sent: 1 });
+    expect(t.send.mock.calls[0][0].text).toContain("+57 300 1234567");
+  });
+
   it("REQ-11789: ni 48 h antes (ya está el de 30/7/2), ni sin pagar, ni sin confirmación del operador", async () => {
     for (const [ahora, o] of [["2026-12-18T12:00:00Z", {}], ["2026-12-19T23:05:00Z", { status: "confirmed" }], ["2026-12-19T23:05:00Z", { solicitud: null }]] as const) {
       expect(await runTripEmails(deps(ahora, [viaje(o)]).d)).toMatchObject({ sent: 0 });

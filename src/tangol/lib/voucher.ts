@@ -6,6 +6,7 @@
  * ResellerId (REQ-1543). Operador y asistencia en destino: REQ-10798; desde REQ-11191, dos bloques de contacto (Travel
  * Puzzle para la reserva; el operador el día del tour) y el operador con el literal del dictamen (REQ-11133). Idioma: el de la compra en los 6 idiomas del sitio (REQ-11538; antes es/en).
  */
+import { horaSalida } from "@/tangol/lib/hora"; // REQ-12392
 import { esc, kit, renderShell, supportCard, whatsappUrl, UI, BOTON_MILA, mensajeMila } from "@/notifications/lib/email-layout"; // REQ-11178
 import { BRAND as B } from "@/notifications/lib/brand";
 import { assistanceFor } from "@/booking/lib/destination-assistance";
@@ -355,7 +356,7 @@ export function voucherDesdeReserva(p: {
     tourTitle: r.tripTitle || tour?.tourName || "",
     optionName: r.optionName || tour?.optionName || input.tour.optionName || null,
     date: tour?.tourDate || input.tour.date || r.date,
-    time: hhmm(r.time) ?? hhmm(p.tarifa?.startTime) ?? hhmm(input.tour.time),
+    time: horaSalida(hhmm(r.time)) ?? horaSalida(hhmm(p.tarifa?.startTime)) ?? horaSalida(hhmm(input.tour.time)),
     adults: r.adults, children: r.children, infants: r.infants,
     travellers: input.travellers.map((x) => ({ firstName: x.firstName, lastName: x.lastName })),
     bookingConfirmation: p.bookingConfirmation,

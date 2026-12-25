@@ -78,10 +78,10 @@ async function solicitudesConfirmadasDe(refs: string[]): Promise<Map<string, Non
       .bind(...tanda)
       .all<{ ref: string; proveedorId: string; confirmacionProveedor: string | null; detalle: string }>();
     for (const x of r.results ?? []) {
-      let det: { proveedor?: string; zonaHoraria?: string; canceladaPorCliente?: string } = {};
+      let det: { proveedor?: string; zonaHoraria?: string; canceladaPorCliente?: string; emergencia?: { telefono: string } } = {};
       try { det = JSON.parse(x.detalle || "{}"); } catch { /* fila mala: detalle vacío */ }
       if (det.canceladaPorCliente) out.delete(x.ref);
-      else out.set(x.ref, { proveedorId: x.proveedorId, proveedor: det.proveedor ?? null, confirmacion: x.confirmacionProveedor, zona: det.zonaHoraria || null });
+      else out.set(x.ref, { proveedorId: x.proveedorId, proveedor: det.proveedor ?? null, confirmacion: x.confirmacionProveedor, zona: det.zonaHoraria || null, emergencia: det.emergencia });
     }
   }
   return out;

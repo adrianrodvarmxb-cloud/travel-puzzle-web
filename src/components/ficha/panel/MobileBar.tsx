@@ -13,6 +13,7 @@ export function MobileBar({ view }: { view: MobileBarView | null }) {
             <div className="mx-auto flex max-w-xl items-center justify-between gap-4">
                 {view.priceText ? (
                     <div data-barra-precio className="font-display min-w-0 text-base font-bold leading-tight text-white" /* REQ-11458: sin truncar; el precio y su nota caben en dos líneas */>
+                        {view.desde && `${view.desde} `}
                         {view.localUrl ? <LocalPrice text={view.priceText} localUrl={view.localUrl} note={view.note ?? null} withNote shortNote /* PO 16 dic: + moneda del proveedor */ /> : view.priceText}
                     </div>
                 ) : <span />}

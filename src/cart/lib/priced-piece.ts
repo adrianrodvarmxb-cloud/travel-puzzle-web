@@ -64,7 +64,7 @@ export function pricedPieceFrom(
   input: Pick<AddInput, "ref" | "adults" | "children">,
   proveedorId: string,
   /** REQ-11723: en un viaje de agencia, el precio de su fecha, opción y adicionales (`precioViaje`). */
-  viaje?: { amount: number | null; detalle: string } | null,
+  viaje?: { amount: number | null; detalle: string; currency?: string } | null,
 ): PricedPiece | null {
   if (normalRef(referenciaFicha(f)) !== normalRef(input.ref)) return null;
   const p = f.price;
@@ -76,7 +76,7 @@ export function pricedPieceFrom(
   // itinerario lo muestra en pesos finales + moneda del proveedor. Reversible con la bandera.
   const quote = !p || !(p.amount > 0) || (!PRECIO_SIN_COBRO_EN_LINEA && plan.chargeCurrency === null);
   if (quote || viaje?.amount === null) return { provider: proveedorId, title, quote: true, amount: null, currency: null, ...lugar };
-  if (viaje) return { provider: proveedorId, title, quote: false, amount: viaje.amount, currency: p.currency, ...lugar };
+  if (viaje) return { provider: proveedorId, title, quote: false, amount: viaje.amount, currency: viaje.currency ?? p.currency, ...lugar };
   // Sin regla de menores del proveedor, el menor paga como adulto (REQ-11166).
   const people = input.adults + input.children;
   if (p.upTo && people > p.upTo) return { provider: proveedorId, title, quote: true, amount: null, currency: null, ...lugar }; // REQ-12334
