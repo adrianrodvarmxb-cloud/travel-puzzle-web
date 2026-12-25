@@ -139,7 +139,7 @@ export async function TripFichaUnica({ data, path, query, cityId, crumbs, finTri
         ? (() => {
             const cal = tripCalendar({ availability: trip.availability, options: trip.options, currency: trip.currency, minNoticeHours: trip.minNoticeHours }, { today: new Date().toISOString().slice(0, 10), months: 6 });
             if (!cal) return null;
-            const vista = calendarViewFinal(cal, fx, lang); // REQ-11458: pesos finales y moneda del proveedor
+            const vista = calendarViewFinal(cal, fx, lang, new Set((trip.options ?? []).map((o) => o.adult)).size > 1 /* REQ-12351 */); // REQ-11458: pesos finales y moneda del proveedor
             return conAdicionales ? markSpecialDays(vista, (d) => isSpecialDay(d, trip), lang) : vista;
         })()
         : null;
@@ -199,7 +199,7 @@ export async function TripFichaUnica({ data, path, query, cityId, crumbs, finTri
         <div className="min-h-screen bg-background">
             <Navbar />
             <JsonLd data={[fichaJsonLd(ld.ficha)]} />
-            <div className="tp-dark pt-8" data-plantilla="unica" data-viaje={trip.code}>
+            <main className="tp-dark pt-8" data-plantilla="unica" data-viaje={trip.code}>
                 <FichaView
                     trasDescripcion={<>{guiaNota && <GuiaCiudadNota {...guiaNota} />}{practicos && <PracticosMxNota {...practicos} />}</>}
                     order={unica.page.order}
@@ -209,7 +209,7 @@ export async function TripFichaUnica({ data, path, query, cityId, crumbs, finTri
                     panelOnMobile // el panel va debajo del contenido en celular; la barra fija (REQ-10910) lleva a él
                     mobileBar={<MobileBar view={mobileBarView(unica.page.panel, unica.ficha.lang)} />}
                 />
-            </div>
+            </main>
             {nav}
             <SiteFooter contact={{ whatsapp: contact.whatsapp, email: env.EMAIL_REPLY_TO, socials: contact.socials }} helpEnabled={isHelpVisible(env.BOOKINGS_ENABLED)} />
         </div>

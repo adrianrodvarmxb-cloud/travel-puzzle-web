@@ -4,7 +4,8 @@ import { notFound } from 'next/navigation';
 import { DestinationsLayout, Section } from '@/components/destinations/DestinationsLayout';
 import { findCountry } from '@/destinations/lib/catalog';
 import { countryPage, regionPage } from '@/destinations/lib/page-model';
-import { regionBySlug, regionCopy, ALTO_IMPACTO_PATHS } from '@/destinations/lib/regiones'; // REQ-11609 REQ-11610
+import { AtraccionesNav } from '@/components/destinations/AtraccionesNav';
+import { regionBySlug, regionCopy, regionDePais, regionH1, regionPath, ALTO_IMPACTO_PATHS } from '@/destinations/lib/regiones'; // REQ-11609 REQ-11610
 import { regionHub } from '@/destinations/lib/destinos-hub';
 import { TopDestinations } from '@/components/destinations/hub/TopDestinations';
 import { CountryGrid } from '@/components/destinations/hub/CountryGrid';
@@ -47,6 +48,7 @@ export default async function CountryPage({ params }: Props) {
     const destacadas = destacadasPais(country);
     const rates = await loadFx().catch(() => null); // como en la ciudad: sin tipo de cambio, el precio sale en la moneda del proveedor
     const blog = fromBlog({ pais: (await params).pais }, lang); // REQ-11268
+    const zona = regionDePais(country.iso2); // REQ-11955
     return (
         <DestinationsLayout eyebrow={k.countryEyebrow} h1={p.h1} intro={k.countryIntro(country.name)} crumbs={p.crumbs} featured={p.featured} jsonLd={p.jsonLd}>
             {/* REQ-11736: ciudades con foto, experiencias y el resto de las ciudades como lista. */}
@@ -70,7 +72,8 @@ export default async function CountryPage({ params }: Props) {
                     </ul>
                 </Section>
             )}
-            <FromBlog cards={blog.cards} guide={blog.guide} lang={lang} />
+            {zona && <AtraccionesNav lugares={[]} lang={lang} guias={[{ href: regionPath(zona), label: regionH1(zona, lang) }]} />}{/* REQ-11955 */}
+            <FromBlog cards={blog.cards} guides={blog.guides} lang={lang} />
             {p.faq.length > 0 && ( // REQ-11577
                 <Section id="preguntas" title={k.faqTitle}>
                     <dl className="mt-4 max-w-3xl space-y-5">
@@ -100,7 +103,7 @@ async function RegionView({ lang, region }: { lang: Parameters<typeof regionPage
             <TopDestinations lang={lang} cities={hub.sorprenden} title={c.sorprenden} sub={c.sorprendenSub} id="sorprenden" />
             <TopDestinations lang={lang} cities={hub.top} title={c.buscados} id="mas-buscados" />
             <CountryGrid lang={lang} title={c.paises} countries={hub.countries} />
-            <FromBlog cards={blog.cards} guide={blog.guide} lang={lang} />
+            <FromBlog cards={blog.cards} guides={blog.guides} lang={lang} />
         </DestinationsLayout>
     );
 }

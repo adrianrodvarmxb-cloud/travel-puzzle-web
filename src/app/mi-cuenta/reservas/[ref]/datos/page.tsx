@@ -1,9 +1,10 @@
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { auth } from '@/lib/auth';
+import { loginUrlFor } from '@/accounts/lib/booking-identity';
 import { datosOperadorDeps } from '@/reservas-proveedor/deps';
 import { datosPendientes } from '@/reservas-proveedor/datos-operador';
-import { CAMPOS_VIAJERO, campoConCasillaSensible, porViajero } from '@/reservas-proveedor/lib/datos-operador';
+import { CAMPOS_VIAJERO, campoConCasillaSensible, porViajero, rutaDatos } from '@/reservas-proveedor/lib/datos-operador';
 import { datosCopy } from '@/reservas-proveedor/lib/datos-copy';
 import type { DatoReserva } from '@/reservas-proveedor/lib/config';
 import { cartLang } from '@/cart/lib/copy';
@@ -19,10 +20,9 @@ export default async function OperatorDataPage({ params, searchParams }: { param
     const sp = await searchParams;
     const pieza = typeof sp.t === 'string' ? leerRefPieza(ref) : null; // REQ-11732
     const email = pieza ? null : (await auth().catch(() => null))?.user?.email;
-    if (!pieza && !email) redirect('/mi-cuenta/entrar');
     const lang = cartLang(sp.idioma);
+    if (!pieza && !email) redirect(loginUrlFor(rutaDatos(ref, { idioma: lang }))); // REQ-11895: tras entrar regresa al formulario, en su idioma
     const c = datosCopy(lang);
-    const firma = pieza ? `?${new URLSearchParams({ t: sp.t!, idioma: lang })}` : '';
     const volver = pieza ? { href: `/arma-tu-viaje?${new URLSearchParams({ autorizado: pieza.folio, t: sp.t! })}`, texto: c.volverViaje } : { href: '/mi-cuenta/reservas', texto: c.volver };
     const listo = sp.resultado === 'ok' ? c.ok : null;
     const p = listo ? null : await datosPendientes(ref, pieza ? { t: sp.t } : email!, datosOperadorDeps(process.env as Record<string, string | undefined>)).catch(() => null);
@@ -46,7 +46,7 @@ export default async function OperatorDataPage({ params, searchParams }: { param
                             {campoMalo && <p className="mt-3 text-sm text-[#FFB4A6]" role="alert">{c.campoMal(campoMalo)}</p>}
                             {sinConsentimiento && <p className="mt-3 text-sm text-[#FFB4A6]" role="alert">{c.sinPermiso}</p>}
                             {sp.resultado === 'error' && <p className="mt-3 text-sm text-[#FFB4A6]" role="alert">{c.error}</p>}
-                            <form method="post" action={`/api/mi-cuenta/reservas/${encodeURIComponent(ref)}/datos${firma}`} className="mt-8 space-y-8">
+                            <form method="post" action={`/api${rutaDatos(ref, { ...(pieza ? { t: sp.t! } : {}), idioma: lang })}`} className="mt-8 space-y-8">
                                 {p!.faltantes.map((k) => porViajero(k) ? ( // REQ-11770
                                     <div key={k} className="space-y-5">
                                         <h2 className="text-base font-semibold text-white">{c.campos[k]}</h2>

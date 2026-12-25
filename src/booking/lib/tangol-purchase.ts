@@ -7,6 +7,7 @@
  * de REQ-10955). Puro: aquí no hay Tangol, Stripe ni base; el orquestador (`src/booking/tangol-purchase.ts`) recibe
  * todo por parámetro.
  */
+import type { FichaKeyFacts } from "@/ficha/lib/model"; // REQ-11775
 import type { PayCurrency } from "@/payments/lib/checkout";
 import type { TangolDetailsInput, TangolTraveller } from "./tangol-details";
 import { travellersMachineLine } from "./tangol-travellers";
@@ -18,11 +19,12 @@ export interface TangolTourInfo {
   slug: string;
   title: string;
   externalId: number;
-  ages: { childFrom: number; childTo: number } | null;
+  ages: FichaKeyFacts["ages"];
+  allowedAge?: FichaKeyFacts["allowedAge"]; // REQ-11775
 }
 
 /** Por qué no se abrió el cobro; cada código se traduce a un `?error=` del paso «tus datos». */
-export type PurchaseCode = "disabled" | "not-found" | "unavailable" | "not-offered" | "price-changed" | "child-age" | "hotel" | "stripe-error";
+export type PurchaseCode = "disabled" | "not-found" | "unavailable" | "not-offered" | "price-changed" | "child-age" | "age" | "hotel" | "stripe-error";
 
 /** El total que vio el cliente, tal como lo manda el formulario (campo oculto). Ilegible o negativo → null. */
 // REQ-10964

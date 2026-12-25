@@ -4,6 +4,8 @@ import { publicRating } from "@/ficha/lib/rating-visibility"; // REQ-10652
 import { taxonomyLabelsEnabled } from '@/taxonomy/lib/copy';
 import { taxonomyBlockEnabled } from '@/taxonomy/lib/block';
 import type { Metadata } from 'next';
+import { fromBlog } from '@/blog/related-server';
+import { enlaceFreeTours } from '@/destinations/lib/pieza-libre-copy';
 import { notFound, permanentRedirect, unstable_rethrow } from 'next/navigation';
 // REQ-11396: la ficha vieja se pide solo cuando se pinta (antes bajaba en toda ficha de /destinos).
 import { TourDetailClientLazy as TourDetailClient } from '@/components/tours/one/TourDetailClientLazy';
@@ -26,6 +28,7 @@ import { tagProviderReviews } from '@/ficha/lib/closing-view';
 import { loadTourDetailProps } from '@/tours/detail-props';
 import { isTravelerFavorite } from '@/tours/lib/favorite';
 import { tourPriceLabel } from '@/tours/lib/price-label';
+import { cupoDelGrupo } from '@/tangol/lib/por-grupo';
 import { loadTripBySlug, loadFx } from '@/trips/public-load';
 import { getRouteLanguage } from '@/i18n/server';
 import { metaDetailFor } from '@/destinations/meta-detail'; // REQ-11032
@@ -59,7 +62,7 @@ import { loadOtherExperiences, cachedOtherExperiencesDeps } from '@/ficha/others
 import { paidInRecommendations } from '@/booking/lib/flags'; // REQ-014
 import { localCurrencyOn } from '@/ficha/lib/flags'; // REQ-10893
 import { AtraccionesNav } from '@/components/destinations/AtraccionesNav'; // REQ-11731
-import { atraccionesDelTour } from '@/destinations/lib/atracciones';
+import { lugaresDeLaFicha } from '@/destinations/lib/atracciones';
 import { AtraccionView, atraccionDe } from '@/components/destinations/AtraccionView'; // REQ-11579
 import { atraccionPage } from '@/destinations/lib/page-model';
 import type { FichaLang } from '@/ficha/lib/model';
@@ -137,11 +140,14 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
     const block = taxonomyBlockEnabled(process.env as Record<string, string | undefined>);
     const model = tourPage({ country, city, tour, siteUrl: siteUrl(), lang, labels, block }); // REQ-667
 
-    // REQ-11731: la ficha enlaza a las atracciones que visita (mismo árbol en caché), sea viaje o tour.
+    // REQ-11731 REQ-11961: la ficha enlaza a las atracciones que visita y a las demás de su ciudad (mismo árbol en caché), sea viaje o tour.
     const lugares = await getDestinations()
-        .then((arbol) => atraccionesDelTour(arbol, { pais: country.slug, ciudad: city.slug }, tour))
+        .then((arbol) => lugaresDeLaFicha(arbol, { pais: country.slug, ciudad: city.slug }, tour))
         .catch((e) => { console.error('[ficha] atracciones:', e); return []; });
-    const nav = lugares.length > 0 && <div className="tp-dark flow-root"><div className="mx-auto max-w-6xl px-4 pb-10"><AtraccionesNav lugares={lugares} lang={lang} /></div></div>;
+    // REQ-11956: y a la guía pilar y al artículo de su ciudad. REQ-11958: un free tour, además a cómo funciona.
+    const blog = fromBlog({ pais: country.slug, ciudad: city.slug }, lang);
+    const guias = [...blog.guides, blog.propio, tour.isFreeTour ? enlaceFreeTours(lang) : null].filter((g) => g !== null);
+    const nav = (lugares.length > 0 || guias.length > 0) && <div className="tp-dark flow-root"><div className="mx-auto max-w-6xl px-4 pb-10"><AtraccionesNav lugares={lugares} lang={lang} guias={guias} /></div></div>;
 
     if (tour.kind === 'own') {
         const data = await loadTripBySlug((await params).slug);
@@ -229,7 +235,7 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
                     <div className="min-h-screen bg-background">
                         <JsonLd data={full.jsonLd} />
                         <Navbar />
-                        <div className="tp-dark pt-8">
+                        <main className="tp-dark pt-8">{/* REQ-11922 */}
                             <FichaView
                                 order={unica.page.order}
                                 views={views}
@@ -240,9 +246,9 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
                                 // REQ-11159: con el calendario de FREETOUR, el panel se pinta también en celular y la barra salta a
                                 // `#disponibilidad`, como la plantilla vieja; sin calendario, el asesor (Tangol, REQ-10573; REQ-10860).
                                 panelOnMobile={movil.panelOnMobile}
-                                mobileBar={shownTour ? <TourMobileBar tour={shownTour} priceLabel={props.initialTour ? tourPriceLabel(props.initialTour.price, props.initialTour.currency, rates, language, { providerId: row?.providerId }) : null} mode={movil.barMode} whatsapp={props.whatsapp} /> : undefined}
+                                mobileBar={shownTour ? <TourMobileBar tour={shownTour} priceLabel={props.initialTour ? tourPriceLabel(props.initialTour.price, props.initialTour.currency, rates, language, { providerId: row?.providerId }) : null} mode={movil.barMode} whatsapp={props.whatsapp} desde={unica.page.panel.price?.desde} cupo={row?.providerId === 'tangol' ? cupoDelGrupo(Number((props.initialTourData as unknown as { externalId?: number } | null)?.externalId ?? 0)) : null} /> : undefined}
                             />
-                        </div>
+                        </main>
                         {footer}
                     </div>
                 );

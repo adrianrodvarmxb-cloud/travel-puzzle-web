@@ -25,4 +25,12 @@ describe("Aviso de privacidad · dictamen del abogado", () => {
     expect(rastreo).toContain("estrictamente necesaria, no requiere consentimiento previo");
     expect(PRIVACIDAD_INTEGRAL).not.toMatch(/casilla[^.]*tp_cart|tp_cart[^.]*casilla/);
   });
+
+  it("REQ-12240: el registro de búsquedas se informa con el texto aprobado (Consulta Legal 23-12, OK del PO)", () => {
+    expect(PRIVACIDAD_INTEGRAL).toContain("## Registro de búsquedas en el sitio\nCuando usa el buscador de tours, contamos por día las palabras que se buscan, el número de resultados y la posición del resultado elegido. Este registro no guarda su nombre, cuenta, dirección IP ni cookies. Antes de guardarlo descartamos lo que parezca un correo electrónico, un teléfono o un número de reservación; las búsquedas poco repetidas se borran a los 30 días y el resto a los 400. Lo usamos únicamente para mejorar el buscador. Le pedimos no escribir datos personales en él.\n");
+    expect(PRIVACIDAD_INTEGRAL).toContain("Última actualización de este aviso de privacidad: diciembre de 2026");
+  });
+  it("REQ-12395: informa qué recibe Travel Puzzle cuando se usa en ChatGPT o Claude, con el texto aprobado por el PO", () => {
+    expect(PRIVACIDAD_INTEGRAL).toContain("\n## Consultas desde ChatGPT y Claude\nSi usa Travel Puzzle en ChatGPT o Claude, recibimos lo que busca solo para responderle; no lo guardamos. Su conversación la trata el asistente según su propio aviso.\n## ");
+  });
 });

@@ -47,6 +47,12 @@ describe("REQ-10843: fila de Tour (Tangol) → entrada del adaptador → modelo"
     expect(tourFichaInput(s, { lang: "es", env })!.translation.title).toBe(tour.providerTitle);
   });
 
+  it("REQ-11775: con las notas ya traducidas (REQ-11704), la edad se sigue leyendo de las notas en español", () => {
+    const b = source();
+    const s = { ...b, practical: { ...b.practical, providerNotes: "<p>Edad mínima: 14 años</p>" }, practica: { includes: [], excludes: [], meetingPoint: null, providerNotes: "<p>Bring a jacket.</p>" } };
+    expect(tourFichaModel(s, { lang: "en", env })!.facts).toMatchObject({ ages: null, allowedAge: { min: 14, max: null } });
+  });
+
   it("REQ-10843: sin las columnas 0031/0032 (practical null) la ficha sigue sin esos bloques; nunca inventa", () => {
     const f = tourFichaModel(source({ practical: null }), { lang: "es", env })!;
     expect(f.whatToBring).toEqual([]);
