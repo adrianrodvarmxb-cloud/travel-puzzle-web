@@ -39,7 +39,7 @@ export function sessionAction(s: { expiresAt: string | null; eventUtcDate: strin
   return now.getTime() - exp < PAYMENT_GRACE_MS ? "regenerate" : "cancel";
 }
 
-// REQ-933: tras un error 63 no se vuelve a consultar GET /payment antes de 10 minutos.
+// REQ-077 REQ-933: tras un error 63 no se vuelve a consultar GET /payment antes de 10 minutos.
 export function canCheckNow(lastCheckAt: string | null, now: Date): boolean {
   if (!lastCheckAt) return true;
   const last = Date.parse(lastCheckAt);

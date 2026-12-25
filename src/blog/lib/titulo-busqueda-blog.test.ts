@@ -26,7 +26,7 @@ describe("REQ-11608: títulos del blog en Google con la búsqueda primero", () =
   });
   it("REQ-11608: el validador diario exige seoTitle en español y en cada idioma que venga", () => {
     expect(problems({})).toEqual([]);
-    expect(problems({ seoTitle: undefined })).toContain("falta seoTitle (título para Google con la búsqueda primero, ≤ 60 y con año)");
+    expect(problems({ seoTitle: undefined })).toContain("falta seoTitle (título para Google con la búsqueda primero, ≤ 60 caracteres)");
     expect(problems({ seoTitle: "¿Entrada diaria de prueba 2026?" }).join(" ")).toMatch(/pregunta/);
     expect(problems({ en: sampleDailyEn({ seoTitle: undefined }) as never }).join(" ")).toMatch(/falta seoTitle \(en\)/);
   });

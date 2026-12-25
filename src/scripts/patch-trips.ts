@@ -10,10 +10,11 @@ import { buildFieldPatchSql, filterRefs } from "../trips/lib/field-patch";
 
 const [input, out, campos = "", refs = ""] = process.argv.slice(2);
 if (!input || !out || !campos) { console.log("Uso: patch-trips.ts <archivo.json> <salida> <campo,campo>"); process.exit(1); }
-const b = JSON.parse(readFileSync(input, "utf8")) as { agency: { id: string; name: string; initials: string }; trips: { ref: string; trip: Record<string, unknown> }[] };
-const r = buildFieldPatchSql(filterRefs(b.trips, refs), b.agency.initials, campos.split(",").map((s) => s.trim()).filter(Boolean), b.agency.id);
+const b = JSON.parse(readFileSync(input, "utf8")) as { agency: { id: string; idProduccion?: string; name: string; initials: string }; trips: { ref: string; id?: string; trip: Record<string, unknown> }[] };
+const agencyId = b.agency.idProduccion ?? b.agency.id; // REQ-11835: Big Bus tiene otro id en producción
+const r = buildFieldPatchSql(filterRefs(b.trips, refs), b.agency.initials, campos.split(",").map((s) => s.trim()).filter(Boolean), agencyId);
 mkdirSync(out, { recursive: true });
 writeFileSync(join(out, "patch.sql"), r.sql.join("\n") + "\n");
 writeFileSync(join(out, "ids.txt"), r.ids.join("\n") + "\n");
-writeFileSync(join(out, "agencia.txt"), b.agency.id + "\n");
+writeFileSync(join(out, "agencia.txt"), agencyId + "\n");
 console.log(`${b.agency.name}: ${r.sql.length} viajes, campos ${campos}`);

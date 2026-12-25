@@ -192,20 +192,20 @@ describe("REQ-11324: los pasos de /reservar muestran pesos finales (REQ-11211, o
 
   it("REQ-11324: cada opción del día trae su precio por adulto en pesos finales y la cotización su vista en pesos; el total que viaja al cobro sigue en USD", () => {
     const m = tangolSteps({ ...base, fx, query: { fecha: "2026-12-02", opcion: "A", adultos: "2", ninos: "1", bebes: "0" } });
-    expect(m.options.map((o) => [o.code, o.adult, o.priceText])).toEqual([["A", 90, "MXN $1,715"], ["B", 120, "MXN $2,287"]]);
+    expect(m.options.map((o) => [o.code, o.adult, o.priceText])).toEqual([["A", 100, "MXN $1,906"] /* REQ-12350: tarifa de 3 personas, la que se cobra */, ["B", 120, "MXN $2,287"]]);
     expect(m.quote?.total).toBe(250);
     expect(m.quote?.currency).toBe("USD");
     expect(m.quoteView?.final).toBe(true);
     expect(m.quoteView?.total).toBe("MXN $4,764");
     expect(m.quoteView?.lines.map((l) => l.text)).toEqual(["MXN $3,811", "MXN $953"]);
     const dias = new Map(m.calendar!.months.flatMap((mes) => mes.cells).filter((c): c is NonNullable<typeof c> => c !== null).map((c) => [c.date, c.price]));
-    expect(dias.get("2026-12-02")).toBe("MXN $1,715");
+    expect(dias.get("2026-12-02")).toBe("MXN $1,906"); // REQ-12350
     expect(dias.get("2026-12-01")).toBe("MXN $2,287");
   });
 
   it("REQ-11324: sin tipo de cambio (Banxico caído) todo cae a USD como hoy y la vista lo dice", () => {
     const m = tangolSteps({ ...base, fx: null, query: { fecha: "2026-12-02", opcion: "A", adultos: "2", ninos: "0", bebes: "0" } });
-    expect(m.options[0].priceText).toBe("USD 90");
+    expect(m.options[0].priceText).toBe("USD 100"); // REQ-12350: 2 × 100 = el total de abajo
     expect(m.quoteView?.final).toBe(false);
     expect(m.quoteView?.total).toBe("USD 200");
     expect(m.calendar!.currency).toBe("USD");
@@ -215,5 +215,42 @@ describe("REQ-11324: los pasos de /reservar muestran pesos finales (REQ-11211, o
     const conUno: TangolRates = { ...rates, currency: "1", rates: rates.rates.map((r) => ({ ...r, currency: "1" })) };
     const m = tangolSteps({ ...base, rates: conUno, fx, query: { fecha: "2026-12-02", opcion: "B", adultos: "1", ninos: "0", bebes: "0" } });
     expect(m.quoteView?.total).toBe("MXN $2,287");
+  });
+
+  it("REQ-11835: un tour no reembolsable lleva su política escrita a los pasos de compra; con plazo, no hace falta", () => {
+    expect(tangolSteps({ ...base, query: {}, cancelHours: null, cancelText: "Sin reembolso." }).cancelText).toBe("Sin reembolso.");
+    expect(tangolSteps({ ...base, query: {} }).cancelText).toBeNull();
+  });
+});
+
+describe("REQ-11775: la edad permitida del proveedor manda sobre la tarifa de niño", () => {
+  const query = { fecha: "2026-12-02", opcion: "A", adultos: "1", ninos: "1", bebes: "0" };
+  it("REQ-11775: con 18 a 50 años no se ofrecen niños ni bebés aunque haya tarifa, y no se avanza con uno en el enlace", () => {
+    const t = tangolSteps({ ...base, ages: null, allowedAge: { min: 18, max: 50 }, query });
+    expect(t).toMatchObject({ childrenOffered: false, infantsOffered: false, nextHref: null, allowedAge: { min: 18, max: 50 } });
+    expect(t.quote).toMatchObject({ ok: false, reason: "no-children" });
+    expect(t.adultsOnlyHref).toBe("/reservar/tour-ejemplo?paso=people&fecha=2026-12-02&opcion=A&adultos=1&ninos=0&bebes=0");
+  });
+  it("REQ-11775: desde 8 años con tarifa de 8 a 11: niños sí, bebés no; sin edad permitida, igual que antes", () => {
+    const t = tangolSteps({ ...base, ages: { childFrom: 8, childTo: 11 }, allowedAge: { min: 8, max: null }, query });
+    expect(t).toMatchObject({ childrenOffered: true, infantsOffered: false, adultsOnlyHref: null });
+    expect(t.nextHref).not.toBeNull();
+    expect(tangolSteps({ ...base, query })).toMatchObject({ childrenOffered: true, infantsOffered: true, allowedAge: null });
+  });
+});
+
+describe("REQ-12350: el calendario y los horarios cobran lo mismo que el paso de personas", () => {
+  const precio = (q: Record<string, string>) => {
+    const s = tangolSteps({ ...base, query: { fecha: "2026-12-02", opcion: "A", ...q } });
+    const dia = tangolCalendar(rates, { today, now, months: 3, pax: Number(q.adultos ?? 1) })!.months.flatMap((m) => m.days).find((d) => d.date === "2026-12-02")!;
+    return { nota: s.calendar!.copy.note, opcion: s.options.find((o) => o.code === "A")!.adult, dia: dia.from, unidad: s.quote!.lines[0].unit };
+  };
+  it("REQ-12350: con 1 adulto se ve la tarifa de 1 y con 4 la de 4, igual que el total", () => {
+    expect(precio({})).toEqual({ nota: "Elige una fecha. Precio por adulto si viaja 1 persona; cambia según cuántas vayan.", opcion: 100, dia: 100, unidad: 100 });
+    expect(precio({ adultos: "4" })).toMatchObject({ opcion: 90, dia: 90, unidad: 90 });
+  });
+  it("REQ-12350: sin tarifa para ese número de personas queda la más baja del día, y sin rangos la nota es la de siempre", () => {
+    expect(tangolDateOptions({ ...rates, rates: rates.rates.slice(1) }, "2026-12-02", { now, pax: 1 }).find((o) => o.code === "A")!.adult).toBe(90);
+    expect(tangolSteps({ ...base, rates: { ...rates, rates: rates.rates.slice(1) }, query: {} }).calendar!.copy.note).toMatch(/^Elige una fecha\. Precio por adulto de cada fecha/);
   });
 });

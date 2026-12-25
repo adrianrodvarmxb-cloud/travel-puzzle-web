@@ -48,6 +48,7 @@ export function AutorizarViaje({ resumen, lang, email, segundoPago = false }: { 
                 ))}
             </ul>
             <p className="mt-3 text-lg font-bold text-white">{c.total}: {mxnTexto(resumen.totalMxn)}</p>
+            <p className="mt-1 text-sm text-slate-300">{c.enPesos /* REQ-11619 */}</p>
             <p className="mt-3 text-base text-slate-100">{c.autoriza}{c.rige && ` ${c.rige}`}</p>
             {resumen.hayAparte && <p className="mt-3 text-sm text-slate-300">{c.aparte}</p>}
             <form onSubmit={autorizar} className="mt-5 grid gap-4 sm:grid-cols-2">
