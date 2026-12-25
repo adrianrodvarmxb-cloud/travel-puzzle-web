@@ -97,5 +97,7 @@ export async function GET(request: Request) {
             .catch((e) => ({ error: (e as Error).message }))
         : null;
     if (listaEspera) console.log('[lista de espera]', JSON.stringify(listaEspera));
-    return NextResponse.json({ success: true, ...summary, viajes, ...(vigilancia ? { vigilancia } : {}), ...(listaEspera ? { listaEspera } : {}) });
+    // REQ-11984: una ronda con errores no se reporta como éxito.
+    const esperaOk = !listaEspera || !('error' in listaEspera || listaEspera.errores);
+    return NextResponse.json({ success: esperaOk, ...summary, viajes, ...(vigilancia ? { vigilancia } : {}), ...(listaEspera ? { listaEspera } : {}) });
 }

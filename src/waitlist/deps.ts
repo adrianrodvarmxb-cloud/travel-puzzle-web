@@ -80,6 +80,11 @@ export function roundDepsFromEnv(env: Env): import("./round").RoundDeps {
     siteUrl: site,
     ...(env.WHATSAPP_NUMBER?.trim() ? { numeroWhatsapp: env.WHATSAPP_NUMBER.trim() } : {}), // REQ-11178 REQ-11389
     log: console.log,
+    // REQ-11984
+    avisarPO: async (x) => {
+      const [{ avisarPO, canalesAvisoPODesdeEntorno }, { sendEmail }] = await Promise.all([import("@/notifications/aviso-po"), import("@/notifications/resend")]);
+      return avisarPO(x, canalesAvisoPODesdeEntorno(env, { fetch, sendEmail, log: console.log }));
+    },
   };
 }
 
