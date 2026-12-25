@@ -7,11 +7,22 @@ import { lineaProveedor } from "./gestion-deps";
 const v = (o: Partial<ViajeTitular>): ViajeTitular => ({ id: "r1", ref: "SOL-1", tripId: "trip-1", tripTitle: "Tour", date: "2026-12-20", time: "10:00", status: "paid", email: "ana@example.com", phone: "5550000000", ...o });
 const deps = (o: Partial<DepsClienteExtra> = {}): DepsClienteExtra => ({
   ahora: new Date("2026-12-12T12:00:00Z"), siteUrl: "https://travelpuzzle.com.mx", freetour: true,
-  viajes: async () => [v({})], solicitudes: async () => [], reservasApi: async () => new Map(), tours: async () => new Map(), terminos: async () => new Map(),
+  viajes: async () => [v({})], solicitudes: async () => [], reservasApi: async () => new Map(), tours: async () => new Map(), terminos: async () => new Map(), zonas: async () => new Map(),
   freetourCandidatas: async () => [], ...o,
 });
 
 describe("enriquecerCliente (frente #1206)", () => {
+  it("REQ-12341: el plazo del convenio se cuenta con la hora del destino", async () => {
+    const politica = { type: "custom" as const, tiers: [{ daysBefore: 2, refundPct: 50 }] };
+    const pct = async (zona: string | null) => {
+      const out = await enriquecerCliente({ ok: true, reservas: [{ folio: "SOL-1" }] }, {}, deps({
+        ahora: new Date("2026-12-18T06:00:00Z"), zonas: async () => new Map([["trip-1", zona]]), // faltan 44 h para las 10:00 en Shanghái
+        terminos: async () => new Map([["trip-1", { cancelacion: "c", cambios: "b", politica }]]) }));
+      return (out.reservas as { cancelacionYCambios: { cancelar: { reembolsoPct: number } } }[])[0].cancelacionYCambios.cancelar.reembolsoPct;
+    };
+    expect(await pct("Asia/Shanghai")).toBe(0);
+    expect(await pct(null)).toBe(50);
+  });
   it("REQ-11353: el estado con el proveedor entra al bloque `servicio` sin pisar lo de #1202", async () => {
     const out = await enriquecerCliente({ ok: true, reservas: [{ folio: "SOL-1", servicio: { confirmacionOperador: "OX1" } }] }, {}, deps({
       solicitudes: async () => [{ estado: "confirmada", corteAt: null, confirmacionProveedor: "EX-9", createdAt: "2026-12-11", detalle: { puntoEncuentro: "Lobby" } }] }));

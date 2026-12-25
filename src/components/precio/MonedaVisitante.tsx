@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { lineaProveedor, textoEnMonedaVisitante, type MonedaVisitante } from '@/fx/lib/moneda-visitante';
+import { cobroEnPesos, lineaProveedor, textoEnMonedaVisitante, type MonedaVisitante } from '@/fx/lib/moneda-visitante';
 
 /**
  * REQ-11458 · Paso 2 (PO, 17-12-2026): el servidor pinta pesos finales + la moneda del proveedor, igual para todos (el
@@ -46,4 +46,11 @@ export function MontoVisitante({ text }: { text: string }) {
 export function LineaVisitante({ text, main, lang = 'es' }: { text: string; main: string; lang?: string }) {
     const m = useMonedaVisitante();
     return <>{lineaProveedor(text, main, m, lang)}</>;
+}
+
+/** Bajo el total del carrito: los pesos que se cobran, cuando el monto grande sale en otra moneda. */
+// REQ-11837
+export function CobroEnPesos({ text, lang = 'es', aprox, className }: { text: string; lang?: string; aprox?: string; className?: string }) {
+    const t = cobroEnPesos(text, useMonedaVisitante(), lang, aprox);
+    return t ? <span data-cobro-pesos className={className}>{t}</span> : null;
 }

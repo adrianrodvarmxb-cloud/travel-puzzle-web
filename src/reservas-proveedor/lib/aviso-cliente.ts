@@ -2,13 +2,15 @@
 // rechazada, vencida) el sitio le avisa a Mila (zoefel-mila POST /api/avisos/reserva, REQ-075 de ese repo) para que se lo
 // diga al viajero por WhatsApp. Si Mila no puede (fuera de la ventana de 24 h o falla), va el correo equivalente.
 // Aquí solo se arma el cuerpo (contrato estricto: un campo extra da 400) y el correo; el envío lo hace ../aviso-cliente.ts.
-import { botonMila, esc, renderShell, UI } from "@/notifications/lib/email-layout"; // REQ-11178
+import { botonMila, esc, kit, renderShell, UI } from "@/notifications/lib/email-layout"; // REQ-11178
 import { BRAND as B } from "@/notifications/lib/brand";
 import { constanciaContratacion, formatMXN } from "@/payments/lib/email";
 import { armarVoucher, type DatosVoucher } from "./voucher";
 import { bloqueAlternativas, type AlternativasCorreo } from "@/acompanamiento/lib/alternativas";
 import { filaOperador } from "@/booking/lib/operado-en-destino"; // REQ-10794
 import { idiomaCompra } from "@/i18n/lib/locales"; // REQ-11537
+import { datosCopy } from "./datos-copy";
+import type { DatoReserva } from "./config";
 
 // REQ-11415 (PO 13-12-2026 «Sí, las 4 plantillas»; zoefel-mila REQ-100): después de la compra también recordatorio del día
 // anterior, mañana del tour y reseña. Esos tres no tienen correo aquí: su correo es el del acompañamiento (REQ-11356, REQ-11359).
@@ -31,7 +33,20 @@ export interface DatosAviso {
   operador?: string | null;
   /** REQ-11178 REQ-11389: WhatsApp del sitio (WHATSAPP_NUMBER) para el botón de Mila del correo; no va a Mila. Sin él, el del comprobante. */
   whatsapp?: string | null;
+  /** REQ-11895: enlace al formulario «Datos para el operador» si su convenio pide datos que la compra no trae; no va a Mila. */
+  datosHref?: string | null;
+  datosFaltan?: readonly DatoReserva[];
 }
+
+// REQ-11895: en «¡Confirmado!», lo único que le toca hacer al viajero va antes que lo demás y dice qué se le pide.
+const DATOS = {
+  es: { titulo: "Te falta un paso", texto: (q: string) => `El operador necesita estos datos para tu reserva: ${q}. Mándalos cuanto antes.`, boton: "Completar mis datos" },
+  en: { titulo: "One step left", texto: (q: string) => `The operator needs these details for your booking: ${q}. Please send them as soon as you can.`, boton: "Complete my details" },
+  pt: { titulo: "Falta um passo", texto: (q: string) => `O operador precisa destes dados para sua reserva: ${q}. Envie-os o quanto antes.`, boton: "Completar meus dados" },
+  fr: { titulo: "Il reste une étape", texto: (q: string) => `L'opérateur a besoin de ces informations pour votre réservation : ${q}. Envoyez-les dès que possible.`, boton: "Compléter mes informations" },
+  de: { titulo: "Noch ein Schritt", texto: (q: string) => `Der Veranstalter benötigt diese Angaben für Ihre Buchung: ${q}. Bitte senden Sie sie so bald wie möglich.`, boton: "Meine Angaben ergänzen" },
+  it: { titulo: "Manca un passo", texto: (q: string) => `L'operatore ha bisogno di questi dati per la tua prenotazione: ${q}. Inviali appena puoi.`, boton: "Completa i miei dati" },
+} as const;
 
 /** El cuerpo exacto que acepta Mila (AvisoReservaEntrante, .strict()). */
 export interface CuerpoAvisoMila {
@@ -361,12 +376,21 @@ export function correoRespaldo(a: DatosAviso, logoUrl: string): { to: string; su
   const quiero = QUIERO[l][a.estado === "recibida" ? 0 : a.estado === "confirmada" ? 1 : 2]; // REQ-11539
   const mila = botonMila({ whatsapp: a.whatsapp ?? a.voucher?.whatsapp, lang: l, folio: a.folio, viaje: a.viaje, quiero });
   const { N9, LINE, SOFT } = UI;
+  // REQ-11895
+  const dt = a.estado === "confirmada" && a.datosHref && a.datosFaltan?.length ? DATOS[l] : null;
+  const pide = dt ? dt.texto(a.datosFaltan!.map((k) => l === "de" ? datosCopy(l).campos[k] : datosCopy(l).campos[k].replace(/^\p{Lu}(?=\p{Ll})/u, (x) => x.toLowerCase())).join(", ")) : "";
+  const datos = dt ? `<div data-datos-operador style="margin-top:16px;border:1px solid ${LINE};border-radius:12px;padding:16px">
+<p style="margin:0 0 4px;font-size:16px;font-weight:700;color:${N9}">${esc(dt.titulo)}</p>
+<p style="margin:0 0 12px;font-size:14px;line-height:1.5;color:${N9}">${esc(pide)}</p>
+${kit().primary(a.datosHref!, dt.boton)}
+</div>` : "";
   const tabla = `<table role="presentation" style="margin-top:16px;width:100%;background:${SOFT};border:1px solid ${LINE};border-radius:12px;padding:10px 16px">${filas
     .map(([k, v]) => `<tr><td style="padding:6px 0;color:${B.muted};font-size:13px;width:150px">${esc(k)}</td><td style="padding:6px 0;color:${N9};font-size:14px;font-weight:600">${esc(v)}</td></tr>`)
     .join("")}</table>`;
   const body = `<tr><td style="padding:26px 26px 0">
 <h1 style="margin:0 0 8px;font-size:24px;line-height:1.2;color:${N9}">${esc(e.titulo)}</h1>
 <p style="font-size:15px;line-height:1.55;color:${N9};margin:0">${esc(lead)}</p>
+${datos}
 ${tabla}
 ${notas.map((x) => `<p style="font-size:13px;color:${B.muted};margin:12px 0 0">${esc(x)}</p>`).join("\n")}
 ${extra.map((x) => x.html).join("\n")}
@@ -374,6 +398,6 @@ ${alt.html}
 </td></tr>
 ${mila.html}`;
   const html = renderShell({ lang: l, subject, preheader: lead, logoUrl, labels: t.labels, body });
-  const text = [subject, "", lead, "", ...filas.map(([k, v]) => `${k}: ${v}`), "", ...notas, ...extra.flatMap((x) => ["", ...x.text]), ...(alt.text.length ? ["", ...alt.text] : []), ...(mila.text ? ["", mila.text] : [])].join("\n");
+  const text = [subject, "", lead, "", ...(dt ? [dt.titulo, pide, `${dt.boton}: ${a.datosHref}`, ""] : []), ...filas.map(([k, v]) => `${k}: ${v}`), "", ...notas, ...extra.flatMap((x) => ["", ...x.text]), ...(alt.text.length ? ["", ...alt.text] : []), ...(mila.text ? ["", mila.text] : [])].join("\n");
   return { to, subject, html, text };
 }

@@ -15,6 +15,7 @@ export function PricePanel({ price, cancellation, children }: { price: PriceView
         <aside id="reserva" data-panel="reserva" className="scroll-mt-20 rounded-xl border border-white/10 bg-white/5 p-6">
             {price && (
                 <p data-precio className="font-display text-2xl font-bold text-white">
+                    {price.desde && `${price.desde} `}
                     {price.localUrl ? <LocalPrice text={price.text} localUrl={price.localUrl} note={price.note} withNote /> : <>{price.text}{price.note && <PriceNote text={price.note} />}</>}
                 </p>
             )}

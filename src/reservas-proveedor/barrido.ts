@@ -90,6 +90,8 @@ export async function barrerSolicitudes(d: DepsBarrido): Promise<ResultadoBarrid
         continue;
       }
       if (s.estado === "revision") {
+        // REQ-11871: el operador sí confirmó y solo falta decirle el importe al viajero: no vence como «sin respuesta».
+        if (s.detalle.motivos?.includes("cancelacion")) continue;
         if (Number.isFinite(corte) && t >= corte) await vencer(s);
         continue;
       }

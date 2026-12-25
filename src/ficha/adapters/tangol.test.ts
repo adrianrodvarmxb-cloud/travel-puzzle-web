@@ -1,9 +1,11 @@
 // REQ-10777: adaptador de Tangol contra un fixture real (D1 de producción, 17-11-2026, datos públicos).
+import { providerPriceText } from "../lib/readers/common";
 import { describe, expect, it } from "vitest";
 import fixture from "../../../tests/fixtures/tangol/tour-43-glaciar-perito-moreno.json";
 import { tangolToFicha, type TangolInput } from "./tangol";
 import { keyFactsRows } from "../lib/key-facts";
 import { faqFor } from "../lib/faq";
+import { optionCards } from "../lib/practical-view";
 import { checkFicha } from "../schemas/ficha";
 
 const base = (): TangolInput => ({
@@ -150,11 +152,25 @@ describe("REQ-11775: la ficha no contradice la edad que el proveedor permite", (
   });
 });
 
-describe("REQ-12333: precio por grupo de Tangol", () => {
-  it("REQ-12333: un tour con tarifa de grupo dice «por grupo» y se aparta sin cobro en línea", () => {
+describe("REQ-12334: precio por grupo de Tangol", () => {
+  it("REQ-12334: un tour con tarifa de grupo dice «por grupo» y se reserva en línea", () => {
     const b = base();
     const f = tangolToFicha({ ...b, row: { ...b.row, externalId: 9974 } });
-    expect(f.price?.per).toBe("group");
-    expect(f.booking).toMatchObject({ mode: "advisor", chargedBy: "none" });
+    expect(f.price).toMatchObject({ per: "group", upTo: 7 });
+    expect(providerPriceText(f.price, "es")).toContain("en total, de 1 a 7 personas");
+    expect(f.booking).toMatchObject({ mode: "request", chargedBy: "travelpuzzle" });
+  });
+  it("REQ-12348: todas sus opciones dicen «en total»; el cupo solo va en la del precio de la ficha", () => {
+    const b = base();
+    const rec = (code: string, rackAdult: number) => ({ code, description: null, startTime: null, currency: "USD", rackAdult, transferIncluded: null });
+    const con = (externalId: number) => tangolToFicha({ ...b, row: { ...b.row, externalId }, optionRecords: [rec("38", 98), rec("53673", 150)] });
+    const f = con(9974);
+    expect(f.options.map((o) => [o.price?.amount, o.price?.per, o.price?.upTo])).toEqual([[98, "group", 7], [150, "total", undefined]]);
+    const tarjetas = optionCards(f.options, "es", { localCurrency: true });
+    expect(tarjetas[0].priceLabel).toContain("en total, de 1 a 7 personas");
+    expect(tarjetas[0].localUrl).toContain("per=group&lang=es&upTo=7");
+    expect(tarjetas[1].priceLabel).toMatch(/en total$/);
+    expect(JSON.stringify(tarjetas)).not.toMatch(/por (persona|grupo)/);
+    expect(con(43).options.every((o) => o.price?.per === "person")).toBe(true);
   });
 });

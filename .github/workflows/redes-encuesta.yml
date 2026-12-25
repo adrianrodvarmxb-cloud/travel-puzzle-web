@@ -1,0 +1,45 @@
+# REQ-11907: publica una sola vez la invitación a la encuesta (textos e imagen aprobados por el PO). El registro RedPublicacion evita repetirla.
+name: Invitación a la encuesta en redes
+
+on:
+  workflow_dispatch:
+    inputs:
+      redes:
+        description: "Redes separadas por coma. Instagram solo cuando el enlace de la encuesta ya esté en el perfil"
+        required: true
+        default: "facebook,linkedin"
+        type: string
+
+concurrency:
+  group: redes-diario
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  encuesta:
+    runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+        with:
+          ref: main
+      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Publicar la invitación
+        env:
+          REDES: ${{ inputs.redes }}
+          META_PAGE_ID: ${{ secrets.META_PAGE_ID }}
+          META_PAGE_TOKEN: ${{ secrets.META_PAGE_TOKEN }}
+          META_IG_USER_ID: ${{ secrets.META_IG_USER_ID }}
+          LINKEDIN_ORG_ID: ${{ secrets.LINKEDIN_ORG_ID }}
+          LINKEDIN_TOKEN: ${{ secrets.LINKEDIN_TOKEN }}
+          META_GRAPH_VERSION: ${{ vars.META_GRAPH_VERSION }}
+          LINKEDIN_API_VERSION: ${{ vars.LINKEDIN_API_VERSION }}
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 8f59d128de3553d7b9b929aaa9be920f
+        run: npx tsx src/scripts/redes-encuesta.ts "$REDES"

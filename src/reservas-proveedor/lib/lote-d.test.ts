@@ -87,6 +87,6 @@ describe("REQ-11372: la política aceptada en texto", () => {
     const lujo = politicaAceptada(tramos, { tripId: "fch-fch-l01", agencyId: "ag-fch" });
     expect(politicaEnTexto(lujo, "es").join(" ")).toMatch(/^La devolución depende.*por escrito/);
     expect(politicaEnTexto(lujo, "en").join(" ")).toMatch(/^Your refund depends.*in writing/);
-    expect(politicaEnTexto(politicaAceptada(tramos, { tripId: "fch-fch-r1", agencyId: "ag-fch" }), "es")).toHaveLength(3);
+    expect(politicaEnTexto(politicaAceptada(tramos, { tripId: "fch-fch-r1", agencyId: "ag-fch" }), "es")).toHaveLength(4); // 3 tramos + la excepción de REQ-12393
   });
 });

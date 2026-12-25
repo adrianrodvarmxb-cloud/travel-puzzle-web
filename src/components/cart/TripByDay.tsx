@@ -1,5 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
-import { LineaVisitante, MontoVisitante } from '@/components/precio/MonedaVisitante'; // REQ-11458
+import { CobroEnPesos, LineaVisitante, MontoVisitante } from '@/components/precio/MonedaVisitante'; // REQ-11458
 import Link from '@/components/i18n/LocalizedLink';
 import type { ItineraryItem, ItineraryView } from '@/cart/lib/itinerary-view';
 import { resumenCarrito, type PagoCarrito } from '@/cart/lib/resumen';
@@ -59,6 +59,7 @@ export function TripByDay({ view, lang = 'es', milaHref = null, pago = null }: {
                 <h2 id="resumen-viaje" className="text-xl font-semibold">{c.summary}</h2>
                 <Lineas items={r.aqui} />
                 {r.total && <p className="mt-4 flex items-baseline justify-between gap-4 border-t border-white/20 pt-4 text-lg font-semibold"><span>{c.total}</span> <span><MontoVisitante text={r.total} />{aprox}</span></p>}
+                <CobroEnPesos text={r.total} lang={lang} aprox={r.aprox ? c.approx : undefined} className="mt-1 block text-right text-sm text-slate-300" />
                 {r.pagos && (
                     // REQ-11738 (dictamen 22-12-2026, condiciones 1 y 3): quién cobra cada pago, cuánto, en qué moneda y cuándo.
                     <div data-dos-pagos className="mt-4 rounded-2xl border border-white/20 p-4 text-sm">
@@ -89,7 +90,7 @@ export function TripByDay({ view, lang = 'es', milaHref = null, pago = null }: {
             </aside>
             {accion && (
                 <div data-barra-carrito className="fixed inset-x-0 bottom-0 z-40 flex items-center justify-between gap-4 border-t border-white/10 bg-[#0A1330]/95 px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] pt-3 backdrop-blur lg:hidden">
-                    <p className="min-w-0 text-sm text-slate-300">{r.total && <>{c.total}<span className="block text-lg font-semibold leading-tight text-white"><MontoVisitante text={r.total} />{aprox}</span></>}</p>
+                    <p className="min-w-0 text-sm text-slate-300">{r.total && <>{c.total}<span className="block text-lg font-semibold leading-tight text-white"><MontoVisitante text={r.total} />{aprox}</span><CobroEnPesos text={r.total} lang={lang} aprox={r.aprox ? c.approx : undefined} className="block text-xs" /></>}</p>
                     <div className="shrink-0">{accion}</div>
                 </div>
             )}

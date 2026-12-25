@@ -26,6 +26,6 @@ describe('REQ-11015: ciudad sin free tours sin conteos en 0 y con título «Qué
 
   it('REQ-11015 REQ-11758: con ambos conteos, lo que tiene costo va primero', () => {
     expect(hubCopy('es').cityDescription(3, 5, 'Cusco', 'Perú')).toBe('Compara 5 tours y 3 free tours en Cusco, Perú, con el precio en pesos a la vista. Reserva en línea o con Mila, asistente con IA, por WhatsApp.');
-    expect(cityFreeIntro('Cusco', 3, 5)).toBe('3 en Pieza libre y 5 tours con guías locales en Cusco.');
+    expect(cityFreeIntro('Cusco', 3, 5)).toBe('5 tours y 3 en Pieza libre con guías locales en Cusco.');
   });
 });

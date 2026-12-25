@@ -1,3 +1,5 @@
+import { normalizeCurrency } from "./currency";
+import { precioDeVenta } from "./precio-venta";
 import { z } from "zod";
 
 /** Resultado de validar una lista: lo bueno pasa y lo malo se cuenta (no tumba la lista). */
@@ -149,11 +151,12 @@ export function parseTourRates(raw: unknown): TangolRates {
   const options = parseEach(optionSchema, r.ListTourOption);
   const rates = parseEach(rateSchema, r.ListTourRate);
   const blackouts = parseEach(blackoutSchema, r.ListBlackDate);
+  const currency = typeof r.Currency === "string" || typeof r.Currency === "number" ? String(r.Currency) : null; // REQ-10543
   return {
     tourId,
-    currency: typeof r.Currency === "string" || typeof r.Currency === "number" ? String(r.Currency) : null, // REQ-10543
+    currency,
     options: options.items,
-    rates: rates.items,
+    rates: rates.items.map((x) => ({ ...x, rackAdult: precioDeVenta(tourId, x.rackAdult, normalizeCurrency(x.currency ?? currency)) })), // REQ-12342
     blackouts: blackouts.items,
     discarded: options.discarded + rates.discarded + blackouts.discarded,
   };

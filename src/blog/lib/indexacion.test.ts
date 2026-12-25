@@ -1,3 +1,4 @@
+import { GUIAS_PILAR } from "../content/pilares";
 import { AUTOR_POR_CATEGORIA } from "../content/authors";
 import { describe, expect, it } from "vitest";
 import { sampleDaily, samplePost } from "./fixtures";
@@ -13,6 +14,9 @@ import { articleModel } from "./view";
 
 const site = "https://travelpuzzle.com.mx";
 const post = (o: Partial<PostInput> = {}, daily = true) => { const r = parsePost(daily ? sampleDaily(o) : samplePost(o)); if (!r.ok) throw new Error(r.error); return r.post; };
+
+// REQ-12050: la guía de free tours aprobada tiene página aunque no haya artículos.
+const GUIA = GUIAS_PILAR["free-tours"].aprobado ? ["/blog/free-tours"] : [];
 
 describe("marcado e indexación del blog diario", () => {
   it("REQ-971: autor «Equipo editorial de Travel Puzzle» como Organization ligada al sitio; nunca Person", () => {
@@ -31,6 +35,7 @@ describe("marcado e indexación del blog diario", () => {
     expect(urls).toEqual([
       { loc: `${site}/blog`, lastmod: "2026-11-07" },
       { loc: `${site}/blog/europa`, lastmod: "2026-11-07" },
+      ...GUIA.map((g) => ({ loc: `${site}${g}`, lastmod: null })),
       { loc: `${site}/blog/europa/entrada-diaria-de-prueba`, lastmod: "2026-11-07" },
     ]);
   });
@@ -42,10 +47,10 @@ describe("marcado e indexación del blog diario", () => {
     expect(blogIndexNowUrls(post(), site)).toEqual([`${site}/blog/europa/entrada-diaria-de-prueba`, `${site}/blog`, `${site}/blog/europa`, ...["en", "pt", "fr", "de", "it"].map((l) => `${site}/${l}/blog/europa/entrada-diaria-de-prueba`)]);
   });
 
-  it("REQ-973: llms.txt trae «## Blog» con las 20 entradas más recientes; sin publicados no aparece", () => {
+  it("REQ-973 REQ-11918: llms.txt trae «## Blog» con todas las entradas publicadas, la más reciente primero; sin publicados no aparece", () => {
     const many = Array.from({ length: 22 }, (_, i) => post({ slug: `e${i}`, targetTerm: `t${i}`, publishedAt: `2026-12-${String(i + 1).padStart(2, "0")}` }));
     const entries = blogLlmsEntries([...many, post({ slug: "b", targetTerm: "b", draft: true })], site);
-    expect(entries.length).toBe(20);
+    expect(entries.length).toBe(22);
     expect(entries[0]).toEqual({ name: many[21].title, url: `${site}/blog/europa/e21` });
     const txt = llmsTxt({ siteUrl: site, destinations: [], blog: entries.slice(0, 1) });
     expect(txt).toContain(`## Blog\n\n- [${many[21].title}](${site}/blog/europa/e21)`);
@@ -54,7 +59,7 @@ describe("marcado e indexación del blog diario", () => {
 
   it("REQ-976: con el blog encendido el humo prueba /blog, los pilares con artículos y las 5 entradas más recientes", () => {
     const many = Array.from({ length: 7 }, (_, i) => post({ slug: `e${i}`, targetTerm: `t${i}`, publishedAt: `2026-12-0${i + 1}` }));
-    expect(blogSmokePaths([...many, post({ slug: "c", targetTerm: "c", pillar: "china", draft: true })])).toEqual(["/blog", "/blog/europa", "/blog/europa/e6", "/blog/europa/e5", "/blog/europa/e4", "/blog/europa/e3", "/blog/europa/e2"]);
+    expect(blogSmokePaths([...many, post({ slug: "c", targetTerm: "c", pillar: "china", draft: true })])).toEqual(["/blog", "/blog/europa", ...GUIA, "/blog/europa/e6", "/blog/europa/e5", "/blog/europa/e4", "/blog/europa/e3", "/blog/europa/e2"]);
     expect(blogSmokePaths([])).toEqual([]);
   });
 

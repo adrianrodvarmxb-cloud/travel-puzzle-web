@@ -285,8 +285,8 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
                                 </SectionBoundary>
                             )}
                             {porDia.empty && ( // REQ-11737: con piezas, «Agregar más experiencias» va bajo la lista
-                                <Link href="/tours" className="mt-6 inline-flex min-h-11 items-center rounded-full bg-tp-cta px-5 text-sm font-semibold text-white hover:bg-tp-cta-hover">
-                                    {t.seeExperiences} {/* REQ-11043 (REQ-174: el sitio dice «experiencias») */}
+                                <Link href="/tours" className="mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-full bg-[#C12909] px-6 text-base font-semibold text-white hover:bg-[#A32207] sm:w-auto">
+                                    {t.seeExperiences} {/* REQ-11043 (REQ-174: el sitio dice «experiencias»); REQ-11815: rojo de marca y 48 px (guía UX-01, UX-02) */}
                                 </Link>
                             )}
                         </>

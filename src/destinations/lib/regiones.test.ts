@@ -2,7 +2,7 @@ import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { regionHub } from "./destinos-hub";
 import { regionPage } from "./page-model";
-import { ALTO_IMPACTO, ALTO_IMPACTO_PATHS, REGIONES, altoImpactoLinks, regionBySlug, regionLinks, regionTitle } from "./regiones";
+import { ALTO_IMPACTO, ALTO_IMPACTO_PATHS, REGIONES, altoImpactoLinks, regionBySlug, regionDePais, regionDePilar, regionLinks, regionTitle } from "./regiones";
 import { footerColumns, headerLinks } from "@/layout/lib/nav-model";
 import type { CountryNode, CityNode, TourCardModel } from "./catalog";
 
@@ -71,5 +71,18 @@ describe("REQ-11610: destinos de alto impacto poco usuales", () => {
     expect(col.links[0]).toEqual({ href: "/destinos/ec/islas-galapagos", label: "Islas Galápagos" });
     expect(cols[0].links.map((l) => l.href)).toContain("/destinos/asia");
     expect(footerColumns({ ...base, lang: "es", pages: {}, helpEnabled: false }).map((c) => c.title)).not.toContain("Destinos que sorprenden");
+  });
+
+  it("REQ-11955: país y guía pilar saben a qué región pertenecen; lo que no tiene página de región, ninguna", () => {
+    expect(["FR", "pe", "JP", "MX", "EG"].map((c) => regionDePais(c)?.slug ?? null)).toEqual(["europa", "sudamerica", "asia", null, null]);
+    expect(["europa", "chile", "china", "mexico"].map((p) => regionDePilar(p)?.slug ?? null)).toEqual(["europa", "sudamerica", "asia", null]);
+    expect(readFileSync("src/app/destinos/[pais]/page.tsx", "utf8")).toContain("regionDePais(country.iso2)");
+    expect(readFileSync("src/app/blog/[pilar]/page.tsx", "utf8")).toContain("regionDePilar(d.pillar.slug)");
+  });
+
+  it("REQ-11957: el artículo enlaza la página de su ciudad o, sin ciudad, la de su región", () => {
+    const src = readFileSync("src/app/blog/[pilar]/[slug]/page.tsx", "utf8");
+    expect(src).toContain("label: hubCopy(d.lang).cityList(lugar.name)");
+    expect(src).toContain("regionDePilar(d.post.pillar)");
   });
 });

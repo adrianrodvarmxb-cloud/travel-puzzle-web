@@ -40,7 +40,9 @@ const textoEn = (text: string, lang: string) => { const t = textoLegalEn(text, l
 export const GUARANTEE_L = {
   // REQ-11458 (PO 17-12-2026, «ponlo como lo hacen referentes»): pesos finales como GetYourGuide y Viator; el abogado lo
   // revisa después (pendiente en su paquete). Texto literal anterior del §L en `LEGACY_TOUR_CON_COSTO`.
-  tourConCosto: "Precio final en pesos a la vista, sin cargos ocultos: es el mismo monto que se cobra, con su equivalente en la moneda del operador. Cancelación gratuita hasta 24/48 h antes según lo indicado en la ficha. Si el operador cancela la actividad, te reembolsamos el 100 % de lo pagado a Travel Puzzle.",
+  // REQ-11822 (dictamen de Consulta Legal 22-12-2026): el plazo lo da cada ficha (hay de 7 y de 63 días); antes decía
+  // «Cancelación gratuita hasta 24/48 h antes según lo indicado en la ficha.»
+  tourConCosto: "Precio final en pesos a la vista, sin cargos ocultos: es el mismo monto que se cobra, con su equivalente en la moneda del operador. Cancelación según el plazo y las condiciones que ves en esta ficha antes de pagar. Si el operador cancela la actividad, te reembolsamos el 100 % de lo pagado a Travel Puzzle.",
   boletos: "Tu boleto llega por correo electrónico con código de acceso. Si el operador no puede emitirlo por falta de disponibilidad, te reembolsamos el 100 % de lo pagado a Travel Puzzle.",
   // REQ-10991 (pedido-garantias-sin-adhesion, PO 1-12-2026): el contrato de adhesión 6635-2023 aplica solo a lo que opera
   // Travel Puzzle (hoy nada publicado); cada experiencia se rige por los términos de su proveedor. Texto aprobado por el PO.

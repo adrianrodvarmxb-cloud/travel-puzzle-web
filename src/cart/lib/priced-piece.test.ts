@@ -37,6 +37,11 @@ describe("REQ-11163: el precio lo pone el servidor desde la ficha", () => {
     const g = { ...f, price: { amount: 500, currency: "MXN", per: "group" as const } };
     expect(pricedPieceFrom(g, { chargeCurrency: "MXN" }, { ref: "ejemplo-1", adults: 4, children: 0 }, "x")?.amount).toBe(500);
   });
+  it("REQ-12334: por grupo con cupo, si van más de los que cubre, la pieza queda por cotizar", () => {
+    const g = { ...f, price: { amount: 230, currency: "USD", per: "group" as const, upTo: 2 } };
+    expect(pricedPieceFrom(g, cobra, { ref: "ejemplo-1", adults: 2, children: 0 }, "ejemplo")).toMatchObject({ quote: false, amount: 230 });
+    expect(pricedPieceFrom(g, cobra, { ref: "ejemplo-1", adults: 2, children: 1 }, "ejemplo")).toMatchObject({ quote: true, amount: null });
+  });
   it("REQ-11163 REQ-11458: sin precio va por cotizar; con precio fijo sin cobro en línea lleva su monto (PO 17 dic, opción 1)", () => {
     expect(pricedPieceFrom(f, sinCobro, { ref: "ejemplo-1", adults: 2, children: 0 }, "x")).toMatchObject({ quote: false, amount: 196, currency: "USD" });
     expect(pricedPieceFrom({ ...f, price: null }, cobra, { ref: "ejemplo-1", adults: 2, children: 0 }, "x")).toMatchObject({ quote: true, amount: null });

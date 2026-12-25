@@ -16,17 +16,18 @@ const BOTONES = [
 ];
 
 describe("REQ-11596: botones de texto blanco con contraste AA", () => {
-  it("REQ-11596: ningún botón sólido usa bg-sky-500 (2.7:1 con blanco); usan el token bg-tp-cta", () => {
+  it("REQ-11596: ningún botón sólido usa bg-sky-500 (2.7:1 con blanco); usan el token bg-tp-cta o el rojo de marca (REQ-11815, UX-02)", () => {
     for (const f of BOTONES) {
       const src = read(f);
       expect(src, f).not.toMatch(/\bbg-sky-500\b(?!\/)/);
-      expect(src, f).toMatch(/bg-tp-cta\b/);
+      expect(src, f).toMatch(/bg-(tp-cta\b|\[#C12909\])/);
     }
   });
   it("REQ-11596: blanco sobre el token y sobre su hover pasa 4.5:1", () => {
     expect(contrastRatio("#FFFFFF", "#00A6F4")).toBeLessThan(4.5); // el de antes
     expect(contrastRatio("#FFFFFF", TOKEN("tp-cta-blue"))).toBeGreaterThanOrEqual(4.5);
     expect(contrastRatio("#FFFFFF", TOKEN("tp-cta-blue-hover"))).toBeGreaterThanOrEqual(4.5);
+    for (const rojo of ["#C12909", "#A32207"]) expect(contrastRatio("#FFFFFF", rojo), rojo).toBeGreaterThanOrEqual(4.5); // REQ-11815
   });
 });
 
