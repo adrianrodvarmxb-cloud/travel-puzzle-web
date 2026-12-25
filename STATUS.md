@@ -1,5 +1,11 @@
 # STATUS — travel-puzzle-web
 
+## 24-12-2026 (constructora): fichas sin 500 durante el import de la base
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11898 | Reintentar lecturas mientras D1 importa | NUEVO (reemplaza PR #1750) | src/lib/d1/reintento.ts, src/lib/prisma.ts | src/lib/d1/reintento.test.ts | EN CURSO |
+
 ## Al 23-12-2026: auditorías de accesibilidad, promesas de ficha, SEO de código y código engañoso (solo foliado)
 
 REQ-11962 a 12003, todos PENDIENTE. Informes en el Proyecto: `auditorias/accesibilidad-y-promesas-2026-12-23/` y `auditorias/seo-codigo-y-deshonesto-2026-12-23/`. No se cambió código.
