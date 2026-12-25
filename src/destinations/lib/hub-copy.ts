@@ -337,12 +337,12 @@ const BY_LANG: Record<string, HubCopy> = { es: ES, en: EN, pt: PT, fr: FR, it: I
 const PREPOSICION: Record<string, [string, string]> = { pt: ["em", ":"], fr: ["à", " :"], it: ["a", ":"], de: ["in", ":"] };
 const PAIS_SIN_ARTICULO: Record<string, Partial<HubCopy>> = {
   pt: {
-    countryIntro: (c) => `${c}: cidades com free tours e tours com guias locais.`,
-    countryDescription: (cities, more, c) => `Free tours e tours em ${cities}${more ? " e mais cidades" : ""} (${c}), com guias locais.`,
+    countryIntro: (c) => `${c}: cidades com tours e free tours com guias locais.`,
+    countryDescription: (cities, more, c) => `Tours e free tours em ${cities}${more ? " e mais cidades" : ""} (${c}), com guias locais.`,
   },
-  fr: { countryIntro: (c) => `${c} : villes avec des free tours et des visites avec des guides locaux.` },
-  it: { countryIntro: (c) => `${c}: città con free tour e tour con guide locali.` },
-  de: { countryIntro: (c) => `${c}: Städte mit Free tours und Touren mit lokalen Guides.` },
+  fr: { countryIntro: (c) => `${c} : villes avec des visites et des free tours avec des guides locaux.` },
+  it: { countryIntro: (c) => `${c}: città con tour e free tour con guide locali.` },
+  de: { countryIntro: (c) => `${c}: Städte mit Touren und Free tours mit lokalen Guides.` },
 };
 const conPaises = (lang: string, base: HubCopy): HubCopy => {
   const p = PREPOSICION[lang];
