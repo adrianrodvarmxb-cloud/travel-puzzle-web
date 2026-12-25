@@ -31284,5 +31284,767 @@
         ]
       }
     ]
+  },
+  {
+    "slug": "requisitos-para-entrar-a-brasil-para-mexicanos",
+    "pillar": "brasil",
+    "draft": false,
+    "publishedAt": "2026-12-25",
+    "author": "claudia",
+    "categoria": "viajes",
+    "origen": "agente-diario",
+    "mix": "pago",
+    "tema": {
+      "tipo": "calendario",
+      "clusterId": "BR-01",
+      "fuentes": []
+    },
+    "targetTerm": "requisitos de entrada a brasil 2026",
+    "title": "¿Qué necesitas para entrar a Brasil con pasaporte mexicano en 2026?",
+    "seoTitle": "Requisitos de entrada a Brasil 2026 para mexicanos",
+    "summary": "Sin visa de turista hasta por 90 días y sin vacunas obligatorias: lo que conviene revisar antes de volar a Brasil desde México.",
+    "enBreve": "Con pasaporte mexicano común no necesitas visa para visitar Brasil hasta por 90 días, según el [cuadro oficial de visas de Brasil](https://www.gov.br/mre/pt-br/assuntos/portal-consular/vistos/qgrv-simples-port-07out26.pdf). Tampoco se pide comprobante de vacunas para entrar, indica el [Ministerio de Salud brasileño](https://www.gov.br/saude/pt-br/vacinacao/viajantes). Revisa la vigencia de tu pasaporte y ten a mano tu salida y hospedaje.",
+    "entrada": "Ya tienes Brasil en la mira y quieres evitar un tropiezo en el mostrador. Aquí están los papeles, la salud y el dinero, dentro de la guía [Brasil desde México](/blog/brasil); después revisa las [experiencias en Brasil](/destinos/br).",
+    "sections": [
+      {
+        "h2": "¿Los mexicanos necesitan visa para Brasil?",
+        "answer": "No para una visita de hasta 90 días con pasaporte común, según el [cuadro de visas del gobierno de Brasil, actualizado el 7 de octubre de 2026](https://www.gov.br/mre/pt-br/assuntos/portal-consular/vistos/qgrv-simples-port-07out26.pdf).",
+        "body": [
+          "Si vas a estudiar, residir u otra actividad distinta a la visita, el [Consulado de México en São Paulo](https://consulmex.sre.gob.mx/saopaulo/index.php/avisos/407-recomendaciones-para-mexicanos-que-viajan-a-brasil-avisos) recomienda consultar antes con la representación de Brasil qué visa corresponde."
+        ]
+      },
+      {
+        "h2": "¿Qué pasaporte y documentos conviene llevar?",
+        "answer": "El [Consulado de México en São Paulo](https://consulmex.sre.gob.mx/saopaulo/index.php/avisos/407-recomendaciones-para-mexicanos-que-viajan-a-brasil-avisos) recomienda un pasaporte con al menos 6 meses de vigencia.",
+        "body": [
+          "La misma [página consular](https://consulmex.sre.gob.mx/saopaulo/index.php/avisos/407-recomendaciones-para-mexicanos-que-viajan-a-brasil-avisos), actualizada en febrero de 2018, advierte que migración puede pedir boletos de viaje redondo y datos de hospedaje. También sugiere un seguro médico con cobertura internacional y una copia del pasaporte."
+        ]
+      },
+      {
+        "h2": "¿Piden vacunas para entrar a Brasil?",
+        "answer": "No hay obligación de comprobar vacunas para entrar, según el [Ministerio de Salud de Brasil](https://www.gov.br/saude/pt-br/vacinacao/viajantes).",
+        "body": [
+          "El mismo [ministerio](https://www.gov.br/saude/pt-br/vacinacao/viajantes) recomienda poner al día tu esquema, en especial fiebre amarilla, sarampión y polio. Para zonas con recomendación de fiebre amarilla, la vacuna va al menos 10 días antes del viaje."
+        ]
+      },
+      {
+        "h2": "¿Cuánto efectivo puedes llevar sin declararlo?",
+        "answer": "Si entras con más de 10,000 dólares estadounidenses, o su equivalente, debes declararlo, explica la [Receita Federal](https://www.gov.br/receitafederal/pt-br/assuntos/aduana-e-comercio-exterior/viagens-internacionais/guia-do-viajante/entrada-no-brasil/dinheiro-em-especie).",
+        "body": [
+          "La declaración es electrónica y se llama e-DBV; se presenta en la aduana al llegar, según la [autoridad brasileña](https://www.gov.br/receitafederal/pt-br/assuntos/aduana-e-comercio-exterior/viagens-internacionais/guia-do-viajante/entrada-no-brasil/dinheiro-em-especie)."
+        ]
+      },
+      {
+        "h2": "¿Qué puedes hacer al llegar a Río de Janeiro?",
+        "answer": "Con tus papeles listos, puedes apartar tiempo para una de estas [salidas en Río de Janeiro](https://travelpuzzle.com.mx/destinos/br/rio-de-janeiro).",
+        "list": [
+          "[«Tour De Bossa Nova A Pie»](/destinos/br/rio-de-janeiro/tour-de-bossa-nova-a-pie): 3 h, desde MXN $1,575.",
+          "[«Jeep Tour Floresta Da Tijuca»](/destinos/br/rio-de-janeiro/jeep-tour-floresta-da-tijuca): 4 h, desde MXN $1,493.",
+          "[«Cristo Redentor Y Pan De Azucar Con Almuerzo»](/destinos/br/rio-de-janeiro/cristo-redentor-y-pan-de-azucar-con-almuerzo): 8 h, desde MXN $3,231.",
+          "[«Tour A Petropolis»](/destinos/br/rio-de-janeiro/tour-a-petropolis): 8 h, desde MXN $1,289."
+        ]
+      }
+    ],
+    "datos": [
+      {
+        "text": "México está exento de visa de visita en Brasil por hasta 90 días con pasaporte común.",
+        "source": {
+          "label": "Gobierno de Brasil: cuadro de visas",
+          "url": "https://www.gov.br/mre/pt-br/assuntos/portal-consular/vistos/qgrv-simples-port-07out26.pdf"
+        },
+        "checkedAt": "2026-12-25"
+      },
+      {
+        "text": "Brasil no exige comprobante de vacunación para que un viajero extranjero entre al país.",
+        "source": {
+          "label": "Ministerio de Salud de Brasil",
+          "url": "https://www.gov.br/saude/pt-br/vacinacao/viajantes"
+        },
+        "checkedAt": "2026-12-25"
+      },
+      {
+        "text": "Quien entra a Brasil con más de 10,000 dólares en efectivo debe declararlo en la aduana.",
+        "source": {
+          "label": "Receita Federal de Brasil",
+          "url": "https://www.gov.br/receitafederal/pt-br/assuntos/aduana-e-comercio-exterior/viagens-internacionais/guia-do-viajante/entrada-no-brasil/dinheiro-em-especie"
+        },
+        "checkedAt": "2026-12-25"
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 25 de diciembre de 2026) y del catálogo del sitio.",
+    "visual": {
+      "kind": "tabla",
+      "caption": "Salidas para comparar en Río de Janeiro",
+      "head": [
+        "Salida",
+        "Duración",
+        "Precio desde"
+      ],
+      "rows": [
+        [
+          "Bossa nova a pie",
+          "3 h",
+          "MXN $1,575"
+        ],
+        [
+          "Jeep por Tijuca",
+          "4 h",
+          "MXN $1,493"
+        ],
+        [
+          "Cristo y Pan de Azúcar",
+          "8 h",
+          "MXN $3,231"
+        ],
+        [
+          "Petrópolis",
+          "8 h",
+          "MXN $1,289"
+        ]
+      ],
+      "source": {
+        "label": "Fichas de Travel Puzzle",
+        "url": "https://travelpuzzle.com.mx/destinos/br/rio-de-janeiro"
+      }
+    },
+    "cta": {
+      "kind": "comercial",
+      "label": "Ver experiencias en Brasil"
+    },
+    "cover": {
+      "src": "/blog/img/requisitos-para-entrar-a-brasil-para-mexicanos/portada-pan-de-azucar",
+      "credit": "Foto: Luiza Braun / Unsplash",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "origen": {
+        "banco": "unsplash",
+        "id": "SYAjzum8L6w",
+        "pagina": "https://unsplash.com/photos/rio-de-janeiros-iconic-sugarloaf-mountain-and-coastline-from-above-SYAjzum8L6w",
+        "autor": "Luiza Braun",
+        "descarga": "https://images.unsplash.com/photo-1780348199323-7543ddc0aa27"
+      },
+      "alt": "Vista aérea del Pan de Azúcar y la costa de Río de Janeiro"
+    },
+    "imagenes": [
+      {
+        "formato": "columna",
+        "despues": 1,
+        "pie": "Antes de salir, revisa papeles y boleto de regreso.",
+        "fotos": [
+          {
+            "src": "/blog/img/requisitos-para-entrar-a-brasil-para-mexicanos/bahia-de-rio",
+            "credit": "Foto: Joshua Woroniecki / Unsplash",
+            "license": {
+              "name": "Unsplash License",
+              "url": "https://unsplash.com/license"
+            },
+            "origen": {
+              "banco": "unsplash",
+              "id": "ElK7Dz-JSSs",
+              "pagina": "https://unsplash.com/photos/a-city-on-a-hill-with-a-body-of-water-and-mountains-in-the-background-ElK7Dz-JSSs",
+              "autor": "Joshua Woroniecki",
+              "descarga": "https://images.unsplash.com/photo-1655151485863-5bd031271d31"
+            },
+            "alt": "Río de Janeiro visto desde lo alto, con la bahía y las montañas"
+          }
+        ]
+      },
+      {
+        "formato": "dos",
+        "despues": 3,
+        "pie": "Río de Janeiro: el Cristo Redentor y la costa.",
+        "fotos": [
+          {
+            "src": "/blog/img/requisitos-para-entrar-a-brasil-para-mexicanos/cristo-redentor",
+            "credit": "Foto: Effie Kimble / Unsplash",
+            "license": {
+              "name": "Unsplash License",
+              "url": "https://unsplash.com/license"
+            },
+            "origen": {
+              "banco": "unsplash",
+              "id": "aMBnG1e9kiE",
+              "pagina": "https://unsplash.com/photos/the-christ-the-redeemer-statue-in-rio-aMBnG1e9kiE",
+              "autor": "Effie Kimble",
+              "descarga": "https://images.unsplash.com/photo-1683331404237-64c763c70f5b"
+            },
+            "alt": "Estatua del Cristo Redentor en Río de Janeiro"
+          },
+          {
+            "src": "/blog/img/requisitos-para-entrar-a-brasil-para-mexicanos/playa-de-rio",
+            "credit": "Foto: Honório / Unsplash",
+            "license": {
+              "name": "Unsplash License",
+              "url": "https://unsplash.com/license"
+            },
+            "origen": {
+              "banco": "unsplash",
+              "id": "SAEtB8c1IG0",
+              "pagina": "https://unsplash.com/photos/an-aerial-view-of-a-beach-with-a-city-in-the-background-SAEtB8c1IG0",
+              "autor": "Honório",
+              "descarga": "https://images.unsplash.com/photo-1637876308735-74230b34461a"
+            },
+            "alt": "Vista aérea de una playa de Río con la ciudad al fondo"
+          }
+        ]
+      }
+    ],
+    "en": {
+      "targetTerm": "brazil entry requirements for mexican citizens",
+      "title": "What do you need to enter Brazil on a Mexican passport in 2026?",
+      "seoTitle": "Brazil entry requirements 2026 for Mexicans",
+      "summary": "No tourist visa for stays up to 90 days and no mandatory vaccines: what to check before flying from Mexico to Brazil.",
+      "enBreve": "With an ordinary Mexican passport you do not need a visa to visit Brazil for up to 90 days, according to [Brazil's official visa chart](https://www.gov.br/mre/pt-br/assuntos/portal-consular/vistos/qgrv-simples-port-07out26.pdf). No proof of vaccination is required to enter either, says the [Brazilian Health Ministry](https://www.gov.br/saude/pt-br/vacinacao/viajantes). Check your passport validity and keep your onward ticket and lodging details handy.",
+      "entrada": "You have Brazil in sight and want to avoid trouble at the check-in desk. Here are documents, health and money, part of the guide [Brazil from Mexico](/blog/brasil); then browse [things to do in Brazil](/destinos/br).",
+      "sections": [
+        {
+          "h2": "Do Mexicans need a visa for Brazil?",
+          "answer": "Not for a visit of up to 90 days on an ordinary passport, according to the [Brazilian government visa chart updated on 7 October 2026](https://www.gov.br/mre/pt-br/assuntos/portal-consular/vistos/qgrv-simples-port-07out26.pdf).",
+          "body": [
+            "If you plan to study, live there or do anything other than visit, the [Mexican Consulate in São Paulo](https://consulmex.sre.gob.mx/saopaulo/index.php/avisos/407-recomendaciones-para-mexicanos-que-viajan-a-brasil-avisos) advises asking Brazil's mission which visa applies."
+          ]
+        },
+        {
+          "h2": "Which passport and documents should you carry?",
+          "answer": "The [Mexican Consulate in São Paulo](https://consulmex.sre.gob.mx/saopaulo/index.php/avisos/407-recomendaciones-para-mexicanos-que-viajan-a-brasil-avisos) recommends a passport valid for at least 6 months.",
+          "body": [
+            "The same [consular page](https://consulmex.sre.gob.mx/saopaulo/index.php/avisos/407-recomendaciones-para-mexicanos-que-viajan-a-brasil-avisos), updated in February 2018, warns that immigration may ask for round-trip tickets and lodging details. It also suggests international medical insurance and a copy of your passport."
+          ]
+        },
+        {
+          "h2": "Are vaccines required to enter Brazil?",
+          "answer": "There is no obligation to prove vaccination on entry, according to the [Brazilian Health Ministry](https://www.gov.br/saude/pt-br/vacinacao/viajantes).",
+          "body": [
+            "The same [ministry](https://www.gov.br/saude/pt-br/vacinacao/viajantes) recommends updating your shots, especially yellow fever, measles and polio. For yellow fever recommendation areas, get the shot at least 10 days before travelling."
+          ]
+        },
+        {
+          "h2": "How much cash can you carry without declaring it?",
+          "answer": "If you enter with more than 10,000 US dollars, or the equivalent, you must declare it, explains [Brazil's Federal Revenue](https://www.gov.br/receitafederal/pt-br/assuntos/aduana-e-comercio-exterior/viagens-internacionais/guia-do-viajante/entrada-no-brasil/dinheiro-em-especie).",
+          "body": [
+            "The electronic declaration is called e-DBV and is presented at customs on arrival, per the [Brazilian authority](https://www.gov.br/receitafederal/pt-br/assuntos/aduana-e-comercio-exterior/viagens-internacionais/guia-do-viajante/entrada-no-brasil/dinheiro-em-especie)."
+          ]
+        },
+        {
+          "h2": "What can you do once you reach Rio de Janeiro?",
+          "answer": "With your documents ready, set time aside for one of these [outings in Rio de Janeiro](https://travelpuzzle.com.mx/destinos/br/rio-de-janeiro).",
+          "list": [
+            "[«Tour De Bossa Nova A Pie»](/destinos/br/rio-de-janeiro/tour-de-bossa-nova-a-pie): 3 h, from MXN $1,575.",
+            "[«Jeep Tour Floresta Da Tijuca»](/destinos/br/rio-de-janeiro/jeep-tour-floresta-da-tijuca): 4 h, from MXN $1,493.",
+            "[«Cristo Redentor Y Pan De Azucar Con Almuerzo»](/destinos/br/rio-de-janeiro/cristo-redentor-y-pan-de-azucar-con-almuerzo): 8 h, from MXN $3,231.",
+            "[«Tour A Petropolis»](/destinos/br/rio-de-janeiro/tour-a-petropolis): 8 h, from MXN $1,289."
+          ]
+        }
+      ],
+      "datos": [
+        {
+          "text": "Mexicans are exempt from a visit visa for Brazil for up to 90 days on an ordinary passport."
+        },
+        {
+          "text": "Brazil does not require proof of vaccination for foreign travellers to enter the country."
+        },
+        {
+          "text": "Anyone entering Brazil with more than 10,000 dollars in cash must declare it at customs."
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with AI support, from the linked public sources (checked on 25 December 2026) and the site catalogue.",
+      "visual": {
+        "caption": "Outings to compare in Rio de Janeiro",
+        "head": [
+          "Outing",
+          "Duration",
+          "Price from"
+        ],
+        "rows": [
+          [
+            "Bossa nova walk",
+            "3 h",
+            "MXN $1,575"
+          ],
+          [
+            "Tijuca by jeep",
+            "4 h",
+            "MXN $1,493"
+          ],
+          [
+            "Christ and Sugarloaf",
+            "8 h",
+            "MXN $3,231"
+          ],
+          [
+            "Petrópolis",
+            "8 h",
+            "MXN $1,289"
+          ]
+        ]
+      },
+      "cta": {
+        "label": "See things to do in Brazil"
+      },
+      "cover": {
+        "alt": "Aerial view of Sugarloaf Mountain and the coast of Rio de Janeiro"
+      },
+      "imagenes": [
+        {
+          "pie": "Before you leave, check documents and return ticket.",
+          "alts": [
+            "Rio de Janeiro seen from above, with the bay and mountains"
+          ]
+        },
+        {
+          "pie": "Rio de Janeiro: Christ the Redeemer and the coast.",
+          "alts": [
+            "Christ the Redeemer statue in Rio de Janeiro",
+            "Aerial view of a Rio beach with the city behind"
+          ]
+        }
+      ]
+    },
+    "pt": {
+      "targetTerm": "requisitos para mexicanos entrarem no brasil",
+      "title": "O que um mexicano precisa para entrar no Brasil em 2026?",
+      "seoTitle": "Requisitos para mexicanos entrarem no Brasil em 2026",
+      "summary": "Sem visto de visita por até 90 dias e sem vacinas obrigatórias: o que conferir antes de voar do México para o Brasil.",
+      "enBreve": "Com passaporte comum mexicano não é preciso visto para visitar o Brasil por até 90 dias, segundo o [quadro oficial de vistos](https://www.gov.br/mre/pt-br/assuntos/portal-consular/vistos/qgrv-simples-port-07out26.pdf). Também não se exige comprovante de vacinação para entrar, informa o [Ministério da Saúde](https://www.gov.br/saude/pt-br/vacinacao/viajantes). Confira a validade do passaporte e tenha à mão a passagem de saída e a hospedagem.",
+      "entrada": "O Brasil está nos seus planos e você quer evitar problemas no balcão. Aqui estão documentos, saúde e dinheiro, dentro do guia [Brasil saindo do México](/blog/brasil); depois veja os [passeios no Brasil](/destinos/br).",
+      "sections": [
+        {
+          "h2": "Mexicanos precisam de visto para o Brasil?",
+          "answer": "Não para uma visita de até 90 dias com passaporte comum, segundo o [quadro de vistos atualizado em 7 de outubro de 2026](https://www.gov.br/mre/pt-br/assuntos/portal-consular/vistos/qgrv-simples-port-07out26.pdf).",
+          "body": [
+            "Para estudar, morar ou outra atividade além da visita, o [Consulado do México em São Paulo](https://consulmex.sre.gob.mx/saopaulo/index.php/avisos/407-recomendaciones-para-mexicanos-que-viajan-a-brasil-avisos) recomenda consultar a representação do Brasil sobre o visto."
+          ]
+        },
+        {
+          "h2": "Que passaporte e documentos levar?",
+          "answer": "O [Consulado do México em São Paulo](https://consulmex.sre.gob.mx/saopaulo/index.php/avisos/407-recomendaciones-para-mexicanos-que-viajan-a-brasil-avisos) recomenda passaporte com pelo menos 6 meses de validade.",
+          "body": [
+            "A mesma [página consular](https://consulmex.sre.gob.mx/saopaulo/index.php/avisos/407-recomendaciones-para-mexicanos-que-viajan-a-brasil-avisos), atualizada em fevereiro de 2018, avisa que a imigração pode pedir passagens de ida e volta e dados de hospedagem. Também sugere seguro médico internacional e uma cópia do passaporte."
+          ]
+        },
+        {
+          "h2": "Exigem vacinas para entrar no Brasil?",
+          "answer": "Não há obrigação de comprovar vacinas na entrada, segundo o [Ministério da Saúde](https://www.gov.br/saude/pt-br/vacinacao/viajantes).",
+          "body": [
+            "O mesmo [ministério](https://www.gov.br/saude/pt-br/vacinacao/viajantes) recomenda atualizar a vacinação, em especial febre amarela, sarampo e pólio. Nas áreas com recomendação de febre amarela, vacine-se pelo menos 10 dias antes."
+          ]
+        },
+        {
+          "h2": "Quanto dinheiro em espécie dá para levar sem declarar?",
+          "answer": "Quem entra com mais de 10.000 dólares americanos, ou o equivalente, precisa declarar, explica a [Receita Federal](https://www.gov.br/receitafederal/pt-br/assuntos/aduana-e-comercio-exterior/viagens-internacionais/guia-do-viajante/entrada-no-brasil/dinheiro-em-especie).",
+          "body": [
+            "A declaração eletrônica chama-se e-DBV e é apresentada na alfândega na chegada, segundo a [autoridade brasileira](https://www.gov.br/receitafederal/pt-br/assuntos/aduana-e-comercio-exterior/viagens-internacionais/guia-do-viajante/entrada-no-brasil/dinheiro-em-especie)."
+          ]
+        },
+        {
+          "h2": "O que fazer ao chegar ao Rio de Janeiro?",
+          "answer": "Com os documentos prontos, reserve um tempo para um destes [passeios no Rio de Janeiro](https://travelpuzzle.com.mx/destinos/br/rio-de-janeiro).",
+          "list": [
+            "[«Tour De Bossa Nova A Pie»](/destinos/br/rio-de-janeiro/tour-de-bossa-nova-a-pie): 3 h, a partir de MXN $1,575.",
+            "[«Jeep Tour Floresta Da Tijuca»](/destinos/br/rio-de-janeiro/jeep-tour-floresta-da-tijuca): 4 h, a partir de MXN $1,493.",
+            "[«Cristo Redentor Y Pan De Azucar Con Almuerzo»](/destinos/br/rio-de-janeiro/cristo-redentor-y-pan-de-azucar-con-almuerzo): 8 h, a partir de MXN $3,231.",
+            "[«Tour A Petropolis»](/destinos/br/rio-de-janeiro/tour-a-petropolis): 8 h, a partir de MXN $1,289."
+          ]
+        }
+      ],
+      "datos": [
+        {
+          "text": "Mexicanos são dispensados de visto de visita no Brasil por até 90 dias com passaporte comum."
+        },
+        {
+          "text": "O Brasil não exige comprovante de vacinação para a entrada de viajantes estrangeiros."
+        },
+        {
+          "text": "Quem entra no Brasil com mais de 10.000 dólares em espécie deve declarar na alfândega."
+        }
+      ],
+      "comoLoSabemos": "Escrito pela equipe editorial da Travel Puzzle com apoio de IA, a partir das fontes públicas indicadas (consultadas em 25 de dezembro de 2026) e do catálogo do site.",
+      "visual": {
+        "caption": "Passeios para comparar no Rio de Janeiro",
+        "head": [
+          "Passeio",
+          "Duração",
+          "Preço a partir de"
+        ],
+        "rows": [
+          [
+            "Bossa nova a pé",
+            "3 h",
+            "MXN $1,575"
+          ],
+          [
+            "Jipe na Tijuca",
+            "4 h",
+            "MXN $1,493"
+          ],
+          [
+            "Cristo e Pão de Açúcar",
+            "8 h",
+            "MXN $3,231"
+          ],
+          [
+            "Petrópolis",
+            "8 h",
+            "MXN $1,289"
+          ]
+        ]
+      },
+      "cta": {
+        "label": "Ver passeios no Brasil"
+      },
+      "cover": {
+        "alt": "Vista aérea do Pão de Açúcar e do litoral do Rio de Janeiro"
+      },
+      "imagenes": [
+        {
+          "pie": "Antes de sair, confira documentos e passagem de volta.",
+          "alts": [
+            "Rio de Janeiro visto do alto, com a baía e as montanhas"
+          ]
+        },
+        {
+          "pie": "Rio de Janeiro: o Cristo Redentor e o litoral.",
+          "alts": [
+            "Estátua do Cristo Redentor no Rio de Janeiro",
+            "Vista aérea de uma praia do Rio com a cidade ao fundo"
+          ]
+        }
+      ]
+    },
+    "fr": {
+      "targetTerm": "conditions d'entrée au brésil pour les mexicains",
+      "title": "Que faut-il pour entrer au Brésil avec un passeport mexicain en 2026 ?",
+      "seoTitle": "Entrer au Brésil en 2026 avec un passeport mexicain",
+      "summary": "Sans visa de visite jusqu'à 90 jours et sans vaccin obligatoire : quoi vérifier avant de partir du Mexique pour le Brésil.",
+      "enBreve": "Avec un passeport mexicain ordinaire, aucun visa n'est requis pour visiter le Brésil jusqu'à 90 jours, selon le [tableau officiel des visas](https://www.gov.br/mre/pt-br/assuntos/portal-consular/vistos/qgrv-simples-port-07out26.pdf). Aucune preuve de vaccination n'est exigée à l'entrée, indique le [ministère brésilien de la Santé](https://www.gov.br/saude/pt-br/vacinacao/viajantes). Vérifiez la validité du passeport et gardez votre billet de sortie et votre hébergement.",
+      "entrada": "Le Brésil vous attire et vous voulez éviter un souci au comptoir. Voici les documents, la santé et l'argent, dans le guide [Le Brésil depuis le Mexique](/blog/brasil) ; voyez ensuite les [activités au Brésil](/destinos/br).",
+      "sections": [
+        {
+          "h2": "Les Mexicains ont-ils besoin d'un visa pour le Brésil ?",
+          "answer": "Non pour une visite jusqu'à 90 jours avec un passeport ordinaire, selon le [tableau des visas mis à jour le 7 octobre 2026](https://www.gov.br/mre/pt-br/assuntos/portal-consular/vistos/qgrv-simples-port-07out26.pdf).",
+          "body": [
+            "Pour étudier, résider ou toute autre activité que la visite, le [consulat du Mexique à São Paulo](https://consulmex.sre.gob.mx/saopaulo/index.php/avisos/407-recomendaciones-para-mexicanos-que-viajan-a-brasil-avisos) conseille de demander à la représentation du Brésil quel visa s'applique."
+          ]
+        },
+        {
+          "h2": "Quel passeport et quels documents emporter ?",
+          "answer": "Le [consulat du Mexique à São Paulo](https://consulmex.sre.gob.mx/saopaulo/index.php/avisos/407-recomendaciones-para-mexicanos-que-viajan-a-brasil-avisos) recommande un passeport valable au moins 6 mois.",
+          "body": [
+            "La même [page consulaire](https://consulmex.sre.gob.mx/saopaulo/index.php/avisos/407-recomendaciones-para-mexicanos-que-viajan-a-brasil-avisos), mise à jour en février 2018, signale que l'immigration peut demander un billet aller-retour et les détails d'hébergement. Elle suggère aussi une assurance médicale internationale et une copie du passeport."
+          ]
+        },
+        {
+          "h2": "Des vaccins sont-ils exigés pour entrer au Brésil ?",
+          "answer": "Aucune preuve vaccinale n'est obligatoire à l'entrée, selon le [ministère de la Santé](https://www.gov.br/saude/pt-br/vacinacao/viajantes).",
+          "body": [
+            "Le même [ministère](https://www.gov.br/saude/pt-br/vacinacao/viajantes) recommande de mettre à jour vos vaccins, surtout fièvre jaune, rougeole et polio. Dans les zones de recommandation de la fièvre jaune, vaccinez-vous au moins 10 jours avant le départ."
+          ]
+        },
+        {
+          "h2": "Quelle somme en espèces emporter sans la déclarer ?",
+          "answer": "Au-delà de 10 000 dollars américains, ou l'équivalent, il faut la déclarer, explique la [Receita Federal](https://www.gov.br/receitafederal/pt-br/assuntos/aduana-e-comercio-exterior/viagens-internacionais/guia-do-viajante/entrada-no-brasil/dinheiro-em-especie).",
+          "body": [
+            "La déclaration électronique s'appelle e-DBV et se présente à la douane à l'arrivée, selon l'[autorité brésilienne](https://www.gov.br/receitafederal/pt-br/assuntos/aduana-e-comercio-exterior/viagens-internacionais/guia-do-viajante/entrada-no-brasil/dinheiro-em-especie)."
+          ]
+        },
+        {
+          "h2": "Que faire en arrivant à Rio de Janeiro ?",
+          "answer": "Vos documents prêts, gardez du temps pour l'une de ces [sorties à Rio de Janeiro](https://travelpuzzle.com.mx/destinos/br/rio-de-janeiro).",
+          "list": [
+            "[«Tour De Bossa Nova A Pie»](/destinos/br/rio-de-janeiro/tour-de-bossa-nova-a-pie) : 3 h, à partir de MXN $1,575.",
+            "[«Jeep Tour Floresta Da Tijuca»](/destinos/br/rio-de-janeiro/jeep-tour-floresta-da-tijuca) : 4 h, à partir de MXN $1,493.",
+            "[«Cristo Redentor Y Pan De Azucar Con Almuerzo»](/destinos/br/rio-de-janeiro/cristo-redentor-y-pan-de-azucar-con-almuerzo) : 8 h, à partir de MXN $3,231.",
+            "[«Tour A Petropolis»](/destinos/br/rio-de-janeiro/tour-a-petropolis) : 8 h, à partir de MXN $1,289."
+          ]
+        }
+      ],
+      "datos": [
+        {
+          "text": "Les Mexicains sont dispensés de visa de visite au Brésil jusqu'à 90 jours avec un passeport ordinaire."
+        },
+        {
+          "text": "Le Brésil n'exige pas de preuve de vaccination pour l'entrée des voyageurs étrangers."
+        },
+        {
+          "text": "Toute personne entrant au Brésil avec plus de 10 000 dollars en espèces doit le déclarer."
+        }
+      ],
+      "comoLoSabemos": "Rédigé par l'équipe éditoriale de Travel Puzzle avec l'aide de l'IA, à partir des sources publiques citées (consultées le 25 décembre 2026) et du catalogue du site.",
+      "visual": {
+        "caption": "Sorties à comparer à Rio de Janeiro",
+        "head": [
+          "Sortie",
+          "Durée",
+          "À partir de"
+        ],
+        "rows": [
+          [
+            "Bossa nova à pied",
+            "3 h",
+            "MXN $1,575"
+          ],
+          [
+            "Tijuca en jeep",
+            "4 h",
+            "MXN $1,493"
+          ],
+          [
+            "Christ et Pain de Sucre",
+            "8 h",
+            "MXN $3,231"
+          ],
+          [
+            "Petrópolis",
+            "8 h",
+            "MXN $1,289"
+          ]
+        ]
+      },
+      "cta": {
+        "label": "Voir les activités au Brésil"
+      },
+      "cover": {
+        "alt": "Vue aérienne du Pain de Sucre et du littoral de Rio de Janeiro"
+      },
+      "imagenes": [
+        {
+          "pie": "Avant de partir, vérifiez papiers et billet retour.",
+          "alts": [
+            "Rio de Janeiro vu d'en haut, avec la baie et les montagnes"
+          ]
+        },
+        {
+          "pie": "Rio de Janeiro : le Christ Rédempteur et le littoral.",
+          "alts": [
+            "Statue du Christ Rédempteur à Rio de Janeiro",
+            "Vue aérienne d'une plage de Rio avec la ville au fond"
+          ]
+        }
+      ]
+    },
+    "de": {
+      "targetTerm": "einreise brasilien für mexikaner",
+      "title": "Was braucht man 2026 mit mexikanischem Pass für die Einreise nach Brasilien?",
+      "seoTitle": "Einreise Brasilien 2026 mit mexikanischem Pass",
+      "summary": "Kein Besuchsvisum bis 90 Tage und keine Pflichtimpfung: was man vor dem Flug von Mexiko nach Brasilien prüfen sollte.",
+      "enBreve": "Mit gewöhnlichem mexikanischem Pass braucht man für Besuche bis 90 Tage kein Visum, laut der [offiziellen Visaübersicht Brasiliens](https://www.gov.br/mre/pt-br/assuntos/portal-consular/vistos/qgrv-simples-port-07out26.pdf). Auch ein Impfnachweis wird bei der Einreise nicht verlangt, so das [brasilianische Gesundheitsministerium](https://www.gov.br/saude/pt-br/vacinacao/viajantes). Prüfen Sie die Gültigkeit des Passes und halten Sie Ausreiseticket und Unterkunft bereit.",
+      "entrada": "Brasilien ist geplant und am Schalter soll nichts schiefgehen. Hier stehen Dokumente, Gesundheit und Geld, Teil des Ratgebers [Brasilien ab Mexiko](/blog/brasil); danach lohnt ein Blick auf [Erlebnisse in Brasilien](/destinos/br).",
+      "sections": [
+        {
+          "h2": "Brauchen Mexikaner ein Visum für Brasilien?",
+          "answer": "Nicht für Besuche bis 90 Tage mit gewöhnlichem Pass, laut der [Visaübersicht mit Stand 7. Oktober 2026](https://www.gov.br/mre/pt-br/assuntos/portal-consular/vistos/qgrv-simples-port-07out26.pdf).",
+          "body": [
+            "Für Studium, Wohnsitz oder anderes als einen Besuch rät das [mexikanische Konsulat in São Paulo](https://consulmex.sre.gob.mx/saopaulo/index.php/avisos/407-recomendaciones-para-mexicanos-que-viajan-a-brasil-avisos), bei der brasilianischen Vertretung nach dem passenden Visum zu fragen."
+          ]
+        },
+        {
+          "h2": "Welcher Pass und welche Unterlagen gehören ins Gepäck?",
+          "answer": "Das [mexikanische Konsulat in São Paulo](https://consulmex.sre.gob.mx/saopaulo/index.php/avisos/407-recomendaciones-para-mexicanos-que-viajan-a-brasil-avisos) empfiehlt einen Pass mit mindestens 6 Monaten Gültigkeit.",
+          "body": [
+            "Dieselbe [Konsulatsseite](https://consulmex.sre.gob.mx/saopaulo/index.php/avisos/407-recomendaciones-para-mexicanos-que-viajan-a-brasil-avisos), Stand Februar 2018, weist darauf hin, dass Hin- und Rückflug sowie Unterkunft verlangt werden können. Sie rät auch zu einer internationalen Krankenversicherung und einer Passkopie."
+          ]
+        },
+        {
+          "h2": "Sind Impfungen für die Einreise vorgeschrieben?",
+          "answer": "Ein Impfnachweis ist bei der Einreise nicht Pflicht, laut [Gesundheitsministerium](https://www.gov.br/saude/pt-br/vacinacao/viajantes).",
+          "body": [
+            "Dasselbe [Ministerium](https://www.gov.br/saude/pt-br/vacinacao/viajantes) empfiehlt, den Impfschutz zu aktualisieren, vor allem Gelbfieber, Masern und Polio. In Gebieten mit Gelbfieber-Empfehlung sollte mindestens 10 Tage vorher geimpft werden."
+          ]
+        },
+        {
+          "h2": "Wie viel Bargeld darf man ohne Anmeldung mitführen?",
+          "answer": "Ab mehr als 10.000 US-Dollar oder Gegenwert muss man es anmelden, erklärt die [Receita Federal](https://www.gov.br/receitafederal/pt-br/assuntos/aduana-e-comercio-exterior/viagens-internacionais/guia-do-viajante/entrada-no-brasil/dinheiro-em-especie).",
+          "body": [
+            "Die elektronische Erklärung heißt e-DBV und wird bei Ankunft dem Zoll vorgelegt, so die [brasilianische Behörde](https://www.gov.br/receitafederal/pt-br/assuntos/aduana-e-comercio-exterior/viagens-internacionais/guia-do-viajante/entrada-no-brasil/dinheiro-em-especie)."
+          ]
+        },
+        {
+          "h2": "Was kann man in Rio de Janeiro unternehmen?",
+          "answer": "Sind die Unterlagen bereit, planen Sie Zeit für einen dieser [Ausflüge in Rio de Janeiro](https://travelpuzzle.com.mx/destinos/br/rio-de-janeiro) ein.",
+          "list": [
+            "[«Tour De Bossa Nova A Pie»](/destinos/br/rio-de-janeiro/tour-de-bossa-nova-a-pie): 3 h, ab MXN $1,575.",
+            "[«Jeep Tour Floresta Da Tijuca»](/destinos/br/rio-de-janeiro/jeep-tour-floresta-da-tijuca): 4 h, ab MXN $1,493.",
+            "[«Cristo Redentor Y Pan De Azucar Con Almuerzo»](/destinos/br/rio-de-janeiro/cristo-redentor-y-pan-de-azucar-con-almuerzo): 8 h, ab MXN $3,231.",
+            "[«Tour A Petropolis»](/destinos/br/rio-de-janeiro/tour-a-petropolis): 8 h, ab MXN $1,289."
+          ]
+        }
+      ],
+      "datos": [
+        {
+          "text": "Mexikaner sind für Besuche in Brasilien bis 90 Tage mit gewöhnlichem Pass visumfrei."
+        },
+        {
+          "text": "Brasilien verlangt von ausländischen Reisenden bei der Einreise keinen Impfnachweis."
+        },
+        {
+          "text": "Wer mit mehr als 10.000 Dollar Bargeld nach Brasilien einreist, muss dies beim Zoll melden."
+        }
+      ],
+      "comoLoSabemos": "Verfasst vom Redaktionsteam von Travel Puzzle mit Unterstützung von KI, anhand der verlinkten öffentlichen Quellen (abgerufen am 25. Dezember 2026) und des Katalogs der Website.",
+      "visual": {
+        "caption": "Ausflüge in Rio de Janeiro im Vergleich",
+        "head": [
+          "Ausflug",
+          "Dauer",
+          "Preis ab"
+        ],
+        "rows": [
+          [
+            "Bossa nova zu Fuß",
+            "3 h",
+            "MXN $1,575"
+          ],
+          [
+            "Tijuca im Jeep",
+            "4 h",
+            "MXN $1,493"
+          ],
+          [
+            "Christus und Zuckerhut",
+            "8 h",
+            "MXN $3,231"
+          ],
+          [
+            "Petrópolis",
+            "8 h",
+            "MXN $1,289"
+          ]
+        ]
+      },
+      "cta": {
+        "label": "Erlebnisse in Brasilien ansehen"
+      },
+      "cover": {
+        "alt": "Luftaufnahme des Zuckerhuts und der Küste von Rio de Janeiro"
+      },
+      "imagenes": [
+        {
+          "pie": "Vor der Abreise Unterlagen und Rückflug prüfen.",
+          "alts": [
+            "Rio de Janeiro von oben, mit Bucht und Bergen"
+          ]
+        },
+        {
+          "pie": "Rio de Janeiro: Christusstatue und Küste.",
+          "alts": [
+            "Christusstatue in Rio de Janeiro",
+            "Luftaufnahme eines Strandes in Rio mit der Stadt dahinter"
+          ]
+        }
+      ]
+    },
+    "it": {
+      "targetTerm": "requisiti di ingresso in brasile per messicani",
+      "title": "Cosa serve per entrare in Brasile con passaporto messicano nel 2026?",
+      "seoTitle": "Entrare in Brasile nel 2026 con passaporto messicano",
+      "summary": "Nessun visto di visita fino a 90 giorni e nessun vaccino obbligatorio: cosa controllare prima di partire dal Messico.",
+      "enBreve": "Con passaporto messicano ordinario non serve il visto per visitare il Brasile fino a 90 giorni, secondo la [tabella ufficiale dei visti](https://www.gov.br/mre/pt-br/assuntos/portal-consular/vistos/qgrv-simples-port-07out26.pdf). All'ingresso non è richiesta alcuna prova di vaccinazione, indica il [Ministero della Salute brasiliano](https://www.gov.br/saude/pt-br/vacinacao/viajantes). Controlla la validità del passaporto e tieni a portata di mano biglietto di uscita e alloggio.",
+      "entrada": "Il Brasile è nei tuoi piani e vuoi evitare problemi al banco. Ecco documenti, salute e denaro, dentro la guida [Il Brasile dal Messico](/blog/brasil); poi guarda le [esperienze in Brasile](/destinos/br).",
+      "sections": [
+        {
+          "h2": "I messicani hanno bisogno del visto per il Brasile?",
+          "answer": "No per una visita fino a 90 giorni con passaporto ordinario, secondo la [tabella dei visti aggiornata al 7 ottobre 2026](https://www.gov.br/mre/pt-br/assuntos/portal-consular/vistos/qgrv-simples-port-07out26.pdf).",
+          "body": [
+            "Per studiare, risiedere o altro oltre alla visita, il [Consolato del Messico a San Paolo](https://consulmex.sre.gob.mx/saopaulo/index.php/avisos/407-recomendaciones-para-mexicanos-que-viajan-a-brasil-avisos) consiglia di chiedere alla rappresentanza del Brasile quale visto serve."
+          ]
+        },
+        {
+          "h2": "Che passaporto e documenti portare?",
+          "answer": "Il [Consolato del Messico a San Paolo](https://consulmex.sre.gob.mx/saopaulo/index.php/avisos/407-recomendaciones-para-mexicanos-que-viajan-a-brasil-avisos) raccomanda un passaporto valido almeno 6 mesi.",
+          "body": [
+            "La stessa [pagina consolare](https://consulmex.sre.gob.mx/saopaulo/index.php/avisos/407-recomendaciones-para-mexicanos-que-viajan-a-brasil-avisos), aggiornata a febbraio 2018, avverte che l'immigrazione può chiedere biglietti di andata e ritorno e dati dell'alloggio. Suggerisce anche un'assicurazione medica internazionale e una copia del passaporto."
+          ]
+        },
+        {
+          "h2": "Servono vaccini per entrare in Brasile?",
+          "answer": "Non c'è obbligo di provare vaccinazioni all'ingresso, secondo il [Ministero della Salute](https://www.gov.br/saude/pt-br/vacinacao/viajantes).",
+          "body": [
+            "Lo stesso [ministero](https://www.gov.br/saude/pt-br/vacinacao/viajantes) raccomanda di aggiornare i vaccini, soprattutto febbre gialla, morbillo e polio. Nelle aree con raccomandazione per la febbre gialla, vaccinati almeno 10 giorni prima."
+          ]
+        },
+        {
+          "h2": "Quanto contante si può portare senza dichiararlo?",
+          "answer": "Oltre 10.000 dollari statunitensi, o l'equivalente, va dichiarato, spiega la [Receita Federal](https://www.gov.br/receitafederal/pt-br/assuntos/aduana-e-comercio-exterior/viagens-internacionais/guia-do-viajante/entrada-no-brasil/dinheiro-em-especie).",
+          "body": [
+            "La dichiarazione elettronica si chiama e-DBV e si presenta in dogana all'arrivo, secondo l'[autorità brasiliana](https://www.gov.br/receitafederal/pt-br/assuntos/aduana-e-comercio-exterior/viagens-internacionais/guia-do-viajante/entrada-no-brasil/dinheiro-em-especie)."
+          ]
+        },
+        {
+          "h2": "Cosa fare quando arrivi a Rio de Janeiro?",
+          "answer": "Con i documenti pronti, tieni del tempo per una di queste [uscite a Rio de Janeiro](https://travelpuzzle.com.mx/destinos/br/rio-de-janeiro).",
+          "list": [
+            "[«Tour De Bossa Nova A Pie»](/destinos/br/rio-de-janeiro/tour-de-bossa-nova-a-pie): 3 h, da MXN $1,575.",
+            "[«Jeep Tour Floresta Da Tijuca»](/destinos/br/rio-de-janeiro/jeep-tour-floresta-da-tijuca): 4 h, da MXN $1,493.",
+            "[«Cristo Redentor Y Pan De Azucar Con Almuerzo»](/destinos/br/rio-de-janeiro/cristo-redentor-y-pan-de-azucar-con-almuerzo): 8 h, da MXN $3,231.",
+            "[«Tour A Petropolis»](/destinos/br/rio-de-janeiro/tour-a-petropolis): 8 h, da MXN $1,289."
+          ]
+        }
+      ],
+      "datos": [
+        {
+          "text": "I messicani sono esenti dal visto di visita in Brasile fino a 90 giorni con passaporto ordinario."
+        },
+        {
+          "text": "Il Brasile non richiede prova di vaccinazione per l'ingresso dei viaggiatori stranieri."
+        },
+        {
+          "text": "Chi entra in Brasile con più di 10.000 dollari in contanti deve dichiararli in dogana."
+        }
+      ],
+      "comoLoSabemos": "Scritto dalla redazione di Travel Puzzle con il supporto dell'IA, a partire dalle fonti pubbliche collegate (consultate il 25 dicembre 2026) e dal catalogo del sito.",
+      "visual": {
+        "caption": "Uscite da confrontare a Rio de Janeiro",
+        "head": [
+          "Uscita",
+          "Durata",
+          "Prezzo da"
+        ],
+        "rows": [
+          [
+            "Bossa nova a piedi",
+            "3 h",
+            "MXN $1,575"
+          ],
+          [
+            "Tijuca in jeep",
+            "4 h",
+            "MXN $1,493"
+          ],
+          [
+            "Cristo e Pan di Zucchero",
+            "8 h",
+            "MXN $3,231"
+          ],
+          [
+            "Petrópolis",
+            "8 h",
+            "MXN $1,289"
+          ]
+        ]
+      },
+      "cta": {
+        "label": "Vedi le esperienze in Brasile"
+      },
+      "cover": {
+        "alt": "Veduta aerea del Pan di Zucchero e della costa di Rio de Janeiro"
+      },
+      "imagenes": [
+        {
+          "pie": "Prima di partire, controlla documenti e biglietto di ritorno.",
+          "alts": [
+            "Rio de Janeiro dall'alto, con la baia e le montagne"
+          ]
+        },
+        {
+          "pie": "Rio de Janeiro: il Cristo Redentore e la costa.",
+          "alts": [
+            "Statua del Cristo Redentore a Rio de Janeiro",
+            "Veduta aerea di una spiaggia di Rio con la città sullo sfondo"
+          ]
+        }
+      ]
+    }
   }
 ]
