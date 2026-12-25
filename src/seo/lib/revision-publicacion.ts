@@ -29,12 +29,20 @@ export function erroresDeEscritura(texto: string, lang = "es"): string[] {
 
 /** Los textos de un viaje (gestor, carga o fila de D1). */
 export interface TextosViaje {
+  /** Con agencia valen las condiciones del operador (REQ-12399). */
+  agencyId?: string | null;
   titleEs?: string; summaryEs?: string; descriptionEs?: string; titleEn?: string; summaryEn?: string; descriptionEn?: string;
   importantInfo?: string; whatToBring?: string; accessibility?: string; visaInfo?: string | null; priceNote?: string; endPoint?: string;
   highlights?: string[]; includes?: string[]; excludes?: string[];
   itinerary?: { title?: string; text?: string }[]; options?: { name?: string }[]; extras?: { name?: string; condition?: string }[];
   meetingPoints?: { instructions?: string }[];
 }
+
+/**
+ * REQ-12399 (coordinador, 25-12-2026; reversible si el PO no está de acuerdo): condiciones que el operador escribe en su
+ * tarifario o contrato. Valen solo en viajes de agencia; los textos propios siguen la guía completa.
+ */
+const DEL_OPERADOR = [/salidas?(?: regulares)? garantizadas?/giu, /(?<=(?:niñ[oa]s?|menores)(?![\p{L}])[^.\n]{0,120}?)\d+ ?% de descuento/giu];
 
 // REQ-12399
 export function revisarViaje(t: TextosViaje): string[] {
@@ -50,5 +58,6 @@ export function revisarViaje(t: TextosViaje): string[] {
     ...(t.extras ?? []).flatMap((x): [string, string | undefined][] => [["de los extras", x.name], ["de los extras", x.condition]]),
     ...(t.meetingPoints ?? []).map((p): [string, string | undefined] => ["del punto de encuentro", p.instructions]),
   ];
-  return [...new Set(campos.flatMap(([campo, v, lang]) => (v ? erroresDeEscritura(v, lang).map((e) => `texto ${campo}: ${e}`) : [])))];
+  const propio = (v: string) => (t.agencyId ? DEL_OPERADOR.reduce((s, r) => s.replace(r, "condición del operador"), v) : v);
+  return [...new Set(campos.flatMap(([campo, v, lang]) => (v ? erroresDeEscritura(propio(v), lang).map((e) => `texto ${campo}: ${e}`) : [])))];
 }

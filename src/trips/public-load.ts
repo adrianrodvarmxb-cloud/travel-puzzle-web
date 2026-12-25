@@ -6,6 +6,7 @@ import { cache } from "react";
 import { displayTitle } from "@/ficha/lib/title-normalize";
 import { getPrisma } from "@/lib/prisma";
 import { withRetry } from "@/tours/lib/d1-load";
+import { corregirViaje } from "@/ficha/lib/correccion-agencia"; // REQ-12401
 import { createTripBySlugLoader, loadPublishedTripBySlug } from "./lib/trip-by-slug";
 import { createTripRepo, toTrip } from "./repository";
 import { PUBLISHED_ROWS_PAGE, readAllPages, rowsToTrips } from "./lib/published-pages"; // REQ-11454
@@ -195,7 +196,7 @@ export const loadTripBySlug = cache(async (slug: string) => {
   if (!anyVisible(vis)) return null;
   const data = await tripBySlug(slug);
   if (!data) return null;
-  return { ...data, fx: await loadFx() };
+  return { ...corregirViaje(data), fx: await loadFx() }; // REQ-12401: ficha, meta y JSON-LD leen el texto corregido
 });
 
 

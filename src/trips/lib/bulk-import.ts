@@ -75,7 +75,7 @@ export function buildImportSql(rows: ImportRow[], agency: ImportAgency, now: str
     // REQ-11437 (decisiones 46, 48 y 51): sin alta que le permita mostrarse, la agencia no publica; queda en borrador.
     if (row.status === "published" && !agenciaPermite(agency.id, "mostrar")) missing.push(`alta del proveedor (${motivoBloqueo(proveedorDeAgencia(agency.id)?.id ?? agency.id, "mostrar")})`);
     // REQ-12399: con errores de texto no se publica nada nuevo; lo que ya estaba publicado no se baja por esto.
-    const textos = row.status === "published" ? revisarViaje(t) : [];
+    const textos = row.status === "published" ? revisarViaje({ ...t, agencyId: agency.id }) : [];
     const soloTextos = textos.length > 0 && missing.length === 0;
     missing.push(...textos);
     const status = missing.length ? "draft" : row.status;

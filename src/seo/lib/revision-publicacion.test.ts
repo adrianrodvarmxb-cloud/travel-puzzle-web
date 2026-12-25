@@ -32,3 +32,24 @@ describe("REQ-12399: revisión de textos antes de publicar", () => {
     expect(revisarViaje({ titleEs: "Pekín clásico", summaryEs: "Camina por la Ciudad Prohibida.", includes: ["Traslados"] })).toEqual([]);
   });
 });
+
+describe("REQ-12399: condiciones del operador en viajes de agencia", () => {
+  const condiciones = {
+    descriptionEs: "Recorrido con salidas garantizadas desde 2 personas.",
+    importantInfo: "Salida garantizada desde 2 viajeros.\nSalidas regulares garantizadas.\nNiños de 2 a 11 años que comparten habitación: 30% de descuento con cama supletoria.",
+  };
+  it("REQ-12399: «salidas garantizadas» y el descuento de niños pasan si el viaje es de agencia", () => {
+    expect(revisarViaje({ ...condiciones, agencyId: "ag-exe" })).toEqual([]);
+  });
+  it("REQ-12399: en un viaje propio siguen sin pasar", () => {
+    expect(revisarViaje(condiciones)).toEqual(["texto de la descripción: inflado", "texto de la información importante: descuento", "texto de la información importante: inflado"]);
+  });
+  it.each([
+    ["30% de descuento solo esta semana.", "descuento"],
+    ["Niños bienvenidos. Adultos: 30% de descuento.", "descuento"],
+    ["Diversión garantizada.", "inflado"],
+    ["Los niños tienen un descuento.", "descuento"],
+  ])("REQ-12399: en agencia «%s» sigue sin pasar", (texto, regla) => {
+    expect(revisarViaje({ agencyId: "ag-exe", descriptionEs: texto })).toEqual([`texto de la descripción: ${regla}`]);
+  });
+});
