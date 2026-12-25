@@ -267,7 +267,8 @@ export function tocaCorrerDescripciones(now: Date): boolean {
 }
 
 /** REQ-11519: la description propia guardada, o null si no hay o es la marca vacía. */
+// REQ-12245: las guardadas antes de una regla se ignoran al leer (el dato en D1 no se toca).
 export function descripcionGuardada(row: { text?: unknown } | null | undefined): string | null {
   const t = typeof row?.text === "string" ? row.text.trim() : "";
-  return t ? t : null;
+  return t && !revisarTexto(t).length ? t : null;
 }

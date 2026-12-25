@@ -333,5 +333,22 @@ const DE: HubCopy = {
 
 const BY_LANG: Record<string, HubCopy> = { es: ES, en: EN, pt: PT, fr: FR, it: IT, de: DE };
 
+// REQ-12247: el nombre del país no concuerda con una preposición fija («à Espagne», «de China»): va tras dos puntos.
+const PREPOSICION: Record<string, [string, string]> = { pt: ["em", ":"], fr: ["à", " :"], it: ["a", ":"], de: ["in", ":"] };
+const PAIS_SIN_ARTICULO: Record<string, Partial<HubCopy>> = {
+  pt: {
+    countryIntro: (c) => `${c}: cidades com tours e free tours com guias locais.`,
+    countryDescription: (cities, more, c) => `Tours e free tours em ${cities}${more ? " e mais cidades" : ""} (${c}), com guias locais.`,
+  },
+  fr: { countryIntro: (c) => `${c} : villes avec des visites et des free tours avec des guides locaux.` },
+  it: { countryIntro: (c) => `${c}: città con tour e free tour con guide locali.` },
+  de: { countryIntro: (c) => `${c}: Städte mit Touren und Free tours mit lokalen Guides.` },
+};
+const conPaises = (lang: string, base: HubCopy): HubCopy => {
+  const p = PREPOSICION[lang];
+  if (!p) return base;
+  return { ...base, ...PAIS_SIN_ARTICULO[lang], destinosDescription: (where) => base.destinosDescription(where).replace(` ${p[0]} ${where}`, `${p[1]} ${where}`) };
+};
+
 // REQ-665 REQ-11427 REQ-11528
-export const hubCopy = (lang: string): HubCopy => BY_LANG[lang] ?? EN;
+export const hubCopy = (lang: string): HubCopy => conPaises(lang, BY_LANG[lang] ?? EN);
