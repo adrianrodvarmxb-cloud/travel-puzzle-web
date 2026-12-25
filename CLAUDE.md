@@ -52,6 +52,7 @@ Antes de cada tarea se leen las lecciones de su área; toda corrección agrega s
 
 ## Candado de publicación por proveedor (REQ-10623, REQ-10625, REQ-10628; construido en REQ-11436…11439)
 - Un proveedor solo se ve, reserva o cobra si tiene alta en `src/proveedores/lib/publicacion.ts` con sus fuentes: para mostrarse, respuesta escrita, permiso de contenido y los datos de Mila (T&C, canales, cancelación, contacto); para reservar y cobrar, además convenio firmado, revisión del abogado y cuenta verificada. Lo que falte solo se salta con una excepción escrita del PO, citada en el registro. Sin alta, el candado lo deja fuera aunque se encienda su bandera o se publiquen sus viajes.
+- Textos (REQ-12399, PO, 25-12-2026): ninguna experiencia nueva se publica sin pasar `revisarViaje` (`src/seo/lib/revision-publicacion.ts`: guía de redacción y errores de escritura); lo ya publicado sigue visible.
 
 ## Expediente de proveedor (REQ-10717 y REQ-10718, regla del PO, 15-11-2026)
 - Cada proveedor tiene un expediente en el Proyecto de Claude: `proveedores/<slug>-expediente-<fecha>.md`, con las 11 secciones de `proveedores/plantilla-expediente-proveedor.md` (REQ-10690).

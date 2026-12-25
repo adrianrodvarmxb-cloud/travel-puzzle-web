@@ -8,6 +8,7 @@ import { tripCode } from "./code";
 import { slugify } from "./trip";
 import { priceFrom } from "./pricing";
 import { publishChecklist } from "./publish";
+import { revisarViaje } from "@/seo/lib/revision-publicacion";
 import type { TripInput } from "../schemas/trip";
 import { tripFormatDecision } from "@/tours/lib/card-format";
 import { DEFAULT_DICTIONARY } from "@/taxonomy/data";
@@ -73,6 +74,10 @@ export function buildImportSql(rows: ImportRow[], agency: ImportAgency, now: str
     if (sinFormato && row.status === "published") missing.push(`formato del diccionario (${f.valor}: ${f.regla})`);
     // REQ-11437 (decisiones 46, 48 y 51): sin alta que le permita mostrarse, la agencia no publica; queda en borrador.
     if (row.status === "published" && !agenciaPermite(agency.id, "mostrar")) missing.push(`alta del proveedor (${motivoBloqueo(proveedorDeAgencia(agency.id)?.id ?? agency.id, "mostrar")})`);
+    // REQ-12399: con errores de texto no se publica nada nuevo; lo que ya estaba publicado no se baja por esto.
+    const textos = row.status === "published" ? revisarViaje(t) : [];
+    const soloTextos = textos.length > 0 && missing.length === 0;
+    missing.push(...textos);
     const status = missing.length ? "draft" : row.status;
     report.push({ ref: row.ref, code, slug, status, missing, formato: f.valor, duda: sinFormato || f.regla.startsWith(DUDA) });
 
@@ -92,7 +97,10 @@ export function buildImportSql(rows: ImportRow[], agency: ImportAgency, now: str
     };
     const names = Object.keys(cols);
     const keep = new Set(["id", "code", "createdAt"]); // no se pisan al actualizar; translations tampoco
-    const update = names.filter((n) => !keep.has(n)).map((n) => `"${n}"=excluded."${n}"`).join(",");
+    const vivo: Record<string, string> = soloTextos
+      ? { status: `CASE WHEN "Trip"."status"='published' THEN 'published' ELSE excluded."status" END`, codeLocked: `CASE WHEN "Trip"."status"='published' THEN 1 ELSE excluded."codeLocked" END` }
+      : {};
+    const update = names.filter((n) => !keep.has(n)).map((n) => `"${n}"=${vivo[n] ?? `excluded."${n}"`}`).join(",");
     sql.push(
       `INSERT INTO "Trip" (${names.map((n) => `"${n}"`).join(",")},"agencyId","translations") VALUES (` +
         `${names.map((n) => q(cols[n])).join(",")},${agencyRef},'{}') ON CONFLICT("code") DO UPDATE SET ${update},"agencyId"=excluded."agencyId";`,
