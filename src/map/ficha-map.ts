@@ -11,7 +11,7 @@ export async function loadFichaMap({ prisma, cityId, coords, env }: { prisma: Pr
   const point = parseCoords(coords ?? null);
   if (point || !zoneMapEnabled(env)) return fichaMapView(point, null, env);
   try {
-    const city = await prisma.city.findUnique({ where: { id: cityId }, select: { lat: true, lng: true } });
+    const city = await prisma.city.findUnique({ where: { id: cityId }, select: { id: true, lat: true, lng: true } });
     return fichaMapView(null, city, env);
   } catch (error) {
     console.error("[ficha] zona aproximada:", error);

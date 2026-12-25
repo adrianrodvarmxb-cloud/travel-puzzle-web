@@ -11,6 +11,7 @@
  *    reservado del proveedor (desde 9,000,000; Tangol 9,000,001…), para que nunca choque con los de Freetour;
  *  - el `slug` sigue siendo único dentro del país (REQ-087).
  */
+import { ciudadQueQueda } from "@/destinations/lib/ciudades-unidas";
 import { assignCitySlugs, type CityInput } from "@/destinations/lib/assign-slugs";
 import { placeName, tripCityMatch } from "@/destinations/lib/catalog";
 
@@ -132,7 +133,9 @@ export function crossProviderCity(city: ProviderCity, cities: readonly ExistingC
     .map((c) => ({ id: c.id, score: tripCityMatch(trip, iso, c.translations) }))
     .filter((c) => c.score > 0)
     .sort((a, b) => b.score - a.score || a.id - b.id);
-  return ranked.length ? { match: ranked[0].id } : { nueva: true };
+  if (!ranked.length) return { nueva: true };
+  const queda = ciudadQueQueda(ranked[0].id); // REQ-12336: una ciudad unida no vuelve a recibir tours
+  return { match: cities.some((c) => c.id === queda) ? queda : ranked[0].id };
 }
 
 /** Orden estable de los destinos: el resultado no depende del orden en que lleguen. */

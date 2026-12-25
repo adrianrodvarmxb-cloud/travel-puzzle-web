@@ -21,6 +21,7 @@
  *   (MakeBooking sigue con el error 07). G5 se refresca con el sync diario; partido pasado, inactivo o sin lugares se
  *   oculta (no se pinta «agotado»).
  */
+import { ciudadQueQueda } from "@/destinations/lib/ciudades-unidas";
 import { z } from "zod";
 import type { TranslationRow } from "@/catalog/lib/tour-rows";
 import { normalizeCurrency } from "./currency";
@@ -454,6 +455,7 @@ export function lugarDePartido(
   const todas = cities.filter((c) => nombres(c.translations).includes(buscado));
   const unica = (lista: typeof todas) => (new Set(lista.map((c) => c.id)).size === 1 ? lista[0] : null);
   const conTangol = todas.filter((c) => ciudadesConTangol.has(c.id));
-  const c = conTangol.length ? unica(conTangol) : unica(todas);
+  const hit = conTangol.length ? unica(conTangol) : unica(todas);
+  const c = hit && (cities.find((x) => x.id === ciudadQueQueda(hit.id)) ?? hit); // REQ-12336
   return c ? { cityId: c.id, countryId: c.countryId, iso2: c.iso2, slug: c.slug } : null;
 }

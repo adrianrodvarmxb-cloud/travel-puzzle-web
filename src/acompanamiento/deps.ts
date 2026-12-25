@@ -1,3 +1,4 @@
+import { sinCodigoPais } from "@/destinations/lib/ciudad-nombre"; // REQ-12336
 import type { DetalleLang } from "./lib/detalle"; // REQ-11539
 import { idiomaCompra } from "@/i18n/lib/locales"; // REQ-11537
 /**
@@ -258,7 +259,7 @@ export function alternativasDepsFromEnv(e: Env = process.env as Env): Alternativ
       const t = await prisma.tour.findUnique({ where: { id }, select: { id: true, slug: true, cityId: true, city: { select: { translations: true } }, country: { select: { iso2: true } } } });
       if (!t) return null;
       const tr = (t.city?.translations ?? {}) as Record<string, string>;
-      return { id: t.id, slug: t.slug, cityId: t.cityId, cityName: tr.es ?? tr.en ?? null, country: t.country?.iso2 ?? null };
+      return { id: t.id, slug: t.slug, cityId: t.cityId, cityName: sinCodigoPais(tr.es ?? tr.en ?? "") || null, country: t.country?.iso2 ?? null };
     },
     async trip(id) {
       const t = await prisma.trip.findUnique({ where: { id }, select: { id: true, slug: true, countries: true, cities: true } });

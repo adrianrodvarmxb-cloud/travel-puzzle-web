@@ -39,7 +39,7 @@ export interface TourRowWithRelations extends Omit<TangolRow, "whatToBring" | "p
   cancellationPolicy?: string | null;
   availabilityRules?: unknown;
   translations: TourTranslationRow[];
-  city: { slug: string | null; translations: unknown; lat?: number | null; lng?: number | null };
+  city: { id?: number; slug: string | null; translations: unknown; lat?: number | null; lng?: number | null };
   country: { code: string; iso2: string | null; translations: unknown };
 }
 
@@ -103,7 +103,7 @@ function commonInput(s: TourFichaSource, o: TourFichaOptions, providerId: string
     country: { code: iso2, name: cityLabel(t.country.translations, o.lang) ?? "" },
     lang: o.lang,
     taxonomy: taxonomyBlock({ formato: cls.formato, temas: (cls.temas ?? []) as Parameters<typeof taxonomyBlock>[0]["temas"], atributos: cls.atributos ?? [] }, { proveedor: providerId, lang: o.lang, decision11: taxonomyBlockEnabled(o.env) }),
-    map: fichaMapView(parseCoords(t.meetingPoint?.coordinates ?? null), { lat: t.city.lat ?? null, lng: t.city.lng ?? null }, o.env),
+    map: fichaMapView(parseCoords(t.meetingPoint?.coordinates ?? null), { id: t.city.id, lat: t.city.lat ?? null, lng: t.city.lng ?? null }, o.env),
   };
 }
 

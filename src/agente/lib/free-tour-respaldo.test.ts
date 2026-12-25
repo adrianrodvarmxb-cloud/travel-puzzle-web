@@ -39,4 +39,10 @@ describe("REQ-11742: free tours solo cuando no hay experiencia con costo", () =>
     expect((await buscarConRespaldo("nocturno lisboa", tree, b)).map((r) => r.titulo)).toEqual(["Alfama"]);
     expect(await buscarConRespaldo("xyz", tree, io([], () => []))).toEqual([]);
   });
+  it("REQ-12397: «islas del rosario» da el tour con costo que se llama así, no los que comparten una palabra; los free tours siguen de respaldo", async () => {
+    const flojos = [x("Islas Uros", "Puno"), x("City Tour", "Rosario")];
+    const libres = () => [{ ...x("Tour a las Islas del Rosario", "Cartagena (CO)"), precio: "Desde MXN $828" }, { ...x("Islas del Rosario a pie", "Cartagena (CO)"), precio: "Free tour: al final…" }];
+    expect((await buscarConRespaldo("islas del rosario", tree, io(flojos, libres))).map((r) => r.titulo)).toEqual(["Tour a las Islas del Rosario"]);
+    expect((await buscarConRespaldo("islas del rosario", tree, io(flojos, () => []))).map((r) => r.titulo)).toEqual(["Islas Uros", "City Tour"]);
+  });
 });

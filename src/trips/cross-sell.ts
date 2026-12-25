@@ -2,6 +2,7 @@
  * Venta cruzada por lugar (ola X2a): transporte para la ficha de un tour y tours para la ficha de un transporte.
  * Recibe sus dependencias por parámetro; `crossSellDeps()` las arma con D1.
  */
+import { sinCodigoPais } from "@/destinations/lib/ciudad-nombre";
 import { pickByPlace, normPlace, type Place } from "./lib/match";
 import type { TripCard } from "./public-load";
 import { nearUnified } from "@/geo/lib/near";
@@ -71,7 +72,7 @@ export async function toursForPlace(place: Place, lang: string, d: CrossSellDeps
 /** Nombre de la ciudad de un tour en el idioma pedido (respaldo: español, inglés). */
 export function cityLabel(translations: unknown, lang: string): string | null {
   const t = (translations ?? {}) as Record<string, string | undefined>;
-  return t[lang] ?? t.es ?? t.en ?? null;
+  return sinCodigoPais(t[lang] ?? t.es ?? t.en ?? "") || null; // REQ-12336
 }
 
 export { normPlace };
