@@ -37,6 +37,8 @@ export interface SettleDeps {
    * Si existe, sustituye al correo genérico de cobro. Opcional: sin él, nada cambia.
    */
   voucherCliente?(ref: string, centavos: number): Promise<Omit<Mail, "to"> | null>;
+  /** REQ-12390: reserva bajo solicitud en revisión que se cierra al cobrar con OK del PO; true = el viajero ya recibió su comprobante. */
+  confirmarAlCobrar?(ref: string): Promise<boolean>;
   /** REQ-11536: espera entre reintentos de D1 (inyectable en pruebas). */
   sleep?(ms: number): Promise<void>;
 }
@@ -119,7 +121,9 @@ export async function settleHold(input: SettleInput, d: SettleDeps): Promise<Set
   }
   // REQ-11346: needs_po cobrado por el PO con la reserva confirmada por el proveedor → el voucher, no el correo genérico.
   const voucher = poApproved && d.voucherCliente ? await d.voucherCliente(r.ref, centavos).catch((e) => { console.error(`[pagos] voucher ${r.ref}:`, (e as Error).message); return null; }) : null;
-  if (!input.silenciarCliente) await d.sendCustomer({ to: r.email, ...(voucher ?? buildPaidCustomerEmail(info(centavos))) }).catch((e) => console.error(`[pagos] correo cobrada ${r.ref}:`, (e as Error).message)); // REQ-11336
+  // REQ-12390
+  const conComprobante = poApproved && !voucher && d.confirmarAlCobrar ? await d.confirmarAlCobrar(r.ref).catch((e) => { console.error(`[pagos] confirmar ${r.ref}:`, (e as Error).message); return false; }) : false;
+  if (!input.silenciarCliente && !conComprobante) await d.sendCustomer({ to: r.email, ...(voucher ?? buildPaidCustomerEmail(info(centavos))) }).catch((e) => console.error(`[pagos] correo cobrada ${r.ref}:`, (e as Error).message)); // REQ-11336
   await d.sendTeam(buildPaidTeamEmail(info(centavos), adminUrl)).catch((e) => console.error(`[pagos] aviso cobrada ${r.ref}:`, (e as Error).message));
   const original = info(centavos).original; // REQ-11458: solo si el proveedor cobra en otra moneda
   return { ok: true, result: "captured", centavos, ...(sinAnotar ? { sinAnotar: true as const } : {}), ...(original && original.currency !== "MXN" ? { original } : {}) };

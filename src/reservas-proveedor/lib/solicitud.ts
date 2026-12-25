@@ -10,6 +10,8 @@ import { fechaLocal } from "@/proveedores/lib/horario";
 import { firmaSeguimiento, revisarSeguimiento } from "@/proveedores/lib/metodo-seguimiento";
 import { destinatariosReserva, type ConfigReserva, type DatoReserva, type Trato } from "./config";
 
+export interface Pide { cancelacion?: boolean; emergencia?: boolean }
+
 export interface DatosSolicitud {
   ref: string; // folio del TripRequest
   viaje: string; // nombre del tour o viaje tal como lo conoce el proveedor
@@ -23,6 +25,8 @@ export interface DatosSolicitud {
   desglose?: { adultos: number; menores: number; edades: number[]; infantes: number };
   opcion?: string | null;
   comentarios?: string | null;
+  /** REQ-11871, REQ-11872: lo que además se le pide al proveedor en su confirmación. */
+  pide?: Pide;
 }
 export interface Enlaces { confirmar: string; rechazar: string }
 
@@ -56,6 +60,8 @@ const ES_USTED = {
   confirmar: "Confirmo la reserva (pide su número de confirmación y el nombre de quien confirma):",
   rechazar: "No hay lugar:",
   nota: "Los enlaces son de un solo uso y vencen en el plazo. Si algo cambia (hora, punto o personas), respondan este correo sin cambiar el asunto y lo revisamos con el viajero antes de confirmar.",
+  pideCancelacion: "Al confirmar, les pedimos escribir el importe de cancelación de esta reserva y qué partes no son reembolsables y desde cuándo.", // REQ-11871
+  pideEmergencia: "Al confirmar, les pedimos el teléfono de emergencias 24 h para el viajero.", // REQ-11872
   cierre: "Quedamos atentos. Muchas gracias por su apoyo.",
 };
 // REQ-11290: de tú, como Adri le escribe a quien tutea (Tangol: «Hola Hernán:»).
@@ -66,6 +72,8 @@ const ES_TU: typeof ES_USTED = {
   plazo: "Te pedimos responder antes del",
   confirmar: "Confirmo la reserva (te pide tu número de confirmación y el nombre de quien confirma):",
   nota: "Los enlaces son de un solo uso y vencen en el plazo. Si algo cambia (hora, punto o personas), responde este correo sin cambiar el asunto y lo revisamos con el viajero antes de confirmar.",
+  pideCancelacion: "Al confirmar, te pedimos escribir el importe de cancelación de esta reserva y qué partes no son reembolsables y desde cuándo.",
+  pideEmergencia: "Al confirmar, te pedimos el teléfono de emergencias 24 h para el viajero.",
   cierre: "Quedamos atentos. ¡Muchas gracias!",
 };
 const EN: typeof ES_USTED = {
@@ -79,6 +87,8 @@ const EN: typeof ES_USTED = {
   rechazar: "No availability:",
   // REQ-11290: sin «deadline» (el método no pone fecha límite como tal; el plazo ya va arriba como «reply before»).
   nota: "Both links can be used only once and expire at that time. If anything changes (time, meeting point or travelers), reply to this email keeping the subject and we will check it with the traveler before confirming.",
+  pideCancelacion: "When you confirm, please state the cancellation charge for this booking, and which parts are non-refundable and from when.",
+  pideEmergencia: "When you confirm, please include the 24 h emergency phone for the traveler.",
   cierre: "Thank you very much for your help.",
 };
 
@@ -155,6 +165,7 @@ export function armarSolicitud(p: { config: ConfigReserva; datos: DatosSolicitud
   const cuerpo = [
     saludoDe(c), "", t.intro, "", ...lineas, "",
     `${t.plazo} ${horaProveedor(p.corteAt, c.zonaHoraria)}.`, "",
+    ...(d.pide?.cancelacion ? [t.pideCancelacion, ""] : []), ...(d.pide?.emergencia ? [t.pideEmergencia, ""] : []),
     t.confirmar, p.enlaces.confirmar, "", t.rechazar, p.enlaces.rechazar, "", t.nota, "", t.cierre,
   ].join("\n");
   const asunto = `[${folio}] ${t.asunto} · ${d.viaje.trim()}`;

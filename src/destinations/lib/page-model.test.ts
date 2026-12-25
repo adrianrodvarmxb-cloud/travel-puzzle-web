@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { destinationTree, findCity } from "./catalog";
 import { fx, tour } from "../fixtures/destinos";
-import { cityPage, countryPage, destinosPage, primeraPiezaPage, tourPage, cityTransportCards, goneRewritePath, goneViewFromPlace, sitemapInput } from "./page-model";
+import { cityFaq, cityPage, countryPage, destinosPage, primeraPiezaPage, tourPage, cityTransportCards, goneRewritePath, goneViewFromPlace, sitemapInput } from "./page-model";
 import { buildSitemaps } from "@/seo/lib/sitemaps";
 import { catalogClassifier } from "@/taxonomy/lib/publish";
 import { DEFAULT_DICTIONARY, DEFAULT_MAPPINGS } from "@/taxonomy/data";
@@ -22,6 +22,14 @@ const tours = [
 const tree = destinationTree({ ...fx, tours, trips: [], now });
 const cdmx = findCity(tree, "mx", "ciudad-de-mexico")!;
 const oax = findCity(tree, "mx", "oaxaca")!;
+
+it("REQ-12200: en las preguntas de la ciudad, la del free tour va al final en los 6 idiomas", () => {
+  for (const l of ["es", "en", "pt", "fr", "it", "de"] as const) {
+    const q = cityFaq(cdmx.city, l).map((f) => f.q);
+    expect(q[0]).not.toMatch(/free tour/i);
+    expect(q.at(-1)).toMatch(/free tour/i);
+  }
+});
 
 describe("REQ-099: titles y H1 por página", () => {
   it("REQ-099: hubs empiezan por la sección; ciudad con free tours usa el patrón firmado", () => {

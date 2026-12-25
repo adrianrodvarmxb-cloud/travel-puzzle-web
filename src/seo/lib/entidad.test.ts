@@ -24,8 +24,9 @@ describe("REQ-11270: una sola entidad de negocio con founder y personas con @id 
       "@type": "Person",
       "@id": `${site}/nosotros/#adrian-rodvar`,
       name: "Adrián Rodvar",
-      jobTitle: "Director Growth Marketing",
+      jobTitle: "Co-Founder & Growth Marketing Director", // REQ-11841
       worksFor: { "@id": ORG },
+      sameAs: ["https://www.linkedin.com/in/adrianrodvar/"], // REQ-11841
     });
     expect(personLd(site, AUTHORS.claudia)).toMatchObject({ name: "Claudia Leticia Rodríguez Laveaga", jobTitle: "CEO & Founder" }); // REQ-11508
   });
@@ -33,21 +34,27 @@ describe("REQ-11270: una sola entidad de negocio con founder y personas con @id 
   it("REQ-11270: sameAs de una persona solo con URLs https reales (nunca se inventa)", () => {
     const a = { ...AUTHORS.adrian, sameAs: ["https://www.linkedin.com/in/x", "javascript:alert(1)", "http://inseguro.mx"] };
     expect(personLd(site, a).sameAs).toEqual(["https://www.linkedin.com/in/x"]);
-    expect(personLd(site, AUTHORS.adrian)).not.toHaveProperty("sameAs");
+    expect(personLd(site, AUTHORS.claudia)).not.toHaveProperty("sameAs"); // REQ-11841: su perfil solo con su OK
   });
 
-  it("REQ-11270: founder = solo quien tiene «Founder» en su cargo (Claudia); no se le asigna a Adrián", () => {
-    expect(founderRefs(site)).toEqual([{ "@id": `${site}/nosotros/#claudia-leticia-rodriguez-laveaga` }]);
+  it("REQ-11270, REQ-11841: founder = quien tiene «Founder» en su cargo: los dos socios fundadores, como en /nosotros", () => {
+    expect(founderRefs(site)).toEqual([{ "@id": `${site}/nosotros/#claudia-leticia-rodriguez-laveaga` }, { "@id": `${site}/nosotros/#adrian-rodvar` }]);
   });
 
   it("REQ-11270: el grafo del sitio (layout) trae la Organization una sola vez, con founder, y los nodos Person que resuelven sus @id", () => {
     const g = siteEntityGraph(siteOrganizationLd(site, socials), site) as Node[];
     const orgs = g.filter((x) => x["@type"] === "Organization");
     expect(orgs).toHaveLength(1);
-    expect(orgs[0]).toMatchObject({ "@id": ORG, founder: [{ "@id": `${site}/nosotros/#claudia-leticia-rodriguez-laveaga` }] });
+    expect(orgs[0]).toMatchObject({ "@id": ORG, founder: [{ "@id": `${site}/nosotros/#claudia-leticia-rodriguez-laveaga` }, { "@id": `${site}/nosotros/#adrian-rodvar` }] });
+    expect((orgs[0].sameAs as string[]).filter((u) => u.includes("linkedin"))).toEqual(["https://www.linkedin.com/company/travel-puzzle/"]); // REQ-11841
     const persons = g.filter((x) => x["@type"] === "Person");
     expect(persons.map((x) => x["@id"])).toEqual([`${site}/nosotros/#claudia-leticia-rodriguez-laveaga`, `${site}/nosotros/#adrian-rodvar`]);
     for (const ref of orgs[0].founder as { "@id": string }[]) expect(ids(g)).toContain(ref["@id"]);
+  });
+
+  it("REQ-11841: el LinkedIn de Adri va en su ficha y el de Claudia no, sin su OK", () => {
+    expect(personLd(site, AUTHORS.adrian)).toMatchObject({ sameAs: ["https://www.linkedin.com/in/adrianrodvar/"] });
+    expect(personLd(site, AUTHORS.claudia)).not.toHaveProperty("sameAs");
   });
 
   it("REQ-11270: la Organization del layout lleva el contactPoint que antes repetían /nosotros y /contacto", () => {

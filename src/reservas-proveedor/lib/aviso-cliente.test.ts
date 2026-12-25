@@ -7,6 +7,20 @@ const BASE: DatosAviso = {
 };
 const CLAVES = ["negocio", "folio", "estado", "telefono", "idioma", "nombre", "viaje", "slug", "fecha", "hora", "personas", "destino", "plazoHoras", "confirmacion", "puntoEncuentro", "cobrado", "liberada"];
 
+describe("REQ-11895: pedir los datos que faltan en «¡Confirmado!»", () => {
+  const a: DatosAviso = { ...BASE, estado: "confirmada", confirmacion: "EX-1", datosHref: "https://travelpuzzle.com.mx/mi-cuenta/reservas/X/datos", datosFaltan: ["documento", "vuelos"] };
+  it.each([["es", "documento de identidad, vuelos"], ["en", "ID document, flights"], ["pt", "documento de identidade, voos"], ["fr", "pièce d'identité, vols"], ["de", "Ausweisdokument, Flüge"], ["it", "documento d'identità, voli"]] as const)("REQ-11895: en %s dice qué datos y lleva el botón antes de Mila", (idioma, lista) => {
+    const m = correoRespaldo({ ...a, idioma, whatsapp: "+525536490320" }, "logo")!;
+    expect(m.text).toContain(lista);
+    expect(m.html.indexOf(a.datosHref!)).toBeGreaterThan(0);
+    expect(m.html.indexOf(a.datosHref!)).toBeLessThan(m.html.indexOf("data-boton-mila"));
+  });
+  it("REQ-11895: sin datos que falten, o antes de confirmar, el correo no cambia", () => {
+    expect(correoRespaldo({ ...a, datosFaltan: [] }, "logo")!.html).not.toContain("data-datos-operador");
+    expect(correoRespaldo({ ...a, estado: "recibida" }, "logo")!.html).not.toContain("data-datos-operador");
+  });
+});
+
 describe("aviso a Mila en cada cambio de estado (contrato POST /api/avisos/reserva)", () => {
   it("REQ-11319: la URL es el origen de MILA_AVISOS_URL + /api/avisos/reserva; sin URL válida no hay aviso", () => {
     expect(urlAvisosReserva("https://mila.example.workers.dev/api/avisos/whatsapp?x=1")).toBe("https://mila.example.workers.dev/api/avisos/reserva");

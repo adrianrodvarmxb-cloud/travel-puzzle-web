@@ -5,6 +5,8 @@
  * Reglas firmadas que aplica: nota oculta (decisión 18), operador discreto (38), una sola cancelación (34),
  * dificultad 1–5 (12), marca blanca (REQ-10540: sin teléfonos ni correos), nada inventado (dato ausente → null/[]).
  */
+import { horaSalida } from "@/tangol/lib/hora"; // REQ-12392
+import { cupoDelGrupo } from "@/tangol/lib/por-grupo";
 import { idiomasSegunIncluye, sinGuiaEnEspanol, tituloCorregido } from "../lib/promesas"; // REQ-11969, REQ-11970
 import { descripcionPropiaHtml } from "../lib/descripciones-propias"; // REQ-11744
 import type { FichaLang, FichaModel, FichaOption } from "../lib/model";
@@ -16,8 +18,11 @@ import type { FichaMapView } from "@/map/lib/city-pin";
 import { publicRating } from "../lib/rating-visibility";
 import { operatorLine } from "../lib/operator";
 import { singleCancellation } from "../lib/cancellation";
+import { plazoTangol, politicaTangol } from "@/tangol/lib/cancelacion-respaldo"; // REQ-11835
+import { fichaCancellation } from "./trip"; // REQ-11835
 import { transferAddonFromOptions } from "../lib/addons";
 import { isTravelerFavorite } from "@/tours/lib/favorite";
+import { edadesConLimite, edadPermitida } from "../lib/edad-permitida"; // REQ-11775
 import { dificultadDesdeTexto } from "@/taxonomy/lib/difficulty";
 import { htmlToLines, htmlToText, sanitizeHtml } from "../lib/text";
 import { multilineText } from "../lib/meeting-groups";
@@ -55,6 +60,8 @@ export interface TangolRow {
 export interface TangolInput {
   row: TangolRow;
   translation: { title: string; brief: string | null; description: string | null };
+  /** REQ-11775: descripción y notas en español, de donde se lee la edad permitida en cualquier idioma. */
+  textosEs?: (string | null)[];
   city: { slug: string; name: string };
   country: { code: string; name: string };
   lang: FichaLang;
@@ -78,21 +85,30 @@ export function tangolToFicha(i: TangolInput): FichaModel {
   const title = normalizeProviderTitle(htmlToText(i.translation.title)); // REQ-10995 (pedido de ficha D1)
   const sinPrecio: FichaOption[] = opts
     .filter((o) => typeof o.code === "string" || typeof o.code === "number")
-    .map((o) => ({ id: String(o.code), name: typeof o.startTime === "string" ? `${title} · ${o.startTime}` : title, price: null, transferIncluded: null, startTime: typeof o.startTime === "string" ? o.startTime : null }));
+    .map((o) => ({ o, hora: typeof o.startTime === "string" ? horaSalida(o.startTime) : null }))
+    .map(({ o, hora }) => ({ id: String(o.code), name: hora ? `${title} · ${hora}` : title, price: null, transferIncluded: null, startTime: hora }));
   // REQ-10944: precio público y traslado de cada opción desde `TourOption`; sin filas, igual que antes.
   const options: FichaOption[] = i.optionRecords?.length ? optionsWithRecords(sinPrecio, i.optionRecords, title) : sinPrecio;
   const starts = [...new Set(options.map((o) => o.startTime).filter((s): s is string => !!s))].sort(); // REQ-11065: «HH:MM» en orden
   const lead = opts.map((o) => num(o.hoursBooking)).filter((n): n is number => n !== null && n > 0);
-  const cancel = singleCancellation({ structuredHours: opts.map((o) => num(o.hoursCancelation)), text: r.cancellationPolicy });
   const dif = dificultadDesdeTexto(r.difficulty ?? r.physicalRequirements);
   const price = num(r.priceValue);
   const partido = (r.providerId ?? "").trim().toLowerCase() === TANGOL_PARTIDOS; // REQ-11173
+  const cupo = cupoDelGrupo(Number(r.externalId)); // REQ-12334
+  // REQ-12348: en un tour por grupo cada opción se cobra una vez («en total»: el PO dijo que «por grupo» no se entiende); el cupo solo se dice en la del precio verificado.
+  const opciones = cupo ? options.map((o) => (o.price ? { ...o, price: { ...o.price, ...(o.price.amount === price ? { per: "group" as const, upTo: cupo } : { per: "total" as const }) } } : o)) : options;
+  // REQ-11835: la nota del proveedor y las 24 h del acuerdo cuentan junto con las horas de la API; vale lo más estricto. Los partidos tienen su propia regla.
+  const nota = partido ? null : politicaTangol(Number(r.externalId));
+  const plazo = singleCancellation({ structuredHours: opts.map((o) => (partido ? num(o.hoursCancelation) : plazoTangol(Number(r.externalId), num(o.hoursCancelation)))), text: r.cancellationPolicy });
+  const segunNota = nota && fichaCancellation(nota, i.lang);
+  const cancel = segunNota ? { ...segunNota, hours: segunNota.hours === null ? null : plazo.hours ?? segunNota.hours } : plazo;
   const includes = strs(r.includes);
   const languages = idiomasSegunIncluye(strs(r.guideLanguages).map((l) => l.toLowerCase()), includes); // REQ-11969
   const meetingTitle = htmlToText(r.meetingPoint?.title) || null;
   const gallery = strs(r.images).filter((u) => /^https?:\/\//.test(u));
   const inf = r.infantAgeFrom != null && r.infantAgeTo != null && r.infantAgeTo >= r.infantAgeFrom ? { infantFrom: r.infantAgeFrom, infantTo: r.infantAgeTo } : {}; // REQ-10646
-  const ages = r.childAgeFrom !== null && r.childAgeTo !== null && r.childAgeTo >= r.childAgeFrom ? { childFrom: r.childAgeFrom, childTo: r.childAgeTo, ...inf } : null;
+  const allowedAge = edadPermitida([r.physicalRequirements, r.difficulty, r.providerNotes, ...(i.textosEs ?? [])]); // REQ-11775
+  const ages = edadesConLimite(r.childAgeFrom !== null && r.childAgeTo !== null && r.childAgeTo >= r.childAgeFrom && r.childAgeTo <= 18 /* REQ-11836: Tangol manda 99 cuando el tour no tiene tarifa de niño */ ? { childFrom: r.childAgeFrom, childTo: r.childAgeTo, ...inf } : null, allowedAge);
 
   return {
     id: r.id, provider: partido ? TANGOL_PARTIDOS : TANGOL, externalRef: String(r.externalId), code: null, slug: r.slug, lang: i.lang, section: "experiencias",
@@ -109,6 +125,7 @@ export function tangolToFicha(i: TangolInput): FichaModel {
       season: soloTemporada(r.seasonMonths, i.lang), // REQ-11434 + REQ-10598: «De julio a septiembre»…; todo el año o sin meses, null
       difficulty: dif?.nivel ?? null,
       ages,
+      ...(allowedAge ? { allowedAge } : {}), // REQ-11775
     },
     brief: htmlToText(i.translation.brief) || null,
     highlights: [],
@@ -120,10 +137,10 @@ export function tangolToFicha(i: TangolInput): FichaModel {
       : i.map?.kind === "zone" ? { kind: "zone", lat: i.map.lat, lng: i.map.lng, radiusM: i.map.radiusM, title: meetingTitle }
       : { kind: "none", title: meetingTitle },
     meetingText: multilineText(r.meetingPoint?.title), // REQ-11071 (pedido de ficha C3)
-    price: price !== null && price > 0 && r.priceCurrency ? { amount: price, currency: r.priceCurrency, per: "person" } : null,
-    options: options.length > 1 ? options : [],
+    price: price !== null && price > 0 && r.priceCurrency ? { amount: price, currency: r.priceCurrency, per: cupo ? "group" : "person", ...(cupo ? { upTo: cupo } : {}) } : null, // REQ-12334
+    options: opciones.length > 1 ? opciones : [],
     // REQ-10881 (ola 12): el traslado como adicional, solo cuando las opciones traen precio y dato de traslado (REQ-10944: desde `TourOption`).
-    addons: [transferAddonFromOptions(options, i.lang)].filter((a): a is NonNullable<typeof a> => a !== null),
+    addons: [transferAddonFromOptions(opciones, i.lang)].filter((a): a is NonNullable<typeof a> => a !== null),
     whatToBring: htmlToLines(r.whatToBring),
     visa: visaPorPaises([i.country.code], i.lang), // REQ-11473: requisitos por país (pasaporte mexicano), con fuente
     requirements: effortLine(htmlToLines(r.physicalRequirements), i.lang), // REQ-10996 (pedido de ficha D4)

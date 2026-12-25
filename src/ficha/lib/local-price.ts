@@ -10,6 +10,7 @@
  *   «aproximada»). Nunca neto ni margen: el precio que entra ya es el público.
  * - Sin `Intl` (INC-001): formato propio. Puro.
  */
+import { unidadPrecio } from "./unidad-precio";
 import type { FichaLang, FichaPrice } from "./model";
 import { FX_CUSHION_PCT_DEFAULT, MOSTRAR_MONEDA_PROVEEDOR, providerCurrencyText } from "@/trips/lib/money";
 
@@ -99,7 +100,7 @@ export function localPrice(price: FichaPrice, ctx: { visitorCountry: string | nu
   const fin = ctx.cobroStripe && price.currency !== "MXN" ? stripeChargeMXN(price, ctx.fx) : null;
   if (fin !== null) {
     const charge = { amount: fin, currency: "MXN" };
-    const mxnText = `${formatAmount(fin, "MXN", ctx.lang)} ${c.per[price.per]}`;
+    const mxnText = `${formatAmount(fin, "MXN", ctx.lang)} ${unidadPrecio(price, c.per, ctx.lang)}`;
     const other = target && target !== "MXN" ? convert(fin, "MXN", target, ctx.fx) : null;
     // PO, 16 dic 2026: además de los pesos, el precio en la moneda que cobra el proveedor (va primero en la nota).
     const prov = MOSTRAR_MONEDA_PROVEEDOR ? providerCurrencyText(formatAmount(price.amount, price.currency, ctx.lang), ctx.lang) : null;
@@ -110,7 +111,7 @@ export function localPrice(price: FichaPrice, ctx: { visitorCountry: string | nu
       const cargo = `${c.cobroPesos}: ${formatAmount(fin, "MXN", ctx.lang)}`;
       const provAmount = amountFirst(formatAmount(price.amount, price.currency, ctx.lang));
       const prim = target === price.currency ? `${provAmount} ${c.masCambio(FX_CUSHION_PCT_DEFAULT)}` : prov;
-      return { shown: { amount: other, currency: target, approx: true }, charge, text: `${formatAmount(other, target, ctx.lang)} ${c.per[price.per]}`, note: prim ? `${prim} · ${cargo}` : cargo };
+      return { shown: { amount: other, currency: target, approx: true }, charge, text: `${formatAmount(other, target, ctx.lang)} ${unidadPrecio(price, c.per, ctx.lang)}`, note: prim ? `${prim} · ${cargo}` : cargo };
     }
     const fin_ = c.final ?? COPY.es.final ?? "";
     return { shown: { amount: fin, currency: "MXN", approx: false }, charge, text: mxnText, note: prov ? `${prov} · ${fin_}` : fin_ };
@@ -127,7 +128,7 @@ export function localPrice(price: FichaPrice, ctx: { visitorCountry: string | nu
         shown: { amount: shownAmount, currency: cur, approx: true },
         charge,
         // REQ-11148: sin «aprox.»; la moneda del cargo y el tipo de cambio van en la nota (como los referentes).
-        text: `${formatAmount(shownAmount, cur, ctx.lang)} ${c.per[price.per]}`,
+        text: `${formatAmount(shownAmount, cur, ctx.lang)} ${unidadPrecio(price, c.per, ctx.lang)}`,
         note: c.fxNote(formatAmount(price.amount, price.currency, ctx.lang), cur),
       };
     }
@@ -135,7 +136,7 @@ export function localPrice(price: FichaPrice, ctx: { visitorCountry: string | nu
   return {
     shown: { amount: price.amount, currency: price.currency, approx: false },
     charge,
-    text: `${formatAmount(price.amount, price.currency, ctx.lang)} ${c.per[price.per]} · ${c.charged} ${price.currency}`,
+    text: `${formatAmount(price.amount, price.currency, ctx.lang)} ${unidadPrecio(price, c.per, ctx.lang)} · ${c.charged} ${price.currency}`,
   };
 }
 
@@ -157,6 +158,7 @@ export function stripeChargeMXN(price: Pick<FichaPrice, "amount" | "currency">, 
 // REQ-10874, REQ-11211 (`cobro=stripe`: el precio final en pesos)
 export function localPriceUrl(price: FichaPrice, lang: FichaLang, o: { cobroStripe?: boolean } = {}): string {
   const p = new URLSearchParams({ amount: String(price.amount), currency: price.currency, per: price.per, lang });
+  if (price.upTo) p.set("upTo", String(price.upTo)); // REQ-12348
   if (o.cobroStripe) p.set("cobro", "stripe");
   return `/api/precio-local?${p.toString()}`;
 }

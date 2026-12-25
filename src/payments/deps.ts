@@ -15,7 +15,7 @@ import type { SweepDeps } from "./hold-sweep";
 import { purchaseHooksFromEnv } from "@/octo/deps";
 import { tangolHeldHookFromEnv } from "@/tangol/booking-deps";
 import { extimeHeldHookFromEnv } from "@/tourcms/reserva-deps"; // REQ-11174
-import { avisoPOReservaDeps, plazoRetencionDeps, reservaHeldHook, reservaPiezasHook } from "@/reservas-proveedor/deps";
+import { avisoPOReservaDeps, confirmarAlCobrarHook, plazoRetencionDeps, reservaHeldHook, reservaPiezasHook } from "@/reservas-proveedor/deps";
 import { componerAfterHeld } from "./lib/after-held";
 import { avisarAlPO } from "@/proveedores/aviso-po";
 import { leerDestinos } from "@/proveedores/lib/destinos-po";
@@ -321,6 +321,8 @@ export function settleDeps(): SettleDeps {
       const [{ alternativasPara }, { alternativasDepsFromEnv }] = await Promise.all([import("@/acompanamiento/alternativas"), import("@/acompanamiento/deps")]);
       return alternativasPara(ref, alternativasDepsFromEnv(e));
     },
+    // REQ-12390: una reserva bajo solicitud que el operador ya confirmó y esperaba revisión se cierra con este cobro.
+    confirmarAlCobrar: confirmarAlCobrarHook(e),
     // REQ-11346: al cobrar con OK del PO un caso de Tangol ya confirmado, el cliente recibe el voucher (no el correo genérico).
     async voucherCliente(ref, centavos) {
       const r = await prisma.tripRequest.findUnique({ where: { ref }, select: { id: true, ref: true, kind: true, date: true, optionId: true, optionName: true, adults: true, children: true, infants: true, email: true, phone: true, hotel: true, comments: true, language: true, notes: true, tripTitle: true, firstName: true, time: true } });

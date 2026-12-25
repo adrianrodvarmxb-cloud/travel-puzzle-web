@@ -40,7 +40,7 @@ const ENTRADAS: Entrada[] = [
       cambios: "En destino pueden cambiar orden de visitas, hoteles y horarios sin reembolso; precio ajustable por tipo de cambio hasta 30 días antes y suplemento en reservas dentro de los 28 días previos.",
       pago: "Pago total por transferencia en la fecha límite de la factura de cada confirmación (referencia: 30 a 45 días antes; Gran Lujo 35). No aceptan tarjeta.",
       // REQ-11303 REQ-11351: tramos de la cl. 4 del v6 (Tour Regular): % que se devuelve si se cancela con al menos N días.
-      politica: { type: "custom", tiers: [{ daysBefore: 46, refundPct: 100 }, { daysBefore: 30, refundPct: 90 }, { daysBefore: 17, refundPct: 80 }, { daysBefore: 11, refundPct: 70 }, { daysBefore: 3, refundPct: 50 }, { daysBefore: 0, refundPct: 0 }] } } },
+      politica: { type: "custom", tiers: [{ daysBefore: 46, refundPct: 100 }, { daysBefore: 30, refundPct: 90 }, { daysBefore: 17, refundPct: 80 }, { daysBefore: 11, refundPct: 70 }, { daysBefore: 2, refundPct: 50 }, { daysBefore: 0, refundPct: 0 }] } } },
   { proveedorId: "exotic-escapes", canalReserva: "correo", correoReservas: "spain@exoticescapes.co.in", plazoHoras: 48,
     datosObligatorios: ["nombres", "pasaporte", "habitaciones", "regimen", "vuelos"], zonaHoraria: "Asia/Kolkata",
     // §3.4: «Estimada Priya:», en español (§3.3; el cambio a inglés es una decisión pendiente del PO); copia a Priya y Angela.
@@ -56,6 +56,7 @@ const ENTRADAS: Entrada[] = [
   { proveedorId: "destino-colombia", canalReserva: "correo", correoReservas: "reservas5@destinocolombia.com",
     correoGrupos: { desde: 21, correo: "grupos2@destinocolombia.com" },
     // REQ-11303: «vuelos» sale de sus T&C (no show si llega en otro vuelo que el notificado al confirmar).
+    emergenciaAlConfirmar: true, // REQ-11872: T&C nov 2026: el móvil 24 h del ejecutivo viene en cada confirmación
     datosObligatorios: ["nombres", "documento", "fechas", "vuelos"], zonaHoraria: "America/Bogota", saludo: GENERICO_ES, trato: "usted",
     fuente: { tipo: "correo_acordado", fecha: "2026-11-05", canal: "correo", correos: ["reservas5@destinocolombia.com", "grupos2@destinocolombia.com"],
       referencia: "Correo de Paulina López (comercial@destinocolombia.com) del 5 nov 2026, punto 4 (reservas de 1 a 20 pasajeros a reservas5@, de 21 en adelante a grupos2@; confirmar disponibilidad antes de cobrar), aceptado por Luisa Fernanda Hurtado el 6 nov 2026; Términos y Condiciones nov 2023 (PDF del correo de Lina Bermúdez, reservas5@, del 6 nov 2026)" },
