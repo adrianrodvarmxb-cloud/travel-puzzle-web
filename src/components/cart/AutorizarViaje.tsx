@@ -1,8 +1,10 @@
 'use client';
+import { LO_QUIERO } from '@/ficha/lib/lo-quiero';
 import { useState } from 'react';
 import type { ResumenAutorizacion } from '@/cart/autorizar';
 import { cartCopy, shortDateIn, type CartLang } from '@/cart/lib/copy';
-import { mxnTexto, pagoCopy, type CodigoError } from '@/cart/lib/pago-copy';
+import { TablaCancelacion } from '@/components/ficha/TablaCancelacion';
+import { mxnTexto, pagoCopy, pagoCopyNuevo, type CodigoError } from '@/cart/lib/pago-copy';
 import { SEGUNDO_PAGO } from './ViajeAutorizado';
 import { inputCls } from '@/components/account/styles';
 
@@ -12,6 +14,9 @@ import { inputCls } from '@/components/account/styles';
  */
 export function AutorizarViaje({ resumen, lang, email, segundoPago = false }: { resumen: ResumenAutorizacion; lang: CartLang; email?: string | null; segundoPago?: boolean }) {
     const c = pagoCopy(lang);
+    // REQ-12423: textos nuevos (singular o «Servicio 1 de 2»); sin ellos, todo como antes.
+    const n = resumen.nuevo ? pagoCopyNuevo(lang) : null;
+    const varios = resumen.piezas.length;
     const [busy, setBusy] = useState(false);
     const [error, setError] = useState<CodigoError | null>(null);
 
@@ -35,28 +40,44 @@ export function AutorizarViaje({ resumen, lang, email, segundoPago = false }: { 
 
     return (
         <section data-autorizar-viaje aria-labelledby="autorizar-viaje" className="mt-8 rounded-2xl border border-[#008DFF]/40 bg-[#008DFF]/10 p-5 md:p-6">
-            <h2 id="autorizar-viaje" className="scroll-mt-24 text-xl font-bold text-white">{segundoPago ? cartCopy(lang).firstPay /* REQ-11738: con dos pagos no dice «Pagas una vez» */ : c.titulo}</h2>
-            <ul className="mt-4 divide-y divide-white/10">
-                {resumen.piezas.map((p) => (
-                    <li key={p.itemId} data-pieza-pago={p.itemId} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3">
-                        <p className="font-semibold text-white">{p.servicio}</p>
-                        <p className="font-semibold text-[#EAF54F]">{mxnTexto(p.montoMxn)}</p>
-                        <p className="w-full text-sm text-slate-200">{c.opera(p.opera)} · {shortDateIn(p.fecha, lang)}</p>
-                        {/* REQ-11723: cada plazo de cancelación en su renglón */}
-                        <ul data-politica className="w-full space-y-0.5 text-sm text-slate-200">{p.politica.split('. ').map((r) => <li key={r}>{r}</li>)}</ul>
-                    </li>
-                ))}
-            </ul>
-            <p className="mt-3 text-lg font-bold text-white">{c.total}: {mxnTexto(resumen.totalMxn)}</p>
+            <h2 id="autorizar-viaje" className="scroll-mt-24 text-xl font-bold text-white">{segundoPago ? cartCopy(lang).firstPay /* REQ-11738: con dos pagos no dice «Pagas una vez» */ : n ? n.titulo : c.titulo}</h2>
+            {n ? ( // REQ-12423
+                <div className="mt-4 space-y-3">
+                    {resumen.piezas.map((p, k) => (
+                        <div key={p.itemId} data-pieza-pago={p.itemId} className="rounded-xl border border-white/15 p-4">
+                            {varios > 1 && <p className="mb-1 text-xs font-semibold text-slate-300">{n.servicio(k + 1, varios)}</p>}
+                            <p className="font-semibold text-white">{p.servicio}</p>
+                            <p className="text-sm text-slate-200">{c.opera(p.opera)} · {shortDateIn(p.fecha, lang)}{p.personas ? ` · ${n.personas(p.personas)}` : ''}</p>
+                            {varios > 1 && <p className="mt-1 font-semibold text-[#EAF54F]">{mxnTexto(p.montoMxn).replace('.00 ', ' ')}</p>}
+                            <div className="mt-3 border-t border-white/15 pt-1">
+                                {p.tabla ? <TablaCancelacion v={p.tabla} /> : <ul data-politica className="space-y-0.5 pt-2 text-sm text-slate-200">{p.politica.split('. ').map((r) => <li key={r}>{r}</li>)}</ul>}
+                            </div>
+                        </div>
+                    ))}
+                </div>
+            ) : (
+                <ul className="mt-4 divide-y divide-white/10">
+                    {resumen.piezas.map((p) => (
+                        <li key={p.itemId} data-pieza-pago={p.itemId} className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 py-3">
+                            <p className="font-semibold text-white">{p.servicio}</p>
+                            <p className="font-semibold text-[#EAF54F]">{mxnTexto(p.montoMxn)}</p>
+                            <p className="w-full text-sm text-slate-200">{c.opera(p.opera)} · {shortDateIn(p.fecha, lang)}</p>
+                            {/* REQ-11723: cada plazo de cancelación en su renglón */}
+                            <ul data-politica className="w-full space-y-0.5 text-sm text-slate-200">{p.politica.split('. ').map((r) => <li key={r}>{r}</li>)}</ul>
+                        </li>
+                    ))}
+                </ul>
+            )}
+            <p className="mt-3 text-lg font-bold text-white">{c.total}: {n ? mxnTexto(resumen.totalMxn).replace('.00 ', ' ') : mxnTexto(resumen.totalMxn)}</p>
             <p className="mt-1 text-sm text-slate-300">{c.enPesos /* REQ-11619 */}</p>
-            <p className="mt-3 text-base text-slate-100">{c.autoriza}{c.rige && ` ${c.rige}`}</p>
+            <p className="mt-3 text-base text-slate-100">{n ? (varios === 1 ? n.autorizaUno : n.autorizaVarios(varios)) : c.autoriza}{c.rige && ` ${c.rige}`}</p>
             {resumen.hayAparte && <p className="mt-3 text-sm text-slate-300">{c.aparte}</p>}
             <form onSubmit={autorizar} className="mt-5 grid gap-4 sm:grid-cols-2">
                 <Campo id="nombre" label={c.nombre} autoComplete="given-name" />
                 <Campo id="apellidos" label={c.apellidos} autoComplete="family-name" />
                 <div className="sm:col-span-2"><Campo id="email" label={c.correo} type="email" autoComplete="email" defaultValue={email ?? ''} /></div>
                 <button type="submit" disabled={busy} className="min-h-12 rounded-full bg-[#C12909] px-6 text-base font-bold text-white hover:bg-[#A32207] disabled:opacity-60 sm:col-span-2 sm:justify-self-start">
-                    {busy ? c.enviando : c.boton}
+                    {busy ? c.enviando : n ? LO_QUIERO[lang] /* REQ-11788 */ : c.boton}
                 </button>
             </form>
             {error && <p role="alert" className="mt-3 text-sm text-[#FFB4A6]">{c.errores[error]}</p>}
