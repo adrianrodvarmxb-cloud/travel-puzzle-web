@@ -119,7 +119,7 @@ describe("REQ-173 + INC-001: la cifra «8,054» no depende del Intl del navegado
 describe("REQ-11563: description propia de /tours en los 6 idiomas", () => {
   it("REQ-11563: en español es el texto de Adri, pulido", async () => {
     const { catalogDescription } = await import("./catalog-name");
-    expect(catalogDescription("es")).toBe("Encuentra, compara y reserva experiencias: tours, excursiones y free tours en todo el mundo, con precio final en tu moneda y asesor en tu idioma por WhatsApp.");
+    expect(catalogDescription("es")).toBe("Encuentra, compara y reserva experiencias: tours, excursiones y free tours en todo el mundo, con precio final en tu moneda y Mila, asistente con IA, por WhatsApp.");
   });
   it("REQ-11563: los 6 idiomas tienen su texto, con WhatsApp y 165 caracteres o menos, sin «gratis» ni cifras", async () => {
     const { catalogDescription } = await import("./catalog-name");
