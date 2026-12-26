@@ -19,6 +19,8 @@ import { localizedUrl } from '@/i18n/lib/alternates';
 
 export const dynamic = 'force-dynamic';
 
+const TITLE: Record<string, string> = { es: 'Blog de viajes desde México', en: 'Travel blog', pt: 'Blog de viagens', fr: 'Blog voyage', de: 'Reiseblog', it: 'Blog di viaggi' };
+
 export async function generateMetadata(): Promise<Metadata> {
   const { visible, siteUrl } = blogState();
   const l = await blogLanguage();
@@ -28,7 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const a = localeAlternates({ siteUrl, path: '/blog', lang: l.lang, langs: blogLangs(visible) });
   const canonical = l.lang === 'es' ? '/blog' : a.canonical;
   const description = blogLabels(l.lang).indexDescription;
-  const title = l.lang === 'es' ? 'Blog de viajes desde México' : 'Travel blog'; // REQ-11758
+  const title = TITLE[l.lang] ?? TITLE.en; // REQ-11758, REQ-11932
   return {
     title,
     description,

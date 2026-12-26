@@ -124,8 +124,52 @@ const EN: AdvisorCopy = {
   },
 };
 
+const PT: AdvisorCopy = {
+  ...EN,
+  eyebrow: "Atendimento personalizado", h1: "Fale com um consultor de viagem", lead: "Conte para onde vai e quantos dias tem. Um consultor da Travel Puzzle propõe passeios e horários sob medida.", breadcrumbHome: "Início",
+  wa: { title: "Escreva pelo WhatsApp", text: "É a forma mais rápida de falar com um consultor.", cta: "Falar com um consultor", prefill: "Olá Travel Puzzle, quero falar com um consultor de viagem. Vou para: ", hours: "Das 10:00 às 14:00 e das 16:00 às 20:00." },
+  blocks: [
+    { id: "como-funciona", status: "aprobado", title: "Como funciona", items: [{ title: "Você conta a viagem", text: "Destino, datas e quantas pessoas vão. Pelo WhatsApp ou pelo formulário." }, { title: "Propomos passeios e horários", text: "O consultor sugere passeios para os seus dias, com preço e condições." }, { title: "Você decide", text: "Reserve o que gostar. Os passeios são operados por guias e agências de cada cidade." }] },
+    { id: "equipo", status: "pendiente", title: "Quem atende", items: [{ title: "[PO: advisor]", text: "[PO: permiso]" }] },
+  ],
+  form: { title: "Ou deixe seus dados", text: "Um consultor escreve para seu e-mail (ou WhatsApp, se informar).", name: "Nome", email: "E-mail", phone: "WhatsApp (opcional)", destination: "Para onde quer ir?", destinationHint: "Cidade ou país", when: "Quando? (opcional)", whenHint: "Por exemplo: março, 8 dias", message: "Algo mais (opcional)", consentA: "Li e aceito o", consentLink: "Aviso de privacidade", send: "Enviar", sending: "Enviando…", sent: "Recebemos seus dados.", sentText: "Um consultor da Travel Puzzle escreve das 10:00 às 14:00 e das 16:00 às 20:00.", errorGeneric: "Não foi possível enviar. Revise os dados ou escreva pelo WhatsApp.", errorUnavailable: "O formulário não está disponível agora. Escreva pelo WhatsApp.", fallback: "Escreva pelo WhatsApp" },
+};
+
+const FR: AdvisorCopy = {
+  ...EN,
+  eyebrow: "Conseil personnalisé", h1: "Parlez à un conseiller voyage", lead: "Dites-nous où vous allez et pour combien de jours. Un conseiller Travel Puzzle vous propose des visites et des horaires sur mesure.", breadcrumbHome: "Accueil",
+  wa: { title: "Écrivez-nous sur WhatsApp", text: "Le moyen le plus rapide de parler à un conseiller.", cta: "Parler à un conseiller", prefill: "Bonjour Travel Puzzle, je souhaite parler à un conseiller voyage. Je vais à : ", hours: "De 10 h à 14 h et de 16 h à 20 h." },
+  blocks: [
+    { id: "como-funciona", status: "aprobado", title: "Comment ça marche", items: [{ title: "Racontez-nous votre voyage", text: "Destination, dates et nombre de personnes. Sur WhatsApp ou via le formulaire." }, { title: "Nous proposons visites et horaires", text: "Le conseiller suggère des visites pour vos jours, avec leur prix et leurs conditions." }, { title: "Vous décidez", text: "Réservez ce qui vous plaît. Les visites sont assurées par des guides et des agences de chaque ville." }] },
+    { id: "equipo", status: "pendiente", title: "Qui vous répond", items: [{ title: "[PO: advisor]", text: "[PO: permiso]" }] },
+  ],
+  form: { title: "Ou laissez-nous vos coordonnées", text: "Un conseiller vous écrit par e-mail (ou WhatsApp, si vous l’indiquez).", name: "Nom", email: "E-mail", phone: "WhatsApp (facultatif)", destination: "Où voulez-vous aller ?", destinationHint: "Ville ou pays", when: "Quand ? (facultatif)", whenHint: "Par exemple : mars, 8 jours", message: "Autre chose (facultatif)", consentA: "J’ai lu et j’accepte l’", consentLink: "Avis de confidentialité", send: "Envoyer", sending: "Envoi…", sent: "Nous avons reçu vos coordonnées.", sentText: "Un conseiller Travel Puzzle vous écrit de 10 h à 14 h et de 16 h à 20 h.", errorGeneric: "Envoi impossible. Vérifiez les données ou écrivez-nous sur WhatsApp.", errorUnavailable: "Le formulaire est indisponible pour le moment. Écrivez-nous sur WhatsApp.", fallback: "Écrivez-nous sur WhatsApp" },
+};
+
+const DE: AdvisorCopy = {
+  ...EN,
+  eyebrow: "Persönliche Beratung", h1: "Sprich mit einer Reiseberatung", lead: "Sag uns, wohin du reist und wie viele Tage du hast. Die Beratung von Travel Puzzle schlägt dir passende Touren und Uhrzeiten vor.", breadcrumbHome: "Startseite",
+  wa: { title: "Schreib uns auf WhatsApp", text: "Der schnellste Weg zur Beratung.", cta: "Mit der Beratung sprechen", prefill: "Hallo Travel Puzzle, ich möchte mit einer Reiseberatung sprechen. Ich reise nach: ", hours: "Von 10:00 bis 14:00 und von 16:00 bis 20:00 Uhr." },
+  blocks: [
+    { id: "como-funciona", status: "aprobado", title: "So funktioniert es", items: [{ title: "Du erzählst von deiner Reise", text: "Ziel, Daten und Personenzahl. Auf WhatsApp oder über das Formular." }, { title: "Wir schlagen Touren und Zeiten vor", text: "Die Beratung schlägt Touren für deine Tage vor, mit Preis und Bedingungen." }, { title: "Du entscheidest", text: "Buche, was dir gefällt. Die Touren führen Guides und Agenturen vor Ort durch." }] },
+    { id: "equipo", status: "pendiente", title: "Wer dich berät", items: [{ title: "[PO: advisor]", text: "[PO: permiso]" }] },
+  ],
+  form: { title: "Oder hinterlasse deine Daten", text: "Die Beratung schreibt dir per E-Mail (oder WhatsApp, wenn du es angibst).", name: "Name", email: "E-Mail", phone: "WhatsApp (optional)", destination: "Wohin möchtest du reisen?", destinationHint: "Stadt oder Land", when: "Wann? (optional)", whenHint: "Zum Beispiel: März, 8 Tage", message: "Sonst noch etwas (optional)", consentA: "Ich habe gelesen und akzeptiere den", consentLink: "Datenschutzhinweis", send: "Senden", sending: "Wird gesendet…", sent: "Wir haben deine Daten erhalten.", sentText: "Die Beratung von Travel Puzzle schreibt dir von 10:00 bis 14:00 und von 16:00 bis 20:00 Uhr.", errorGeneric: "Senden nicht möglich. Prüfe die Angaben oder schreib uns auf WhatsApp.", errorUnavailable: "Das Formular ist gerade nicht verfügbar. Schreib uns auf WhatsApp.", fallback: "Schreib uns auf WhatsApp" },
+};
+
+const IT: AdvisorCopy = {
+  ...EN,
+  eyebrow: "Consulenza personalizzata", h1: "Parla con un consulente di viaggio", lead: "Dicci dove vai e quanti giorni hai. Un consulente Travel Puzzle ti propone tour e orari su misura.", breadcrumbHome: "Home",
+  wa: { title: "Scrivici su WhatsApp", text: "È il modo più rapido per parlare con un consulente.", cta: "Parla con un consulente", prefill: "Ciao Travel Puzzle, vorrei parlare con un consulente di viaggio. Vado a: ", hours: "Dalle 10:00 alle 14:00 e dalle 16:00 alle 20:00." },
+  blocks: [
+    { id: "como-funciona", status: "aprobado", title: "Come funziona", items: [{ title: "Ci racconti il viaggio", text: "Destinazione, date e numero di persone. Su WhatsApp o con il modulo." }, { title: "Ti proponiamo tour e orari", text: "Il consulente suggerisce tour per i tuoi giorni, con prezzo e condizioni." }, { title: "Decidi tu", text: "Prenoti ciò che ti piace. I tour sono gestiti da guide e agenzie di ogni città." }] },
+    { id: "equipo", status: "pendiente", title: "Chi ti segue", items: [{ title: "[PO: advisor]", text: "[PO: permiso]" }] },
+  ],
+  form: { title: "Oppure lasciaci i tuoi dati", text: "Un consulente ti scrive via e-mail (o su WhatsApp, se ce lo lasci).", name: "Nome", email: "E-mail", phone: "WhatsApp (facoltativo)", destination: "Dove vuoi andare?", destinationHint: "Città o paese", when: "Quando? (facoltativo)", whenHint: "Per esempio: marzo, 8 giorni", message: "Altro (facoltativo)", consentA: "Ho letto e accetto l’", consentLink: "Informativa sulla privacy", send: "Invia", sending: "Invio…", sent: "Abbiamo ricevuto i tuoi dati.", sentText: "Un consulente Travel Puzzle ti scrive dalle 10:00 alle 14:00 e dalle 16:00 alle 20:00.", errorGeneric: "Invio non riuscito. Controlla i dati o scrivici su WhatsApp.", errorUnavailable: "Il modulo non è disponibile ora. Scrivici su WhatsApp.", fallback: "Scrivici su WhatsApp" },
+};
+
 export function advisorCopy(lang: string): AdvisorCopy {
-  return lang === "es" ? ES : EN;
+  return ({ es: ES, pt: PT, fr: FR, de: DE, it: IT } as Record<string, AdvisorCopy>)[lang] ?? EN; // REQ-11931
 }
 
 // REQ-250: solo bloques aprobados y sin huecos [PO: …].
