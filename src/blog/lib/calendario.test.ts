@@ -1,3 +1,4 @@
+import { postsDelPilar } from "./registry";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { CALENDARIO } from "../content/calendario";
@@ -63,8 +64,8 @@ describe("calendario v2 (REQ-11268)", () => {
 });
 
 describe("topic cluster completo (REQ-11752)", () => {
-  it("REQ-11752: cada pilar activo tiene al menos 15 temas", () => {
-    for (const p of PILLARS.filter((x) => x.status === "activo")) expect(CALENDARIO.filter((c) => c.pillar === p.slug).length, p.slug).toBeGreaterThanOrEqual(15);
+  it("REQ-11752 REQ-12100: cada pilar activo tiene al menos 15 temas; «Free tours» reúne los 36 de todos los destinos", () => {
+    for (const p of PILLARS.filter((x) => x.status === "activo")) expect(postsDelPilar(p.slug, CALENDARIO).length, p.slug).toBeGreaterThanOrEqual(15);
   });
   it("REQ-11762: después de las 41 primeras filas salen los pilares que aún no tienen artículos", () => {
     expect(CALENDARIO.slice(41).filter((c) => c.mix === "pago").slice(0, 4).map((c) => c.pillar).sort()).toEqual(["brasil", "caribe-mexicano", "chile", "ecuador"]);

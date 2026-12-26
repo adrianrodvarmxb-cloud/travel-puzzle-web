@@ -44,10 +44,24 @@ describe("REQ-11162: catálogo para asistentes de IA", () => {
     expect(out).toMatch(/Ruta\]\([^)]+\): 3 días · Desde .*20,600/);
     expect(out).not.toMatch(/pieza-libre|10:00|gratis/i);
   });
+  it("REQ-12200: en cada ciudad, primero lo que tiene costo y al final los free tours", () => {
+    const out = llmsFullTxt({ siteUrl: "https://a.mx", tree: tree([city({
+      freeTours: [card({ title: "Centro a pie", isFreeTour: true, kind: "free", providerId: "freetour" })],
+      paidTours: [card({ title: "Kayak", price: 100, providerId: "tangol" })],
+      ownTrips: [card({ title: "Ruta", kind: "own" })],
+    })]) });
+    expect(out.indexOf("Centro a pie")).toBeGreaterThan(Math.max(out.indexOf("Kayak"), out.indexOf("Ruta")));
+  });
   it("REQ-11162: un viaje propio sale una sola vez, en su ciudad canónica", () => {
     const own = card({ title: "Ruta del vino", kind: "own", href: "/destinos/ar/mendoza/ruta-del-vino" });
     const t = tree([city({ ownTrips: [own] }), city({ id: 2, slug: "mendoza", name: "Mendoza", href: "/destinos/ar/mendoza", ownTrips: [own] })]);
     expect(llmsFullTxt({ siteUrl: "https://a.mx", tree: t }).match(/Ruta del vino/g)).toHaveLength(1);
+  });
+  it("REQ-11919: las páginas de atracción indexadas salen en su ciudad, con su enlace y cuántos tours comparan; con menos de 3 tours, no", () => {
+    const glaciar = (n: number) => Array.from({ length: n }, (_, i) => card({ id: String(i), title: `Perito Moreno ${i}`, href: `/destinos/ar/el-calafate/t${i}`, providerId: "tangol", price: 50 }));
+    const de = (n: number) => llmsFullTxt({ siteUrl: "https://a.mx", tree: tree([city({ slug: "el-calafate", name: "El Calafate", href: "/destinos/ar/el-calafate", paidTours: glaciar(n) })]) });
+    expect(de(3)).toMatch(/### El Calafate\n\n- \[[^\]]+\]\(https:\/\/a\.mx\/destinos\/ar\/el-calafate\/perito-moreno\): compara 3 opciones/);
+    expect(de(2)).not.toContain("/perito-moreno)");
   });
   it("REQ-11162: llms.txt enlaza el catálogo completo", async () => {
     const { llmsTxt } = await import("./robots");

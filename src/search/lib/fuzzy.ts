@@ -23,7 +23,7 @@ export interface FuzzyDict {
   names: Map<string, { key: string; count: number; dests: Set<string> }>;
   index: SymspellIndex;
   /** todas las palabras del catálogo (títulos, resúmenes y nombres): una palabra conocida no es errata */
-  vocabulary: Set<string>;
+  vocabulary: Map<string, number>; // con cuántos tours la usan (REQ-11825)
   /** vocabulario ordenado, para saber si la última palabra es inicio de otra (se está escribiendo) */
   sortedVocabulary: string[];
 }
@@ -36,9 +36,9 @@ const keyOf = (n: string) => searchTokens(n).join(" ");
 // REQ-285
 export function buildFuzzyDict(entries: FuzzySource[]): FuzzyDict {
   const names = new Map<string, { key: string; count: number; dests: Set<string> }>();
-  const vocabulary = new Set<string>();
+  const vocabulary = new Map<string, number>();
   for (const e of entries) {
-    for (const w of searchTokens(e.text)) vocabulary.add(w);
+    for (const w of new Set(searchTokens(e.text))) vocabulary.set(w, (vocabulary.get(w) ?? 0) + 1);
     const own: [string, string][] = [
       ...(e.cityNames ?? []).map((n): [string, string] => [keyOf(n), `c${e.cityId ?? keyOf(n)}`]),
       ...(e.countryNames ?? []).map((n): [string, string] => [keyOf(n), `p${e.countryId ?? keyOf(n)}`]),
@@ -47,7 +47,7 @@ export function buildFuzzyDict(entries: FuzzySource[]): FuzzyDict {
     for (const [key, dest] of own) {
       if (!key || once.has(key)) continue;
       once.add(key);
-      for (const w of key.split(" ")) vocabulary.add(w);
+      for (const w of key.split(" ")) if (!vocabulary.has(w)) vocabulary.set(w, 1);
       const f = fold(key);
       const cur = names.get(f);
       if (cur) { cur.count++; cur.dests.add(dest); } else names.set(f, { key, count: 1, dests: new Set([dest]) });
@@ -56,12 +56,12 @@ export function buildFuzzyDict(entries: FuzzySource[]): FuzzyDict {
   // el índice se arma la primera vez que hace falta corregir (casi todas las búsquedas son alias o exactas)
   let index: SymspellIndex | null = null;
   return {
-    names, vocabulary, sortedVocabulary: [...vocabulary].sort(),
+    names, vocabulary, sortedVocabulary: [...vocabulary.keys()].sort(),
     get index() { return (index ??= buildSymspellIndex(names.keys(), MAX_TYPOS)); },
   };
 }
 
-export interface FuzzyChange { from: string; to: string; kind: "alias" | "typo" }
+export interface FuzzyChange { from: string; to: string; kind: "alias" | "typo" | /** REQ-11825: palabra de un tour, no un destino */ "word" }
 export interface FuzzySuggestion { from: string; options: string[] }
 export interface FuzzyResult {
   /** texto que se busca (con alias y corrección aplicados); igual al original si no hubo cambios */
@@ -91,7 +91,7 @@ function rank(dict: FuzzyDict, gram: string, maxCost: number, curated: CuratedAl
   const seen = new Map<string, Ranked>();
   const consider = (name: string, spelled: string) => {
     const hit = dict.names.get(name);
-    if (!hit) return;
+    if (!hit || GENERIC.has(name)) return; // REQ-11825: «toure eiffel» no es la ciudad de Tours
     const cost = typoCost(q, spelled);
     const prev = seen.get(name);
     if (cost <= maxCost && (!prev || cost < prev.cost)) seen.set(name, { term: name, cost, phon: esMetaphone(spelled) === key, count: hit.count, dest: [...hit.dests].sort().join(",") });
@@ -115,7 +115,7 @@ function rank(dict: FuzzyDict, gram: string, maxCost: number, curated: CuratedAl
 const hasMargin = (r: Ranked[]) => r.length === 1 || (r.length > 1 && r[0].cost < r[1].cost);
 
 // REQ-285
-export function resolveFuzzy(text: string | undefined | null, dict: FuzzyDict, curated: CuratedAliases): FuzzyResult {
+function resolveDestino(text: string | undefined | null, dict: FuzzyDict, curated: CuratedAliases): FuzzyResult {
   const original = (text ?? "").trim();
   const words = searchTokens(original);
   const none: FuzzyResult = { text: original, changes: [], suggestions: [] };
@@ -178,4 +178,42 @@ export function resolveFuzzy(text: string | undefined | null, dict: FuzzyDict, c
     }
   }
   return { text: rewritten(), changes, suggestions };
+}
+
+/** Letras mínimas para corregir una palabra que no es destino: con 4 («visa») cualquier vecina gana. */
+const MIN_WORD = 5;
+
+/** La palabra conocida más cercana: menos erratas y, si empatan, la que usan más tours. La inicial debe coincidir. */
+function palabraCercana(w: string, dict: FuzzyDict, extra: ReadonlySet<string>): string | null {
+  const th = thresholdByLength(letterCount(w));
+  let best: { term: string; cost: number; count: number } | null = null;
+  const consider = (term: string, count: number) => {
+    if (term[0] !== w[0] || Math.abs(term.length - w.length) > th || term.length < MIN_WORD - 1 || GENERIC.has(term) || STOPWORDS.has(term)) return;
+    const cost = typoCost(w, term);
+    if (cost <= th && (!best || cost < best.cost || (cost === best.cost && (count > best.count || (count === best.count && term < best.term))))) best = { term, cost, count };
+  };
+  for (const [term, count] of dict.vocabulary) consider(term, count);
+  for (const term of extra) consider(term, 1);
+  return (best as { term: string } | null)?.term ?? null;
+}
+
+/**
+ * REQ-285 (destinos) + REQ-11825: después, cada palabra que no está en ningún tour ni en `extra` (viajes, atracciones,
+ * guías) se cambia por la conocida más cercana: «montmarte» → montmartre. Sin eso la búsqueda daría cero resultados.
+ */
+// REQ-285 REQ-11825
+export function resolveFuzzy(text: string | undefined | null, dict: FuzzyDict, curated: CuratedAliases, extra: ReadonlySet<string> = new Set()): FuzzyResult {
+  const r = resolveDestino(text, dict, curated);
+  const words = searchTokens(r.text);
+  const dudosas = new Set(r.suggestions.flatMap((s) => s.from.split(" "))); // esas ya salen en «¿Quisiste decir…?»
+  const changes: FuzzyChange[] = [];
+  const out = words.map((w, i) => {
+    if (w.length < MIN_WORD || /\d/.test(w) || dict.vocabulary.has(w) || (w.endsWith("s") && dict.vocabulary.has(w.slice(0, -1))) /* «safaris» no es errata */ || extra.has(w) || dudosas.has(w) || STOPWORDS.has(w) || GENERIC.has(w) || curated.noCorrect.has(w)) return w;
+    if (i === words.length - 1 && (isPrefixOfKnown(dict, w) || [...extra].some((x) => x.startsWith(w)))) return w; // se está escribiendo
+    const to = palabraCercana(w, dict, extra);
+    if (!to) return w;
+    changes.push({ from: w, to, kind: "word" });
+    return to;
+  });
+  return changes.length ? { ...r, text: out.join(" "), changes: [...r.changes, ...changes] } : r;
 }

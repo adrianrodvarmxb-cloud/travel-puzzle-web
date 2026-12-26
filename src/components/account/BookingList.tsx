@@ -29,7 +29,7 @@ export function BookingList({ items }: { items: AccountBooking[] }) {
                         )}
                     </div>
                 );
-                return <li key={`${b.kind}-${b.ref}`}>{b.href ? <Link href={b.href}>{card}</Link> : card}</li>;
+                return <li key={`${b.kind}-${b.ref}`} id={b.ref} className="scroll-mt-24">{/* REQ-12398: «Ver mi reserva» del carrito */}{b.href ? <Link href={b.href}>{card}</Link> : card}</li>;
             })}
         </ul>
     );

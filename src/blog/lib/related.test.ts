@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ciudadDe, relatedPosts, pillarForPath } from "./related";
+import { ciudadDe, relatedPosts, pilarDelDestino, pillarForPath, postsDelDestino } from "./related";
 import type { Post } from "./schema";
 import type { CalendarItem } from "../content/calendario";
 
@@ -47,5 +47,20 @@ describe("artículos del blog en las páginas del sitio (REQ-11268)", () => {
     expect(pillarForPath("/destinos/mx/ciudad-de-mexico")?.slug).toBe("mexico");
     expect(pillarForPath("/la-primera-pieza")).toBeNull();
     expect(pillarForPath("/destinos/fr")).toBeNull();
+  });
+
+  it("REQ-11954: toda ciudad o país con guía pilar que lo cubra la enlaza, aunque no tenga artículos; otro lugar, ninguna", () => {
+    const de = (pais: string, ciudad?: string) => pilarDelDestino({ pais, ciudad })?.slug ?? null;
+    expect([de("co", "medellin"), de("fr", "paris"), de("hu"), de("mx", "ciudad-de-mexico"), de("mx", "tulum"), de("mx")]).toEqual(["colombia", "europa", "europa", "mexico", "caribe-mexicano", "mexico"]);
+    // Oaxaca no es del pilar de la Ciudad de México; Japón no es del de China.
+    expect([de("mx", "oaxaca"), de("jp", "kioto"), de("us")]).toEqual([null, null, null]);
+  });
+
+  it("REQ-11954: sin artículo propio, la ciudad muestra los de su país y el país los de su guía pilar que no son de otro lugar", () => {
+    const con = [...posts, post("requisitos-eu", "europa", null, "2026-12-05")];
+    const de = (pais: string, ciudad?: string) => postsDelDestino(con, cal, { pais, ciudad }).map((p) => p.slug);
+    expect(de("co", "medellin")).toEqual(["requisitos-co", "trending-co", "bogota"]);
+    expect(de("fr", "paris")).toEqual(["requisitos-eu"]);
+    expect(de("jp", "kioto")).toEqual([]);
   });
 });

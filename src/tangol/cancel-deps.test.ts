@@ -21,7 +21,7 @@ function arma(o: { status?: string; hours?: number | null; cancel?: CancelBookin
     enabled: true, now: () => now, logoUrl: "https://x/logo.png", sendTeam, sendCustomer, api: api as unknown as TangolCancelOptions["api"],
     io: { findRequest: vi.fn(async (ref: string) => (ref === "SOL-1" ? request : null)), findBooking: vi.fn(async () => fila), setStatus },
   };
-  return { fila, api, sendTeam, sendCustomer, setStatus, deps: createTangolCancelDeps(opts) };
+  return { fila, api, opts, sendTeam, sendCustomer, setStatus, deps: createTangolCancelDeps(opts) };
 }
 
 describe("REQ-11343: cancelar una reserva de Tangol desde el sitio", () => {
@@ -83,5 +83,13 @@ describe("REQ-11343: cancelar una reserva de Tangol desde el sitio", () => {
   it("REQ-11343: solicitud sin reserva de Tangol → not_found", async () => {
     const t = arma();
     expect(await cancelTangolBooking("SOL-X", t.deps)).toEqual({ ok: false, code: "not_found" });
+  });
+
+  it("REQ-11835: si la ficha pide 30 días y la opción 24 h, a 8 días del tour no se cancela sola: lo ve una persona", async () => {
+    const t = arma();
+    const deps = (p: string | null) => createTangolCancelDeps({ ...t.opts, io: { ...t.opts.io, findPolicy: async () => ({ cancellationPolicy: p, availabilityRules: null }) } });
+    expect(await cancelTangolBooking("SOL-1", deps("Gratis Hasta 30 Días Antes"))).toMatchObject({ ok: false });
+    expect(t.api.cancelBooking).not.toHaveBeenCalled();
+    expect(await cancelTangolBooking("SOL-1", deps("Gratis Hasta 48hs Antes"))).toEqual({ ok: true, result: "canceled" });
   });
 });

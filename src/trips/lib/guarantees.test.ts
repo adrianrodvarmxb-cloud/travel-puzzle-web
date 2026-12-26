@@ -36,7 +36,7 @@ describe("guaranteeItems: el cuadro solo promete lo que el viaje tiene", () => {
     expect(keys({ ...peru, kind: "personalizado" })).toContain("g3");
     for (const kind of ["tour", "circuito", "unica", "transporte"]) expect(keys({ ...peru, kind })).not.toContain("g3");
   });
-  it("REQ-157: «Asesores con experiencia» es cierta para todos los viajes y siempre sale", () => {
+  it("REQ-157: «Ayuda de Mila por WhatsApp» es cierta para todos los viajes y siempre sale", () => {
     for (const t of [peru, bigbus, { ...peru, kind: "personalizado" }, { ...peru, languages: [] }]) expect(keys(t)).toContain("g2");
   });
   it("REQ-154/156/157: hoy (sin pagos) Perú = guía + asesores; Big Bus = solo asesores; orden fijo", () => {

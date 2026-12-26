@@ -53,7 +53,7 @@ export interface ViajeCandidato {
   /** Reserva con el operador (OctoBooking), si la hay. `uuid` = la fila (en Big Bus, el uuid OCTO). */
   reserva: { provider: string; status: string; supplierReference: string | null; uuid?: string } | null;
   /** REQ-11789: solicitud bajo pedido ya confirmada por el operador (ReservaSolicitud), si la hay. */
-  solicitud?: { proveedorId: string; proveedor: string | null; confirmacion: string | null; zona: string | null } | null;
+  solicitud?: { proveedorId: string; proveedor: string | null; confirmacion: string | null; zona: string | null; /** REQ-11872 */ emergencia?: { telefono: string } } | null;
 }
 
 export interface ContextoViaje {
@@ -235,7 +235,7 @@ function armar(kind: AutoEmail, v: ViajeCandidato, ctx: ContextoViaje | null, d:
   return correoRecordatorio({
     lang: l, variante: kind, ref: v.ref, firstName: v.firstName, tourTitle: v.tripTitle, optionName: v.optionName, fecha: v.date, hora: v.time || null,
     proveedor, operador: ctx?.operador ?? bajoSolicitud?.proveedor ?? null, confirmacion: bajoSolicitud ? bajoSolicitud.confirmacion : v.reserva?.supplierReference ?? null,
-    bajoSolicitud: !!bajoSolicitud,
+    bajoSolicitud: !!bajoSolicitud, emergencia: bajoSolicitud?.emergencia,
     // REQ-11789: la línea del puente solo existe si el puente está encendido y ese proveedor tiene a dónde reenviar.
     puente: kind === "dayOf" && (d.puenteOn ?? PUENTE_PROVEEDOR_ON) && contactoProveedor({ proveedorId: proveedor }) !== null,
     puntoEncuentro: det?.puntoEncuentro ?? null, mapsUrl: det?.mapsUrl ?? null, recogida, duracion: det?.duracion ?? null, queLlevar: det?.queLlevar ?? [],

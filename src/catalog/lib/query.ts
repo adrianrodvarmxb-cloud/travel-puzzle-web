@@ -128,6 +128,23 @@ export const MAX_DESTINATION_WORDS = 3;
  * un país (en cualquiera de las traducciones que ya existen), se filtra a ese destino y el resto del texto se busca
  * dentro de él. Ciudad antes que país; el nombre más largo gana; una palabra sola vacía o genérica no cuenta.
  */
+/**
+ * REQ-12397: «islas del rosario» nombra un lugar de Cartagena, no a Rosario (Argentina). El destino es parte de otro nombre
+ * si sus tours no tienen el resto de lo escrito y un tour de otro lugar sí lleva las palabras seguidas.
+ */
+// REQ-12397
+export function esParteDeOtroNombre(entries: CatalogEntry[], search: string, name: string, match: (x: CatalogEntry) => boolean): boolean {
+  const contenido = (s: string) => searchTokens(s).filter((w) => !STOPWORDS.has(w));
+  const suyas = new Set(name.split(" "));
+  const resto = contenido(search).filter((w) => !suyas.has(w) && !GENERIC.has(w));
+  if (!resto.length) return false;
+  const frase = ` ${contenido(search).join(" ")} `;
+  const tokens = (x: CatalogEntry) => contenido(x.text);
+  const conResto = entries.filter((x) => resto.every((w) => x.text.includes(w)));
+  if (conResto.some((x) => match(x) && resto.every((w) => tokens(x).some((t) => t.startsWith(w))))) return false;
+  return conResto.some((x) => !match(x) && ` ${tokens(x).join(" ")} `.includes(frase));
+}
+
 // REQ-122
 export function splitDestination(entries: CatalogEntry[], search: string | undefined): DestinationSplit | null {
   const words = searchTokens(search);
@@ -142,7 +159,9 @@ export function splitDestination(entries: CatalogEntry[], search: string | undef
         const name = gram.join(" ");
         if (!set.has(name)) continue;
         const pick = kind === "city" ? (x: CatalogEntry) => x.cityNames : (x: CatalogEntry) => x.countryNames;
-        return { kind, name, rest: [...words.slice(0, i), ...words.slice(i + n)].join(" "), match: (x) => keysOf(pick(x)).includes(name) };
+        const match = (x: CatalogEntry) => keysOf(pick(x)).includes(name);
+        if (esParteDeOtroNombre(entries, words.join(" "), name, match)) continue; // REQ-12397
+        return { kind, name, rest: [...words.slice(0, i), ...words.slice(i + n)].join(" "), match };
       }
     }
   }

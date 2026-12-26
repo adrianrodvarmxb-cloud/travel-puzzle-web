@@ -31,10 +31,10 @@ export const AUTHORS: Record<Author["id"], Author> = {
     kind: "Person",
     name: "Adrián Rodvar",
     // REQ-11508: cargo, biografía y foto del texto aprobado de /nosotros.
-    jobTitle: "Director Growth Marketing", // REQ-11270 decide quién es founder en el marcado; el cargo no se toca aquí
+    jobTitle: "Co-Founder & Growth Marketing Director", // REQ-11841: el cargo aprobado de /nosotros
     bio: "Socio fundador de Travel Puzzle, a cargo del crecimiento y el marketing digital. Se sumó en 2023, veinte días después de que Claudia Rodríguez fundara la empresa en la Ciudad de México.",
     photo: "/nosotros/adrian-rodvar.jpg",
-    sameAs: [],
+    sameAs: ["https://www.linkedin.com/in/adrianrodvar/"], // REQ-11841
   },
   editorial: {
     id: "editorial",

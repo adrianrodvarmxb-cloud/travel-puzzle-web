@@ -1,6 +1,6 @@
 # Indexación a mano en Search Console · Travel Puzzle
 
-Para el PO (REQ-11275). Copia de la guía de Valor Proyectos (`docs/entregables/indexacion.md`). Se hace **después** de publicar cada PR de SEO: Google tiene que encontrar la página ya publicada.
+La hace Claude en el navegador con la sesión del PO (REQ-11275, 22-12-2026). Copia de la guía de Valor Proyectos (`docs/entregables/indexacion.md`). Se hace **después** de publicar cada PR de SEO: Google tiene que encontrar la página ya publicada.
 
 ## Una sola vez
 1. Search Console › Agregar propiedad › **Dominio** `travelpuzzle.com.mx` (verificación por registro TXT en Cloudflare; es DNS, lo hace el PO).

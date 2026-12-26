@@ -173,7 +173,9 @@ export function problemasDescripcion(t: string, lang: IdiomaDescripcion, f: Fuen
   });
   if (copia) out.push("copia 8 palabras seguidas del proveedor");
   const enDatos = numerosPermitidos(f);
-  const inventados = numeros(t).filter((n) => !enDatos.has(n));
+  // REQ-11590: «4.8 de 5» es la calificación del dato con su escala; el 5 suelto sigue sin permitirse.
+  const sinEscala = f.calificacion ? t.replace(/(\d[.,]\d)\s*(?:\/|de|out of|em|sur|von|su|di)\s*5(?![\d.,]\d|\d)/gi, "$1") : t;
+  const inventados = numeros(sinEscala).filter((n) => !enDatos.has(n));
   if (inventados.length) out.push(`cifras que no están en los datos: ${inventados.join(", ")}`);
   return out;
 }
@@ -203,7 +205,7 @@ export const SQL_TABLA_EXISTE = `SELECT COUNT(*) AS n FROM sqlite_master WHERE t
 /** REQ-11590: las marcas vacías de antes del reintento (sin motivo guardado) vuelven a la cola una vez. */
 export const SQL_PENDIENTES = `SELECT t."id" AS id FROM "Tour" t
   WHERE t."isActive" = 1 AND NOT EXISTS (SELECT 1 FROM "TourDescripcionPropia" d WHERE d."tourId" = t."id" AND d."language" = 'es'
-    AND (d."text" <> '' OR d."srcHash" = 'sin-datos' OR d."srcHash" LIKE 'rechazo:%'))
+    AND (d."text" <> '' OR d."srcHash" = 'sin-datos' OR d."srcHash" LIKE 'rechazo2:%'))
   ORDER BY t."reviewsNumber" DESC, t."id" LIMIT ?`;
 /**
  * REQ-11454 (reporte de D1 del 20-12-2026, run 50585884965): SQL_PENDIENTES recorre los tours activos y crece con cada tour
@@ -213,7 +215,7 @@ export const SQL_PENDIENTES = `SELECT t."id" AS id FROM "Tour" t
 export const LOTE_PENDIENTES = 180;
 // REQ-11454
 export const SQL_HECHAS = `SELECT "tourId" AS id FROM "TourDescripcionPropia" WHERE "language" = 'es' AND "tourId" IN (SELECT value FROM json_each(?))
-  AND ("text" <> '' OR "srcHash" = 'sin-datos' OR "srcHash" LIKE 'rechazo:%')`;
+  AND ("text" <> '' OR "srcHash" = 'sin-datos' OR "srcHash" LIKE 'rechazo2:%')`;
 // REQ-11454
 export function siguientesPendientes(lista: string[], hechas: Set<string>, limit: number): string[] {
   return lista.filter((id) => !hechas.has(id)).slice(0, limit);
@@ -234,7 +236,8 @@ export const SQL_LEER = `SELECT "text" AS text FROM "TourDescripcionPropia" WHER
 /** Marca de «se intentó y no pasó» para no volver a gastar IA en el mismo tour cada corrida (texto vacío = sin propia). */
 export const MARCA_SIN_PROPIA = "";
 /** REQ-11590: la marca guarda en "srcHash" el motivo del rechazo (para medirlo), con este prefijo y hasta 500 caracteres. */
-export const MARCA_RECHAZO = "rechazo:";
+/** «rechazo2»: las marcas de antes de aceptar la escala («4.8 de 5») vuelven a la cola una vez. */
+export const MARCA_RECHAZO = "rechazo2:";
 export const marcaRechazo = (motivo: string) => `${MARCA_RECHAZO}${motivo}`.slice(0, 500);
 
 // REQ-11519
@@ -264,7 +267,8 @@ export function tocaCorrerDescripciones(now: Date): boolean {
 }
 
 /** REQ-11519: la description propia guardada, o null si no hay o es la marca vacía. */
+// REQ-12245: las guardadas antes de una regla se ignoran al leer (el dato en D1 no se toca).
 export function descripcionGuardada(row: { text?: unknown } | null | undefined): string | null {
   const t = typeof row?.text === "string" ? row.text.trim() : "";
-  return t ? t : null;
+  return t && !revisarTexto(t).length ? t : null;
 }

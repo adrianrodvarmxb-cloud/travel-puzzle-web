@@ -37,12 +37,12 @@ export function experiencesCount(n: string, lang: string): string {
  * tras comparar con los referentes (/mnt/project-files/seo-2026-12-17/descripcion-tours-referentes.md). Ya no repite la del inicio.
  */
 const DESCRIPTION: Record<string, string> = {
-  es: "Encuentra, compara y reserva experiencias: tours, excursiones y free tours en todo el mundo, con precio final en tu moneda y asesor en tu idioma por WhatsApp.",
-  en: "Find, compare and book experiences: tours, day trips and free tours worldwide, with final prices in your currency and an advisor in your language on WhatsApp.",
-  pt: "Encontre, compare e reserve experiências: tours, excursões e free tours no mundo todo, com preço final na sua moeda e assessor no seu idioma pelo WhatsApp.",
-  fr: "Trouvez, comparez et réservez des expériences : visites, excursions et free tours partout, prix final dans votre devise et conseiller dans votre langue sur WhatsApp.",
-  de: "Erlebnisse finden, vergleichen und buchen: Touren, Ausflüge und Free Tours weltweit, mit Endpreis in Ihrer Währung und Beratung in Ihrer Sprache per WhatsApp.",
-  it: "Trova, confronta e prenota esperienze: tour, escursioni e free tour nel mondo, con prezzo finale nella tua valuta e consulente nella tua lingua su WhatsApp.",
+  es: "Encuentra, compara y reserva experiencias: tours, excursiones y free tours en todo el mundo, con precio final en tu moneda y Mila, asistente con IA, por WhatsApp.",
+  en: "Find, compare and book experiences: tours, day trips and free tours worldwide, with final prices in your currency and Mila, our AI assistant, on WhatsApp.",
+  pt: "Encontre, compare e reserve experiências: tours, excursões e free tours no mundo todo, com preço final na sua moeda e a Mila, assistente com IA, pelo WhatsApp.",
+  fr: "Trouvez, comparez et réservez des expériences : visites, excursions et free tours partout, prix final dans votre devise et Mila, assistante IA, sur WhatsApp.",
+  de: "Erlebnisse finden, vergleichen und buchen: Touren, Ausflüge und Free Tours weltweit, mit Endpreis in Ihrer Währung und Mila, der KI-Assistentin, per WhatsApp.",
+  it: "Trova, confronta e prenota esperienze: tour, escursioni e free tour nel mondo, con prezzo finale nella tua valuta e Mila, assistente con IA, su WhatsApp.",
 };
 // REQ-11563
 export function catalogDescription(lang: string): string {

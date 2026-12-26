@@ -58,7 +58,7 @@ describe("REQ-931 sessionAction", () => {
   });
 });
 
-describe("REQ-933 canCheckNow (error 63: máximo una consulta cada 10 min)", () => {
+describe("REQ-077 REQ-933 canCheckNow (error 63: máximo una consulta cada 10 min)", () => {
   const n = new Date("2026-11-05T12:30:00Z");
   it("REQ-933: nunca consultada → se puede consultar", () => {
     expect(canCheckNow(null, n)).toBe(true);

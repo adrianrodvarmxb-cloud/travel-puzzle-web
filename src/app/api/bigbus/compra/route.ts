@@ -3,6 +3,7 @@ import { purchaseInputSchema } from '@/octo/lib/purchase';
 import { purchaseErrorMessage } from '@/octo/lib/public-view';
 import { purchaseDeps } from '@/octo/deps';
 import { startPurchase } from '@/octo/purchase';
+import { conCookieDeFolio } from '@/trips/lib/folio-cookie';
 import { sessionIdentity } from '@/accounts/booking-session';
 
 export const dynamic = 'force-dynamic';
@@ -17,7 +18,7 @@ export async function POST(request: Request) {
     if (!who.ok) return NextResponse.json({ error: 'Entra a tu cuenta para reservar.', code: 'login_required' }, { status: 401 });
     parsed.data.email = who.email;
     const r = await startPurchase(parsed.data, purchaseDeps(request.headers.get('host')));
-    if (r.ok) return NextResponse.json({ url: r.url, ref: r.ref });
+    if (r.ok) return conCookieDeFolio(NextResponse.json({ url: r.url, ref: r.ref }), process.env, r.ref); // REQ-12263
     const m = purchaseErrorMessage(r.code);
     return NextResponse.json({ error: m.message, code: r.code }, { status: m.status });
 }

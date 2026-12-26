@@ -5,7 +5,7 @@ Derivado del catálogo publicado el 6 nov 2026 (sitemaps y páginas de ciudad de
 
 - **Orden:** el agente toma el siguiente ID pendiente del tipo que le toca hoy (pago o free). Pendiente = ningún artículo (publicado o borrador) usa ese `clusterId` ni ese término.
 - **Mezcla:** cada bloque de 10 trae 8 de pago y 2 de free tour (posiciones 5 y 10). El validador mide la mezcla en una ventana móvil de 10 días (REQ-962).
-- **Free tour (FT-…):** BLOQUEADO mientras no exista la autorización B1 por escrito (REQ-983). Esos días no se publica nada.
+- **Free tour (FT-…):** encendido el 23-12-2026 (REQ-12100): 1 de cada 10 entradas; el resto, de pago.
 - **Trending:** un tema trending del mismo tipo puede tomar el lugar del día; el ID del calendario queda pendiente para otro día (REQ-964).
 - **Término objetivo:** uno por artículo; no se repite ni se parece (canibalización) a otro artículo, a un pilar ni a otro ID (REQ-970).
 

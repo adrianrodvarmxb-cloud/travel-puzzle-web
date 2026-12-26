@@ -10,6 +10,7 @@
  * - Textos ya en el idioma pedido (`lang`); nada de `Intl` en el cliente (INC-001).
  * - Puro: solo tipos. La validación vive en `src/ficha/schemas/ficha.ts`.
  */
+import type { EdadPermitida } from "./edad-permitida"; // REQ-11775
 import type { TipGuide } from "@/tours/lib/tip-guide";
 
 export type FichaLang = "es" | "en" | "pt" | "fr" | "de" | "it";
@@ -50,6 +51,8 @@ export interface FichaKeyFacts {
   difficulty: 1 | 2 | 3 | 4 | 5 | null;
   /** Edades de niño e infante tal como las da el proveedor. */
   ages: { childFrom: number; childTo: number; /** REQ-10646: edades de bebé del proveedor (Tangol InfFrom–InfTo). */ infantFrom?: number; infantTo?: number } | null;
+  /** REQ-11775: edad que el proveedor permite según su texto; `ages` ya viene recortada a ella. */
+  allowedAge?: EdadPermitida | null;
   /** REQ-10898: mínimo de personas para que el servicio se confirme (dato del proveedor); null = no lo dice. */
   minPax?: number | null;
 }
@@ -59,7 +62,7 @@ export type FichaMeeting =
   | { kind: "zone"; lat: number; lng: number; radiusM: number; title: string | null }
   | { kind: "none"; title: string | null };
 
-export interface FichaPrice { amount: number; currency: string; per: "person" | "group" | "total" }
+export interface FichaPrice { amount: number; currency: string; per: "person" | "group" | "total"; /** REQ-12334: cupo cuando el precio es por grupo. */ upTo?: number }
 
 export interface FichaOption {
   id: string;
@@ -111,8 +114,12 @@ export interface FichaCancellation {
   text: string | null;
   /** REQ-11331: etiqueta corta junto al precio cuando `text` es una nota larga del proveedor; opcional. */
   tag?: string | null;
+  /** REQ-12422: Gran Lujo, línea corta y ventana con fechas y montos (textos ya armados). */
+  tabla?: import("@/proveedores/lib/gran-lujo").VistaTabla;
   /** REQ-10915: los tramos de reembolso del producto, ya en el idioma de la ficha. Opcional. */
   tiers?: { plazo: string; reembolso: string }[];
+  /** REQ-12393: excepción del acuerdo, ya en el idioma de la ficha. */
+  excepcion?: string;
 }
 
 export interface FichaItineraryDay { day: number; title: string | null; text: string }

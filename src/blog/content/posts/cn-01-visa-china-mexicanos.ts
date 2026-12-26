@@ -44,5 +44,5 @@ export const post: PostInput = {
     { q: "¿La visa de Estados Unidos sirve para entrar a China?", a: "[PO: respuesta con fuente oficial.]" },
     { q: "¿Puedo entrar por Hong Kong?", a: "[PO: respuesta con fuente oficial.]" },
   ],
-  cta: { kind: "whatsapp", label: "Hablar con un asesor" },
+  cta: { kind: "whatsapp", label: "Escribir a Mila" },
 };
