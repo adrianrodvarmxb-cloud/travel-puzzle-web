@@ -22,7 +22,7 @@ describe("REQ-10653: plazo único de confirmación, 48 horas hábiles", () => {
       expect(s.steps.some(promisesAnotherDeadline)).toBe(false);
     }
   });
-  it("REQ-10653: el panel «Apártalo con un asesor» de la ficha de tour dice el mismo plazo", () => {
+  it("REQ-10653: el panel «Apártalo por WhatsApp» de la ficha de tour dice el mismo plazo", () => {
     expect(bookingCopy("es").advisorSub).toBe(advisorConfirmation("es"));
     expect(bookingCopy("en").advisorSub).toBe(advisorConfirmation("en"));
     expect(bookingCopy("es").advisorSub).toContain("48 horas hábiles");

@@ -6,12 +6,16 @@
  * ResellerId (REQ-1543). Operador y asistencia en destino: REQ-10798; desde REQ-11191, dos bloques de contacto (Travel
  * Puzzle para la reserva; el operador el día del tour) y el operador con el literal del dictamen (REQ-11133). Idioma: el de la compra en los 6 idiomas del sitio (REQ-11538; antes es/en).
  */
+import { horaSalida } from "@/tangol/lib/hora"; // REQ-12392
 import { esc, kit, renderShell, supportCard, whatsappUrl, UI, BOTON_MILA, mensajeMila } from "@/notifications/lib/email-layout"; // REQ-11178
 import { BRAND as B } from "@/notifications/lib/brand";
 import { assistanceFor } from "@/booking/lib/destination-assistance";
 import { contactosHtml, contactosTexto, contactosVoucher, filaOperador, telefonoOperador } from "@/booking/lib/contactos-voucher"; // REQ-11191 REQ-11133
 import { constanciaContratacion, montoConMoneda } from "@/payments/lib/email";
 import { reembolsoTotal } from "@/payments/lib/reembolso-total"; // REQ-11403
+import { politicaTangol } from "./cancelacion-respaldo"; // REQ-11835
+import { policyLines } from "@/trips/lib/cancel-policy";
+import { tripCopy } from "@/trips/lib/copy";
 import type { MakeBookingInput, MakeBookingResult } from "./booking";
 import { transferFromDescription } from "./option-transfer";
 import type { DetalleTour } from "@/acompanamiento/lib/detalle";
@@ -46,6 +50,8 @@ export interface VoucherTangolInput {
   original?: { amount: number; currency: string } | null;
   /** HoursCancelation de la opción; null = no se afirma plazo. */
   hoursCancelation: number | null;
+  /** REQ-11835: la política escrita cuando el tour no tiene cancelación sin cargo (no reembolsable o parcial). */
+  politica?: string | null;
   logoUrl: string;
   siteUrl: string;
   whatsapp?: string;
@@ -276,7 +282,7 @@ export function voucherTangol(i: VoucherTangolInput): { subject: string; html: s
   const llevar = (i.detalle?.queLlevar ?? []).filter(Boolean);
   const cal = i.calendario && /^https:\/\//.test(i.calendario.google) && /^https:\/\//.test(i.calendario.outlook) ? i.calendario : null;
   const idiomaAviso = avisoIdiomaVoucher(i.idiomaPedido);
-  const policy = [i.hoursCancelation != null && i.hoursCancelation > 0 ? t.policyHours(i.hoursCancelation) : t.policyNone, t.policyHow];
+  const policy = [i.hoursCancelation != null && i.hoursCancelation > 0 ? t.policyHours(i.hoursCancelation) : i.politica ?? t.policyNone, t.policyHow];
   const waUrl = whatsappUrl(i.whatsapp, t.waText(i.ref, i.tourTitle));
   const k = kit();
   const { N9, LINE, SOFT } = UI;
@@ -341,14 +347,16 @@ export function voucherDesdeReserva(p: {
   const { request: r, input, made } = p;
   const tour = made?.tours.find((x) => !input.tour.optionCode || !x.optionCode || x.optionCode === input.tour.optionCode) ?? made?.tours[0] ?? null;
   const hhmm = (s: string | null | undefined) => (s && /^\d{2}:\d{2}/.test(s) ? s.slice(0, 5) : null);
+  const lang = idiomaCompra(r.language); // REQ-11537
+  const nota = politicaTangol(input.tour.tourId); // REQ-11835
   return {
-    lang: idiomaCompra(r.language), // REQ-11537
+    lang,
     ref: r.ref,
     firstName: r.firstName,
     tourTitle: r.tripTitle || tour?.tourName || "",
     optionName: r.optionName || tour?.optionName || input.tour.optionName || null,
     date: tour?.tourDate || input.tour.date || r.date,
-    time: hhmm(r.time) ?? hhmm(p.tarifa?.startTime) ?? hhmm(input.tour.time),
+    time: horaSalida(hhmm(r.time)) ?? horaSalida(hhmm(p.tarifa?.startTime)) ?? horaSalida(hhmm(input.tour.time)),
     adults: r.adults, children: r.children, infants: r.infants,
     travellers: input.travellers.map((x) => ({ firstName: x.firstName, lastName: x.lastName })),
     bookingConfirmation: p.bookingConfirmation,
@@ -357,6 +365,7 @@ export function voucherDesdeReserva(p: {
     centavos: p.centavos,
     ...(p.original ? { original: p.original } : {}), // REQ-11458
     hoursCancelation: strictestHours(p.tarifa?.hoursCancelation, p.detalle?.horasCancelacion), // REQ-11725
+    politica: nota && policyLines(nota, tripCopy(lang), lang).join(" "), // REQ-11835
     logoUrl: p.marca.logoUrl,
     siteUrl: p.marca.siteUrl,
     ...(p.marca.whatsapp ? { whatsapp: p.marca.whatsapp } : {}),

@@ -12,7 +12,7 @@ export const FUNDACION = { fecha: "2023-05-16", lugar: "Ciudad de México" } as 
 export const NOMBRES_ALTERNOS = ["Travel Puzzle México", "Travel Puzzle agencia de viajes"] as const;
 
 export const DESCRIPCION_MARCA =
-  "Travel Puzzle es una agencia de viajes mexicana, fundada en 2023 en la Ciudad de México. Vende circuitos, tours, free tours y traslados en todo el mundo, con precio final en pesos y un asesor en español por WhatsApp. No es un juego de rompecabezas.";
+  "Travel Puzzle es una agencia de viajes mexicana, fundada en 2023 en la Ciudad de México. Vende circuitos, tours, free tours y traslados en todo el mundo, con precio final en pesos y la ayuda de Mila, asistente con IA, por WhatsApp. No es un juego de rompecabezas.";
 
 export interface PreguntaMarca { q: string; a: string }
 
@@ -25,8 +25,8 @@ export function preguntasMarca(lang: string, contacto: { telefono?: string | nul
   const canales = [tel && (es ? `WhatsApp ${tel}` : `WhatsApp ${tel}`), mail].filter(Boolean).join(es ? " o " : " or ");
   return [
     es
-      ? { q: "¿Qué es Travel Puzzle?", a: "Una agencia de viajes mexicana, fundada el 16 de mayo de 2023 en la Ciudad de México. Vende circuitos, tours, free tours y traslados en todo el mundo, con precio final en pesos y un asesor en español por WhatsApp." }
-      : { q: "What is Travel Puzzle?", a: "A Mexican travel agency founded on May 16, 2023 in Mexico City. It sells multi-day tours, tours, free tours and transfers worldwide, with final prices in Mexican pesos and a Spanish-speaking advisor on WhatsApp." },
+      ? { q: "¿Qué es Travel Puzzle?", a: "Una agencia de viajes mexicana, fundada el 16 de mayo de 2023 en la Ciudad de México. Vende circuitos, tours, free tours y traslados en todo el mundo, con precio final en pesos y la ayuda de Mila, asistente con IA, por WhatsApp." }
+      : { q: "What is Travel Puzzle?", a: "A Mexican travel agency founded on May 16, 2023 in Mexico City. It sells multi-day tours, tours, free tours and transfers worldwide, with final prices in Mexican pesos and help from Mila, our AI assistant, on WhatsApp." },
     es
       ? { q: "¿Travel Puzzle es un juego de rompecabezas?", a: "No. Travel Puzzle es una agencia de viajes: el nombre viene de armar tu viaje pieza por pieza." }
       : { q: "Is Travel Puzzle a jigsaw puzzle game?", a: "No. Travel Puzzle is a travel agency: the name comes from building your trip piece by piece." },
@@ -36,8 +36,8 @@ export function preguntasMarca(lang: string, contacto: { telefono?: string | nul
         : { q: "Is Travel Puzzle a registered agency?", a: ["Yes.", f.rnt && `Mexico's National Tourism Registry (RNT) ${f.rnt}.`, f.profeco && `Consumer contract registered with Profeco No. ${f.profeco}.`].filter(Boolean).join(" ") }]
       : []),
     es
-      ? { q: "¿Cómo reservo con Travel Puzzle?", a: "Eliges tu tour en travelpuzzle.com.mx y reservas en línea, o escribes por WhatsApp y un asesor te ayuda a armar tu viaje." }
-      : { q: "How do I book with Travel Puzzle?", a: "Pick your tour on travelpuzzle.com.mx and book online, or message us on WhatsApp and an advisor helps you plan your trip." },
+      ? { q: "¿Cómo reservo con Travel Puzzle?", a: "Eliges tu tour en travelpuzzle.com.mx y reservas en línea, o escribes por WhatsApp y Mila, nuestra asistente con IA, te ayuda a armar tu viaje." }
+      : { q: "How do I book with Travel Puzzle?", a: "Pick your tour on travelpuzzle.com.mx and book online, or message us on WhatsApp and Mila, our AI assistant, helps you plan your trip." },
     ...(canales
       ? [es
         ? { q: "¿Cómo contacto a Travel Puzzle?", a: `Por ${canales}, de 10:00 a 14:00 y de 16:00 a 20:00 horas.` }

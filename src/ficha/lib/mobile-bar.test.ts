@@ -51,7 +51,7 @@ describe("REQ-11458: nota corta en la barra del celular", () => {
   it("REQ-11458: la barra lleva solo «Equivale a €84 EUR» (sin «· Precio final en pesos») para que no se corte", async () => {
     const { notaBarra } = await import("./mobile-bar");
     expect(notaBarra("Equivale a €84 EUR · Precio final en pesos")).toBe("Equivale a €84 EUR");
-    expect(notaBarra("Pagadero en pesos al tipo de cambio del día")).toBe("Pagadero en pesos al tipo de cambio del día");
+    expect(notaBarra("Pagadero en pesos")).toBe("Pagadero en pesos");
     expect(notaBarra(null)).toBeNull();
   });
 });

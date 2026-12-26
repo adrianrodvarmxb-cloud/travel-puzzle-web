@@ -28,7 +28,7 @@ const STEP: Record<CopyLang, string> = {
   it: `Confermiamo la disponibilità con l'operatore locale entro ${DEADLINE.it}.`,
 };
 
-/** Panel «Apártalo con un asesor» de la ficha de tour: qué se confirma y en cuánto. */
+/** Panel «Apártalo por WhatsApp» de la ficha de tour: qué se confirma y en cuánto. */
 const ADVISOR: Record<CopyLang, string> = {
   es: `Te confirmamos fecha, horario e idioma por WhatsApp en un máximo de ${DEADLINE.es}.`,
   en: `We confirm date, time and language on WhatsApp within ${DEADLINE.en}.`,

@@ -5,6 +5,7 @@
  */
 import { publishChecklist, type PublishInput } from "./publish";
 import { IMAGE_KEY_RE } from "./image";
+import { revisarViaje, type TextosViaje } from "@/seo/lib/revision-publicacion";
 import { agenciaPermite, motivoBloqueo, proveedorDeAgencia } from "@/proveedores/lib/publicacion";
 
 const JSON_FIELDS = ["highlights", "includes", "excludes", "countries", "cities", "languages", "options", "meetingPoints", "images", "dates", "itinerary", "extras", "availability", "cancellation", "translations"] as const;
@@ -12,7 +13,7 @@ const SAFE_ID = /^[A-Za-z0-9_-]{1,64}$/;
 const ISO_TS = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d{1,3})?(Z|\+00:00)$/;
 const SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
-export type BatchTrip = Omit<PublishInput, "images"> & { id: string; slug: string; agencyId: string | null; status: string; codeLocked: number; priceFrom: number | null; cities: string[]; updatedAt: string; images: { key?: string }[] };
+export type BatchTrip = Omit<PublishInput, "images" | "meetingPoints"> & TextosViaje & Pick<PublishInput, "meetingPoints"> & { id: string; slug: string; agencyId: string | null; status: string; codeLocked: number; priceFrom: number | null; cities: string[]; updatedAt: string; images: { key?: string }[] };
 
 const arr = (v: unknown) => (Array.isArray(v) ? v : []);
 
@@ -31,6 +32,9 @@ export function parseD1TripRow(r: Record<string, unknown>): BatchTrip {
     durationDays: r.durationDays == null ? null : Number(r.durationDays), priceFrom: r.priceFrom == null ? null : Number(r.priceFrom),
     languages: arr(j.languages), options: arr(j.options), meetingPoints: arr(j.meetingPoints) as PublishInput["meetingPoints"],
     images: arr(j.images) as { key?: string }[], updatedAt: String(r.updatedAt ?? ""),
+    // REQ-12399: textos que también se revisan antes de publicar.
+    ...Object.fromEntries(["titleEn", "summaryEn", "descriptionEn", "importantInfo", "whatToBring", "accessibility", "visaInfo", "priceNote", "endPoint"].map((k) => [k, String(r[k] ?? "")])),
+    itinerary: arr(j.itinerary), extras: arr(j.extras),
   };
 }
 
@@ -43,6 +47,7 @@ export function checkForPublish(t: BatchTrip): string[] {
   if (!t.countries.length || !t.countries.every((c) => /^[A-Z]{2}$/.test(String(c)))) m.push("país ISO-2");
   if (!t.images.length || !t.images.every((i) => IMAGE_KEY_RE.test(String(i?.key ?? "")))) m.push("foto válida");
   if (!SLUG.test(t.slug)) m.push("slug");
+  m.push(...revisarViaje(t)); // REQ-12399
   return m;
 }
 

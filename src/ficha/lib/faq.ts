@@ -13,6 +13,7 @@
  */
 import { faqTopics } from "@/help/lib/faq";
 import { FAQ_MIN } from "./blocks";
+import { respuestaNinos } from "./edad-permitida"; // REQ-11775
 import { keyFactsRows } from "./key-facts";
 import type { FichaModel } from "./model";
 
@@ -150,7 +151,9 @@ export function faqFor(f: FichaModel): FichaFaq[] {
   const llevarHelp = helpItem(lang, "que-llevar");
   if (llevar.length && llevarHelp) out.push({ id: "que-llevar", q: llevarHelp.q, a: c.lista(llevar) });
 
-  if (f.facts.ages && f.facts.ages.childTo >= f.facts.ages.childFrom) out.push({ id: "ninos", q: c.ninos, a: c.ninosA(f.facts.ages.childFrom, f.facts.ages.childTo) });
+  const ninos = respuestaNinos(f.facts.allowedAge, f.facts.ages, lang); // REQ-11775
+  if (ninos) out.push({ id: "ninos", q: c.ninos, a: ninos });
+  else if (f.facts.ages && f.facts.ages.childTo >= f.facts.ages.childFrom) out.push({ id: "ninos", q: c.ninos, a: c.ninosA(f.facts.ages.childFrom, f.facts.ages.childTo) });
 
   if (f.price && isFree(f)) {
     const h = helpItem(lang, "gratis");

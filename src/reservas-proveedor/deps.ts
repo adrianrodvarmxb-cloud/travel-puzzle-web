@@ -10,7 +10,7 @@ import { createReservasRepo, type DbReservas } from "./repo";
 import { solicitarReserva } from "./solicitar";
 import type { DepsResponder } from "./responder";
 import type { DepsBarrido } from "./barrido";
-import type { DepsAvisoCliente, DepsResolucion } from "./resolucion";
+import { confirmarAlCobrar, type DepsAvisoCliente, type DepsResolucion } from "./resolucion";
 import type { DepsRecordatoriosViaje } from "./recordatorios-viaje";
 import type { DepsGestionProveedor } from "./gestion-cliente";
 import type { DepsDatosOperador } from "./datos-operador";
@@ -37,6 +37,7 @@ function clienteDeps(env: Env, b: ReturnType<typeof base>): DepsAvisoCliente {
   const site = (env.SITE_URL ?? "https://travelpuzzle.com.mx").replace(/\/+$/, "");
   return {
     cliente: (ref) => b.repo.cliente(ref),
+    datosObligatorios: (id) => b.repo.datosObligatorios(id), // REQ-11895
     mila: enviarAvisoMila(env), // REQ-11319 (REQ-11415: el mismo envío que las compras con API)
     correo: async (m) => { const { settleDeps } = await import("@/payments/deps"); return settleDeps().sendCustomer(m); },
     logoUrl: `${site}/brand/logo-tp-oscuro.png`,
@@ -158,6 +159,14 @@ export function responderDeps(env: Env): DepsResponder {
         const [{ estadoDePieza }, { createCargoRepo }] = await Promise.all([import("@/cart/reserva-pieza"), import("@/cart/cargo-repo")]);
         return estadoDePieza(ref, createCargoRepo(db()));
       }, aplicarCambio: (ref, c, ahora) => b.repo.aplicarCambioFecha(ref, c, ahora) } }; // REQ-11348, REQ-11349
+}
+
+/** REQ-12390: gancho de settleHold al cobrar con el OK del PO. */
+export function confirmarAlCobrarHook(env: Env): (ref: string) => Promise<boolean> {
+  return async (ref) => {
+    const b = base(env);
+    return confirmarAlCobrar(ref, { repo: b.repo, ahora: b.ahora, cliente: clienteDeps(env, b) });
+  };
 }
 
 /** REQ-11265, REQ-11267: barrido del cron de retenciones. */

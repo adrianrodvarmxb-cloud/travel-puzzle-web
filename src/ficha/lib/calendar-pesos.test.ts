@@ -28,4 +28,7 @@ describe("calendarViewFinal", () => {
     expect(c.price).toBe("EUR 84");
     expect(c.sub).toBeUndefined();
   });
+  it("REQ-12351: si las opciones cuestan distinto, la nota dice que es el precio más bajo", () => {
+    expect(calendarViewFinal(cal("USD"), fx, "es", true).copy.note).toMatch(/^Precio más bajo por adulto de cada fecha/);
+  });
 });
