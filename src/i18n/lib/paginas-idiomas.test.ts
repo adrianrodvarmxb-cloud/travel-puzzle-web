@@ -14,7 +14,7 @@ describe("Páginas y títulos en pt, fr, de e it", () => {
     expect(distintos((l) => advisorCopy(l).lead)).toBe(5);
     expect(distintos((l) => aboutContent(l).lead)).toBe(5);
     for (const l of OTROS) {
-      const en = new Set(textsOf(aboutContent("en").sections).filter((t) => t.length > 40));
+      const en = new Set(textsOf(aboutContent("en").sections).filter((t) => t.length > 40 && !t.startsWith("https://")));
       expect(textsOf(aboutContent(l).sections).filter((t) => en.has(t))).toEqual([]);
       expect(aboutContent(l).sections.map((s) => s.id)).toEqual(aboutContent("en").sections.map((s) => s.id));
     }

@@ -197,6 +197,14 @@ const RESTO: Record<"pt" | "fr" | "de" | "it", Resto> = {
   it: ["Chi siamo", "Siamo Travel Puzzle, un’agenzia di viaggi messicana. Componiamo il tuo viaggio: ti aiutiamo a scegliere tour e trasferimenti a destinazione, e Mila, la nostra assistente con IA, ti segue su WhatsApp.", "Home", "La nostra storia", "Una viaggiatrice che organizzava da sé i propri viaggi", ["Claudia Leticia Rodríguez Laveaga, socia fondatrice e direttrice di Travel Puzzle, viaggia da quando aveva 22 anni. Laureata in Scienze della comunicazione al Tecnológico de Monterrey, con il primo stipendio ha raggiunto l’obiettivo che da bambina raccontava ai genitori: conoscere l’Europa. Lì è nata la passione per i viaggi; oggi ha visitato più di 40 paesi.", "Per anni ha costruito i propri itinerari: voli, hotel, tour e tragitti in treno. Il 16 maggio 2023, a Città del Messico, ha deciso che quell’esperienza sarebbe diventata la sua azienda: è nata così Travel Puzzle, con Giappone, Corea e Thailandia come prima offerta. Venti giorni dopo si è unito Adrián Rodvar come socio fondatore, responsabile della crescita e del marketing digitale.", "Dopo tre mesi gestiva già i primi pacchetti, la serie «Descubre Japón by Travel Puzzle»."], "Come lavoriamo", "Così ti aiutiamo", [["Scegli la città e il tour", "Cerca per città e scegli il tuo tour. Se vuoi aiuto, Mila, la nostra assistente con IA, ti propone tour e orari per i tuoi giorni."], ["Guide locali in ogni destinazione", "I tour sono gestiti da guide e agenzie di ogni città. Noi ti aiutiamo a sceglierli e prenotarli."], ["Parli con Travel Puzzle", "Tutta la comunicazione sulle prenotazioni è con noi, su WhatsApp o a info@travelpuzzle.com.mx, dalle 10:00 alle 14:00 e dalle 16:00 alle 20:00."], ["Regole chiare", "Le condizioni di prenotazione e cancellazione sono pubblicate prima che tu prenoti."]], "Termini e condizioni", "Oggi sul sito", "Cosa puoi prenotare oggi", "Dati dell’agenzia", "Chi c’è dietro", "Questi dati sono gli stessi dei nostri Termini e condizioni (in spagnolo).", "Leggi i Termini e condizioni", "Team", "Soci fondatori", ["Titolare", "con nome commerciale", "Registro nazionale del turismo (Messico)", "Contratto tipo registrato presso la Profeco"]],
 };
 
+// REQ-11931: la trayectoria de cada socio, en el orden de «equipo».
+const TRAYECTORIA: Record<keyof typeof RESTO, [string, string]> = {
+  pt: ["Viaja desde os 22 anos e já visitou mais de 40 países.", "Antes, sete anos em experiência do cliente na Telmex (2016 a 2023)."],
+  fr: ["Elle voyage depuis ses 22 ans et a visité plus de 40 pays.", "Auparavant, sept ans dans l’expérience client chez Telmex (2016 à 2023)."],
+  de: ["Reist seit ihrem 22. Lebensjahr und hat über 40 Länder besucht.", "Zuvor sieben Jahre im Bereich Kundenerlebnis bei Telmex (2016 bis 2023)."],
+  it: ["Viaggia da quando aveva 22 anni e ha visitato più di 40 paesi.", "Prima, sette anni nella customer experience in Telmex (dal 2016 al 2023)."],
+};
+
 function traducida(lang: keyof typeof RESTO): AboutContent {
   const [eyebrow, lead, home, hEyebrow, hTitle, parrafos, wEyebrow, wTitle, cards, terminos, sEyebrow, sTitle, aEyebrow, aTitle, aIntro, aLink, eEyebrow, eTitle, filas] = RESTO[lang];
   const c = EN();
@@ -206,7 +214,7 @@ function traducida(lang: keyof typeof RESTO): AboutContent {
     "como-trabajamos": { eyebrow: wEyebrow, title: wTitle, cards: cards.map(([title, text], i) => ({ title, text, ...(i === 3 ? { link: { label: terminos, href: "/terminos" } } : {}) })) },
     cifras: { eyebrow: sEyebrow, title: sTitle },
     agencia: { eyebrow: aEyebrow, title: aTitle, intro: aIntro, rows: factRows(lang, filas), link: { label: aLink, href: "/terminos" } },
-    equipo: { eyebrow: eEyebrow, title: eTitle },
+    equipo: { eyebrow: eEyebrow, title: eTitle, members: c.sections.flatMap((s) => (s.kind === "team" ? s.members.map((m, i) => ({ ...m, trayectoria: TRAYECTORIA[lang][i] })) : [])) },
   };
   return { ...c, eyebrow, h1: eyebrow, lead, breadcrumbHome: home, sections: c.sections.map((s) => ({ ...s, ...cambios[s.id] }) as AboutSection) };
 }
