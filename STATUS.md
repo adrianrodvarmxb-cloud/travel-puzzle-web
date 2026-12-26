@@ -106,6 +106,7 @@ REQ-11945 a 11951, todos PENDIENTE. AUDITA: 8,426 pruebas REQ en verde; 202 CUMP
 | REQ-11933 | html lang = idioma pintado | auditoría UX/UI 23-12 | src/i18n/lib/locales.ts | src/i18n/lib/guias-idioma.test.ts | EN CURSO (falta OK visual) |
 | REQ-11929 | Guías en pt/fr/de/it va a /en/guias, sin 404 | auditoría UX/UI 23-12 | src/i18n/lib/path.ts | src/i18n/lib/guias-idioma.test.ts | EN CURSO (falta OK visual) |
 | REQ-11928 | Aviso de cookies en 6 idiomas, con lang correcto | auditoría UX/UI 23-12 | src/legal/lib/cookies-banner.ts, CookiesAviso.tsx | src/legal/lib/cookies-banner-idiomas.test.ts | EN CURSO (falta OK visual) |
+| REQ-11927 | Fallo de fechas avisa y reintenta | auditoría UX/UI 23-12 | `FreetourCalendar.tsx`, `TourSidebar.tsx`, `ficha/lib/calendar-state.ts` | `calendar-state.test.ts` | EN CURSO (falta OK visual) |
 | REQ-11926 | «Entrar» visible en el menú del celular | auditoría UX/UI 23-12 | `src/components/layout/Navbar.tsx` | `navbar-menu.test.ts` | EN CURSO (falta OK visual) |
 | REQ-11935 | Menú cierra con Escape y nombre traducido | auditoría UX/UI 23-12 | `Navbar.tsx`, `src/lib/translations/` | `navbar-menu.test.ts` | EN CURSO (falta OK visual) |
 
