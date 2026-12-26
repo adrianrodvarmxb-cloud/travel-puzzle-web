@@ -12,7 +12,6 @@ import { itineraryView } from "./lib/itinerary-view";
 import { resumenCarrito } from "./lib/resumen";
 import { CART_LANGS, cartCopy } from "./lib/copy";
 import { itineraryByDay, parseStoredLines, totalsByCurrency, type ServerCart, type ServerCartLine } from "./lib/server-store";
-import { AutorizarViaje } from "@/components/cart/AutorizarViaje";
 import { TripByDay } from "@/components/cart/TripByDay";
 
 const ID = "123e4567-e89b-42d3-a456-426614174000", SECRET = "s".repeat(43);
@@ -40,7 +39,6 @@ async function lineaEvento(): Promise<ServerCartLine> {
 const tangol: ServerCartLine = { ref: "tangol-1", date: "2027-01-15", adults: 2, children: 0, kind: "experiencia", provider: "tangol", title: "Lago Escondido", quote: false, amount: 100, currency: "USD", addedAt: "2026-12-11T10:00:00Z", addonIds: [] };
 const fx = { USD: 20, EUR: 22, date: "2026-12-21" };
 const vista = (lines: (ServerCartLine & { continuar?: string })[], conFx = true) => itineraryView({ ok: true, lines, days: itineraryByDay(lines), ...totalsByCurrency(lines) }, "es", conFx ? fx : null);
-const pago = { totalMxn: 2060, piezas: [{ itemId: "tangol-1|2027-01-15", servicio: "Lago Escondido", opera: "Tangol", fecha: "2027-01-15", montoMxn: 2060, politica: "Sin reembolso" }] };
 const texto = (h: string) => h.replace(/<[^>]*>/g, "");
 
 describe("REQ-11738: tour de pago que cobra su operador, en el carrito", () => {
@@ -69,7 +67,6 @@ describe("REQ-11738: tour de pago que cobra su operador, en el carrito", () => {
     } as unknown as AutorizarDeps;
     const r = (await resumenAutorizacion(d, "c", "es"))!;
     expect(r.piezas.map((p) => p.itemId)).toEqual(["tangol-1|2027-01-15"]);
-    expect([r.totalMxn, r.hayAparte]).toEqual([2000, false]);
   });
 
   it("REQ-11738: Mila no ve estos tours", async () => {
@@ -79,41 +76,36 @@ describe("REQ-11738: tour de pago que cobra su operador, en el carrito", () => {
   });
 });
 
-describe("REQ-11738: un gran total y los dos pagos separados", () => {
+describe("REQ-11738: un gran total y quién cobra cada parte", () => {
+  const pinta = (v: ReturnType<typeof vista>, estados = {}) => renderToStaticMarkup(createElement(TripByDay, { view: v, hoy: "2026-12-26", estados }));
+
   it("REQ-11738 (condición 1): el total suma lo nuestro y los euros en pesos aproximados, y dice quién cobra cada parte", async () => {
-    const v = vista([tangol, await lineaEvento()]);
-    expect(resumenCarrito(v, pago)).toMatchObject({ total: "MXN $3,160", aprox: true, pagos: { nuestro: "MXN $2,060", operador: "EUR €50" }, fuera: [] });
-    const out = texto(renderToStaticMarkup(createElement(TripByDay, { view: v, pago })));
+    const v = vista([{ ...tangol, ficha: { path: "/tours/lago-escondido" } }, await lineaEvento()]);
+    expect(resumenCarrito(v)).toEqual({ total: "MXN $3,160", aprox: true, cobran: { nuestro: "MXN $2,060", operador: "EUR €50" } });
+    const out = texto(pinta(v));
     expect(out).toContain("Total MXN $3,160 aprox.");
-    expect(out).toContain("Son dos pagos seguidos");
     expect(out).toContain("A Travel Puzzle: MXN $2,060");
     expect(out).toContain("Al operador del tour, en euros: EUR €50");
-    expect(out).toContain("Segundo pago, con el operador");
+    expect(out).toContain("El operador cobra en su página, en euros y en ese momento");
     expect(out).toMatch(/2 adultos · 10:00 AM/);
     expect(out).not.toMatch(/freetour/i);
   });
 
   it("REQ-11738: sin tipo de cambio no se inventa la suma: van los dos montos", async () => {
-    expect(resumenCarrito(vista([tangol, await lineaEvento()], false), pago)).toMatchObject({ total: "MXN $2,060 + EUR €50", aprox: false });
+    expect(resumenCarrito(vista([tangol, await lineaEvento()], false))).toMatchObject({ total: "EUR €50 + USD $100", aprox: false });
   });
 
-  it("REQ-11738: sin un pago nuestro pendiente, el tour dice «Falta pagar» y el botón abre su pago", async () => {
-    const l = await lineaEvento();
-    const out = renderToStaticMarkup(createElement(TripByDay, { view: vista([l]), milaHref: "https://wa.me/521" }));
-    expect(texto(out)).toContain("Falta pagar");
-    expect(out).toContain(hrefEvento(l.evento!, l.date, 2).replace(/&/g, "&amp;"));
-    expect(out).not.toContain("data-dos-pagos");
-  });
-
-  it("REQ-11738: con segundo pago, el paso de autorizar dice «Primer pago», no «Pagas una vez»; el texto legal no cambia", () => {
-    const paso = (segundoPago: boolean) => texto(renderToStaticMarkup(createElement(AutorizarViaje, { resumen: { ...pago, huella: "h", hayAparte: false, precios: {} }, lang: "es", segundoPago })));
-    expect(paso(true)).toContain("Primer pago: a Travel Puzzle");
-    expect(paso(true)).not.toContain("Pagas una vez");
-    for (const x of [true, false]) expect(paso(x)).toContain("Al pulsar el botón autorizas a Travel Puzzle a cobrar en tu tarjeta cada servicio de esta lista");
+  it("REQ-11738 REQ-12398: lo del operador va al final; cuando ya solo falta eso, «Lo quiero» abre su pago", async () => {
+    const l = await lineaEvento(), antes = { ...tangol, date: "2027-01-20", ficha: { path: "/tours/lago-escondido" } };
+    const href = hrefEvento(l.evento!, l.date, 2).replace(/&/g, "&amp;");
+    const primero = pinta(vista([antes, l]));
+    expect(primero.indexOf("Lago Escondido")).toBeLessThan(primero.indexOf("Montmartre a pie"));
+    expect(primero).not.toContain(href);
+    expect(pinta(vista([antes, l]), { "tangol-1|2027-01-20": { estado: "confirmando", href: "/x" } })).toContain(href);
   });
 
   it("REQ-11738: los textos existen en los 6 idiomas", () => {
-    const k = ["approx", "firstPay", "twoPays", "toUs", "toOperator", "secondNote", "secondPay", "unpaid", "pay", "lastPay"] as const;
+    const k = ["approx", "toUs", "toOperator", "secondNote", "lastPay"] as const;
     for (const l of CART_LANGS) for (const x of k) expect(cartCopy(l)[x], `${l}.${x}`).toBeTruthy();
     expect(new Set(CART_LANGS.map((l) => cartCopy(l).secondNote)).size).toBe(6);
   });
@@ -121,14 +113,14 @@ describe("REQ-11738: un gran total y los dos pagos separados", () => {
 
 describe("REQ-11738 (condición 6): en qué va el segundo pago", () => {
   const fila = (status: string, paymentStatus: string | null) => ({ status, paymentStatus, manageToken: "tok1" });
-  it("REQ-11738: pagado sale del carrito; empezado se continúa con su mismo enlace; vencido o cancelado se empieza de nuevo", async () => {
+  it("REQ-11738: pagado sale «Reservado» con su enlace; empezado se continúa con su mismo enlace; vencido o cancelado se empieza de nuevo", async () => {
     const l = await lineaEvento();
     const con = (f: ReturnType<typeof fila>[]) => segundosPagos([tangol, l], "Ana@X.mx", async (id, email) => (id === 77 && email === "ana@x.mx" ? f : []));
-    expect(await con([fila("confirmed", "paid")])).toEqual({ pagadas: [l], continuar: {} });
+    expect(await con([fila("confirmed", "paid")])).toEqual({ pagadas: { "freetour-6782|2027-01-16": "/reserva/tok1" }, continuar: {} });
     const abierto = await con([fila("pending_payment", "pending")]);
-    expect(abierto).toEqual({ pagadas: [], continuar: { "freetour-6782|2027-01-16": "/reserva/tok1/pago/continuar" } });
+    expect(abierto).toEqual({ pagadas: {}, continuar: { "freetour-6782|2027-01-16": "/reserva/tok1/pago/continuar" } });
     expect(vista([{ ...l, continuar: abierto.continuar["freetour-6782|2027-01-16"] }]).days[0].items[0].segundo!.href).toBe("/reserva/tok1/pago/continuar");
-    expect(await con([fila("canceled", "expired")])).toEqual({ pagadas: [], continuar: {} });
-    expect(await segundosPagos([l], null, async () => [fila("confirmed", "paid")])).toEqual({ pagadas: [], continuar: {} });
+    expect(await con([fila("canceled", "expired")])).toEqual({ pagadas: {}, continuar: {} });
+    expect(await segundosPagos([l], null, async () => [fila("confirmed", "paid")])).toEqual({ pagadas: {}, continuar: {} });
   });
 });

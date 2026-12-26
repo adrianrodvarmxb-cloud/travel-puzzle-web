@@ -1,3 +1,4 @@
+import { esUrlPrivada } from "./lib/decision";
 import { CONSENTIMIENTO_GOOGLE, GA_MEASUREMENT_ID, configGa, grupoContenido } from "./lib/ga";
 
 type Gtag = (...args: unknown[]) => void;
@@ -8,14 +9,15 @@ export type VentanaGa = Window & { dataLayer?: unknown[]; gtag?: Gtag };
  * Recibe la ventana y el documento por parámetro (DIP) para poder probarlo.
  */
 export function cargarGa(w: VentanaGa, doc: Document, path: string): void {
-  if (w.gtag) return;
+  if (w.gtag || esUrlPrivada(w.location?.href ?? path)) return; // REQ-12263
   w.dataLayer = w.dataLayer || [];
   // gtag.js necesita el objeto `arguments`, no un arreglo.
   // eslint-disable-next-line prefer-rest-params
   w.gtag = function gtag() { w.dataLayer!.push(arguments); };
   w.gtag("consent", "default", CONSENTIMIENTO_GOOGLE);
   w.gtag("js", new Date());
-  w.gtag("config", GA_MEASUREMENT_ID, configGa(path));
+  const privado = doc.referrer && esUrlPrivada(doc.referrer); // REQ-12263
+  w.gtag("config", GA_MEASUREMENT_ID, { ...configGa(path), ...(privado && { page_referrer: new URL(doc.referrer).origin }) });
   const s = doc.createElement("script");
   s.async = true;
   s.src = `https://www.googletagmanager.com/gtag/js?id=${GA_MEASUREMENT_ID}`;
@@ -30,5 +32,6 @@ export function cargarGa(w: VentanaGa, doc: Document, path: string): void {
 
 // REQ-11313: al cambiar de página dentro del sitio, actualiza el pilar (content_group) de lo que se mide.
 export function actualizarGrupo(w: VentanaGa, path: string): void {
+  (w as unknown as Record<string, boolean>)[`ga-disable-${GA_MEASUREMENT_ID}`] = esUrlPrivada(w.location?.href ?? path); // REQ-12263
   w.gtag?.("set", { content_group: configGa(path).content_group });
 }

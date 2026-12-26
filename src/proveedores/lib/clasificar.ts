@@ -34,3 +34,21 @@ export function respondeA(encabezados?: Record<string, string>): string | null {
   const v = Object.entries(encabezados ?? {}).find(([k]) => k.toLowerCase() === "in-reply-to")?.[1];
   return v ? String(v).trim() : null;
 }
+
+// REQ-12255 (guía de Cloudflare Email Workers): solo vale la primera «Authentication-Results» y solo si la firma mx.cloudflare.net;
+// las de abajo las pudo escribir el remitente.
+export function encabezadosDe(hs: Record<string, string>[] = []): Record<string, string> {
+  const esAuth = (h: Record<string, string>) => h.key.toLowerCase() === "authentication-results";
+  const primera = hs.find(esAuth);
+  const out: Record<string, string> = {};
+  for (const h of hs) if (!esAuth(h) || (h === primera && /^\s*mx\.cloudflare\.net\s*;/i.test(h.value))) out[h.key] = h.value;
+  return out;
+}
+
+// REQ-12255: el dominio del remitente confirmado por DKIM o DMARC; escribir un From no basta.
+export function autenticadoComo(de: string, encabezados?: Record<string, string>): boolean {
+  const dominio = de.toLowerCase().split("@")[1]?.replace(/\./g, "\\.");
+  if (!dominio || autenticacionFallida(encabezados)) return false;
+  const ar = Object.entries(encabezados ?? {}).filter(([k]) => k.toLowerCase() === "authentication-results").map(([, v]) => String(v).toLowerCase()).join(";");
+  return new RegExp(`\\b(dmarc=pass\\b[^;]*header\\.from=|dkim=pass\\b[^;]*header\\.(d=|i=[^;@\\s]*@))${dominio}(?![\\w.-])`).test(ar);
+}

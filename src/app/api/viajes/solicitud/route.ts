@@ -5,6 +5,7 @@ import { anyTripsVisible, requestDeps } from '@/trips/public-load';
 import { startRequestHold } from '@/payments/hold';
 import { holdDeps } from '@/payments/deps';
 import { sessionIdentity } from '@/accounts/booking-session';
+import { conCookieDeFolio } from '@/trips/lib/folio-cookie';
 import { addonsPickOn } from '@/trips/lib/addon-pick';
 
 export const dynamic = 'force-dynamic';
@@ -31,5 +32,5 @@ export async function POST(request: Request) {
     // REQ-11382: si cancela en Stripe, vuelve a la ficha de donde salió (solo rutas /viajes/…; lo valida cancelUrlRetencion).
     const volver = typeof body?.volver === 'string' && /^(\/[a-z]{2})?\/viajes\//.test(body.volver) ? body.volver.slice(0, 200) : null;
     const hold = await startRequestHold(r.ref, holdDeps(), { volver });
-    return NextResponse.json(hold ? { ref: r.ref, checkoutUrl: hold.url } : { ref: r.ref });
+    return conCookieDeFolio(NextResponse.json(hold ? { ref: r.ref, checkoutUrl: hold.url } : { ref: r.ref }), process.env, r.ref); // REQ-12263
 }

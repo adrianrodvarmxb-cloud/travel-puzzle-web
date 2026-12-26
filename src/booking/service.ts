@@ -52,6 +52,8 @@ interface Deps {
   adultContactRequired?: boolean;
 }
 
+export const MAX_PERSONAS = 20;
+
 /** Reserva un free tour en Freetour a través de la pasarela. REQ-076: consulta el evento en vivo antes de reservar. */
 export async function placeBooking(input: BookingRequest, { gateway, getEvent, enabled, paidEnabled = false, hasActiveBooking, adultContactRequired = false }: Deps): Promise<{ booking: Booking; price: number; fullPrice: number; isPaid: boolean }> {
   if (!enabled) throw new BookingRejected("bookings_disabled", "Las reservas en línea abren muy pronto.");
@@ -61,6 +63,9 @@ export async function placeBooking(input: BookingRequest, { gateway, getEvent, e
   if (!checkAdultContact(contactIsAdult, adultContactRequired).ok) {
     throw new BookingRejected("adult_required", "La persona de contacto de la reserva debe ser mayor de edad.");
   }
+
+  // REQ-12262: una reserva sin pago no puede llevarse todo el cupo.
+  if (req.adults + req.children > MAX_PERSONAS) throw new BookingRejected("no_availability", `En línea se reservan hasta ${MAX_PERSONAS} personas; para un grupo más grande escríbenos.`);
 
   const phone = normalizePhone(req.customer.phone);
   if (phone === null) throw new BookingRejected("invalid_phone", "Revisa el teléfono (incluye la lada, por ejemplo +52 55 1234 5678).");

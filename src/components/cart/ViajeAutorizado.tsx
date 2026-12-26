@@ -14,7 +14,7 @@ const btn = 'min-h-11 rounded-full border border-white/25 px-4 text-sm font-semi
  * REQ-11701 (dictamen 21-12-2026, condición 7): «Tu viaje autorizado», con el estado de cada servicio, «Quitar servicio» y
  * «Quitar tarjeta». Se confirma en la página (sin diálogos del navegador). `t` es la firma del enlace: sirve sin cuenta.
  */
-export function ViajeAutorizado({ viaje, t, lang, siguiente = null }: { viaje: ViajeVista; t: string; lang: CartLang; /** REQ-11738: el pago que sigue, con el operador. */ siguiente?: string | null }) {
+export function ViajeAutorizado({ viaje, t, lang, siguiente = null, enCarrito = false }: { viaje: ViajeVista; t: string; lang: CartLang; /** REQ-11738: el pago que sigue, con el operador. */ siguiente?: string | null; /** REQ-12398: recién autorizado y ya a la vista en su tarjeta del carrito; aquí solo se espera a Stripe. */ enCarrito?: boolean }) {
     const c = pagoCopy(lang);
     const router = useRouter();
     const [porQuitar, setPorQuitar] = useState<string | null>(null); // itemId, o 'tarjeta'
@@ -58,8 +58,9 @@ export function ViajeAutorizado({ viaje, t, lang, siguiente = null }: { viaje: V
         </div>
     );
 
+    if (enCarrito) return <p role="status" className={verificando ? 'mt-6 text-base text-slate-100' : 'sr-only'}>{c.viaje[viaje.estado]}</p>;
     return (
-        <section data-viaje-autorizado={viaje.folio} className="mt-8 rounded-2xl border border-emerald-400/40 bg-emerald-400/10 p-5 md:p-6">
+        <section id={`viaje-${viaje.folio}`} data-viaje-autorizado={viaje.folio} className="mt-8 scroll-mt-24 rounded-2xl border border-emerald-400/40 bg-emerald-400/10 p-5 md:p-6">
             <h2 className="text-xl font-bold text-white">{c.tuViaje}</h2>
             <p className="mt-1 text-sm text-slate-300">{c.folio} {viaje.folio}{viaje.ultimos4 && viaje.estado === 'autorizado' ? ` · ${c.tarjeta(viaje.ultimos4)}` : ''}</p>
             <p role="status" className="mt-3 text-base text-slate-100">{c.viaje[viaje.estado]}</p>
