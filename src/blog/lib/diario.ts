@@ -164,7 +164,7 @@ export function validateDailyEntry(input: unknown, ctx: DiarioCtx): DailyResult 
   if (p.mix) {
     if (p.mix === "free" && !ctx.b1FreeTours) problems.push("free tour bloqueado: falta la autorización B1 del proveedor por escrito (registro de autorizaciones, pregunta 7)");
     const mixPosts: MixPost[] = ctx.existing.map((x) => ({ publishedAt: x.publishedAt, mix: x.mix, draft: x.draft }));
-    problems.push(...mixProblems({ publishedAt: p.publishedAt, mix: p.mix }, mixPosts, ctx.b1FreeTours));
+    problems.push(...mixProblems({ publishedAt: p.publishedAt, mix: p.mix }, mixPosts));
   }
 
   // REQ-970: término y slug únicos, sin canibalización
@@ -197,7 +197,7 @@ export function validateDailyEntry(input: unknown, ctx: DiarioCtx): DailyResult 
     }
   }
 
-  // REQ-11608: título para Google con la búsqueda primero, corto y con año, en español y en cada idioma que venga.
+  // REQ-11608: título para Google con la búsqueda primero y corto (el año es opcional), en español y en cada idioma que venga.
   problems.push(...tituloBusquedaProblems(p.seoTitle));
   for (const lang of ["en", "pt", "fr", "de", "it"] as const) if (p[lang]) problems.push(...tituloBusquedaProblems(p[lang]!.seoTitle, lang));
 

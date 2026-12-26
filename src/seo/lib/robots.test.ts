@@ -46,6 +46,13 @@ describe("REQ-103: llms.txt", () => {
     expect(sec.indexOf("(https://t.mx/tours)")).toBeLessThan(sec.indexOf("[La Primera Pieza]"));
     expect(sec.slice(sec.indexOf("[Destinos]")).split("\n")[0]).toMatch(/tours, traslados y free tours/);
   });
+  it("REQ-11918: suma traslados, guías de ciudad, ayuda y las guías por destino; sin ellas no aparece la sección", () => {
+    const l = llmsTxt({ siteUrl: "https://t.mx", destinations, secciones: [{ name: "Traslados", url: "https://t.mx/traslados" }], pilares: [{ name: "Viajar a Perú desde México", url: "https://t.mx/blog/peru" }], blog: [{ name: "X", url: "https://t.mx/blog/peru/x" }] });
+    expect(l.slice(l.indexOf("## Secciones"), l.indexOf("## Destinos"))).toContain("- [Traslados](https://t.mx/traslados)");
+    expect(l).toContain("## Guías para planear\n\n- [Viajar a Perú desde México](https://t.mx/blog/peru)");
+    expect(l.indexOf("## Guías para planear")).toBeLessThan(l.indexOf("## Blog"));
+    expect(llmsTxt({ siteUrl: "https://t.mx", destinations })).not.toContain("Guías para planear");
+  });
   // REQ-11250: la explicación definida del free tour se conserva.
   it("REQ-11250: La Primera Pieza conserva la explicación definida del free tour", () => {
     expect(llmsTxt({ siteUrl: "https://t.mx", destinations })).toContain("reservas sin pagar y al final");

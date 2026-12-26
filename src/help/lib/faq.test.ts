@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { HELP_PATH, faqTopics, helpCopy, isHelpVisible, searchFaq, normalize } from "./faq";
+import { FAQ_IDIOMAS, HELP_PATH, faqTopics, helpCopy, isHelpVisible, searchFaq, normalize } from "./faq";
 
 describe("centro de ayuda", () => {
   it("ruta fija y solo visible con el interruptor de reservas encendido", () => {
@@ -9,11 +9,11 @@ describe("centro de ayuda", () => {
     expect(isHelpVisible(undefined)).toBe(false);
   });
 
-  it("9 preguntas en español y en inglés, en 4 temas", () => {
+  it("11 preguntas en español y en inglés, en 5 temas", () => {
     for (const lang of ["es", "en"]) {
       const topics = faqTopics(lang);
-      expect(topics).toHaveLength(4);
-      expect(topics.flatMap((t) => t.items)).toHaveLength(9);
+      expect(topics).toHaveLength(5);
+      expect(topics.flatMap((t) => t.items)).toHaveLength(11);
     }
     expect(faqTopics("fr")[0].title).toBe("Réserver"); // REQ-11427: antes caía al inglés
   });
@@ -42,6 +42,15 @@ describe("centro de ayuda", () => {
     expect(all).toContain("info@travelpuzzle.com.mx");
     expect(all).toContain("10:00 a 14:00 y de 16:00 a 20:00"); // REQ-1248
     expect(all).toContain("24 h");
+  });
+
+  it("REQ-12394: la ayuda del conector sale en los 6 idiomas con su dirección, ejemplos y soporte", () => {
+    for (const lang of FAQ_IDIOMAS) {
+      const tema = faqTopics(lang).find((t) => t.id === "asistentes")!;
+      expect(tema.items[0].a).toContain("https://travelpuzzle.com.mx/api/mcp");
+      expect(tema.items[1].a).toContain("info@travelpuzzle.com.mx");
+    }
+    expect(new Set(FAQ_IDIOMAS.map((l) => faqTopics(l).find((t) => t.id === "asistentes")!.items[0].q)).size).toBe(6);
   });
 
   it("textos de la página en ambos idiomas", () => {

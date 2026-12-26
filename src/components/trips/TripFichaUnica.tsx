@@ -26,6 +26,10 @@ import { SiteFooter } from '@/components/home/v2/SiteFooter';
 import { JsonLd } from '@/components/destinations/JsonLd';
 import { SectionBoundary } from '@/components/common/SectionBoundary';
 import { FichaView, type FichaBlockViews } from '@/components/ficha/FichaView';
+import { GuiaCiudadNota } from '@/components/ficha/blocks/GuiaCiudadNota'; // REQ-11913
+import { guideNoteFor } from '@/destinations/guias';
+import { PracticosMxNota } from '@/components/ficha/blocks/PracticosMxNota'; // REQ-11944
+import { practicosMx } from '@/ficha/lib/practicos-mx';
 import { FichaPanel } from '@/components/ficha/FichaPanel';
 import { addLocator } from '@/cart/lib/add-request'; // REQ-11163
 import { FichaMeetingMap } from '@/components/ficha/blocks/FichaMeetingMap';
@@ -88,12 +92,14 @@ export async function TripFichaUnica({ data, path, query, cityId, crumbs, finTri
     const { trip, translations: tr, fx } = data;
     const lang = await getRouteLanguage();
     const fichaLang = (['es', 'en', 'pt', 'fr', 'de', 'it'].includes(lang) ? lang : 'es') as FichaLang;
+    const guiaNota = guideNoteFor(path, lang); // REQ-11913
     const env = process.env as Record<string, string | undefined>;
     const h = await headers();
     const c = tripCopy(lang);
     const L = (key: string, es: string) => localized(tr, lang, key, es);
     // REQ-005/006, REQ-10752: la franja de transporte de hoy (misma regla que la ficha de tours); si falla, el bloque no sale.
     const place = { city: trip.cities[0] ?? null, country: trip.countries[0] ?? null };
+    const practicos = trip.countries.length === 1 ? practicosMx(trip.countries[0], place.city, lang) : null; // REQ-11944: con varios países no hay un solo dato
     const point = trip.meetingPoints.find((p) => typeof p.lat === 'number' && typeof p.lng === 'number');
     // REQ-11715: las demás opciones de la misma marca (Big Bus, Tootbus) en la ciudad; van en el panel y no como complemento.
     const marca = trip.kind === 'transporte'
@@ -133,7 +139,7 @@ export async function TripFichaUnica({ data, path, query, cityId, crumbs, finTri
         ? (() => {
             const cal = tripCalendar({ availability: trip.availability, options: trip.options, currency: trip.currency, minNoticeHours: trip.minNoticeHours }, { today: new Date().toISOString().slice(0, 10), months: 6 });
             if (!cal) return null;
-            const vista = calendarViewFinal(cal, fx, lang); // REQ-11458: pesos finales y moneda del proveedor
+            const vista = calendarViewFinal(cal, fx, lang, new Set((trip.options ?? []).map((o) => o.adult)).size > 1 /* REQ-12351 */); // REQ-11458: pesos finales y moneda del proveedor
             return conAdicionales ? markSpecialDays(vista, (d) => isSpecialDay(d, trip), lang) : vista;
         })()
         : null;
@@ -193,8 +199,9 @@ export async function TripFichaUnica({ data, path, query, cityId, crumbs, finTri
         <div className="min-h-screen bg-background">
             <Navbar />
             <JsonLd data={[fichaJsonLd(ld.ficha)]} />
-            <div className="tp-dark pt-8" data-plantilla="unica" data-viaje={trip.code}>
+            <main className="tp-dark pt-8" data-plantilla="unica" data-viaje={trip.code}>
                 <FichaView
+                    trasDescripcion={<>{guiaNota && <GuiaCiudadNota {...guiaNota} />}{practicos && <PracticosMxNota {...practicos} />}</>}
                     order={unica.page.order}
                     views={views}
                     enrichment={true}
@@ -202,7 +209,7 @@ export async function TripFichaUnica({ data, path, query, cityId, crumbs, finTri
                     panelOnMobile // el panel va debajo del contenido en celular; la barra fija (REQ-10910) lleva a él
                     mobileBar={<MobileBar view={mobileBarView(unica.page.panel, unica.ficha.lang)} />}
                 />
-            </div>
+            </main>
             {nav}
             <SiteFooter contact={{ whatsapp: contact.whatsapp, email: env.EMAIL_REPLY_TO, socials: contact.socials }} helpEnabled={isHelpVisible(env.BOOKINGS_ENABLED)} />
         </div>

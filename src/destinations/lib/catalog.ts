@@ -338,6 +338,19 @@ export function findCity(tree: CountryNode[], pais: string, ciudad: string): { c
   return country && city ? { country, city } : null;
 }
 
+/**
+ * REQ-12335: a dónde va una ciudad que existe pero se quedó sin nada publicado (REQ-091: no tiene página): su gemela
+ * del mismo país con tours («Cartagena» → «Cartagena (CO)») o, si no hay, el país. Una ciudad que no existe: null (404).
+ */
+export function destinoSinTours(tree: CountryNode[], pais: string, ciudad: string, cities: readonly Pick<CityRow, "slug" | "translations">[]): string | null {
+  const country = findCountry(tree, pais);
+  const row = cities.find((c) => c.slug === ciudad);
+  if (!country || !row) return null;
+  const base = (n: string) => fold(n.replace(/\([^)]*\)/g, " "));
+  const own = new Set(names(row.translations).map(base));
+  return country.cities.find((c) => c.slug !== ciudad && Object.values(c.names ?? {}).some((n) => own.has(base(n))))?.href ?? country.href;
+}
+
 /** Todas las fichas de la ciudad (incluye transporte: su ficha y el sitemap siguen, REQ-172). */
 export const allTours = (city: CityNode) => [...city.freeTours, ...city.paidTours, ...city.ownTrips, ...city.transportTrips];
 /** REQ-1262: todo lo que tiene ficha en la ciudad (lo listado y las experiencias en línea). */

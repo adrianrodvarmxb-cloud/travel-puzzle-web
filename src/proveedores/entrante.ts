@@ -32,6 +32,8 @@ export interface DepsEntrante {
   tarifa?: (p: ProveedorFila, m: { messageId: string; asunto: string; texto: string }) => Promise<unknown>;
   /** REQ-10811 (G3-A): avisa al PO qué preguntas parecen contestadas; opcional (DIP). Nunca cierra preguntas. */
   avisarPO?: (asunto: string, texto: string, opciones?: OpcionPO[], textoWa?: string) => Promise<void>; // REQ-11593, REQ-11671
+  /** REQ-12268: pone en español lo que se le cita al PO; opcional (DIP). */
+  traducir?: (texto: string) => Promise<string>;
   /** REQ-11296: agrega «correo recibido» a la bitácora del expediente en R2; opcional (DIP). Un fallo no tumba el registro. */
   anotar?: Anotar;
   /**
@@ -176,7 +178,7 @@ export async function procesarEntrante(c: CorreoEntrante, deps: DepsEntrante): P
     // REQ-11421: aviso corto («<Proveedor> respondió: …» + «Qué hacer: …»); si no hay nada que hacer, no se avisa.
     const aviso = LEGACY_AVISO_PROPUESTA_CIERRE
       ? { asunto: `Respondió ${p.nombre}: preguntas de alta`, texto: textoPropuestaCierre({ proveedor: p.nombre, asunto: c.asunto, propuesta, loQueDijo: c.texto /* REQ-11287 (A6) */ }) }
-      : avisoRespuesta({ proveedor: p.nombre, texto: c.texto, propuesta, proveedorId: p.id /* REQ-11593 */ });
+      : avisoRespuesta({ proveedor: p.nombre, texto: deps.traducir ? await deps.traducir(c.texto) /* REQ-12268 */ : c.texto, propuesta, proveedorId: p.id /* REQ-11593 */ });
     if (aviso) await deps.avisarPO(aviso.asunto, aviso.texto, aviso.opciones, aviso.whatsapp).catch((e) => deps.log?.(`[preguntas] no se avisó al PO: ${(e as Error).message}`));
     if (abiertas(p.preguntas ?? []).length > 0) return { estado: "registrado", proveedorId: id, documentos, fallidos, propuestas: propuesta.contestadas.length };
   }

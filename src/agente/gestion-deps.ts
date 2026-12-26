@@ -9,9 +9,9 @@ import { enviarComoMila, baseDeD1 } from '@/notifications/mila-envio'; // INC-03
 import { apiSuelta, decidirGestion, type AccionGestion, type PagoGestion, type PlanGestion, type ReservaApi } from './lib/gestion';
 import { ejecutarGestion, type GestionDeps, type ResultadoGestion } from './gestion';
 import { dineroEncendido, verificarTitular, type SolicitudCliente, type Verificacion } from './lib/cliente';
-import { cancellationSchema } from '@/trips/schemas/trip';
 import { registrarDevolucion, type D1Devolucion } from './devolucion-store';
-import { politicaDeTour, politicaVigente } from './lib/estado-proveedor';
+import { zonasDeViajes, type D1Zonas } from './zonas'; // REQ-12341
+import { politicaDeFicha, politicaDeTour, politicaVigente } from './lib/estado-proveedor';
 import { diagnosticoConfigReserva } from '@/reservas-proveedor/lib/config';
 import { cancelarTangolPorMila, type SalidaCancelTangol } from './cancelar-tangol';
 import { cancelarConProveedor, cambiarFechaConProveedor, type ResultadoProveedor } from '@/reservas-proveedor/gestion-cliente';
@@ -63,7 +63,7 @@ export async function gestionarSolicitud(donde: { ref: string } | { id: string }
   }
   // Sin la política ni sin saber si hay reserva por API no se decide: si la base falla, se lanza.
   const trip = await prisma.trip.findUnique({ where: { id: r.tripId }, select: { cancellation: true, agencyId: true, agency: { select: { email: true } } } });
-  const pol = cancellationSchema.safeParse(trip?.cancellation);
+  const ficha = trip ? politicaDeFicha(trip.cancellation, { tripId: r.tripId, agencyId: trip.agencyId }) : null; // REQ-11835
   const pagos = (await prisma.payment.findMany({ where: { requestId: r.id }, select: { id: true, status: true, amountCentavos: true, paymentIntent: true, stripeSessionId: true } })) as PagoGestion[];
   const d1 = (() => { try { return getD1(); } catch { return null; } })() as unknown as D1 | null;
   if (!d1) throw new Error('sin D1 para revisar reservas por API');
@@ -79,12 +79,13 @@ export async function gestionarSolicitud(donde: { ref: string } | { id: string }
     if (t) return t;
   }
   // REQ-11350: sin Trip (Tangol: tripId apunta a Tour), la política del tour con la misma regla que su ficha.
-  const tour = !trip && r.tripId ? politicaDeTour(await d1.prepare('SELECT "availabilityRules", "cancellationPolicy" FROM "Tour" WHERE "id" = ? LIMIT 1').bind(r.tripId).first<Record<string, unknown>>().catch(() => null)) : null;
+  const tour = !trip && r.tripId ? politicaDeTour(await d1.prepare('SELECT "availabilityRules", "cancellationPolicy", "providerId", "externalId" FROM "Tour" WHERE "id" = ? LIMIT 1').bind(r.tripId).first<Record<string, unknown>>().catch(() => null)) : null;
   // REQ-11351: los términos del convenio del proveedor (ProveedorConfig.terminos) mandan sobre la ficha cuando existen.
   const filaProveedor = trip?.agencyId ? await d1.prepare('SELECT * FROM "Proveedor" WHERE "agencyId" = ? LIMIT 1').bind(trip.agencyId).first<Record<string, unknown>>().catch(() => null) : null;
-  const vigente = politicaVigente({ convenio: diagnosticoConfigReserva(filaProveedor).terminos, ficha: pol.success ? pol.data : null, tour: tour?.politica ?? null });
+  const vigente = politicaVigente({ convenio: diagnosticoConfigReserva(filaProveedor).terminos, ficha, tour: tour?.politica ?? null });
 
-  const solicitud = { id: r.id, ref: r.ref, status: r.status, date: r.date, endDate: r.endDate, time: r.time, tripTitle: r.tripTitle };
+  const zona = r.tripId ? (await zonasDeViajes(d1 as unknown as D1Zonas, [r.tripId])).get(r.tripId) : null; // REQ-12341
+  const solicitud = { id: r.id, ref: r.ref, status: r.status, date: r.date, endDate: r.endDate, time: r.time, tripTitle: r.tripTitle, zona };
   const ahora = new Date();
   const plan = decidirGestion({
     accion: pedido.accion, solicitud, pagos, politica: vigente.politica, confirmadaConProveedor, politicaFuente: vigente.fuente ?? undefined, terminosConvenio: vigente.terminosConvenio, reservaApi, ahora, // REQ-11350, REQ-11351

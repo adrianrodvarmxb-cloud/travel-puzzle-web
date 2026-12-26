@@ -14,6 +14,8 @@ export interface SolicitudCliente {
   adults: number; children: number; infants: number; email: string; phone: string;
   /** REQ-11181: para leer la política de su ficha y la hora de salida. */
   tripId?: string; time?: string;
+  /** REQ-12341: zona horaria del destino (IANA), para contar el plazo. */
+  zona?: string | null;
   /** REQ-11225: notas internas; de ellas solo sale la línea de adicionales elegidos (`addonsFromNotes`). */
   notes?: string;
   /** REQ-11411: confirmación del padre, madre o tutor guardada con la reserva (REQ-11410). */
@@ -112,7 +114,7 @@ export function queSiguePagada(s: SolicitudCliente, sv: ReturnType<typeof datosS
 // cobrada, ya pagada al proveedor, devolución pedida o devuelta, reembolsada) para explicarle al titular en qué va su reembolso.
 // `liq` undefined = no se pudo leer (no se inventa la etapa); null = sin registro del proveedor.
 export function resumenReserva(s: SolicitudCliente, pagos: PagoCliente[], ahora: Date, politica?: CancellationPolicy | null, pases?: EntregaPases | null, liq?: Liquidacion | null, servicio?: ReturnType<typeof datosServicio>) {
-  const evaluacion = politica && s.status !== "closed" ? evaluarPolitica(politica, { date: s.date, time: s.time }, ahora) : null;
+  const evaluacion = politica && s.status !== "closed" ? evaluarPolitica(politica, { date: s.date, time: s.time, zona: s.zona }, ahora) : null;
   const mios = pagos.filter((p) => p.requestId === s.id).map((p) => ({ id: p.requestId, status: p.status, amountCentavos: p.amountCentavos, paymentIntent: null }));
   const etapa = liq === undefined ? null : etapaDinero(mios, liq);
   return {

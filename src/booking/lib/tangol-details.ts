@@ -12,6 +12,7 @@
  * cae al asesor (REQ-10766: nada cobra a ciegas).
  */
 import { z } from "zod";
+import { avisoEdad, nacimientoPermitido, type EdadPermitida } from "@/ficha/lib/edad-permitida"; // REQ-11775
 import type { FichaLang } from "@/ficha/lib/model";
 import type { Query } from "@/ficha/lib/prefill";
 import { transferFromDescription } from "@/tangol/lib/option-transfer";
@@ -70,11 +71,11 @@ export const tangolDetailsSchema = z.object({
 });
 
 export type DetailsFormError = "datos" | "travellers-count" | "guardian";
-export type DetailsCheckError = "child-age" | "hotel";
+export type DetailsCheckError = "child-age" | "age" | "hotel"; // "age": REQ-11775
 /** REQ-10964 (PR 4): motivos del cobro: el total cambió al re-cotizar (G10 = A), la opción ya no se ofrece, o no hay tarifas ni Stripe. */
 export type DetailsPurchaseError = "price-changed" | "not-offered" | "unavailable";
 export type DetailsError = DetailsFormError | DetailsCheckError | DetailsPurchaseError | "disabled";
-const ERRORES: readonly DetailsError[] = ["datos", "travellers-count", "guardian", "child-age", "hotel", "price-changed", "not-offered", "unavailable", "disabled"];
+const ERRORES: readonly DetailsError[] = ["datos", "travellers-count", "guardian", "child-age", "age", "hotel", "price-changed", "not-offered", "unavailable", "disabled"];
 
 export type FormValues = Record<string, string | string[] | undefined>;
 const uno = (f: FormValues, k: string): string | undefined => {
@@ -118,15 +119,26 @@ export function tangolDetailsFromForm(f: FormValues): { ok: true; value: TangolD
   return { ok: true, value: v };
 }
 
+/** Años cumplidos en la fecha del tour (ambas «AAAA-MM-DD»). */
+// REQ-11775
+const edadEn = (nacimiento: string, fecha: string): number => Number(fecha.slice(0, 4)) - Number(nacimiento.slice(0, 4)) - (fecha.slice(5) < nacimiento.slice(5) ? 1 : 0);
+
 /** Comprobación con lo que sabe la ficha: edades del proveedor para cada niño y hotel si la opción recoge. */
 // REQ-10962
-export function checkTravellers(v: TangolDetailsInput, ctx: { ages: { childFrom: number; childTo: number } | null; pickup: boolean }): { ok: true } | { ok: false; code: DetailsCheckError } {
+export function checkTravellers(v: TangolDetailsInput, ctx: { ages: { childFrom: number; childTo: number } | null; allowedAge?: EdadPermitida | null; pickup: boolean }): { ok: true } | { ok: false; code: DetailsCheckError } {
   if (ctx.ages) {
     const { childFrom, childTo } = ctx.ages;
     for (const t of v.travellers) {
       if (t.kind !== "child") continue;
       if (t.age === null || t.age < childFrom || t.age > childTo) return { ok: false, code: "child-age" };
     }
+  }
+  // REQ-11775: nadie fuera de la edad que permite el proveedor el día del tour, tampoco los adultos.
+  const { min = null, max = null } = ctx.allowedAge ?? {};
+  for (const t of v.travellers) {
+    if (!t.birthDate) continue; // el formulario la exige; solo falta en solicitudes viejas
+    const edad = edadEn(t.birthDate, v.date);
+    if ((min !== null && edad < min) || (max !== null && edad > max)) return { ok: false, code: "age" };
   }
   if (ctx.pickup && !v.hotel) return { ok: false, code: "hotel" };
   return { ok: true };
@@ -164,11 +176,15 @@ export interface TangolDetailsModel {
   /** G9 = B: leyenda visible con liga al aviso de privacidad; sin casilla. */
   legend: { text: string; privacyHref: string; privacyLabel: string };
   /** `total` y `currency` son los del cobro (USD, campo oculto); `view` es lo que se pinta: pesos finales (REQ-11324). */
-  summary: { lines: QuoteLine[]; total: number; currency: string | null; cancelHours: number | null; view: TangolQuoteView | null };
+  summary: { lines: QuoteLine[]; total: number; currency: string | null; cancelHours: number | null; cancelText: string | null; view: TangolQuoteView | null };
   /** A dónde se manda el formulario (POST). */
   action: string;
   backHref: string;
   error: DetailsError | null;
+  /** REQ-11775: «No admite menores de 18 ni mayores de 50 años.»; null si el proveedor no limita la edad. */
+  ageNotice: string | null;
+  /** REQ-11775: límites del campo «Fecha de nacimiento» para que la edad se cumpla el día del tour. */
+  birthRange: { min?: string; max?: string };
   language: FichaLang;
 }
 
@@ -186,12 +202,12 @@ const LEGEND: Record<FichaLang, string> = {
 const PRIVACY_LABEL: Record<FichaLang, string> = { es: "Aviso de privacidad", en: "Privacy notice", pt: "Aviso de privacidade", fr: "Politique de confidentialité", de: "Datenschutzhinweis", it: "Informativa sulla privacy" };
 
 const ERROR_TEXT: Record<FichaLang, Record<Exclude<DetailsError, "guardian">, string>> = {
-  es: { datos: "Revisa tus datos: nombre, apellido y fecha de nacimiento de cada viajero, y correo y teléfono de quien reserva.", "travellers-count": "Los viajeros no coinciden con las personas que elegiste; vuelve al paso de personas.", "child-age": "Revisa la edad de cada niño: debe estar dentro de las edades que acepta el tour.", hotel: "Esta opción te recoge en tu hotel: dinos cuál.", "price-changed": "El precio cambió al volver a consultarlo con el operador. Revisa el total actualizado y vuelve a enviar.", "not-offered": "Esa fecha u opción ya no se ofrece. Elige otra fecha.", unavailable: "No pudimos consultar el tour en este momento. Un asesor te ayuda a terminar la reserva.", disabled: "El pago en línea de este tour todavía no está disponible. Un asesor te ayuda a terminar la reserva." },
-  en: { datos: "Check your details: first name, last name and date of birth of each traveller, and the email and phone of the booking contact.", "travellers-count": "The travellers do not match the people you chose; go back to the people step.", "child-age": "Check each child's age: it must be within the ages the tour accepts.", hotel: "This option picks you up at your hotel: tell us which one.", "price-changed": "The price changed when we checked it again with the operator. Review the updated total and submit again.", "not-offered": "That date or option is no longer offered. Choose another date.", unavailable: "We could not check the tour right now. An advisor will help you finish the booking.", disabled: "Online payment for this tour is not available yet. An advisor will help you finish the booking." },
-  pt: { datos: "Revise seus dados: nome, sobrenome e data de nascimento de cada viajante, e e-mail e telefone de quem reserva.", "travellers-count": "Os viajantes não coincidem com as pessoas que você escolheu; volte ao passo de pessoas.", "child-age": "Revise a idade de cada criança: deve estar dentro das idades que o passeio aceita.", hotel: "Esta opção busca você no hotel: diga qual.", "price-changed": "O preço mudou ao consultá-lo de novo com o operador. Revise o total atualizado e envie novamente.", "not-offered": "Essa data ou opção já não é oferecida. Escolha outra data.", unavailable: "Não conseguimos consultar o passeio agora. Um assessor ajuda você a concluir a reserva.", disabled: "O pagamento on-line deste passeio ainda não está disponível. Um assessor ajuda você a concluir a reserva." },
-  fr: { datos: "Vérifiez vos coordonnées : prénom, nom et date de naissance de chaque voyageur, ainsi que l’e-mail et le téléphone de la personne qui réserve.", "travellers-count": "Les voyageurs ne correspondent pas aux personnes choisies ; revenez à l'étape des personnes.", "child-age": "Vérifiez l'âge de chaque enfant : il doit être dans les âges acceptés par le circuit.", hotel: "Cette option vous prend à votre hôtel : indiquez lequel.", "price-changed": "Le prix a changé lors de la nouvelle vérification auprès de l'opérateur. Vérifiez le total mis à jour et renvoyez.", "not-offered": "Cette date ou option n'est plus proposée. Choisissez une autre date.", unavailable: "Nous n'avons pas pu vérifier le circuit pour le moment. Un conseiller vous aide à terminer la réservation.", disabled: "Le paiement en ligne de ce circuit n'est pas encore disponible. Un conseiller vous aide à terminer la réservation." },
-  de: { datos: "Prüfen Sie Ihre Daten: Vorname, Nachname und Geburtsdatum jedes Reisenden sowie E-Mail und Telefon der buchenden Person.", "travellers-count": "Die Reisenden stimmen nicht mit den gewählten Personen überein; zurück zum Schritt Personen.", "child-age": "Prüfen Sie das Alter jedes Kindes: es muss innerhalb der vom Tour akzeptierten Altersspanne liegen.", hotel: "Diese Option holt Sie im Hotel ab: sagen Sie uns, in welchem.", "price-changed": "Der Preis hat sich bei der erneuten Prüfung beim Veranstalter geändert. Prüfen Sie die aktualisierte Summe und senden Sie erneut.", "not-offered": "Dieses Datum oder diese Option wird nicht mehr angeboten. Wählen Sie ein anderes Datum.", unavailable: "Wir konnten die Tour gerade nicht prüfen. Ein Berater hilft Ihnen, die Buchung abzuschließen.", disabled: "Die Online-Zahlung für diese Tour ist noch nicht verfügbar. Ein Berater hilft Ihnen, die Buchung abzuschließen." },
-  it: { datos: "Controlla i tuoi dati: nome, cognome e data di nascita di ogni viaggiatore, ed e-mail e telefono di chi prenota.", "travellers-count": "I viaggiatori non corrispondono alle persone scelte; torna al passo delle persone.", "child-age": "Controlla l'età di ogni bambino: deve rientrare nelle età accettate dal tour.", hotel: "Questa opzione ti viene a prendere in hotel: dicci quale.", "price-changed": "Il prezzo è cambiato alla nuova verifica con l'operatore. Controlla il totale aggiornato e invia di nuovo.", "not-offered": "Quella data o opzione non è più offerta. Scegli un'altra data.", unavailable: "Non siamo riusciti a verificare il tour in questo momento. Un consulente ti aiuta a completare la prenotazione.", disabled: "Il pagamento online di questo tour non è ancora disponibile. Un consulente ti aiuta a completare la prenotazione." },
+  es: { datos: "Revisa tus datos: nombre, apellido y fecha de nacimiento de cada viajero, y correo y teléfono de quien reserva.", "travellers-count": "Los viajeros no coinciden con las personas que elegiste; vuelve al paso de personas.", "child-age": "Revisa la edad de cada niño: debe estar dentro de las edades que acepta el tour.", age: "Un viajero no tiene la edad permitida el día del tour. Revisa su fecha de nacimiento.", hotel: "Esta opción te recoge en tu hotel: dinos cuál.", "price-changed": "El precio cambió al volver a consultarlo con el operador. Revisa el total actualizado y vuelve a enviar.", "not-offered": "Esa fecha u opción ya no se ofrece. Elige otra fecha.", unavailable: "No pudimos consultar el tour en este momento. Mila te ayuda a terminar la reserva por WhatsApp.", disabled: "El pago en línea de este tour todavía no está disponible. Mila te ayuda a terminar la reserva por WhatsApp." },
+  en: { datos: "Check your details: first name, last name and date of birth of each traveller, and the email and phone of the booking contact.", "travellers-count": "The travellers do not match the people you chose; go back to the people step.", "child-age": "Check each child's age: it must be within the ages the tour accepts.", age: "A traveller is not within the allowed age on the day of the tour. Check their date of birth.", hotel: "This option picks you up at your hotel: tell us which one.", "price-changed": "The price changed when we checked it again with the operator. Review the updated total and submit again.", "not-offered": "That date or option is no longer offered. Choose another date.", unavailable: "We could not check the tour right now. Mila will help you finish the booking on WhatsApp.", disabled: "Online payment for this tour is not available yet. Mila will help you finish the booking on WhatsApp." },
+  pt: { datos: "Revise seus dados: nome, sobrenome e data de nascimento de cada viajante, e e-mail e telefone de quem reserva.", "travellers-count": "Os viajantes não coincidem com as pessoas que você escolheu; volte ao passo de pessoas.", "child-age": "Revise a idade de cada criança: deve estar dentro das idades que o passeio aceita.", age: "Um viajante não tem a idade permitida no dia do passeio. Revise a data de nascimento.", hotel: "Esta opção busca você no hotel: diga qual.", "price-changed": "O preço mudou ao consultá-lo de novo com o operador. Revise o total atualizado e envie novamente.", "not-offered": "Essa data ou opção já não é oferecida. Escolha outra data.", unavailable: "Não conseguimos consultar o passeio agora. A Mila ajuda você a concluir a reserva pelo WhatsApp.", disabled: "O pagamento on-line deste passeio ainda não está disponível. A Mila ajuda você a concluir a reserva pelo WhatsApp." },
+  fr: { datos: "Vérifiez vos coordonnées : prénom, nom et date de naissance de chaque voyageur, ainsi que l’e-mail et le téléphone de la personne qui réserve.", "travellers-count": "Les voyageurs ne correspondent pas aux personnes choisies ; revenez à l'étape des personnes.", "child-age": "Vérifiez l'âge de chaque enfant : il doit être dans les âges acceptés par le circuit.", age: "Un voyageur n’a pas l’âge autorisé le jour du circuit. Vérifiez sa date de naissance.", hotel: "Cette option vous prend à votre hôtel : indiquez lequel.", "price-changed": "Le prix a changé lors de la nouvelle vérification auprès de l'opérateur. Vérifiez le total mis à jour et renvoyez.", "not-offered": "Cette date ou option n'est plus proposée. Choisissez une autre date.", unavailable: "Nous n'avons pas pu vérifier le circuit pour le moment. Mila vous aide à terminer la réservation sur WhatsApp.", disabled: "Le paiement en ligne de ce circuit n'est pas encore disponible. Mila vous aide à terminer la réservation sur WhatsApp." },
+  de: { datos: "Prüfen Sie Ihre Daten: Vorname, Nachname und Geburtsdatum jedes Reisenden sowie E-Mail und Telefon der buchenden Person.", "travellers-count": "Die Reisenden stimmen nicht mit den gewählten Personen überein; zurück zum Schritt Personen.", "child-age": "Prüfen Sie das Alter jedes Kindes: es muss innerhalb der vom Tour akzeptierten Altersspanne liegen.", age: "Ein Reisender hat am Tag der Tour nicht das zulässige Alter. Prüfen Sie das Geburtsdatum.", hotel: "Diese Option holt Sie im Hotel ab: sagen Sie uns, in welchem.", "price-changed": "Der Preis hat sich bei der erneuten Prüfung beim Veranstalter geändert. Prüfen Sie die aktualisierte Summe und senden Sie erneut.", "not-offered": "Dieses Datum oder diese Option wird nicht mehr angeboten. Wählen Sie ein anderes Datum.", unavailable: "Wir konnten die Tour gerade nicht prüfen. Mila hilft Ihnen, die Buchung über WhatsApp abzuschließen.", disabled: "Die Online-Zahlung für diese Tour ist noch nicht verfügbar. Mila hilft Ihnen, die Buchung über WhatsApp abzuschließen." },
+  it: { datos: "Controlla i tuoi dati: nome, cognome e data di nascita di ogni viaggiatore, ed e-mail e telefono di chi prenota.", "travellers-count": "I viaggiatori non corrispondono alle persone scelte; torna al passo delle persone.", "child-age": "Controlla l'età di ogni bambino: deve rientrare nelle età accettate dal tour.", age: "Un viaggiatore non ha l’età consentita il giorno del tour. Controlla la data di nascita.", hotel: "Questa opzione ti viene a prendere in hotel: dicci quale.", "price-changed": "Il prezzo è cambiato alla nuova verifica con l'operatore. Controlla il totale aggiornato e invia di nuovo.", "not-offered": "Quella data o opzione non è più offerta. Scegli un'altra data.", unavailable: "Non siamo riusciti a verificare il tour in questo momento. Mila ti aiuta a completare la prenotazione su WhatsApp.", disabled: "Il pagamento online di questo tour non è ancora disponibile. Mila ti aiuta a completare la prenotazione su WhatsApp." },
 };
 
 /** Mensaje del motivo de regreso en el idioma de la página. */
@@ -233,10 +249,12 @@ export function tangolDetailsModel(i: { tangol: TangolStepsModel; lang: FichaLan
     guardian: { required: carriesMinor(t.people), text: guardianText(i.lang) }, // REQ-11410
     operator: OPERATOR,
     legend: { text: LEGEND[i.lang] ?? LEGEND.es, privacyHref: PRIVACY, privacyLabel: PRIVACY_LABEL[i.lang] ?? PRIVACY_LABEL.es },
-    summary: { lines: t.quote.lines, total: t.quote.total, currency: t.quote.currency, cancelHours: t.option.hoursCancelation, view: t.quoteView }, // REQ-11324
+    summary: { lines: t.quote.lines, total: t.quote.total, currency: t.quote.currency, cancelHours: t.option.hoursCancelation, cancelText: t.cancelText /* REQ-11835 */, view: t.quoteView }, // REQ-11324
     action: "/api/tangol/compra",
     backHref: `${bookingPagePath(i.slug)}?${tangolQuery({ paso: "people", date: t.date, option: t.option.code, people: t.people })}`,
     error: errorDeQuery(i.query),
+    ageNotice: avisoEdad(t.allowedAge, i.lang), // REQ-11775
+    birthRange: nacimientoPermitido(t.allowedAge, t.date), // REQ-11775
     language: i.lang,
   };
 }
