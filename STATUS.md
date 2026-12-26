@@ -4,9 +4,9 @@
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
-| REQ-12421 | Tabla de cancelación de Gran Lujo en un solo lugar | NUEVO | src/proveedores/lib/gran-lujo.ts | gran-lujo.test.ts | EN CURSO: apagado, falta OK del PO para prender |
-| REQ-12422 | Ficha, voucher y Mila con la misma tabla | NUEVO | src/components/ficha/TablaCancelacion.tsx, src/ficha/, src/trips/lib/cancel-policy.ts | gran-lujo.test.ts | EN CURSO: apagado, falta OK del PO para prender |
-| REQ-12423 | Carrito, texto legal y comprobante de Gran Lujo; no comprar no reembolsable | NUEVO | src/cart/, src/components/cart/AutorizarViaje.tsx, src/reservas-proveedor/ | gran-lujo.test.ts, solicitud.test.ts | EN CURSO: apagado, falta OK del PO para prender |
+| REQ-12421 | Tabla de cancelación de Gran Lujo en un solo lugar | NUEVO | src/proveedores/lib/gran-lujo.ts | gran-lujo.test.ts | EN CURSO: encendido con OK del PO (26-12), falta comprobar en vivo |
+| REQ-12422 | Ficha, voucher y Mila con la misma tabla | NUEVO | src/components/ficha/TablaCancelacion.tsx, src/ficha/, src/trips/lib/cancel-policy.ts | gran-lujo.test.ts | EN CURSO: encendido con OK del PO (26-12), falta comprobar en vivo |
+| REQ-12423 | Carrito, texto legal y comprobante de Gran Lujo; no comprar no reembolsable | NUEVO | src/cart/, src/components/cart/AutorizarViaje.tsx, src/reservas-proveedor/ | gran-lujo.test.ts, solicitud.test.ts | EN CURSO: encendido con OK del PO (26-12), falta comprobar en vivo |
 | REQ-11906 | Ningún precio menciona el 3 % de tipo de cambio | NUEVO | `src/ficha/lib/local-price.ts`, `src/ficha/lib/mobile-bar.ts`, `src/fx/lib/moneda-visitante.ts`, `src/components/precio/MonedaVisitante.tsx`, `src/trips/lib/money.ts`, `src/booking/lib/tangol-money.ts`, `src/tours/lib/price-label.ts` | `src/ficha/lib/precio-doble-visitante.test.ts`, `src/fx/lib/moneda-visitante.test.ts` | EN CURSO: falta verlo en vivo |
 | REQ-12404 | Términos: el importe en pesos es el precio final | NUEVO | `src/legal/lib/terminos.ts`, `src/legal/lib/traducciones/{en,pt,fr,de,it}.ts` | `src/legal/lib/terminos-precio-pesos.test.ts` | EN CURSO: falta verlo en vivo |
 | REQ-11906 | Ningún precio menciona el 3 % de tipo de cambio | NUEVO | `src/ficha/lib/local-price.ts`, `src/ficha/lib/mobile-bar.ts`, `src/fx/lib/moneda-visitante.ts`, `src/components/precio/MonedaVisitante.tsx`, `src/trips/lib/money.ts`, `src/booking/lib/tangol-money.ts`, `src/tours/lib/price-label.ts` | `src/ficha/lib/precio-doble-visitante.test.ts`, `src/fx/lib/moneda-visitante.test.ts` | CUMPLIDO (PR #1874, en vivo) |
