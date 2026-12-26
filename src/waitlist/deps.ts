@@ -1,6 +1,9 @@
 // I/O · REQ-11408: arma las dependencias reales de la lista de espera (D1 por Prisma, API de FREETOUR) desde el entorno.
 // Sin variables nuevas (tope de 128): la bandera viaja en ADULT_CONTACT_CHECK_ENABLED (lib/flag.ts).
 import { getPrisma } from "@/lib/prisma";
+import { cacheKvText } from "@/cache/kv-binding";
+import { kvTokenStore } from "@/freetour/lib/token-store";
+import { dentroDelTope } from "@/ops/lib/tope";
 import { createFreetourApi, FreetourError } from "@/freetour/api";
 import { resolveFreetourConfig } from "@/freetour/lib/hosts";
 import { eventDetailPath } from "@/freetour/lib/event-path";
@@ -21,7 +24,9 @@ export function waitlistDb(): DbWaitlist {
 /** Evento de FREETOUR en vivo (nunca de la caché); null si no existe. */
 export function freetourEvent(env: Env) {
   const config = resolveFreetourConfig(env);
-  const api = createFreetourApi({ config, fetch });
+  const kv = cacheKvText();
+  // REQ-12262: el token se comparte; FREETOUR bloquea la cuenta por exceso de entradas.
+  const api = createFreetourApi({ config, fetch, tokenStore: kv ? kvTokenStore(kv) : undefined });
   return async (id: string) => {
     try {
       return zFTEventDetail.parse(((await api.get(eventDetailPath(config.apiVersion, id))) as { data: unknown }).data);
@@ -44,6 +49,7 @@ export function joinDepsFromEnv(env: Env): JoinDeps {
     },
     now: new Date(),
     id: () => crypto.randomUUID(),
+    permitir: (email) => dentroDelTope(cacheKvText(), `espera:${email}`, 5),
   };
 }
 
