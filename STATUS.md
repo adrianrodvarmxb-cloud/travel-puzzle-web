@@ -4,6 +4,9 @@
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
+| REQ-12421 | Tabla de cancelación de Gran Lujo en un solo lugar | NUEVO | src/proveedores/lib/gran-lujo.ts | gran-lujo.test.ts | EN CURSO: apagado, falta OK del PO para prender |
+| REQ-12422 | Ficha, voucher y Mila con la misma tabla | NUEVO | src/components/ficha/TablaCancelacion.tsx, src/ficha/, src/trips/lib/cancel-policy.ts | gran-lujo.test.ts | EN CURSO: apagado, falta OK del PO para prender |
+| REQ-12423 | Carrito, texto legal y comprobante de Gran Lujo; no comprar no reembolsable | NUEVO | src/cart/, src/components/cart/AutorizarViaje.tsx, src/reservas-proveedor/ | gran-lujo.test.ts, solicitud.test.ts | EN CURSO: apagado, falta OK del PO para prender |
 | REQ-12399 | Ninguna experiencia nueva se publica con errores de texto | NUEVO | src/seo/lib/revision-publicacion.ts, src/trips/manage.ts, src/trips/lib/bulk-import.ts, src/trips/lib/publish-batch.ts | revision-publicacion, manage, bulk-import, publish-batch, descripciones-propias (.test.ts) | CUMPLIDO en código; sin publicar |
 | REQ-12402 | Mínimo de salida garantizada de Fantástica China según tarifario (desde 4 en algunos días y fechas), al leer | NUEVO | src/ficha/lib/correccion-agencia.ts | correccion-agencia.test.ts | CUMPLIDO en código; sin publicar |
 | REQ-12401 | Corrección al leer de los textos de viajes de agencia (6 idiomas, ficha y tarjetas), sin tocar D1 | NUEVO | src/ficha/lib/correccion-agencia.ts, src/trips/public-load.ts | correccion-agencia.test.ts | CUMPLIDO en código; sin publicar |

@@ -2,6 +2,7 @@
  * REQ-11701 (dictamen 21-12-2026, condiciones 3 a 5): los correos del cobro por pieza, en los 6 idiomas del sitio. El
  * español es el texto literal del dictamen y el que rige (LFPC art. 85); los demás son su traducción. Puros.
  */
+import { pagoCopyNuevo } from "./pago-copy";
 import { cartLang, shortDateIn, type CartLang } from "./copy";
 
 const mxn = (n: number) => `$${n.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g, ",")} MXN`;
@@ -100,28 +101,34 @@ export interface DatosComprobante {
 }
 type L = { s: string; o: string; d: string; m: string; p: string };
 type C = { f: string; u4: string; aut: string; tot: string; v: string; url: string };
-const COMPROBANTE: Record<CartLang, { asunto: (f: string) => string; inicio: (c: C) => string; linea: (l: L) => string; fin: (c: C) => string[] }> = {
+const COMPROBANTE: Record<CartLang, { asunto: (f: string) => string; inicio: (c: C) => string; /** REQ-12423 */ fecha: (c: C) => string; quitar: string; linea: (l: L) => string; fin: (c: C) => string[] }> = {
   es: { asunto: (f) => `Tu autorización para el viaje ${f}`,
+    fecha: (c) => `Autorización del ${c.aut}, tarjeta •••• ${c.u4}. Al pulsar el botón aceptaste este texto:`, quitar: "Para quitar lo no confirmado o tu tarjeta:",
     inicio: (c) => `Autorizaste el ${c.aut} a Travel Puzzle a cobrar en tu tarjeta •••• ${c.u4} cada servicio de esta lista, una sola vez y solo cuando su prestador lo confirme:`,
     linea: (l) => `- ${l.s} · opera ${l.o} · ${l.d} · ${l.m} · ${l.p}. Se cobra al confirmar el prestador, a más tardar el ${l.d}.`,
     fin: (c) => [`Total máximo: ${c.tot}.`, `Te escribimos antes de cada cobro. Si un prestador no confirma, ese servicio no se cobra. Puedes quitar un servicio sin confirmar, o tu tarjeta, cuando quieras aquí: ${c.url}`, `Folio ${c.f} · texto ${c.v} · idioma es.`] },
   en: { asunto: (f) => `Your authorization for trip ${f}`,
+    fecha: (c) => `Authorization of ${c.aut}, card •••• ${c.u4}. By pressing the button you accepted this text:`, quitar: "To remove anything unconfirmed or your card:",
     inicio: (c) => `On ${c.aut} you authorized Travel Puzzle to charge your card •••• ${c.u4} for each service on this list, once each and only when its provider confirms it:`,
     linea: (l) => `- ${l.s} · operated by ${l.o} · ${l.d} · ${l.m} · ${l.p}. Charged when the provider confirms, no later than ${l.d}.`,
     fin: (c) => [`Maximum total: ${c.tot}.`, `We email you before each charge. If a provider does not confirm, that service is not charged. You can remove an unconfirmed service, or your card, at any time here: ${c.url}`, `Reference ${c.f} · text ${c.v} · language en. The Spanish text governs.`] },
   pt: { asunto: (f) => `Sua autorização para a viagem ${f}`,
+    fecha: (c) => `Autorização de ${c.aut}, cartão •••• ${c.u4}. Ao pressionar o botão você aceitou este texto:`, quitar: "Para remover o que não foi confirmado ou o seu cartão:",
     inicio: (c) => `Em ${c.aut} você autorizou a Travel Puzzle a cobrar no seu cartão •••• ${c.u4} cada serviço desta lista, uma única vez e somente quando o prestador confirmar:`,
     linea: (l) => `- ${l.s} · operado por ${l.o} · ${l.d} · ${l.m} · ${l.p}. Cobrado quando o prestador confirmar, no máximo em ${l.d}.`,
     fin: (c) => [`Total máximo: ${c.tot}.`, `Escrevemos antes de cada cobrança. Se um prestador não confirmar, esse serviço não é cobrado. Você pode remover um serviço não confirmado, ou o seu cartão, quando quiser aqui: ${c.url}`, `Código ${c.f} · texto ${c.v} · idioma pt. Vale o texto em espanhol.`] },
   fr: { asunto: (f) => `Votre autorisation pour le voyage ${f}`,
+    fecha: (c) => `Autorisation du ${c.aut}, carte •••• ${c.u4}. En appuyant sur le bouton, vous avez accepté ce texte :`, quitar: "Pour retirer ce qui n'est pas confirmé ou votre carte :",
     inicio: (c) => `Le ${c.aut}, vous avez autorisé Travel Puzzle à débiter votre carte •••• ${c.u4} pour chaque service de cette liste, une seule fois et uniquement lorsque son prestataire le confirme :`,
     linea: (l) => `- ${l.s} · opéré par ${l.o} · ${l.d} · ${l.m} · ${l.p}. Débité à la confirmation du prestataire, au plus tard le ${l.d}.`,
     fin: (c) => [`Total maximum : ${c.tot}.`, `Nous vous écrivons avant chaque débit. Si un prestataire ne confirme pas, ce service n'est pas débité. Vous pouvez retirer un service non confirmé, ou votre carte, à tout moment ici : ${c.url}`, `Référence ${c.f} · texte ${c.v} · langue fr. Le texte espagnol fait foi.`] },
   it: { asunto: (f) => `La tua autorizzazione per il viaggio ${f}`,
+    fecha: (c) => `Autorizzazione del ${c.aut}, carta •••• ${c.u4}. Premendo il pulsante hai accettato questo testo:`, quitar: "Per togliere ciò che non è confermato o la tua carta:",
     inicio: (c) => `Il ${c.aut} hai autorizzato Travel Puzzle ad addebitare sulla tua carta •••• ${c.u4} ogni servizio di questo elenco, una sola volta e solo quando il fornitore lo conferma:`,
     linea: (l) => `- ${l.s} · operato da ${l.o} · ${l.d} · ${l.m} · ${l.p}. Addebitato alla conferma del fornitore, al più tardi il ${l.d}.`,
     fin: (c) => [`Totale massimo: ${c.tot}.`, `Ti scriviamo prima di ogni addebito. Se un fornitore non conferma, quel servizio non viene addebitato. Puoi togliere un servizio non confermato, o la tua carta, quando vuoi qui: ${c.url}`, `Codice ${c.f} · testo ${c.v} · lingua it. Fa fede il testo spagnolo.`] },
   de: { asunto: (f) => `Deine Autorisierung für die Reise ${f}`,
+    fecha: (c) => `Autorisierung vom ${c.aut}, Karte •••• ${c.u4}. Mit dem Button hast du diesen Text akzeptiert:`, quitar: "Unbestätigtes oder deine Karte entfernst du hier:",
     inicio: (c) => `Am ${c.aut} hast du Travel Puzzle autorisiert, deine Karte •••• ${c.u4} für jede Leistung dieser Liste zu belasten, jeweils einmal und nur, wenn der Anbieter sie bestätigt:`,
     linea: (l) => `- ${l.s} · durchgeführt von ${l.o} · ${l.d} · ${l.m} · ${l.p}. Abbuchung bei Bestätigung durch den Anbieter, spätestens am ${l.d}.`,
     fin: (c) => [`Höchstbetrag: ${c.tot}.`, `Wir schreiben dir vor jeder Abbuchung. Bestätigt ein Anbieter nicht, wird diese Leistung nicht berechnet. Du kannst eine unbestätigte Leistung oder deine Karte jederzeit hier entfernen: ${c.url}`, `Nummer ${c.f} · Text ${c.v} · Sprache de. Maßgeblich ist der spanische Text.`] },
@@ -132,5 +139,9 @@ const COMPROBANTE: Record<CartLang, { asunto: (f: string) => string; inicio: (c:
 export function comprobanteAutorizacion(d: DatosComprobante, idioma?: string | null): Correo {
   const l = cartLang(idioma), t = COMPROBANTE[l];
   const c: C = { f: d.folio, u4: d.ultimos4, aut: shortDateIn(d.autorizadaEl, l), tot: mxn(d.totalMxn), v: d.textoVersion, url: d.urlReserva };
-  return { asunto: t.asunto(d.folio), texto: [t.inicio(c), ...d.piezas.map((p) => t.linea({ s: p.servicio, o: p.opera, d: shortDateIn(p.fecha, l), m: mxn(p.montoMxn), p: p.politica })), ...t.fin(c)].join("\n") };
+  // REQ-12423: con el texto nuevo, «este viaje» en singular o «estos N servicios»; el mismo que el cliente autorizó.
+  const nuevo = d.textoVersion === "2026-12-26" ? pagoCopyNuevo(l) : null;
+  const inicio = nuevo ? `${t.fecha(c)}\n${d.piezas.length === 1 ? nuevo.autorizaUno : nuevo.autorizaVarios(d.piezas.length)}` : t.inicio(c);
+  const fin = nuevo ? [t.fin(c)[0], `${t.quitar} ${c.url}`, t.fin(c)[2]] : t.fin(c);
+  return { asunto: t.asunto(d.folio), texto: [inicio, ...d.piezas.map((p) => t.linea({ s: p.servicio, o: p.opera, d: shortDateIn(p.fecha, l), m: mxn(p.montoMxn), p: p.politica })), ...fin].join("\n") };
 }
