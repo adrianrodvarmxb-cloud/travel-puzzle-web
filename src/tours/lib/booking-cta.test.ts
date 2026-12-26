@@ -14,12 +14,12 @@ describe("llamado a reservar en la ficha del tour", () => {
   });
 
   it("textos en español por defecto e inglés para el resto", () => {
-    expect(bookingCopy("es").advisorTitle).toBe("Apártalo con un asesor");
-    expect(bookingCopy("es").advisorCta).toBe("Hablar con un asesor");
-    expect(bookingCopy("es").barCta("advisor")).toBe("Apartar con un asesor");
+    expect(bookingCopy("es").advisorTitle).toBe("Apártalo por WhatsApp");
+    expect(bookingCopy("es").advisorCta).toBe("Escribir por WhatsApp");
+    expect(bookingCopy("es").barCta("advisor")).toBe("Apartar por WhatsApp");
     expect(bookingCopy("es").barCta("calendar")).toBe("Lo quiero");
-    expect(bookingCopy("fr").advisorCta).toBe("Parler à un conseiller"); // REQ-11427 (antes caía al inglés)
-    expect(bookingCopy("xx").advisorCta).toBe("Talk to an advisor");
+    expect(bookingCopy("fr").advisorCta).toBe("Écrire sur WhatsApp"); // REQ-11427 (antes caía al inglés)
+    expect(bookingCopy("xx").advisorCta).toBe("Message us on WhatsApp");
   });
 
   it("precio: gratis o moneda y monto", () => {

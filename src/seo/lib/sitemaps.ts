@@ -28,7 +28,7 @@ export interface SitemapInput {
   /** REQ-11112: false = /la-primera-pieza no es indexable (muestra contenido de FREETOUR) y no entra. Sin el campo, entra como antes. */
   primeraPieza?: boolean;
   /** REQ-584: fichas /viajes canónicas (ver sitemaps-viajes.ts), con el updatedAt del viaje. */
-  trips?: { path: string; updatedAt: string }[];
+  trips?: ({ path: string; updatedAt: string } & Langs)[];
   /** REQ-11198: tope de <url> por archivo de fichas (por omisión SITEMAP_MAX_URLS). */
   maxUrlsPerFile?: number;
   /**
@@ -175,7 +175,7 @@ export function buildSitemaps({ siteUrl, countries, cities, tours, atracciones =
   }
   // REQ-584: viajes con ficha canónica en /viajes, lastmod = updatedAt del viaje.
   const viajes = trips.filter((t) => !seen.has(abs(t.path)));
-  const viajesUrls = withoutRepeatedLocs(seen, viajes.map((t) => ({ loc: abs(t.path), lastmod: day(t.updatedAt) })));
+  const viajesUrls = withoutRepeatedLocs(seen, viajes.flatMap((t) => expand(t.path, day(t.updatedAt), t.langs)) /* REQ-12000 */);
   if (viajesUrls.length) {
     files["sitemap-viajes.xml"] = urlsetXml(viajesUrls);
     index.push({ loc: abs("/sitemap-viajes.xml"), lastmod: day(latest(viajes.map((t) => t.updatedAt))) });

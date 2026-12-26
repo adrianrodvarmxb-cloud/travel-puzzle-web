@@ -5,10 +5,10 @@ import { footerPageLinks, sitePagesFromEnv } from "@/site/lib/pages";
 import { contactMessageSchema, advisorMessageSchema, inboundMessageSchema } from "@/contact/schemas/message";
 import { buildContactEmail } from "@/contact/lib/email";
 
-describe("«Habla con un asesor de viaje»", () => {
-  it("REQ-250: H1 «Habla con un asesor de viaje», igual al enlace del pie; nunca «expertos»", () => {
-    expect(advisorCopy("es").h1).toBe("Habla con un asesor de viaje");
-    expect(footerPageLinks(sitePagesFromEnv({ EXPERTOS_ENABLED: "true" }), "es")).toEqual([{ href: "/asesores", label: "Habla con un asesor de viaje" }]);
+describe("«Habla con Mila»", () => {
+  it("REQ-250: H1 «Habla con Mila», igual al enlace del pie; nunca «expertos»", () => {
+    expect(advisorCopy("es").h1).toBe("Habla con Mila");
+    expect(footerPageLinks(sitePagesFromEnv({ EXPERTOS_ENABLED: "true" }), "es")).toEqual([{ href: "/asesores", label: "Habla con Mila" }]);
     for (const lang of ["es", "en"]) {
       const all = textsOf({ ...advisorCopy(lang), blocks: visibleAdvisorBlocks(advisorCopy(lang)) });
       expect(all.filter((t) => PROHIBIDAS_SITIO.test(t)), lang).toEqual([]);
