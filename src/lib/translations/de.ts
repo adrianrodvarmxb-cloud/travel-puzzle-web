@@ -82,6 +82,8 @@ export const de = {
   'tours.provider': 'Anbieter',
   'tours.availability': 'Verfügbarkeit und Sprache',
   'tours.noAvailability': 'Derzeit keine Verfügbarkeit',
+  'tours.availabilityError': 'Die Termine konnten nicht geladen werden.', // REQ-11927
+  'tours.retry': 'Erneut versuchen', // REQ-11927
   'tours.filters.title': 'Filter',
   'tours.filters.search': 'Suchen',
   'tours.filters.searchPlaceholder': "Wohin geht es? Stadt, Land oder Erlebnis",

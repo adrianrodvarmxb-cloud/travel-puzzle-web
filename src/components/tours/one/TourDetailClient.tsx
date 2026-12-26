@@ -147,7 +147,7 @@ export function TourDetailClient({
         if (href) window.open(href, '_blank', 'noopener,noreferrer');
     };
 
-    const { data: eventsFTData, isLoading: isLoadingEvents } = useEventsByTourFTData(freetourSourceId((tourMockData as { providerId?: string | null } | null | undefined)?.providerId, tour?.externalId ?? null)?.toString() ?? null); // REQ-10578
+    const { data: eventsFTData, isLoading: isLoadingEvents, error: eventsError, refetch: refetchEvents } = useEventsByTourFTData(freetourSourceId((tourMockData as { providerId?: string | null } | null | undefined)?.providerId, tour?.externalId ?? null)?.toString() ?? null); // REQ-10578
 
     if (isLoading && !tour) {
         return (
@@ -231,6 +231,8 @@ export function TourDetailClient({
                             providerCalendar={providerCalendar}
                             events={eventsFTData || []}
                             isLoadingEvents={isLoadingEvents}
+                            eventsError={eventsError}
+                            onRetryEvents={() => void refetchEvents()}
                             mode={plan.mode}
                             whatsapp={whatsapp}
                             paidPolicy={plan.freetourPaidPolicy ? paidPolicyConfirmed(null, language) : null}

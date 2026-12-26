@@ -1,4 +1,6 @@
 'use client';
+import { CalendarError } from '@/components/ficha/panel/CalendarError';
+import { calendarState } from '@/ficha/lib/calendar-state';
 import { LineaVisitante, MontoVisitante } from '@/components/precio/MonedaVisitante'; // REQ-11458
 import type React from 'react';
 
@@ -29,6 +31,8 @@ interface TourSidebarProps {
     tour: Tour;
     events?: TourEvent[];
     isLoadingEvents?: boolean;
+    eventsError?: unknown; // REQ-11927
+    onRetryEvents?: () => void;
     /** advisor: se aparta por WhatsApp (reservas apagadas); calendar: reserva en línea. */
     mode?: BookingMode;
     whatsapp?: string;
@@ -53,7 +57,7 @@ interface TourSidebarProps {
 /** Duración, destino y proveedor ya se muestran arriba del tour; aquí se repetían (auditoría de diseño, nov 2026). */
 const SHOW_DETAILS = false;
 
-export function TourSidebar({ tour, events = [], isLoadingEvents = false, mode = 'calendar', whatsapp, tipGuide, paidPolicy, onAdvisorClick, below, priceLabel = null, providerCalendar = null }: TourSidebarProps) {
+export function TourSidebar({ tour, events = [], isLoadingEvents = false, eventsError = null, onRetryEvents = () => {}, mode = 'calendar', whatsapp, tipGuide, paidPolicy, onAdvisorClick, below, priceLabel = null, providerCalendar = null }: TourSidebarProps) {
     // REQ-170: solo si el precio del servidor es el mismo que pinta la ficha.
     const label = priceLabel && tour.price > 0 && priceLabel.amount === tour.price ? priceLabel : null;
     const { t, language } = useLanguage();
@@ -145,6 +149,8 @@ export function TourSidebar({ tour, events = [], isLoadingEvents = false, mode =
                                     <TourAvailabilityCalendarSkeleton />
                                 ) : events.length > 0 ? (
                                     <TourAvailabilityCalendar events={events} tourId={tour.id} />
+                                ) : calendarState({ isLoading: false, error: eventsError, count: 0 }) === 'error' ? (
+                                    <CalendarError onRetry={onRetryEvents} />
                                 ) : (
                                     <div className="text-center py-8 text-muted-foreground">
                                         {t('tours.noAvailability')}
