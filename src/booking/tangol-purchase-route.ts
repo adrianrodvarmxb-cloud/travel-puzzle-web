@@ -2,6 +2,7 @@
  * REQ-10964 · El manejador de `POST /api/tangol/compra` fuera de `route.ts` (Next solo admite ahí los métodos HTTP):
  * recibe el cargador de dependencias por parámetro para probarse sin base ni Stripe.
  */
+import { conCookieDeFolio } from '@/trips/lib/folio-cookie';
 import { NextResponse } from 'next/server';
 import { bookingFlowUnicoOn } from '@/booking/lib/flow';
 import { bookingPagePath } from '@/booking/lib/flow-page';
@@ -84,5 +85,5 @@ export async function compra(request: Request, deps: PurchaseDepsLoader, identit
     const r = await startTangolPurchase(parsed.value, seenTotal(texto(form, 'total')), await deps(env));
     if (!r.ok) return vuelta(errorDeCompra(r.code));
     // Retención abierta: el cliente paga en Stripe; el aviso «held» del webhook (REQ-3482) cierra el ciclo y PR 4a reserva.
-    return NextResponse.redirect(r.url, 303);
+    return conCookieDeFolio(NextResponse.redirect(r.url, 303), env, r.ref); // REQ-12263
 }

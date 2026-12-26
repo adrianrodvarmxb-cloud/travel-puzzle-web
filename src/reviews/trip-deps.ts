@@ -18,6 +18,7 @@ export function tripReviewDeps(now = new Date()): TripReviewDeps {
     findReviewByRef: base.findReviewByRef,
     saveReview: base.saveReview,
     notify: base.notify,
+    permitirAviso: base.permitirAviso,
     listRefsForTrip: async (tripId) => (await prisma.tripRequest.findMany({ where: { tripId, status: { in: ['paid', 'confirmed'] } }, select: { ref: true }, take: 500 })).map((r) => r.ref),
     listPublishedByRefs: (refs) => prisma.customerReview.findMany({
       where: { refNumber: { in: refs }, status: 'published', consent: true },

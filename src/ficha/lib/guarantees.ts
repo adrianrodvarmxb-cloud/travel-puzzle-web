@@ -78,7 +78,9 @@ export function guaranteesFor(
       ? [{ id: "free-tour", text: GUARANTEE_1711.freeTour }]
       : [];
   }
-  if (f.section === "traslados" || f.booking.chargedBy !== "travelpuzzle") return [];
+  if (f.booking.chargedBy !== "travelpuzzle") return [];
+  // REQ-11822: el transporte de una agencia (los buses de Big Bus) lleva la garantía de su proveedor; los demás traslados, ninguna.
+  if (f.section === "traslados" && !(f.provider === TRIP_PROVIDER && opts.providerGuarantees === true)) return [];
   if (f.provider === TRIP_PROVIDER || tipo === "circuito") {
     // REQ-10889 (REQ-10888, «Solo las del proveedor»): en viajes de agencia, con la bandera, ya no sale el §L «circuito»
     // ni PROFECO; solo lo que consta del proveedor. Sin dato, nada (el bloque lleva solo el enlace a /terminos).

@@ -26,6 +26,8 @@ export async function GET(req: Request) {
 }
 
 export async function POST(req: Request) {
+    // REQ-12262: sin JSON no se atiende: un formulario de otro sitio no puede crear ni reemplazar el carrito.
+    if (!req.headers.get('content-type')?.startsWith('application/json')) return new NextResponse(null, { status: 415 });
     const body = await req.json().catch(() => null);
     return reply(await postCarrito(await carritoDeps(hostOf(req)), cookieOf(req), body));
 }
