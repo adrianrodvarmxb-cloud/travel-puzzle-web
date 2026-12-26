@@ -40,3 +40,14 @@ describe("REQ-11742: free tours solo cuando no hay experiencia con costo", () =>
     expect(await buscarConRespaldo("xyz", tree, io([], () => []))).toEqual([]);
   });
 });
+
+// REQ-12429: hay una ciudad que se llama «Tours» (Francia).
+describe("REQ-12429: «tours en …» no se toma como la ciudad de Tours", () => {
+  const conTours = [...tree, { name: "Francia", cities: [ciudad("Tours", { freeTours: [t("freetour", 0)] })] }] as unknown as CountryNode[];
+  it("REQ-12429: manda el lugar que sí se pidió; «Tours» sola sigue siendo la ciudad", () => {
+    expect(lugarSoloFreeTour(conTours, "tours en Buenos Aires")).toBeNull();
+    expect(lugarSoloFreeTour(conTours, "tours en Salta")).toBe("Salta (AR)");
+    expect(lugarSoloFreeTour(conTours, "tours")).toBeNull();
+    expect(lugarSoloFreeTour(conTours, "Tours, Francia")).toBe("Tours");
+  });
+});
