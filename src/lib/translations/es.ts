@@ -9,6 +9,7 @@ export const es = {
   'nav.myBookings': 'Mis Reservas',
   'nav.account': 'Mi cuenta',
   'nav.signin': 'Entrar',
+  'nav.menu': 'Menú', // REQ-11935
   'nav.profile': 'Perfil',
   'nav.dashboard.label': 'Panel',
   'nav.dashboard.overview': 'Vista General',

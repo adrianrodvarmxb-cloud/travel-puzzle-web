@@ -258,6 +258,7 @@ export const it = {
   // REQ-11427 REQ-11527: llaves que solo tenían es/en (p. ej. «nav.signin» salía literal en /fr/).
   "nav.account": "Il mio account",
   "nav.signin": "Accedi",
+  'nav.menu': 'Menu', // REQ-11935
   "tours.conditions": "Condizioni",
   "tours.notIncluded": "Non incluso",
   "tours.cancellationPolicy": "Politica di cancellazione",

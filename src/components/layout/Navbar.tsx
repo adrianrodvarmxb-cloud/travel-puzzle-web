@@ -3,7 +3,7 @@ import { useFeatureFlags } from '@/components/providers/FeatureFlags';
 import { headerLinks, mobileSectionLinks, sessionNavLinks, adminPanelLinks, ACCOUNT_PAGES_READY, LEGACY_DASHBOARD_LINKS, ACCOUNT_ROUTES } from '@/layout/lib/nav-model';
 import { PASSWORD_SIGNUP_ENABLED } from '@/accounts/lib/password';
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import Link from '@/components/i18n/LocalizedLink';
 import { usePathname, useRouter } from 'next/navigation';
 import { splitLocale } from '@/i18n/lib/path';
@@ -33,6 +33,19 @@ export const Navbar = ({ overHero = false }: { overHero?: boolean } = {}) => {
   const router = useRouter();
   const localize = useLocalizedHref();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+
+  // REQ-11935: Escape cierra el menú y devuelve el foco a su botón.
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const cerrar = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setMobileMenuOpen(false);
+      menuButton.current?.focus();
+    };
+    document.addEventListener("keydown", cerrar);
+    return () => document.removeEventListener("keydown", cerrar);
+  }, [mobileMenuOpen]);
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
     if (!overHero) return;
@@ -200,7 +213,9 @@ export const Navbar = ({ overHero = false }: { overHero?: boolean } = {}) => {
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
               className="md:hidden -m-0.5 p-2.5 text-white hover:bg-white/10 rounded-md transition-colors" // REQ-10933: 44 px
-              aria-label="Toggle menu"
+              ref={menuButton}
+              aria-label={t('nav.menu')}
+              aria-expanded={mobileMenuOpen}
             >
               {mobileMenuOpen ? <CloseIcon /> : <MenuIcon />}
             </button>
@@ -251,7 +266,7 @@ export const Navbar = ({ overHero = false }: { overHero?: boolean } = {}) => {
             {!user ? (
               ACCOUNTS_ENABLED && <div className="flex flex-col gap-2 px-4">
                 <Link href={ACCOUNT_ROUTES.signIn} onClick={() => setMobileMenuOpen(false)}>
-                  <Button variant="ghost" size="sm" className="w-full">
+                  <Button variant="ghost" size="sm" className="w-full text-white">
                     {t('nav.signin')}
                   </Button>
                 </Link>
