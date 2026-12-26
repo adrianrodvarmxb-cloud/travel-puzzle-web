@@ -23,10 +23,12 @@ function parseDate(value: string | null | undefined): Date | null {
 
 /** Se puede reseñar cuando el tour ya pasó y la reserva no se canceló ni rechazó. */
 export function canReview(
-  record: { status: string; eventUtcDate: string | null; eventDate: string | null },
+  record: { status: string; paymentStatus?: string | null; eventUtcDate: string | null; eventDate: string | null },
   now: Date
 ): boolean {
-  if (record.status === "canceled" || record.status === "rejected") return false;
+  if (["canceled", "rejected", "cancel_requested"].includes(record.status)) return false;
+  // REQ-12267: un tour de pago sin pagar no se reseña.
+  if (["pending", "expired", "expired_manual", "canceled"].includes(record.paymentStatus ?? "")) return false;
   const when = parseDate(record.eventUtcDate) ?? parseDate(record.eventDate);
   return !!when && when.getTime() <= now.getTime();
 }

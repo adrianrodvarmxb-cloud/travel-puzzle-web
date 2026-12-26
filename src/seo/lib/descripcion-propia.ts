@@ -154,11 +154,15 @@ export function limpiarDescripcion(s: string): string {
   return s.replace(/\s+/g, " ").trim().replace(/^["'«“„]+|["'»”“]+$/g, "").trim();
 }
 
+/** REQ-12267: una reseña no puede colar a dónde llamar o escribir. */
+export const CONTACTO = /https?:|www\.|\b[\w-]+\.(com|mx|net|org|io|me|ly)\b|@|\d[\d\s().-]{7,}\d/i;
+
 // REQ-11519: por qué un texto no sirve como description propia (vacío = sirve).
 export function problemasDescripcion(t: string, lang: IdiomaDescripcion, f: FuenteDescripcion): string[] {
   const out: string[] = [];
   if (t.length < MIN_CARACTERES || t.length > MAX_CARACTERES) out.push(`largo ${t.length} (de ${MIN_CARACTERES} a ${MAX_CARACTERES})`);
   if (/[\n\r]/.test(t)) out.push("más de una línea");
+  if (CONTACTO.test(t)) out.push("trae enlace, correo o teléfono"); // REQ-12267
   if (/!|\p{Extended_Pictographic}/u.test(t)) out.push("exclamación o emoji");
   if (GRATIS[lang].test(t)) out.push("dice gratis");
   const guia = revisarTexto(t).filter((r) => r !== "gratis"); // REQ-11757

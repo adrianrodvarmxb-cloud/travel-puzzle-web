@@ -33,6 +33,7 @@ export async function POST(_request: Request, { params }: { params: Promise<{ to
             sendEmail(
                 { apiKey: process.env.RESEND_API_KEY ?? '', fetch },
                 {
+                    idempotencyKey: `cancelar-manual/${record.refNumber}`, // REQ-12267
                     to: process.env.EMAIL_REPLY_TO ?? 'info@travelpuzzle.com.mx',
                     from: process.env.EMAIL_FROM ?? '',
                     // REQ-302: mismo encabezado con el logo que los demás correos (antes HTML suelto).

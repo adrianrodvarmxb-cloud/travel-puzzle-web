@@ -43,6 +43,12 @@ export async function requestLoginLink(rawEmail: string, d: LoginDeps, returnTo?
   return "sent";
 }
 
+// REQ-12267: comprueba la firma sin gastar el enlace (para no mostrar un correo que nadie firmó).
+export async function peekLoginLink(q: { email: string; exp: number; sig: string }, d: LoginDeps): Promise<boolean> {
+  const email = normEmail(q.email);
+  return verifyLoginLink(d.secret, email, await fp(await d.findUser(email)), Number(q.exp), q.sig, d.now);
+}
+
 // REQ-1591
 export async function consumeLoginLink(q: { email: string; exp: number; sig: string }, d: LoginDeps): Promise<AccountUser | null> {
   if (!d.accountsEnabled) return null;

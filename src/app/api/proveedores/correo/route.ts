@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import PostalMime from 'postal-mime';
 import { proveedoresDeps, proveedoresEncendido } from '@/proveedores/deps';
-import { procesarEntrante } from '@/proveedores/entrante';
+import { procesarEntrante, fechaRecibida } from '@/proveedores/entrante';
 import { revisarTarifa } from '@/proveedores/tarifa';
 import { tarifaDeps } from '@/proveedores/deps';
 import { cronAutorizado } from '@/ops/lib/cron-auth';
@@ -53,7 +53,7 @@ export async function POST(request: Request) {
     }
     const r = await procesarEntrante({
         messageId: m.messageId ?? `sin-id-${Date.now()}`,
-        fecha: m.date ? new Date(m.date).toISOString() : new Date().toISOString(),
+        fecha: fechaRecibida(m.date), // REQ-12267
         de: m.from?.address ?? '',
         para: direcciones(m.to),
         cc: direcciones(m.cc),

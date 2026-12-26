@@ -17,7 +17,7 @@ export function paymentDeps(lang: 'es' | 'en' = 'es') {
     const gw = createGatewayClient({ url: process.env.GATEWAY_URL ?? '', secret: process.env.GATEWAY_SECRET ?? '', fetch });
     const env = process.env as Record<string, string | undefined>;
     const site = process.env.SITE_URL ?? '';
-    const mail = (email: { to: string; subject: string; html: string; text: string }) =>
+    const mail = (email: { to: string; subject: string; html: string; text: string; idempotencyKey?: string }) =>
         sendEmail({ apiKey: process.env.RESEND_API_KEY ?? '', fetch }, { ...email, from: process.env.EMAIL_FROM ?? '', replyTo: process.env.EMAIL_REPLY_TO });
     const base = {
         repo,
@@ -46,13 +46,14 @@ export function paymentDeps(lang: 'es' | 'en' = 'es') {
                 freetourPostTourPromo: freetourPromoFlags(env).postTourPromo,
                 contact: contactFromEnv(env),
                 calendar: calendarFromEnv(env),
-                send: (email) => mail(email),
+                send: (email) => mail({ ...email, idempotencyKey: `vencida/${ref}` }), // REQ-12267: dos pestañas, un correo
             });
         },
         requestManual: async (ref: string) => {
             const record = await repo.findByRef(ref);
             if (!record) return;
             await mail({
+                idempotencyKey: `vencida-manual/${ref}`, // REQ-12267
                 to: process.env.EMAIL_REPLY_TO ?? 'info@travelpuzzle.com.mx',
                 ...buildManualCancelTeamEmail({
                     ...(record as unknown as BookingRecord),

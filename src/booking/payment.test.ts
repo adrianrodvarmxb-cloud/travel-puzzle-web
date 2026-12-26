@@ -181,3 +181,12 @@ describe("REQ-932 retryPendingPayments con sesión vencida", () => {
     expect(out).toEqual({ checked: 1, expired: 1 });
   });
 });
+
+describe("REQ-12267: un cobro vencido no se reabre", () => {
+  it("REQ-12267: volver a la página de éxito no regresa la reserva a pendiente", async () => {
+    const markPayment = vi.fn(async () => {});
+    const load = async () => ({ refNumber: "R", checkoutSessionId: "s", paymentStatus: "expired_manual" }) as never;
+    await confirmPayment("t", { load, getPaymentStatus: async () => ({ paymentStatus: 0 }), markPayment, sendConfirmation: vi.fn(async () => {}), now: new Date() });
+    expect(markPayment).not.toHaveBeenCalled();
+  });
+});

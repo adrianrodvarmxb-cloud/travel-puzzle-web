@@ -2,6 +2,8 @@
  * Dependencias reales de Big Bus por OCTO: Ventrata (fetch), D1 (OctoBooking y OctoCatalogPlan),
  * Prisma (TripRequest, Payment), Stripe, Banxico y Resend. Todo lo de aquí es I/O; la lógica vive en el dominio.
  */
+import { dentroDelTope } from "@/ops/lib/tope";
+import { cacheKvText } from "@/cache/kv-binding";
 import { getD1, getPrisma } from "@/lib/prisma";
 import { conWhatsAppPO } from "@/notifications/whatsapp-po";
 import { sendEmail } from "@/notifications/resend";
@@ -146,6 +148,7 @@ export function purchaseDeps(host?: string | null): PurchaseDeps {
     findBookingByPayment: findBy("paymentId"),
     sendCustomer: m.send,
     sendTeam: m.team,
+    permitirAvisoPrueba: () => dentroDelTope(cacheKvText(), "bigbus-modo-prueba", 1), // REQ-12267
     // REQ-11366: con BIGBUS_OCTO_ENV en prueba y Stripe real no se vende.
     modoPruebaConCobroReal: modoPruebaConCobroReal(bigBusOctoConfig(e, host)?.env ?? null, e.STRIPE_SECRET_KEY),
     ...(e.WHATSAPP_NUMBER?.trim() ? { whatsapp: e.WHATSAPP_NUMBER.trim() } : {}), // REQ-11367, REQ-11368

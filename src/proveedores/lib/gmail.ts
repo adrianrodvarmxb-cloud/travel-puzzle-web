@@ -123,8 +123,9 @@ export function remitente(valor = ""): string {
   return lista.length === 1 ? lista[0] : "";
 }
 
-const DE_HTML = (h: string) => h.replace(/<(style|script)[\s\S]*?<\/\1>/gi, "").replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|div|tr|li|h\d)>/gi, "\n")
-  .replace(/<blockquote[\s\S]*?<\/blockquote>/gi, "").replace(/<[^>]+>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+// REQ-12267: tope y patrones que no se releen, para que un HTML hostil no detenga al lector.
+const DE_HTML = (h: string) => h.slice(0, 100_000).replace(/<(style|script)[\s\S]*?<\/\1>/gi, "").replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|div|tr|li|h\d)>/gi, "\n")
+  .replace(/<blockquote[\s\S]*?<\/blockquote>/gi, "").replace(/<[^<>]*>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
 
 // REQ-11295: quita el texto citado (líneas «>», «On … wrote:», «El … escribió:», «-----Original Message-----» y el bloque
 // «De:/From: … Enviado:/Sent:» de Outlook) y deja solo lo nuevo del mensaje.

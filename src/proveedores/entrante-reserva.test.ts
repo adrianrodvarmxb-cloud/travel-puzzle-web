@@ -15,7 +15,7 @@ describe("respuesta a una solicitud de reserva en el correo entrante (REQ-11266)
     const vistos: unknown[] = [];
     const r = await procesarEntrante(correo(), { repo, subir: async () => {}, reserva: async (m) => { vistos.push(m); } });
     expect(r).toEqual({ estado: "sin_proveedor" });
-    expect(vistos).toEqual([{ asunto: "Re: [TP-SOL-20261211-ABCD] Solicitud de reserva", texto: "No availability, sorry", inReplyTo: "<m1@resend.dev>", references: ["<a@x>", "<m1@resend.dev>"] }]);
+    expect(vistos).toEqual([{ de: correo().de, asunto: "Re: [TP-SOL-20261211-ABCD] Solicitud de reserva", texto: "No availability, sorry", inReplyTo: "<m1@resend.dev>", references: ["<a@x>", "<m1@resend.dev>"] }]);
   });
 
   it("REQ-11266: no lee nuestras copias, respuestas automáticas ni correos con autenticación fallida; un fallo del gancho no tumba nada", async () => {
