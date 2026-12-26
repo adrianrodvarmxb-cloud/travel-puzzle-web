@@ -35,6 +35,7 @@ Fuentes leídas en su página el 22-12-2026. Clave: NN = Nielsen Norman Group, H
 | UX-16 | Si el pago o el formulario falla, no se borra nada de lo escrito. | [BAY compra](https://baymard.com/blog/checkout-flow-ux-optimization), [NN formularios](https://www.nngroup.com/articles/web-form-design/) |
 | UX-17 | Un paso terminado se resume a la vista, con opción de cambiarlo. | [BAY estado de la compra](https://baymard.com/blog/current-state-of-checkout-ux) |
 | UX-18 | Las cantidades se cambian con botones − y +, no con una lista larga. | [BAY estado de la compra](https://baymard.com/blog/current-state-of-checkout-ux) |
+| UX-19 | Al elegir personas, cada categoría dice su edad («Adultos, 18 a 50 años»), solo se ofrecen las categorías que pueden ir y se dice a quién no se admite. En la ficha, la edad es un dato propio con su etiqueta (REQ-11775). | [Viator, categorías de edad](https://partnerresources.viator.com/travel-commerce/merchant/agebands-pax-mix) («Adult (18-60)»; las combinaciones no válidas no se pueden elegir), [Civitatis](https://www.civitatis.com/es/el-calafate/senderismo-glaciar-perito-moreno/) (dato «Edad mínima») |
 
 Excepción de Adri a la compra como invitado que recomienda Baymard: se compra con correo verificado (REQ-11075).
 
@@ -88,8 +89,46 @@ Excepción de Adri a la compra como invitado que recomienda Baymard: se compra c
 | UX-60 | Hasta 1 segundo, sin aviso especial. De 2 a 10 segundos, animación con texto de lo que pasa. Más de 10, avance o tiempo estimado y forma de salir. | [NN tiempos](https://www.nngroup.com/articles/response-times-3-important-limits/), [NN avance](https://www.nngroup.com/articles/progress-indicators/) |
 | UX-61 | Un «Cargando…» quieto no basta, y tampoco pedir que no se vuelva a tocar: el botón muestra que ya se recibió. | [NN avance](https://www.nngroup.com/articles/progress-indicators/) |
 
+## Ficha de producto
+| Clave | Regla | Fuente |
+|---|---|---|
+| UX-103 | El texto propio que complementa al del proveedor va en su sección, con título, debajo de la descripción: ni mezclado en ella ni escondido en otra página. | [BAY descripciones](https://baymard.com/research-articles/product-descriptions), [BAY subpáginas](https://baymard.com/blog/avoid-using-subpages) |
+
 ## Lectura y contraste
 | Clave | Regla | Fuente |
 |---|---|---|
 | UX-70 | Contraste mínimo de 4.5:1 en texto y 3:1 en texto grande, bordes de control y foco. | [WCAG 2.2](https://www.w3.org/TR/WCAG22/) (1.4.3, 1.4.11) |
 | UX-71 | Los títulos van en orden, sin saltar niveles. | [M3 estructura](https://m3.material.io/foundations/designing/structure) |
+
+## Buscador (REQ-11820)
+| Clave | Regla | Fuente |
+|---|---|---|
+| UX-80 | Toda página que se publica se puede encontrar desde el buscador, y la sugerencia abre directo esa página. | Adri, 22-12-2026; [NN sugerencias](https://www.nngroup.com/articles/site-search-suggestions/) |
+| UX-81 | Máximo 10 renglones en computadora y de 4 a 8 en celular (aquí, 7), contando «Ver todos los resultados». | [BAY sugerencias](https://baymard.com/research-articles/autocomplete-design) |
+| UX-82 | Cada tipo de sugerencia va bajo su propio rótulo, y un mismo tipo no se parte en dos. | [NN secciones](https://www.nngroup.com/articles/suggested-employee-search/) |
+| UX-83 | Ningún grupo se queda fuera por el tope: destinos, atracciones, actividades, tours y guías, de lo general a lo particular. | Criterio nuestro a partir de UX-81 y UX-82 |
+| UX-84 | La sugerencia dice de dónde es (ciudad o país), con un estilo distinto al del nombre. También cada tour, salvo que su título ya lo diga. | [NN sugerencias](https://www.nngroup.com/articles/site-search-suggestions/), [BAY sugerencias](https://baymard.com/research-articles/autocomplete-design) |
+| UX-85 | Se resalta lo escrito cuando las sugerencias lo traen en cualquier lugar del nombre (nuestro caso). Si solo completan lo escrito, se resalta lo que falta. | [NN sugerencias](https://www.nngroup.com/articles/site-search-suggestions/) |
+| UX-86 | Sin adornos ni barra de desplazamiento dentro de la lista, y la página de atrás se oscurece. | [BAY sugerencias](https://baymard.com/research-articles/autocomplete-design) |
+| UX-87 | En celular nada compite con las sugerencias: si no caben, el buscador sube. | [BAY sugerencias](https://baymard.com/research-articles/autocomplete-design) |
+| UX-88 | La lista cierra con «Ver todos los resultados»: la mayoría prefiere ver y comparar la lista completa. No se ofrece si ese listado saldría vacío. | [NN sugerencias](https://www.nngroup.com/articles/site-search-suggestions/) |
+| UX-89 | En celular el botón de buscar va junto al campo, se ve siempre y ninguna lista lo tapa. El teclado muestra «Buscar». | [BAY botón de buscar](https://baymard.com/research-articles/mobile-search-submit-button) |
+| UX-90 | Las flechas recorren la lista, la opción activa se sombrea con claridad y su texto pasa al campo para seguir escribiendo. Escape regresa a lo escrito y la flecha abajo vuelve a abrir. | [BAY sugerencias](https://baymard.com/research-articles/autocomplete-design), [W3C combobox](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) |
+| UX-91 | El campo de búsqueda lleva botón para borrar, separado del de buscar. | [HIG búsqueda](https://developer.apple.com/design/human-interface-guidelines/search-fields) |
+| UX-92 | Se elige al soltar, no al presionar: si el dedo se mueve fuera, no pasa nada. | [WCAG 2.2](https://www.w3.org/TR/WCAG22/) (2.5.2) |
+| UX-93 | Sin corrección automática en campos con nombres de lugares, porque el teclado los cambia mal. | [BAY teclado](https://baymard.com/research-articles/mobile-touch-keyboards) |
+| UX-94 | En celular las sugerencias son solo texto, y un título largo ocupa dos renglones en vez de cortarse. | [NN sugerencias](https://www.nngroup.com/articles/site-search-suggestions/), [BAY sugerencias](https://baymard.com/research-articles/autocomplete-design) |
+| UX-95 | El lector de pantalla anuncia cuántas sugerencias hay y a qué grupo pertenece cada una. | [WCAG 2.2](https://www.w3.org/TR/WCAG22/) (4.1.3, 1.3.1) |
+| UX-96 | Un error de dedo no deja la búsqueda en cero: se corrige a la palabra más cercana del catálogo y se dice qué se buscó. | [NN sugerencias](https://www.nngroup.com/articles/site-search-suggestions/), [BAY sin resultados](https://baymard.com/research-articles/no-results-page) |
+
+## Páginas de lista (REQ-11799)
+| Clave | Regla | Fuente |
+|---|---|---|
+| UX-103 | Lo que el cliente vino a ver (los tours) va primero; los enlaces a otras páginas van después. La primera pantalla se lleva cerca del 57 % del tiempo de lectura. | [NN atención y desplazamiento](https://www.nngroup.com/articles/scrolling-and-attention/) |
+
+## Cancelación y moneda
+| Clave | Regla | Fuente |
+|---|---|---|
+| UX-99 | Con la fecha ya elegida, el límite para cancelar sin cargo se dice con día y hora local; el viajero no hace la cuenta. Sin hora de salida, solo el plazo del proveedor. | [NN 10 principios](https://www.nngroup.com/articles/ten-usability-heuristics/) (5 y 6: evitar errores y no obligar a recordar) |
+| UX-100 | Si el total se ve en otra moneda, junto a él va el monto y la moneda en que se cobra. | [NN 10 principios](https://www.nngroup.com/articles/ten-usability-heuristics/) (1: nada con consecuencias sin avisar), REQ-11837 |
+| UX-101 | Un precio por grupo dice siempre cuántas personas cubre («en total · De 1 a 7 personas»; «por grupo» no se entiende, PO 24-12-2026) y, en el paso de personas, que de 1 a ese cupo se paga lo mismo. | [NN 10 principios](https://www.nngroup.com/articles/ten-usability-heuristics/) (2: hablar como el usuario), REQ-12334 |

@@ -8,6 +8,8 @@
  */
 import type { CancelDeps, TangolBookingToCancel } from "./cancel";
 import type { BookingDetailsResult, CancelBookingResult } from "./lib/booking";
+import { singleCancellation } from "@/ficha/lib/cancellation"; // REQ-11835
+import { cancellationHours } from "@/tours/lib/practical-info"; // REQ-11835
 import { correoCancelacionTangol } from "./lib/cancel-email";
 
 export interface CancelRequestRow {
@@ -35,6 +37,8 @@ export interface CancelIo {
   findBooking(requestId: string): Promise<CancelBookingRow | null>;
   /** Cambia el estado solo si sigue en `from`; true si cambió (así un doble clic no cancela dos veces). */
   setStatus(uuid: string, from: string, to: string): Promise<boolean>;
+  /** REQ-11835: la política guardada en la ficha del tour; el plazo que vio el cliente también cuenta. */
+  findPolicy?(tourId: number): Promise<{ cancellationPolicy: string | null; availabilityRules: string | null } | null>;
 }
 
 export interface TangolCancelOptions {
@@ -84,8 +88,14 @@ export function createTangolCancelDeps(o: TangolCancelOptions): CancelDeps {
         try {
           const rates = await o.api.getTourRates({ tourId, languageCode: /^en/i.test(request.language ?? "") ? "ENG" : "ESP", currency: "USD" });
           hoursCancelation = rates.options.find((x) => x.code === b.optionId)?.hoursCancelation ?? null;
+          // REQ-11835: la ficha dice el plazo más estricto (texto y opciones); cancelar «sin cargo» no puede prometer más que ella.
+          if (hoursCancelation !== null) {
+            const f = await o.io.findPolicy?.(tourId);
+            if (f) hoursCancelation = Math.max(hoursCancelation, singleCancellation({ structuredHours: cancellationHours(f.availabilityRules ? JSON.parse(f.availabilityRules) : null), text: f.cancellationPolicy }).hours ?? 0);
+          }
         } catch (e) {
-          console.error(`[tangol-cancelar] GetTourRates ${ref}:`, (e as Error).message);
+          hoursCancelation = null; // sin el dato completo no se promete «sin cargo»: lo ve una persona
+          console.error(`[tangol-cancelar] plazo de ${ref}:`, (e as Error).message);
         }
       }
       return { bookingReference: ref, bookingConfirmation: b.supplierReference, currency: "USD", tourDate: b.availabilityId, hoursCancelation, status: b.status, modoTest: modoTestDe(b.delivery) };
@@ -142,6 +152,8 @@ export async function tangolCancelDepsFromEnv(env: Record<string, string | undef
           .prepare(`SELECT "uuid", "status", "supplierReference", "delivery", "productId", "optionId", "availabilityId" FROM "OctoBooking" WHERE "requestId" = ? AND "provider" = 'tangol' ORDER BY "createdAt" DESC LIMIT 1`)
           .bind(requestId)
           .first<CancelBookingRow>(),
+      findPolicy: (tourId) =>
+        d1().prepare(`SELECT "cancellationPolicy", "availabilityRules" FROM "Tour" WHERE "providerId" = 'tangol' AND "externalId" = ?`).bind(tourId).first<{ cancellationPolicy: string | null; availabilityRules: string | null }>(), // REQ-11835
       async setStatus(uuid, from, to) {
         const res = await d1()
           .prepare(`UPDATE "OctoBooking" SET "status" = ?, "updatedAt" = CURRENT_TIMESTAMP WHERE "uuid" = ? AND "provider" = 'tangol' AND "status" = ?`)

@@ -1,3 +1,5 @@
+import { dentroDelTope } from '@/ops/lib/tope';
+import { cacheKvText } from '@/cache/kv-binding';
 import { linkSecret } from '@/ops/lib/purpose-key';
 import { getPrisma } from '@/lib/prisma';
 import { createBookingRepo } from '@/booking/repository';
@@ -12,6 +14,7 @@ export function customerReviewDeps(now = new Date()): CustomerReviewDeps {
   const env = process.env as Record<string, string | undefined>;
   return {
     now,
+    permitirAviso: (ref) => dentroDelTope(cacheKvText(), `resena:${ref}`, 3), // REQ-12262
     secret: linkSecret(env, 'review-link'), // REQ-11021
     siteUrl: env.SITE_URL ?? '',
     findBooking: (token) => bookings.findByToken(token),

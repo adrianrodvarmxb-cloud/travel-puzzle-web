@@ -3,6 +3,7 @@
  * lo sacaba a WhatsApp). Puro: bandera, forma del mensaje, qué está comprando y textos en 6 idiomas. Mila contesta en
  * zoefel-mila (REQ-190, canal «web»); aquí nunca viajan nombre, correo, teléfono ni datos de tarjeta.
  */
+import { horaSalida } from "@/tangol/lib/hora"; // REQ-12392
 import { z } from "zod";
 import { cancellationSummary } from "@/ficha/lib/cancellation";
 import { fichaUnicaMode, isPreviewHost } from "@/ficha/lib/flags";
@@ -35,7 +36,7 @@ const PASO: Record<FlowStep, string> = { "date-time": "fecha y horario", people:
 // REQ-11767: la opción va con su nombre: sin él, Mila dijo que incluía traslados a quien eligió «Sin Traslados».
 export function milaContexto(c: MilaCompra): string {
   const o = c.opcion, p = c.personas, traslado = o && transferFromDescription(o.name);
-  return [`viaje con slug «${c.slug}» (su ficha completa sale con ver_viaje)`, `va en el paso «${PASO[c.paso]}»`, o && `opción elegida «${o.name.slice(0, 120)}»`, o?.startTime && `salida ${o.startTime}`,
+  return [`viaje con slug «${c.slug}» (su ficha completa sale con ver_viaje)`, `va en el paso «${PASO[c.paso]}»`, o && `opción elegida «${o.name.slice(0, 120)}»`, horaSalida(o?.startTime) && `salida ${o!.startTime}`,
     traslado === false && "esta opción NO incluye traslados aunque la ficha los mencione: no la recogen en su hotel, llega por su cuenta", traslado && "esta opción incluye traslados",
     cancellationSummary(o?.hoursCancelation ?? null, "es")?.replace(/\.$/, "") /* la misma frase que ve la persona */,
     c.fecha && `fecha elegida ${c.fecha}`, p && `${p.adults} adultos, ${p.children} niños, ${p.infants} bebés`, c.total && `total ${c.total}`].filter(Boolean).join("; ").slice(0, 600);

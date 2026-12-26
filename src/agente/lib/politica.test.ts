@@ -1,6 +1,6 @@
 // REQ-11181: Mila evalúa la política de cada proveedor. npx vitest run src/agente/lib/politica.test.ts
 import { describe, it, expect } from "vitest";
-import { evaluarPolitica, reembolsoPct, textoPolitica } from "./politica";
+import { evaluarPolitica, inicioServicio, reembolsoPct, textoPolitica } from "./politica";
 
 const tiers = [{ daysBefore: 62, refundPct: 100 }, { daysBefore: 30, refundPct: 70 }, { daysBefore: 15, refundPct: 50 }, { daysBefore: 3, refundPct: 0 }];
 const ahora = new Date("2026-12-10T20:00:00Z"); // 14:00 CDMX
@@ -42,5 +42,22 @@ describe("REQ-11181: política de cambio, cancelación y reembolso", () => {
     expect(evaluarPolitica({ type: "standard", tiers: [] }, { date: "2026-12-20" }, ahora).retencion).toMatch(/ofrécele cambiar de fecha sin costo/);
     expect(evaluarPolitica({ type: "custom", tiers }, { date: "2027-01-01" }, ahora).retencion).toMatch(/no ofrezcas un cambio sin costo/);
     expect(evaluarPolitica({ type: "none", tiers: [] }, { date: "2027-01-01" }, ahora).retencion).toMatch(/No hay reembolso ni cambio sin costo/);
+  });
+});
+
+describe("REQ-12341: el plazo se cuenta con la hora del destino", () => {
+  const p = { type: "custom" as const, tiers: [{ daysBefore: 10, refundPct: 70 }, { daysBefore: 2, refundPct: 50 }] };
+  // 10:00 del 20 en Shanghái = 02:00 UTC del 20.
+  const pct = (iso: string) => evaluarPolitica(p, { date: "2026-12-20", time: "10:00", zona: "Asia/Shanghai" }, new Date(iso)).cancelar.reembolsoPct;
+  it("REQ-12341: China, justo en el límite de 2 días 50 %; un minuto después, nada", () => {
+    expect(pct("2026-12-18T02:00:00Z")).toBe(50);
+    expect(pct("2026-12-18T02:01:00Z")).toBe(0);
+    expect(pct("2026-12-10T02:01:00Z")).toBe(50);
+  });
+  it("REQ-12341: al este de México el plazo cierra antes; sin zona conocida sigue la hora de México", () => {
+    expect(inicioServicio("2026-12-20", "10:00", "Asia/Shanghai")).toBe(Date.parse("2026-12-20T02:00:00Z"));
+    expect(inicioServicio("2026-12-20", "", "Europe/Paris")).toBe(Date.parse("2026-12-19T23:00:00Z"));
+    expect(inicioServicio("2026-12-20", "10:00", null)).toBe(Date.parse("2026-12-20T16:00:00Z"));
+    expect(inicioServicio("no-es-fecha", "10:00", "Asia/Shanghai")).toBeNaN();
   });
 });

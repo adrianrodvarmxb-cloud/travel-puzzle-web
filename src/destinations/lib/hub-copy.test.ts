@@ -10,8 +10,8 @@ describe("Nombre de la categoría en la página de ciudad en inglés (REQ-1103, 
   });
 
   it("REQ-1103: la intro de la ciudad en inglés dice «N in Free Puzzle», como «N en Pieza libre» en español", () => {
-    expect(hubCopy("en").cityFreeIntro("Mexico City", 38, 39)).toBe("38 in Free Puzzle and 39 tours with local guides in Mexico City.");
-    expect(hubCopy("en").cityFreeIntro("Lima", 1, 1)).toBe("1 in Free Puzzle and 1 tour with local guides in Lima.");
+    expect(hubCopy("en").cityFreeIntro("Mexico City", 38, 39)).toBe("39 tours and 38 in Free Puzzle with local guides in Mexico City.");
+    expect(hubCopy("en").cityFreeIntro("Lima", 1, 1)).toBe("1 tour and 1 in Free Puzzle with local guides in Lima.");
   });
 
   it("REQ-1103: ningún texto en inglés de los hubs dice «Pieza libre»", () => {
@@ -22,14 +22,14 @@ describe("Nombre de la categoría en la página de ciudad en inglés (REQ-1103, 
 
   it("REQ-1103: el español no cambia (REQ-271)", () => {
     expect(hubCopy("es").freeSection).toBe("Pieza libre (La Primera Pieza)");
-    expect(hubCopy("es").cityFreeIntro("Barcelona", 67, 35)).toBe("67 en Pieza libre y 35 tours con guías locales en Barcelona.");
+    expect(hubCopy("es").cityFreeIntro("Barcelona", 67, 35)).toBe("35 tours y 67 en Pieza libre con guías locales en Barcelona.");
   });
 });
 
 // REQ-11218 (hallazgo de la revisión SEO del 17-12-2026, frente #1122): la intro de /destinos nombra primero lo con costo.
 describe("REQ-11218: con costo primero en la intro de /destinos", () => {
   it("REQ-11218: tours y traslados antes que free tours, en español e inglés", () => {
-    expect(hubCopy("es").destinosIntro).toBe("¿A dónde quieres ir? Elige tu ciudad, compara tours con el precio en pesos a la vista y arma tu viaje con un asesor en español.");
+    expect(hubCopy("es").destinosIntro).toBe("¿A dónde quieres ir? Elige tu ciudad, compara tours con el precio en pesos a la vista y arma tu viaje con Mila, nuestra asistente con IA.");
     expect(hubCopy("en").destinosIntro).toBe("Choose your country and city: tours, transfers and free tours with local guides.");
   });
 });

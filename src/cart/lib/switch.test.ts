@@ -18,7 +18,7 @@ describe("Interruptor automático", () => {
 
   it("REQ-105: sin adaptador → WhatsApp del asesor con ciudad, fechas y personas prellenadas", () => {
     const a = chooseAction("esim", [], advisor, ctx);
-    expect(a).toMatchObject({ kind: "whatsapp", label: "Te lo cotiza tu asesor por WhatsApp" });
+    expect(a).toMatchObject({ kind: "whatsapp", label: "Te lo cotiza Mila por WhatsApp" });
     const text = decodeURIComponent((a as { url: string }).url.split("text=")[1]);
     expect(text).toContain("Cusco");
     expect(text).toContain("1 dic 2026");

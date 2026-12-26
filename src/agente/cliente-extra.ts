@@ -10,6 +10,7 @@
  * - REQ-11354: reservas de FREETOUR del titular con su liga de autogestión (detrás de FREETOUR_CHATBOT_ENABLED).
  */
 import { evaluarPolitica } from "./lib/politica";
+import { zonasDeViajes } from "./zonas"; // REQ-12341
 import { textoPases } from "@/booking/lib/pases";
 import { estadoConProveedor, freetourDelTitular, pasesDeReservaApi, politicaDeTour, resumenFreetour, type FilaFreetour, type FilaSolicitudProveedor, type TerminosProveedor } from "./lib/estado-proveedor";
 
@@ -24,9 +25,11 @@ export interface DepsClienteExtra {
   solicitudes(ref: string): Promise<FilaSolicitudProveedor[]>;
   reservasApi(ids: string[]): Promise<Map<string, { provider: string; status: string; delivery: string | null }>>;
   /** Tours (no Trip) por id: reglas de disponibilidad y política en texto. */
-  tours(ids: string[]): Promise<Map<string, { availabilityRules: unknown; cancellationPolicy: unknown }>>;
+  tours(ids: string[]): Promise<Map<string, { availabilityRules: unknown; cancellationPolicy: unknown; providerId?: unknown; externalId?: unknown }>>;
   /** Términos del convenio del proveedor de cada Trip (null si no hay). */
   terminos(tripIds: string[]): Promise<Map<string, TerminosProveedor>>;
+  /** REQ-12341: zona horaria del destino de cada viaje o tour. */
+  zonas(tripIds: string[]): Promise<Map<string, string | null>>;
   freetourCandidatas(q: { telefono?: string; folio?: string; correos: string[] }): Promise<FilaFreetour[]>;
   log?: (m: string) => void;
 }
@@ -46,10 +49,11 @@ export async function enriquecerCliente(body: Cuerpo, q: { telefono?: string; fo
   const porRef = new Map(viajes.map((v) => [v.ref.toUpperCase(), v]));
   const ids = viajes.map((v) => v.id);
   const tripIds = [...new Set(viajes.map((v) => v.tripId).filter((x): x is string => !!x))];
-  const [api, tours, terminos] = await Promise.all([
+  const [api, tours, terminos, zonas] = await Promise.all([
     ids.length ? intento(d, "reservas por API", () => d.reservasApi(ids), new Map()) : Promise.resolve(new Map()),
     tripIds.length ? intento(d, "tours", () => d.tours(tripIds), new Map()) : Promise.resolve(new Map()),
     tripIds.length ? intento(d, "términos del proveedor", () => d.terminos(tripIds), new Map()) : Promise.resolve(new Map()),
+    tripIds.length ? intento(d, "zona del destino", () => d.zonas(tripIds), new Map<string, string | null>()) : Promise.resolve(new Map<string, string | null>()), // REQ-12341
   ]);
 
   const nuevas: Reserva[] = [];
@@ -62,22 +66,21 @@ export async function enriquecerCliente(body: Cuerpo, q: { telefono?: string; fo
     if (est) extra.servicio = { ...(r.servicio ?? {}), solicitudConOperador: est };
     // REQ-11355
     if (!extra.boletos) { const p = pasesDeReservaApi(api.get(v.id), v.tripTitle); if (p) extra.boletos = textoPases(p); }
-    // REQ-11351: convenio (con tramos) > ficha; sin tramos, Mila repite el texto del convenio.
+    // REQ-11351: convenio (con tramos) > ficha.
     const conv = v.tripId ? terminos.get(v.tripId) : undefined;
     const abierta = v.status !== "closed";
     if (conv) {
-      extra.terminosDelOperador = { cancelacion: conv.cancelacion, cambios: conv.cambios };
-      if (conv.politica && abierta) extra.cancelacionYCambios = { ...evaluarPolitica(conv.politica, { date: v.date, time: v.time }, d.ahora), politica: `${conv.cancelacion} Cambios: ${conv.cambios}`, fuente: "convenio" };
-      else if (extra.cancelacionYCambios && typeof extra.cancelacionYCambios === "object") {
-        extra.cancelacionYCambios = { ...(extra.cancelacionYCambios as object), politica: `${conv.cancelacion} Cambios: ${conv.cambios}`, fuente: "ficha",
-          nota: "Los porcentajes salen de la ficha; ante una diferencia, manda lo que dicen los términos del operador. El reembolso sale solo por lo que el operador devuelva." };
-      }
+      const deFicha = extra.cancelacionYCambios as { segunProveedor?: true } | undefined;
+      if (conv.politica && abierta && !deFicha?.segunProveedor) extra.cancelacionYCambios = { ...evaluarPolitica(conv.politica, { date: v.date, time: v.time, zona: zonas.get(v.tripId!) }, d.ahora), politica: `${conv.cancelacion} Cambios: ${conv.cambios}`, fuente: "convenio" };
+      // REQ-11835: al cliente, el plazo que vio en la ficha (puede cerrar antes que el del operador); el del operador, solo si no hay ficha.
+      else if (deFicha) extra.cancelacionYCambios = { ...deFicha, fuente: "ficha", nota: "El reembolso sale solo por lo que el operador devuelva." };
+      else extra.terminosDelOperador = { cancelacion: conv.cancelacion, cambios: conv.cambios };
     }
     // REQ-11350: Tangol y demás tours de catálogo: la política del Tour.
     const t = v.tripId ? tours.get(v.tripId) : undefined;
     if (t && !extra.cancelacionYCambios && !conv) {
       const pt = politicaDeTour(t);
-      if (pt.politica && abierta) extra.cancelacionYCambios = { ...evaluarPolitica(pt.politica, { date: v.date, time: v.time }, d.ahora), fuente: "tour" };
+      if (pt.politica && abierta) extra.cancelacionYCambios = { ...evaluarPolitica(pt.politica, { date: v.date, time: v.time, zona: zonas.get(v.tripId!) }, d.ahora), fuente: "tour" };
       else if (pt.texto) extra.politicaDelOperador = pt.texto;
     }
     nuevas.push(extra);
@@ -123,7 +126,8 @@ export async function clienteExtraDeps(env: Record<string, string | undefined>):
       const filas = await enLotes<{ requestId: string; provider: string; status: string; delivery: string | null }>(db, (n) => `SELECT "requestId","provider","status","delivery" FROM "OctoBooking" WHERE "requestId" IN (${n}) ORDER BY "createdAt" ASC`, ids);
       return new Map(filas.map((f) => [f.requestId, f]));
     },
-    tours: async (ids) => new Map((await enLotes<{ id: string; availabilityRules: unknown; cancellationPolicy: unknown }>(db, (n) => `SELECT "id","availabilityRules","cancellationPolicy" FROM "Tour" WHERE "id" IN (${n})`, ids)).map((t) => [t.id, t])),
+    tours: async (ids) => new Map((await enLotes<{ id: string; availabilityRules: unknown; cancellationPolicy: unknown; providerId: unknown; externalId: unknown }>(db, (n) => `SELECT "id","availabilityRules","cancellationPolicy","providerId","externalId" FROM "Tour" WHERE "id" IN (${n})`, ids)).map((t) => [t.id, t])),
+    zonas: (tripIds) => zonasDeViajes(db, tripIds),
     terminos: async (tripIds) => {
       const filas = await enLotes<Record<string, unknown> & { tripId: string }>(db, (n) => `SELECT p.*, t."id" AS "tripId" FROM "Proveedor" p JOIN "Trip" t ON t."agencyId" = p."agencyId" WHERE t."id" IN (${n}) AND p."agencyId" IS NOT NULL`, tripIds);
       const out = new Map<string, TerminosProveedor>();

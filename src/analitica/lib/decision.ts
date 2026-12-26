@@ -13,3 +13,10 @@ export const HOSTS_PRODUCCION: readonly string[] = ["travelpuzzle.com.mx", "www.
 export function debeCargarGa(d: { host: string; consentimiento: Consentimiento | null }): boolean {
   return HOSTS_PRODUCCION.includes(d.host.toLowerCase()) && d.consentimiento === "aceptadas";
 }
+
+// REQ-12263: las páginas cuyo enlace es la llave (reserva, lista de espera, enlaces firmados) no se miden.
+export function esUrlPrivada(href: string): boolean {
+  let u: URL;
+  try { u = new URL(href, "https://x.invalid"); } catch { return false; }
+  return /^(\/[a-z]{2})?\/(reserva|lista-de-espera)\/[^/]+/.test(u.pathname) || ["reserva", "autorizado", "token", "sig", "t"].some((p) => u.searchParams.has(p));
+}

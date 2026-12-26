@@ -5,6 +5,7 @@ import { catalogoDeps, toursParaAgente, viajesParaAgente, type CatalogoDeps } fr
 import type { FxRates } from '@/trips/lib/money';
 import { freetourPromoFlags } from '@/freetour/lib/promo-policy';
 import { loadFx } from '@/trips/public-load';
+import { cupoDelGrupo } from '@/tangol/lib/por-grupo';
 
 export interface ResultadoAgente {
   slug: string; titulo: string; resumen: string; lugares: string; ciudades: string[]; tipo: string; proveedor: string;
@@ -24,7 +25,7 @@ export async function buscarAgente(q: string, proveedores: string[], env: Record
     pideTours ? Promise.all([deps.tours ? deps.tours('es', { freetour }).catch(() => []) : Promise.resolve([]), fx]) // arranca la lectura (L1 single-flight); el error lo registra toursParaAgente
      .then(([, rates]) => toursParaAgente(deps, 'es', undefined, { freetour, rates, q })) : Promise.resolve([]),
   ]);
-  const base = env.SITE_URL ?? 'https://travelpuzzle.com.mx';
+  const sitio = env.SITE_URL ?? 'https://travelpuzzle.com.mx';
   const elegidos = buscarViajes([...viajes, ...tours], { q, proveedores, freetour });
   // REQ-11776: la lista guardada puede ser de ayer; el precio de los elegidos se lee al momento. Si D1 falla, el guardado.
   const slugs = elegidos.filter((v) => v.proveedor).map((v) => v.slug);
@@ -34,13 +35,15 @@ export async function buscarAgente(q: string, proveedores: string[], env: Record
   const precio = (v: (typeof elegidos)[number]) => {
     if (!v.proveedor) return v.price;
     const vivo = vivos?.get(v.slug);
-    const p = vivo ? precioTour(v.proveedor, vivo.priceValue, vivo.priceCurrency, 'es', rates) : v.price;
+    const porGrupo = v.proveedor === 'tangol' && !!vivo?.externalId && cupoDelGrupo(vivo.externalId) !== null; // REQ-12333
+    const base = vivo ? precioTour(v.proveedor, vivo.priceValue, vivo.priceCurrency, 'es', rates) : v.price;
+    const p = porGrupo && base ? base.replace('por persona', 'por grupo') : base;
     return p && !p.startsWith('Free tour') ? `Desde ${p}` : p;
   };
   const resultados = elegidos.filter((v) => !v.proveedor || !vivos || vivos.has(v.slug)).map((v) => ({
     slug: v.slug, titulo: v.title, resumen: v.summary.slice(0, 280), lugares: v.places, ciudades: v.cities, tipo: v.kind,
     proveedor: proveedorDe(v), precio: precio(v), duracionDias: v.durationDays, proximasFechas: v.dates.slice(0, 5),
-    enlace: enlacePrellenado(base, v.path, {}),
+    enlace: enlacePrellenado(sitio, v.path, {}),
   }));
   return { resultados, ms: Date.now() - t0 };
 }

@@ -6,10 +6,12 @@
  * (reemplaza «solo indexables» y «sin precios» de REQ-11162). Sigue: nunca un proveedor sin permiso ni el nombre de
  * FREETOUR, y cada viaje propio una sola vez, en su ciudad canónica.
  */
+import { atracciones, atraccionCopy, costoDeTarjeta } from "@/destinations/lib/atracciones";
 import { allTours, type CountryNode, type TourCardModel } from "@/destinations/lib/catalog";
 import { indexableProvider } from "./enrichment";
 import { scrubName } from "@/tours/lib/provider-text";
 import { cardDuration } from "@/tours/lib/experience-card";
+import { conCostoPrimero } from "@/tours/lib/orden-origen";
 import { cardPrice, tourPriceLabel } from "@/tours/lib/price-label";
 import { formatoCardLabel, FORMATOS_FILTRO, type FormatoFiltro } from "@/taxonomy/lib/filters";
 import type { FxRates } from "@/trips/lib/money";
@@ -35,21 +37,25 @@ function line(site: string, t: TourCardModel, rates: FxRates | null): string {
 export function llmsFullTxt({ siteUrl, tree, rates = null }: { siteUrl: string; tree: CountryNode[]; rates?: FxRates | null }): string {
   const site = siteUrl.replace(/\/+$/, "");
   const out: string[] = [];
+  // REQ-11919: las páginas de atracción y actividad que Google indexa, debajo de su ciudad.
+  const paginas = new Map<string, string[]>();
+  for (const p of atracciones(tree)) if (p.indexed) paginas.set(p.city.href, [...(paginas.get(p.city.href) ?? []), `- [${clean(atraccionCopy(p, "es", p.city.name).h1)}](${site}${p.href}): compara ${p.tours.length} opciones`]);
   let total = 0, ciudades = 0, paises = 0;
   for (const c of tree) {
     const cities: string[] = [];
     for (const ci of c.cities) {
-      const tours = allTours(ci).filter((t) => (t.kind === "own" ? t.href.startsWith(`${ci.href}/`) : indexableProvider(t.providerId ?? "freetour")));
+      // REQ-12200: con costo primero; los free tours, al final de su ciudad
+      const tours = conCostoPrimero(allTours(ci).filter((t) => (t.kind === "own" ? t.href.startsWith(`${ci.href}/`) : indexableProvider(t.providerId ?? "freetour"))), costoDeTarjeta);
       if (!tours.length) continue;
       total += tours.length; ciudades++;
-      cities.push(`### ${clean(ci.name)}`, "", ...tours.map((t) => line(site, t, rates)), "");
+      cities.push(`### ${clean(ci.name)}`, "", ...(paginas.get(ci.href) ?? []), ...tours.map((t) => line(site, t, rates)), "");
     }
     if (cities.length) { paises++; out.push(`## ${clean(c.name)}`, "", ...cities); }
   }
   return [
     "# Travel Puzzle · catálogo completo",
     "",
-    `> Las ${total} experiencias que hoy se reservan en Travel Puzzle, en ${ciudades} ciudades de ${paises} países. Cada línea trae el tipo, la duración, el precio «Desde» en pesos mexicanos y el enlace a su ficha, con horarios, idiomas, qué incluye y cancelación.`,
+    `> Las ${total} experiencias que hoy se reservan en Travel Puzzle, en ${ciudades} ciudades de ${paises} países. Cada línea trae el tipo, la duración, el precio «Desde» en pesos mexicanos y el enlace a su ficha, con horarios, idiomas, qué incluye y cancelación. Las líneas «compara N opciones» son páginas que reúnen los tours de una atracción o actividad.`,
     "",
     "Free tour: se reserva sin pago y al final cada quien le da al guía lo que considere justo. Los precios cambian con la fecha y el tipo de cambio; el que vale es el de la ficha. Atención en español por WhatsApp.",
     "",

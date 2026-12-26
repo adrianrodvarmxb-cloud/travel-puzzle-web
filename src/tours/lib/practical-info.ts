@@ -12,6 +12,7 @@
  * el nombre del operador NO se borra (REQ-10542). Pura y determinista: sin Intl ni fechas; el idioma llega por
  * parámetro y los textos por `tr` (el sistema de traducciones del sitio), así se calcula en el servidor (INC-001).
  */
+import { horaSalida } from "@/tangol/lib/hora"; // REQ-12392
 import { z } from "zod";
 import { guideLanguagesLabel } from "@/seo/lib/ficha-ld";
 import { indexableEnrichment } from "@/seo/lib/enrichment";
@@ -137,7 +138,7 @@ export function cancellationHours(rules: unknown): number[] {
 export function departureTimes(rules: unknown): string[] {
   const out = new Set<string>();
   for (const o of options(rules)) {
-    const m = /^(\d{1,2}):(\d{2})/.exec((o.startTime ?? "").trim());
+    const m = /^(\d{1,2}):(\d{2})/.exec(horaSalida(o.startTime) ?? "");
     if (!m || Number(m[1]) > 23 || Number(m[2]) > 59) continue;
     out.add(`${m[1].padStart(2, "0")}:${m[2]}`);
   }

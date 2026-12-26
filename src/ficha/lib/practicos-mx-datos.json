@@ -1,0 +1,1230 @@
+{
+ "consultado": "2026-12-23",
+ "fuentes": [
+  {
+   "nombre": "Unicode CLDR (moneda)",
+   "url": "https://cldr.unicode.org"
+  },
+  {
+   "nombre": "Wikipedia, Mains electricity by country, con datos de IEC (enchufes)",
+   "url": "https://en.wikipedia.org/wiki/Mains_electricity_by_country"
+  }
+ ],
+ "paises": {
+  "AD": {
+   "moneda": {
+    "codigo": "EUR",
+    "es": "euro",
+    "en": "Euro"
+   },
+   "enchufes": "C, F",
+   "zona": "Europe/Andorra"
+  },
+  "AE": {
+   "moneda": {
+    "codigo": "AED",
+    "es": "dírham de los Emiratos Árabes Unidos",
+    "en": "United Arab Emirates Dirham"
+   },
+   "enchufes": "G",
+   "zona": "Asia/Dubai"
+  },
+  "AF": {
+   "moneda": {
+    "codigo": "AFN",
+    "es": "afgani afgano",
+    "en": "Afghan Afghani"
+   },
+   "enchufes": "C, F",
+   "zona": "Asia/Kabul"
+  },
+  "AL": {
+   "moneda": {
+    "codigo": "ALL",
+    "es": "lek albanés",
+    "en": "Albanian Lek"
+   },
+   "enchufes": "C, F",
+   "zona": "Europe/Tirane"
+  },
+  "AM": {
+   "moneda": {
+    "codigo": "AMD",
+    "es": "dram armenio",
+    "en": "Armenian Dram"
+   },
+   "enchufes": "C, F",
+   "zona": "Asia/Yerevan"
+  },
+  "AR": {
+   "moneda": {
+    "codigo": "ARS",
+    "es": "peso argentino",
+    "en": "Argentine Peso"
+   },
+   "enchufes": "C, I",
+   "zona": "America/Argentina/La_Rioja"
+  },
+  "AT": {
+   "moneda": {
+    "codigo": "EUR",
+    "es": "euro",
+    "en": "Euro"
+   },
+   "enchufes": "C, F",
+   "zona": "Europe/Vienna"
+  },
+  "AU": {
+   "moneda": {
+    "codigo": "AUD",
+    "es": "dólar australiano",
+    "en": "Australian Dollar"
+   },
+   "enchufes": "I"
+  },
+  "AZ": {
+   "moneda": {
+    "codigo": "AZN",
+    "es": "manat azerbaiyano",
+    "en": "Azerbaijani Manat"
+   },
+   "enchufes": "C, F",
+   "zona": "Asia/Baku"
+  },
+  "BA": {
+   "moneda": {
+    "codigo": "BAM",
+    "es": "marco convertible de Bosnia y Herzegovina",
+    "en": "Bosnia-Herzegovina Convertible Mark"
+   },
+   "enchufes": "C, F",
+   "zona": "Europe/Sarajevo"
+  },
+  "BD": {
+   "moneda": {
+    "codigo": "BDT",
+    "es": "taka bangladesí",
+    "en": "Bangladeshi Taka"
+   },
+   "enchufes": "A, C, D",
+   "zona": "Asia/Dhaka"
+  },
+  "BE": {
+   "moneda": {
+    "codigo": "EUR",
+    "es": "euro",
+    "en": "Euro"
+   },
+   "enchufes": "C, E",
+   "zona": "Europe/Brussels"
+  },
+  "BG": {
+   "moneda": {
+    "codigo": "EUR",
+    "es": "euro",
+    "en": "Euro"
+   },
+   "enchufes": "C, F",
+   "zona": "Europe/Sofia"
+  },
+  "BI": {
+   "moneda": {
+    "codigo": "BIF",
+    "es": "franco burundés",
+    "en": "Burundian Franc"
+   },
+   "enchufes": "C, E",
+   "zona": "Africa/Bujumbura"
+  },
+  "BJ": {
+   "moneda": {
+    "codigo": "XOF",
+    "es": "franco CFA de África Occidental",
+    "en": "West African CFA Franc"
+   },
+   "enchufes": "C, E",
+   "zona": "Africa/Porto-Novo"
+  },
+  "BO": {
+   "moneda": {
+    "codigo": "BOB",
+    "es": "boliviano",
+    "en": "Bolivian Boliviano"
+   },
+   "enchufes": "A, B, C",
+   "zona": "America/La_Paz"
+  },
+  "BR": {
+   "moneda": {
+    "codigo": "BRL",
+    "es": "real brasileño",
+    "en": "Brazilian Real"
+   },
+   "enchufes": "C, N"
+  },
+  "CA": {
+   "moneda": {
+    "codigo": "CAD",
+    "es": "dólar canadiense",
+    "en": "Canadian Dollar"
+   },
+   "enchufes": "A, B"
+  },
+  "CH": {
+   "moneda": {
+    "codigo": "CHF",
+    "es": "franco suizo",
+    "en": "Swiss Franc"
+   },
+   "enchufes": "C, J",
+   "zona": "Europe/Zurich"
+  },
+  "CI": {
+   "moneda": {
+    "codigo": "XOF",
+    "es": "franco CFA de África Occidental",
+    "en": "West African CFA Franc"
+   },
+   "enchufes": "C, E",
+   "zona": "Africa/Abidjan"
+  },
+  "CL": {
+   "moneda": {
+    "codigo": "CLP",
+    "es": "peso chileno",
+    "en": "Chilean Peso"
+   },
+   "enchufes": "C, F, L"
+  },
+  "CN": {
+   "moneda": {
+    "codigo": "CNY",
+    "es": "yuan renminbi",
+    "en": "Chinese Yuan"
+   },
+   "enchufes": "A, I"
+  },
+  "CO": {
+   "moneda": {
+    "codigo": "COP",
+    "es": "peso colombiano",
+    "en": "Colombian Peso"
+   },
+   "enchufes": "A, B",
+   "zona": "America/Bogota"
+  },
+  "CR": {
+   "moneda": {
+    "codigo": "CRC",
+    "es": "colón costarricense",
+    "en": "Costa Rican Colón"
+   },
+   "enchufes": "A, B",
+   "zona": "America/Costa_Rica"
+  },
+  "CV": {
+   "moneda": {
+    "codigo": "CVE",
+    "es": "escudo de Cabo Verde",
+    "en": "Cape Verdean Escudo"
+   },
+   "enchufes": "C, F",
+   "zona": "Atlantic/Cape_Verde"
+  },
+  "CY": {
+   "moneda": {
+    "codigo": "EUR",
+    "es": "euro",
+    "en": "Euro"
+   },
+   "enchufes": "G",
+   "zona": "Asia/Famagusta"
+  },
+  "CZ": {
+   "moneda": {
+    "codigo": "CZK",
+    "es": "corona checa",
+    "en": "Czech Koruna"
+   },
+   "enchufes": "C, E",
+   "zona": "Europe/Prague"
+  },
+  "DE": {
+   "moneda": {
+    "codigo": "EUR",
+    "es": "euro",
+    "en": "Euro"
+   },
+   "enchufes": "C, F",
+   "zona": "Europe/Berlin"
+  },
+  "DK": {
+   "moneda": {
+    "codigo": "DKK",
+    "es": "corona danesa",
+    "en": "Danish Krone"
+   },
+   "enchufes": "C, E, F, K",
+   "zona": "Europe/Copenhagen"
+  },
+  "DO": {
+   "moneda": {
+    "codigo": "DOP",
+    "es": "peso dominicano",
+    "en": "Dominican Peso"
+   },
+   "enchufes": "A, B, C",
+   "zona": "America/Santo_Domingo"
+  },
+  "DZ": {
+   "moneda": {
+    "codigo": "DZD",
+    "es": "dinar argelino",
+    "en": "Algerian Dinar"
+   },
+   "enchufes": "C, F",
+   "zona": "Africa/Algiers"
+  },
+  "EC": {
+   "moneda": {
+    "codigo": "USD",
+    "es": "dólar estadounidense",
+    "en": "US Dollar"
+   },
+   "enchufes": "A, B"
+  },
+  "EE": {
+   "moneda": {
+    "codigo": "EUR",
+    "es": "euro",
+    "en": "Euro"
+   },
+   "enchufes": "C, F",
+   "zona": "Europe/Tallinn"
+  },
+  "EG": {
+   "moneda": {
+    "codigo": "EGP",
+    "es": "libra egipcia",
+    "en": "Egyptian Pound"
+   },
+   "enchufes": "C, F",
+   "zona": "Africa/Cairo"
+  },
+  "ES": {
+   "moneda": {
+    "codigo": "EUR",
+    "es": "euro",
+    "en": "Euro"
+   },
+   "enchufes": "C, F"
+  },
+  "ET": {
+   "moneda": {
+    "codigo": "ETB",
+    "es": "bir etíope",
+    "en": "Ethiopian Birr"
+   },
+   "enchufes": "C, E, F, L",
+   "zona": "Africa/Addis_Ababa"
+  },
+  "FI": {
+   "moneda": {
+    "codigo": "EUR",
+    "es": "euro",
+    "en": "Euro"
+   },
+   "enchufes": "C, F",
+   "zona": "Europe/Helsinki"
+  },
+  "FJ": {
+   "moneda": {
+    "codigo": "FJD",
+    "es": "dólar fiyiano",
+    "en": "Fijian Dollar"
+   },
+   "enchufes": "I",
+   "zona": "Pacific/Fiji"
+  },
+  "FR": {
+   "moneda": {
+    "codigo": "EUR",
+    "es": "euro",
+    "en": "Euro"
+   },
+   "enchufes": "C, E",
+   "zona": "Europe/Paris"
+  },
+  "GB": {
+   "moneda": {
+    "codigo": "GBP",
+    "es": "libra esterlina",
+    "en": "British Pound"
+   },
+   "enchufes": "G",
+   "zona": "Europe/London"
+  },
+  "GE": {
+   "moneda": {
+    "codigo": "GEL",
+    "es": "lari georgiano",
+    "en": "Georgian Lari"
+   },
+   "enchufes": "C, F",
+   "zona": "Asia/Tbilisi"
+  },
+  "GH": {
+   "moneda": {
+    "codigo": "GHS",
+    "es": "cedi ghanés",
+    "en": "Ghanaian Cedi"
+   },
+   "enchufes": "D, G",
+   "zona": "Africa/Accra"
+  },
+  "GI": {
+   "moneda": {
+    "codigo": "GIP",
+    "es": "libra gibraltareña",
+    "en": "Gibraltar Pound"
+   },
+   "enchufes": "C, G",
+   "zona": "Europe/Gibraltar"
+  },
+  "GR": {
+   "moneda": {
+    "codigo": "EUR",
+    "es": "euro",
+    "en": "Euro"
+   },
+   "enchufes": "C, F",
+   "zona": "Europe/Athens"
+  },
+  "GT": {
+   "moneda": {
+    "codigo": "GTQ",
+    "es": "quetzal guatemalteco",
+    "en": "Guatemalan Quetzal"
+   },
+   "enchufes": "A, B",
+   "zona": "America/Guatemala"
+  },
+  "HK": {
+   "moneda": {
+    "codigo": "HKD",
+    "es": "dólar hongkonés",
+    "en": "Hong Kong Dollar"
+   },
+   "enchufes": "G, D, M",
+   "zona": "Asia/Hong_Kong"
+  },
+  "HN": {
+   "moneda": {
+    "codigo": "HNL",
+    "es": "lempira hondureño",
+    "en": "Honduran Lempira"
+   },
+   "enchufes": "A, B",
+   "zona": "America/Tegucigalpa"
+  },
+  "HR": {
+   "moneda": {
+    "codigo": "EUR",
+    "es": "euro",
+    "en": "Euro"
+   },
+   "enchufes": "C, F",
+   "zona": "Europe/Zagreb"
+  },
+  "HT": {
+   "moneda": {
+    "codigo": "HTG",
+    "es": "gurde haitiano",
+    "en": "Haitian Gourde"
+   },
+   "enchufes": "A, B",
+   "zona": "America/Port-au-Prince"
+  },
+  "HU": {
+   "moneda": {
+    "codigo": "HUF",
+    "es": "forinto húngaro",
+    "en": "Hungarian Forint"
+   },
+   "enchufes": "C, F",
+   "zona": "Europe/Budapest"
+  },
+  "ID": {
+   "moneda": {
+    "codigo": "IDR",
+    "es": "rupia indonesia",
+    "en": "Indonesian Rupiah"
+   },
+   "enchufes": "C, F"
+  },
+  "IE": {
+   "moneda": {
+    "codigo": "EUR",
+    "es": "euro",
+    "en": "Euro"
+   },
+   "enchufes": "G",
+   "zona": "Europe/Dublin"
+  },
+  "IL": {
+   "moneda": {
+    "codigo": "ILS",
+    "es": "nuevo séquel israelí",
+    "en": "Israeli New Shekel"
+   },
+   "enchufes": "C, H",
+   "zona": "Asia/Jerusalem"
+  },
+  "IN": {
+   "moneda": {
+    "codigo": "INR",
+    "es": "rupia india",
+    "en": "Indian Rupee"
+   },
+   "enchufes": "C, D, M",
+   "zona": "Asia/Calcutta"
+  },
+  "IS": {
+   "moneda": {
+    "codigo": "ISK",
+    "es": "corona islandesa",
+    "en": "Icelandic Króna"
+   },
+   "enchufes": "C, F",
+   "zona": "Atlantic/Reykjavik"
+  },
+  "IT": {
+   "moneda": {
+    "codigo": "EUR",
+    "es": "euro",
+    "en": "Euro"
+   },
+   "enchufes": "C, F, L",
+   "zona": "Europe/Rome"
+  },
+  "JM": {
+   "moneda": {
+    "codigo": "JMD",
+    "es": "dólar jamaicano",
+    "en": "Jamaican Dollar"
+   },
+   "enchufes": "A, B",
+   "zona": "America/Jamaica"
+  },
+  "JO": {
+   "moneda": {
+    "codigo": "JOD",
+    "es": "dinar jordano",
+    "en": "Jordanian Dinar"
+   },
+   "enchufes": "B, C, D, F, G, J",
+   "zona": "Asia/Amman"
+  },
+  "JP": {
+   "moneda": {
+    "codigo": "JPY",
+    "es": "yen japonés",
+    "en": "Japanese Yen"
+   },
+   "enchufes": "A, B",
+   "zona": "Asia/Tokyo"
+  },
+  "KE": {
+   "moneda": {
+    "codigo": "KES",
+    "es": "chelín keniano",
+    "en": "Kenyan Shilling"
+   },
+   "enchufes": "G",
+   "zona": "Africa/Nairobi"
+  },
+  "KG": {
+   "moneda": {
+    "codigo": "KGS",
+    "es": "som kirguís",
+    "en": "Kyrgyz Som"
+   },
+   "enchufes": "C, F",
+   "zona": "Asia/Bishkek"
+  },
+  "KH": {
+   "moneda": {
+    "codigo": "KHR",
+    "es": "riel camboyano",
+    "en": "Cambodian Riel"
+   },
+   "enchufes": "A, C, G",
+   "zona": "Asia/Phnom_Penh"
+  },
+  "KR": {
+   "moneda": {
+    "codigo": "KRW",
+    "es": "won surcoreano",
+    "en": "South Korean Won"
+   },
+   "enchufes": "C, F",
+   "zona": "Asia/Seoul"
+  },
+  "KZ": {
+   "moneda": {
+    "codigo": "KZT",
+    "es": "tengue kazajo",
+    "en": "Kazakhstani Tenge"
+   },
+   "enchufes": "C, F",
+   "zona": "Asia/Almaty"
+  },
+  "LB": {
+   "moneda": {
+    "codigo": "LBP",
+    "es": "libra libanesa",
+    "en": "Lebanese Pound"
+   },
+   "enchufes": "A, B, C, D, G",
+   "zona": "Asia/Beirut"
+  },
+  "LI": {
+   "moneda": {
+    "codigo": "CHF",
+    "es": "franco suizo",
+    "en": "Swiss Franc"
+   },
+   "enchufes": "C, J",
+   "zona": "Europe/Vaduz"
+  },
+  "LK": {
+   "moneda": {
+    "codigo": "LKR",
+    "es": "rupia esrilanquesa",
+    "en": "Sri Lankan Rupee"
+   },
+   "enchufes": "D, G, M",
+   "zona": "Asia/Colombo"
+  },
+  "LT": {
+   "moneda": {
+    "codigo": "EUR",
+    "es": "euro",
+    "en": "Euro"
+   },
+   "enchufes": "C, F",
+   "zona": "Europe/Vilnius"
+  },
+  "LU": {
+   "moneda": {
+    "codigo": "EUR",
+    "es": "euro",
+    "en": "Euro"
+   },
+   "enchufes": "C, F",
+   "zona": "Europe/Luxembourg"
+  },
+  "LV": {
+   "moneda": {
+    "codigo": "EUR",
+    "es": "euro",
+    "en": "Euro"
+   },
+   "enchufes": "C, F",
+   "zona": "Europe/Riga"
+  },
+  "MA": {
+   "moneda": {
+    "codigo": "MAD",
+    "es": "dírham marroquí",
+    "en": "Moroccan Dirham"
+   },
+   "enchufes": "C, E",
+   "zona": "Africa/Casablanca"
+  },
+  "MC": {
+   "moneda": {
+    "codigo": "EUR",
+    "es": "euro",
+    "en": "Euro"
+   },
+   "enchufes": "C, E",
+   "zona": "Europe/Monaco"
+  },
+  "MD": {
+   "moneda": {
+    "codigo": "MDL",
+    "es": "leu moldavo",
+    "en": "Moldovan Leu"
+   },
+   "enchufes": "C, F",
+   "zona": "Europe/Chisinau"
+  },
+  "ME": {
+   "moneda": {
+    "codigo": "EUR",
+    "es": "euro",
+    "en": "Euro"
+   },
+   "enchufes": "C, F",
+   "zona": "Europe/Podgorica"
+  },
+  "MG": {
+   "moneda": {
+    "codigo": "MGA",
+    "es": "ariari malgache",
+    "en": "Malagasy Ariary"
+   },
+   "enchufes": "C, E",
+   "zona": "Indian/Antananarivo"
+  },
+  "MK": {
+   "moneda": {
+    "codigo": "MKD",
+    "es": "dinar macedonio",
+    "en": "Macedonian Denar"
+   },
+   "enchufes": "C, F",
+   "zona": "Europe/Skopje"
+  },
+  "MM": {
+   "moneda": {
+    "codigo": "MMK",
+    "es": "kiat de Myanmar",
+    "en": "Myanmar Kyat"
+   },
+   "enchufes": "A, C, D, F, G, I",
+   "zona": "Asia/Rangoon"
+  },
+  "MN": {
+   "moneda": {
+    "codigo": "MNT",
+    "es": "tugrik mongol",
+    "en": "Mongolian Tugrik"
+   },
+   "enchufes": "C, E, F"
+  },
+  "MO": {
+   "moneda": {
+    "codigo": "MOP",
+    "es": "pataca macaense",
+    "en": "Macanese Pataca"
+   },
+   "enchufes": "G, D, M",
+   "zona": "Asia/Macau"
+  },
+  "MQ": {
+   "moneda": {
+    "codigo": "EUR",
+    "es": "euro",
+    "en": "Euro"
+   },
+   "enchufes": "C, E",
+   "zona": "America/Martinique"
+  },
+  "MT": {
+   "moneda": {
+    "codigo": "EUR",
+    "es": "euro",
+    "en": "Euro"
+   },
+   "enchufes": "G",
+   "zona": "Europe/Malta"
+  },
+  "MV": {
+   "moneda": {
+    "codigo": "MVR",
+    "es": "rufiya maldiva",
+    "en": "Maldivian Rufiyaa"
+   },
+   "enchufes": "D, G, J, K, L",
+   "zona": "Indian/Maldives"
+  },
+  "MX": {
+   "moneda": {
+    "codigo": "MXN",
+    "es": "peso mexicano",
+    "en": "Mexican Peso"
+   },
+   "enchufes": "A, B"
+  },
+  "MY": {
+   "moneda": {
+    "codigo": "MYR",
+    "es": "ringit malasio",
+    "en": "Malaysian Ringgit"
+   },
+   "enchufes": "C, G, M",
+   "zona": "Asia/Kuala_Lumpur"
+  },
+  "MZ": {
+   "moneda": {
+    "codigo": "MZN",
+    "es": "metical mozambiqueño",
+    "en": "Mozambican Metical"
+   },
+   "enchufes": "C, F, M",
+   "zona": "Africa/Maputo"
+  },
+  "NA": {
+   "moneda": {
+    "codigo": "NAD",
+    "es": "dólar namibio",
+    "en": "Namibian Dollar"
+   },
+   "enchufes": "D, M",
+   "zona": "Africa/Windhoek"
+  },
+  "NG": {
+   "moneda": {
+    "codigo": "NGN",
+    "es": "naira nigeriano",
+    "en": "Nigerian Naira"
+   },
+   "enchufes": "D, G",
+   "zona": "Africa/Lagos"
+  },
+  "NI": {
+   "moneda": {
+    "codigo": "NIO",
+    "es": "córdoba oro",
+    "en": "Nicaraguan Córdoba"
+   },
+   "enchufes": "A, B",
+   "zona": "America/Managua"
+  },
+  "NIR": {
+   "moneda": {
+    "codigo": "GBP",
+    "es": "libra esterlina",
+    "en": "British Pound"
+   },
+   "enchufes": "G",
+   "zona": "Europe/London"
+  },
+  "NL": {
+   "moneda": {
+    "codigo": "EUR",
+    "es": "euro",
+    "en": "Euro"
+   },
+   "enchufes": "C, F",
+   "zona": "Europe/Amsterdam"
+  },
+  "NO": {
+   "moneda": {
+    "codigo": "NOK",
+    "es": "corona noruega",
+    "en": "Norwegian Krone"
+   },
+   "enchufes": "C, F",
+   "zona": "Europe/Oslo"
+  },
+  "NP": {
+   "moneda": {
+    "codigo": "NPR",
+    "es": "rupia nepalí",
+    "en": "Nepalese Rupee"
+   },
+   "enchufes": "C, D, M",
+   "zona": "Asia/Katmandu"
+  },
+  "NZ": {
+   "moneda": {
+    "codigo": "NZD",
+    "es": "dólar neozelandés",
+    "en": "New Zealand Dollar"
+   },
+   "enchufes": "I"
+  },
+  "OM": {
+   "moneda": {
+    "codigo": "OMR",
+    "es": "rial omaní",
+    "en": "Omani Rial"
+   },
+   "enchufes": "G",
+   "zona": "Asia/Muscat"
+  },
+  "PA": {
+   "moneda": {
+    "codigo": "PAB",
+    "es": "balboa panameño",
+    "en": "Panamanian Balboa"
+   },
+   "enchufes": "A, B",
+   "zona": "America/Panama"
+  },
+  "PE": {
+   "moneda": {
+    "codigo": "PEN",
+    "es": "sol peruano",
+    "en": "Peruvian Sol"
+   },
+   "enchufes": "A, B, C",
+   "zona": "America/Lima"
+  },
+  "PG": {
+   "moneda": {
+    "codigo": "PGK",
+    "es": "kina papú",
+    "en": "Papua New Guinean Kina"
+   },
+   "enchufes": "I"
+  },
+  "PH": {
+   "moneda": {
+    "codigo": "PHP",
+    "es": "peso filipino",
+    "en": "Philippine Peso"
+   },
+   "enchufes": "A, B, C",
+   "zona": "Asia/Manila"
+  },
+  "PK": {
+   "moneda": {
+    "codigo": "PKR",
+    "es": "rupia pakistaní",
+    "en": "Pakistani Rupee"
+   },
+   "enchufes": "C, D, G, M",
+   "zona": "Asia/Karachi"
+  },
+  "PL": {
+   "moneda": {
+    "codigo": "PLN",
+    "es": "esloti polaco",
+    "en": "Polish Zloty"
+   },
+   "enchufes": "C, E",
+   "zona": "Europe/Warsaw"
+  },
+  "PR": {
+   "moneda": {
+    "codigo": "USD",
+    "es": "dólar estadounidense",
+    "en": "US Dollar"
+   },
+   "enchufes": "A, B",
+   "zona": "America/Puerto_Rico"
+  },
+  "PS": {
+   "moneda": {
+    "codigo": "ILS",
+    "es": "nuevo séquel israelí",
+    "en": "Israeli New Shekel"
+   },
+   "enchufes": "C, H",
+   "zona": "Asia/Gaza"
+  },
+  "PT": {
+   "moneda": {
+    "codigo": "EUR",
+    "es": "euro",
+    "en": "Euro"
+   },
+   "enchufes": "C, E, F"
+  },
+  "PY": {
+   "moneda": {
+    "codigo": "PYG",
+    "es": "guaraní paraguayo",
+    "en": "Paraguayan Guarani"
+   },
+   "enchufes": "A, B, C, N",
+   "zona": "America/Asuncion"
+  },
+  "QA": {
+   "moneda": {
+    "codigo": "QAR",
+    "es": "rial catarí",
+    "en": "Qatari Riyal"
+   },
+   "enchufes": "D, F, G, L",
+   "zona": "Asia/Qatar"
+  },
+  "RO": {
+   "moneda": {
+    "codigo": "RON",
+    "es": "leu rumano",
+    "en": "Romanian Leu"
+   },
+   "enchufes": "C, F",
+   "zona": "Europe/Bucharest"
+  },
+  "RS": {
+   "moneda": {
+    "codigo": "RSD",
+    "es": "dinar serbio",
+    "en": "Serbian Dinar"
+   },
+   "enchufes": "C, F",
+   "zona": "Europe/Belgrade"
+  },
+  "RU": {
+   "moneda": {
+    "codigo": "RUB",
+    "es": "rublo ruso",
+    "en": "Russian Ruble"
+   },
+   "enchufes": "C, F"
+  },
+  "RW": {
+   "moneda": {
+    "codigo": "RWF",
+    "es": "franco ruandés",
+    "en": "Rwandan Franc"
+   },
+   "enchufes": "C, E, G",
+   "zona": "Africa/Kigali"
+  },
+  "SA": {
+   "moneda": {
+    "codigo": "SAR",
+    "es": "rial saudí",
+    "en": "Saudi Riyal"
+   },
+   "enchufes": "G",
+   "zona": "Asia/Riyadh"
+  },
+  "SCT": {
+   "moneda": {
+    "codigo": "GBP",
+    "es": "libra esterlina",
+    "en": "British Pound"
+   },
+   "enchufes": "G",
+   "zona": "Europe/London"
+  },
+  "SE": {
+   "moneda": {
+    "codigo": "SEK",
+    "es": "corona sueca",
+    "en": "Swedish Krona"
+   },
+   "enchufes": "C, F",
+   "zona": "Europe/Stockholm"
+  },
+  "SG": {
+   "moneda": {
+    "codigo": "SGD",
+    "es": "dólar singapurense",
+    "en": "Singapore Dollar"
+   },
+   "enchufes": "C, G, M",
+   "zona": "Asia/Singapore"
+  },
+  "SI": {
+   "moneda": {
+    "codigo": "EUR",
+    "es": "euro",
+    "en": "Euro"
+   },
+   "enchufes": "C, F",
+   "zona": "Europe/Ljubljana"
+  },
+  "SK": {
+   "moneda": {
+    "codigo": "EUR",
+    "es": "euro",
+    "en": "Euro"
+   },
+   "enchufes": "C, E, F",
+   "zona": "Europe/Bratislava"
+  },
+  "SN": {
+   "moneda": {
+    "codigo": "XOF",
+    "es": "franco CFA de África Occidental",
+    "en": "West African CFA Franc"
+   },
+   "enchufes": "C, D, E, K",
+   "zona": "Africa/Dakar"
+  },
+  "SV": {
+   "moneda": {
+    "codigo": "USD",
+    "es": "dólar estadounidense",
+    "en": "US Dollar"
+   },
+   "enchufes": "A, B",
+   "zona": "America/El_Salvador"
+  },
+  "SZ": {
+   "moneda": {
+    "codigo": "SZL",
+    "es": "lilangeni esuatiní",
+    "en": "Swazi Lilangeni"
+   },
+   "enchufes": "M",
+   "zona": "Africa/Mbabane"
+  },
+  "TH": {
+   "moneda": {
+    "codigo": "THB",
+    "es": "bat tailandés",
+    "en": "Thai Baht"
+   },
+   "enchufes": "A, B, C, O",
+   "zona": "Asia/Bangkok"
+  },
+  "TJ": {
+   "moneda": {
+    "codigo": "TJS",
+    "es": "somoni tayiko",
+    "en": "Tajikistani Somoni"
+   },
+   "enchufes": "C, F, I",
+   "zona": "Asia/Dushanbe"
+  },
+  "TN": {
+   "moneda": {
+    "codigo": "TND",
+    "es": "dinar tunecino",
+    "en": "Tunisian Dinar"
+   },
+   "enchufes": "C, E",
+   "zona": "Africa/Tunis"
+  },
+  "TR": {
+   "moneda": {
+    "codigo": "TRY",
+    "es": "lira turca",
+    "en": "Turkish Lira"
+   },
+   "enchufes": "C, F",
+   "zona": "Europe/Istanbul"
+  },
+  "TW": {
+   "moneda": {
+    "codigo": "TWD",
+    "es": "nuevo dólar taiwanés",
+    "en": "New Taiwan Dollar"
+   },
+   "enchufes": "A, B",
+   "zona": "Asia/Taipei"
+  },
+  "TZ": {
+   "moneda": {
+    "codigo": "TZS",
+    "es": "chelín tanzano",
+    "en": "Tanzanian Shilling"
+   },
+   "enchufes": "D, G",
+   "zona": "Africa/Dar_es_Salaam"
+  },
+  "UA": {
+   "moneda": {
+    "codigo": "UAH",
+    "es": "grivna ucraniana",
+    "en": "Ukrainian Hryvnia"
+   },
+   "enchufes": "C, F"
+  },
+  "UG": {
+   "moneda": {
+    "codigo": "UGX",
+    "es": "chelín ugandés",
+    "en": "Ugandan Shilling"
+   },
+   "enchufes": "G",
+   "zona": "Africa/Kampala"
+  },
+  "US": {
+   "moneda": {
+    "codigo": "USD",
+    "es": "dólar estadounidense",
+    "en": "US Dollar"
+   },
+   "enchufes": "A, B"
+  },
+  "UY": {
+   "moneda": {
+    "codigo": "UYU",
+    "es": "peso uruguayo",
+    "en": "Uruguayan Peso"
+   },
+   "enchufes": "C, F, I, L",
+   "zona": "America/Montevideo"
+  },
+  "UZ": {
+   "moneda": {
+    "codigo": "UZS",
+    "es": "sum uzbeko",
+    "en": "Uzbekistani Som"
+   },
+   "enchufes": "C, E, F",
+   "zona": "Asia/Samarkand"
+  },
+  "VA": {
+   "moneda": {
+    "codigo": "EUR",
+    "es": "euro",
+    "en": "Euro"
+   },
+   "zona": "Europe/Vatican"
+  },
+  "VE": {
+   "moneda": {
+    "codigo": "VES",
+    "es": "bolívar venezolano",
+    "en": "Venezuelan Bolívar"
+   },
+   "enchufes": "A, B",
+   "zona": "America/Caracas"
+  },
+  "VN": {
+   "moneda": {
+    "codigo": "VND",
+    "es": "dong vietnamita",
+    "en": "Vietnamese Dong"
+   },
+   "enchufes": "A, B, C, F",
+   "zona": "Asia/Saigon"
+  },
+  "WLS": {
+   "moneda": {
+    "codigo": "GBP",
+    "es": "libra esterlina",
+    "en": "British Pound"
+   },
+   "enchufes": "G",
+   "zona": "Europe/London"
+  },
+  "XK": {
+   "moneda": {
+    "codigo": "EUR",
+    "es": "euro",
+    "en": "Euro"
+   },
+   "enchufes": "C, F"
+  },
+  "ZA": {
+   "moneda": {
+    "codigo": "ZAR",
+    "es": "rand sudafricano",
+    "en": "South African Rand"
+   },
+   "enchufes": "C, M, N",
+   "zona": "Africa/Johannesburg"
+  },
+  "ZM": {
+   "moneda": {
+    "codigo": "ZMW",
+    "es": "kuacha zambiano",
+    "en": "Zambian Kwacha"
+   },
+   "enchufes": "C, D, G",
+   "zona": "Africa/Lusaka"
+  },
+  "ZW": {
+   "moneda": {
+    "codigo": "ZWG",
+    "es": "oro zimbabuense",
+    "en": "Zimbabwean Gold"
+   },
+   "enchufes": "D, G",
+   "zona": "Africa/Harare"
+  }
+ }
+}
