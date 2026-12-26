@@ -129,3 +129,12 @@ describe("la solicitud sale como Adri escribe a cada proveedor (REQ-11290)", () 
     expect(armarSolicitud({ config: cfg("destino-colombia"), datos: datos({ datos: { nombres: "Ana", documento: "pagó 300 USD" } }), corteAt: CORTE, enlaces })).toBeNull();
   });
 });
+
+describe("Gran Lujo: nada no reembolsable sin nuestro sí", () => {
+  it("REQ-12423: la frase sale solo cuando se pide", () => {
+    const con = armarSolicitud({ config: cfg("fantastica-china"), datos: { ...datos(), pide: { cancelacion: true, sinCompras: true } }, corteAt: CORTE, enlaces })!;
+    expect(JSON.stringify(con)).toContain("no reembolsable sin nuestro sí por escrito");
+    const sin = armarSolicitud({ config: cfg("fantastica-china"), datos: { ...datos(), pide: { cancelacion: true } }, corteAt: CORTE, enlaces })!;
+    expect(JSON.stringify(sin)).not.toContain("sin nuestro sí por escrito");
+  });
+});

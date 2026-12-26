@@ -101,7 +101,7 @@ const destItem = (group: SuggestGroup, h: DestinationHit, labels: Map<string, st
 export async function suggestFor(deps: SuggestDeps, rawQ: string | null, language: string): Promise<SuggestResponse | null> {
   if (!isSearchSuggest(deps.env.SEARCH_SUGGEST_ENABLED)) return null;
   const q = cleanQuery(rawQ);
-  if (!q) return { q: rawQ ?? "", corrected: false, correctedLabel: null, items: [] };
+  if (!q) return { q: (rawQ ?? "").slice(0, 80) /* REQ-12264 */, corrected: false, correctedLabel: null, items: [] };
   const entries = await deps.loadCatalog(language);
   const resolved = await resolve(deps, entries, q, language);
   const plan = planSuggestions(entries, resolved, isSearchV2(deps.env.SEARCH_V2_ENABLED), isOrdenNoFreetourPrimero(deps.env)); // REQ-11116

@@ -17,6 +17,8 @@ export interface JoinDeps {
   title(tourId: string | null | undefined): Promise<string | null>;
   now: Date;
   id(): string;
+  /** REQ-12262: tope de anotaciones por correo, antes de preguntarle al proveedor. */
+  permitir?(email: string): Promise<boolean>;
 }
 
 export type JoinResult =
@@ -29,6 +31,7 @@ export async function joinWaitlist(raw: unknown, d: JoinDeps): Promise<JoinResul
   if (!p.ok) return { ok: false, status: 400, code: p.error };
   const s = p.data;
   if (s.sitio) return { ok: true, status: "created" }; // honeypot: no se guarda y no se le dice al bot
+  if (d.permitir && !(await d.permitir(s.email))) return { ok: false, status: 409, code: "closed" }; // REQ-12262
   const ev = await d.event(s.producto);
   if (!ev) return { ok: false, status: 404, code: "not_found" };
   const seatsLeft = seatsForGroup(ev, s.adultos, s.menores);

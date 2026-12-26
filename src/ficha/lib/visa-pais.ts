@@ -90,6 +90,13 @@ function nombrePais(code: string, lang: Idioma): string {
   return NOMBRES[code]?.[lang] ?? countryName(code, lang);
 }
 
+/** REQ-12398: «Singapur y Argentina»: los países con requisitos, para el título plegado del carrito. */
+export function paisesConVisa(codes: (string | null | undefined)[], lang: string): string {
+  const l = idioma(lang);
+  const n = [...new Set(codes.map((c) => (c ?? "").trim().toUpperCase()).filter(tieneVisaPais))].map((c) => nombrePais(c, l));
+  return n.length < 2 ? n.join("") : `${n.slice(0, -1).join(", ")}${Y[l]}${n[n.length - 1]}`;
+}
+
 /** Línea de fuente: SRE primero y luego las oficiales del destino, sin repetir ni detalles tras «·». */
 export function lineaFuente(fuentes: Fuente[], lang: string): string {
   const l = idioma(lang);

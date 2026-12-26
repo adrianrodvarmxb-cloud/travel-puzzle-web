@@ -32,7 +32,9 @@ import { itineraryByDay, totalsByCurrency, type ServerCartLine } from '@/cart/li
 import { TripByDay } from '@/components/cart/TripByDay';
 import { pagoDelViaje } from '@/cart/viaje-deps'; // REQ-11701
 import { idDeLinea, type ResumenAutorizacion } from '@/cart/autorizar';
-import { AutorizarViaje } from '@/components/cart/AutorizarViaje';
+import { estadosAutorizadas } from '@/cart/reservas-linea'; // REQ-12398
+import { pasosDelViaje, type EstadoLinea } from '@/cart/lib/pasos';
+import { hoyMexico } from '@/proveedores/lib/gran-lujo';
 import { ViajeAutorizado } from '@/components/cart/ViajeAutorizado';
 import { auth } from '@/lib/auth';
 import { createBookingRepo } from '@/booking/repository';
@@ -61,11 +63,11 @@ export async function generateMetadata(): Promise<Metadata> {
     return { title: cartCopy(await getRouteLanguage()).eyebrow, robots: { index: false, follow: false } };
 }
 
-/** REQ-11701: lo ya autorizado sale en su propia sección; aquí no se repite ni se puede «Quitar» sin quitar su cobro. */
-const sinAutorizadas = (r: CarritoResponse, ids: string[], precios: ResumenAutorizacion['precios'] = {}, continuar: Record<string, string> = {}): CarritoResponse => {
+/** Cada pieza con su precio de hoy y en qué va su segundo pago. REQ-12398: lo ya pedido se queda, con su estado, hasta que pasa su fecha. */
+const alDia = (r: CarritoResponse, estados: Record<string, EstadoLinea>, hoy: string, precios: ResumenAutorizacion['precios'] = {}, continuar: Record<string, string> = {}): CarritoResponse => {
     const b = r.body as { lines?: ServerCartLine[] } | null;
     if (!b?.lines) return r;
-    const lines = b.lines.filter((l) => !ids.includes(idDeLinea(l))).map((l) => ({ ...l, ...precios[idDeLinea(l)] /* REQ-11724 */, continuar: continuar[idDeLinea(l)] /* REQ-11738 */ }));
+    const lines = b.lines.filter((l) => l.date >= hoy || !estados[idDeLinea(l)]).map((l) => ({ ...l, ...precios[idDeLinea(l)] /* REQ-11724 */, continuar: continuar[idDeLinea(l)] /* REQ-11738 */ }));
     return { ...r, body: { ok: true, lines, days: itineraryByDay(lines), ...totalsByCurrency(lines) } };
 };
 
@@ -183,45 +185,54 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
     // REQ-11701 (dictamen 21-12-2026): «Autorizar y pagar mi viaje» (CART_CHECKOUT_ON) y el viaje ya autorizado, por su enlace
     // firmado aunque la bandera esté apagada. Si algo falla, no sale y la página sigue (regla 7).
     const pago = await pagoDelViaje(env, { host, cookie: cookieCarrito, idioma: lang, folio: sp.autorizado, t: sp.t })
-        .catch((e) => { console.error('[arma-tu-viaje] pago:', (e as Error).message); return { resumen: null, viajes: [], autorizadas: [] }; });
+        .catch((e) => { console.error('[arma-tu-viaje] pago:', (e as Error).message); return { resumen: null, viajes: [] }; });
     const eventos = enCarrito.some((l) => l.evento);
-    const correo = pago.resumen || eventos ? (await auth().catch(() => null))?.user?.email ?? null : null;
-    // REQ-11738: en qué va el segundo pago de cada tour que cobra su operador; lo ya pagado sale del carrito.
+    const correo = enCarrito.length > 0 ? (await auth().catch(() => null))?.user?.email ?? null : null;
+    // REQ-11738: en qué va el segundo pago de cada tour que cobra su operador.
     const segundos = eventos ? await (async () => {
         const { segundosPagos } = await import('@/cart/segundo-pago');
         const repo = createBookingRepo(getPrisma());
-        const s = await segundosPagos(enCarrito, correo, (id, email) => repo.findByEventAndEmail(id, email));
-        if (s.pagadas.length > 0) {
-            const [{ deleteCarritoLine }, { carritoDeps }] = await Promise.all([import('@/cart/carrito'), import('@/cart/carrito-deps')]);
-            const deps = await carritoDeps(host);
-            for (const l of s.pagadas) await deleteCarritoLine(deps, cookieCarrito, { ref: l.ref, date: l.date });
-        }
-        return s;
+        return segundosPagos(enCarrito, correo, (id, email) => repo.findByEventAndEmail(id, email));
     })().catch((e) => { console.error('[arma-tu-viaje] segundo pago:', (e as Error).message); return null; }) : null;
-    const porDia = await loadTripByDay(cartAddOn(env, host), async () => {
-        return sinAutorizadas(await leerCarrito(), [...pago.autorizadas, ...(segundos?.pagadas ?? []).map(idDeLinea)], pago.resumen?.precios, segundos?.continuar);
-    }, (m) => console.error('[arma-tu-viaje] carrito:', m), lang, await loadFx().catch(() => null) /* REQ-11458 */);
-    const siguiente = porDia.days.flatMap((d) => d.items).find((i) => i.segundo)?.segundo?.href ?? null; // REQ-11738
-    const seccionPago = (
-        <SectionBoundary name="pago-del-viaje">
-            {pago.viajes.map((v) => <ViajeAutorizado key={v.folio} viaje={v} t={v.t} lang={lang} siguiente={siguiente} />)}
-            {pago.resumen && <AutorizarViaje resumen={pago.resumen} lang={lang} email={correo} segundoPago={!!siguiente} />}
-        </SectionBoundary>
-    );
-    // REQ-11431 (decisión 44): botón «Revisar mi viaje con Mila» con el código de lectura oculto. Si algo falla, no sale.
+    // REQ-12398: lo que ya se pidió desde su ficha o en Tangol. Si falla, esas piezas solo salen sin su estado.
+    const pedidas = correo ? await (async () => {
+        const [{ estadosDeSolicitudes, solicitudesIo }, { base }] = await Promise.all([import('@/cart/reservas-linea'), import('@/cart/viaje-deps')]);
+        return estadosDeSolicitudes(enCarrito, correo, lang, await solicitudesIo(await base()));
+    })().catch((e) => { console.error('[arma-tu-viaje] solicitudes:', (e as Error).message); return {}; }) : {};
+    const hoy = hoyMexico();
+    const estados: Record<string, EstadoLinea> = {
+        ...pedidas, ...estadosAutorizadas(pago.viajes, lang),
+        ...Object.fromEntries(Object.entries(segundos?.pagadas ?? {}).map(([id, href]) => [id, { estado: 'reservado' as const, href }])),
+    };
+    const porDia = await loadTripByDay(cartAddOn(env, host), async () => alDia(await leerCarrito(), estados, hoy, pago.resumen?.precios, segundos?.continuar),
+        (m) => console.error('[arma-tu-viaje] carrito:', m), lang, await loadFx().catch(() => null) /* REQ-11458 */);
+    // REQ-11431 (decisión 44): botón «Pedir ayuda a Mila» con el código de lectura oculto. Si algo falla, no sale.
     const milaHref = porDia.empty || !carritoMilaOn(env, isPreviewHost(host)) ? null : await (async () => {
         try {
             const [{ codigoDelDueno }, { carritoMilaDeps }] = await Promise.all([import('@/cart/carrito-mila'), import('@/cart/carrito-deps')]);
             return enlaceMila(contact.whatsapp, await codigoDelDueno(await carritoMilaDeps(true), cookieCarrito), lang);
         } catch (e) { console.error('[arma-tu-viaje] código para Mila:', (e as Error).message); return null; }
     })();
-
+    const viajePorDia = <TripByDay view={porDia} lang={lang} milaHref={milaHref} estados={estados} piezas={pago.resumen?.piezas} hoy={hoy} email={correo} />;
+    const aqui = new Set(pago.resumen?.piezas.map((p) => p.itemId));
+    const siguiente = pasosDelViaje(porDia, { estados, aqui, hoy, c: t }).pasos.find((p) => p.estado === 'toca')?.item.segundo?.href ?? null; // REQ-11738
+    // REQ-12398: lo autorizado ya se ve en su tarjeta; su panel (quitar servicio o tarjeta) abre desde «Ver mi reserva».
+    const aLaVista = new Set(porDia.days.flatMap((d) => d.items.map((i) => i.key)));
+    const seccionPago = (
+        <SectionBoundary name="pago-del-viaje">
+            {pago.viajes.map((v) => {
+                const enCarrito = v.piezas.some((p) => aLaVista.has(p.itemId)), delEnlace = v.folio === sp.autorizado;
+                if (enCarrito && !delEnlace) return null;
+                return <ViajeAutorizado key={v.folio} viaje={v} t={v.t} lang={lang} siguiente={siguiente} enCarrito={enCarrito && sp.nuevo === '1'} />;
+            })}
+        </SectionBoundary>
+    );
     return (
-        <div className={`min-h-screen bg-background ${porDia.empty ? '' : 'pb-24 lg:pb-0'}`}>
+        <div className="min-h-screen bg-background">
             <Navbar />
             <main className="tp-dark">
                 <section className="mx-auto max-w-5xl px-4 py-12 md:py-16">
-                    <p className="text-xs font-semibold uppercase tracking-widest text-sky-400">{t.eyebrow}</p>
+                    {(porDia.empty || model.piece) && <p className="text-xs font-semibold uppercase tracking-widest text-sky-400">{t.eyebrow}</p>}
                     {model.piece ? (
                         <>
                             <h1 className="mt-2 text-3xl font-bold text-white md:text-4xl">{t.tripTo(model.piece.cityName)}</h1>
@@ -231,7 +242,7 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
                                 <p className="text-sm text-slate-300">{model.piece.when} · {model.piece.cost}</p>
                             </div>
                             <SectionBoundary name="viaje-por-dia">{/* REQ-11163 */}
-                                <TripByDay view={porDia} lang={lang} milaHref={milaHref} pago={pago.resumen} />
+                                {viajePorDia}
                             </SectionBoundary>
                             {seccionPago}
                             {viaje && viaje.addons.length > 0 && (
@@ -274,8 +285,8 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
                             ) : (
                                 // REQ-11163: lo agregado desde las fichas, por día.
                                 <>
-                                    <h1 className="mt-2 text-4xl font-bold text-white md:text-5xl">{t.tripTitle}</h1>
-                                    <SectionBoundary name="viaje-por-dia"><TripByDay view={porDia} lang={lang} milaHref={milaHref} pago={pago.resumen} /></SectionBoundary>
+                                    <h1 className="text-4xl font-bold text-white md:text-[44px]">{t.tripTitle}</h1>
+                                    <SectionBoundary name="viaje-por-dia">{viajePorDia}</SectionBoundary>
                                 </>
                             )}
                             {seccionPago}
@@ -307,7 +318,7 @@ export default async function ArmaTuViajePage({ searchParams }: { searchParams: 
                 </section>
             </main>
             <SiteFooter contact={footer} />
-            {/* REQ-11737: en celular la burbuja taparía la barra con el total y el botón */}
+            {/* REQ-11737: en celular la burbuja taparía el botón; la ayuda de Mila va en el resumen */}
             <div className={porDia.empty ? undefined : 'hidden lg:block'}><WhatsAppBubble whatsapp={contact.whatsapp} /></div>
         </div>
     );
