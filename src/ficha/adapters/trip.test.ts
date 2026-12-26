@@ -41,6 +41,15 @@ describe("REQ-10779: viaje de agencia → modelo de la ficha", () => {
     expect(f.booking).toEqual({ mode: "request", chargedBy: "travelpuzzle", leadHours: 744 });
     expect(f.notes[0]).toMatch(/^Salidas regulares/);
   });
+  it("REQ-12402: con texto propio, los programas que el tarifario garantiza desde 4 en algunas fechas no afirman «desde 2» a secas (6 idiomas)", () => {
+    const de = (code: string, lang: TripInput["lang"]) => tripToFicha({ ...base(), lang, row: { ...base().row, code } }).descriptionHtml!;
+    const extra = { es: "(desde 4 en algunos", en: "(from 4 on some", pt: "(a partir de 4 em", fr: "(à partir de 4 certains", de: "ab 4)", it: "(da 4 in alcuni" } as const;
+    // Los ocho con texto propio publicado.
+    for (const c of ["C10-001", "C08-002", "C10-003", "C04-004", "C10-005", "C06-009", "C09-033", "C10-040"]) {
+      for (const lang of Object.keys(extra) as (keyof typeof extra)[]) expect(de(`FCH-CN-${c}`, lang).split(extra[lang]), `${c} ${lang}`).toHaveLength(2);
+    }
+    expect(de("FCH-CN-C10-001", "es")).toContain("a partir de 2 viajeros (desde 4 en algunos días y fechas de salida).");
+  });
   it("REQ-11836: si el operador confirma la edad de niño al reservar (Big Bus Londres y Mascate), no se dice un rango", () => {
     const r = base().row;
     const options = [{ id: "A", name: "24 h", adult: 40, child: 30, childAgeMin: 3, childAgeMax: 11 }];
