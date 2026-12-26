@@ -23,7 +23,7 @@ import { childRange } from "@/trips/lib/minors"; // REQ-11166
 import { multilineText } from "../lib/meeting-groups";
 import { tripAddons, type TripAddonTexts } from "../lib/trip-addons";
 import { tripSeason } from "../lib/trip-season";
-import { visaPorPaises } from "@/ficha/lib/visa-pais";
+import { conPasaporteMx, visaPorPaises } from "@/ficha/lib/visa-pais";
 
 export const TRIP_PROVIDER = "propios";
 /** Formatos de taxonomía que viven en la sección Traslados (decisión 1). */
@@ -74,7 +74,7 @@ export interface TripInput {
 /** REQ-11473: el texto del gestor gana; sin él, los requisitos por país del viaje (pasaporte mexicano, con fuente). */
 function tripVisa(i: TripInput): string[] {
   const propio = htmlToLines(i.visaInfo?.trim() ? i.visaInfo : (i.row.visaInfo ?? ""));
-  return propio.length > 0 ? propio : visaPorPaises(i.countries?.length ? i.countries : [i.country.code], i.lang);
+  return propio.length > 0 ? conPasaporteMx(propio, i.lang) : visaPorPaises(i.countries?.length ? i.countries : [i.country.code], i.lang);
 }
 
 const strs = (v: unknown): string[] => (Array.isArray(v) ? v.map((x) => htmlToText(String(x ?? ""))).filter(Boolean) : []);

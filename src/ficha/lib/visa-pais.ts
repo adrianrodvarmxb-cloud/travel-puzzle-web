@@ -55,14 +55,29 @@ const SRE_NOMBRE: Record<Idioma, string> = {
   it: "Ministero degli Esteri del Messico (guida di viaggio)",
   de: "Außenministerium Mexikos (SRE, Reiseführer)",
 };
-const AVISO: Record<Idioma, (fuentes: string, fecha: string) => string> = {
-  es: (n, f) => `Fuente: ${n}. Consultado el ${f}. Los requisitos pueden cambiar: verifícalos con la embajada o el consulado del destino antes de viajar. Estos requisitos son para pasaporte mexicano; si viajas con otro pasaporte, consulta la embajada o el consulado del destino.`, // REQ-11565
-  en: (n, f) => `Source: ${n}. Checked on ${f}. Requirements can change: confirm them with the destination's embassy or consulate before you travel. These requirements are for Mexican passport holders; if you travel on another passport, check with the destination's embassy or consulate.`,
-  pt: (n, f) => `Fonte: ${n}. Consultado em ${f}. Os requisitos podem mudar: confirme com a embaixada ou o consulado do destino antes de viajar. Estes requisitos são para passaporte mexicano; se você viaja com outro passaporte, consulte a embaixada ou o consulado do destino.`,
-  fr: (n, f) => `Source : ${n}. Consulté le ${f}. Les conditions peuvent changer : vérifiez-les auprès de l'ambassade ou du consulat de la destination avant de partir. Ces conditions concernent le passeport mexicain ; si vous voyagez avec un autre passeport, renseignez-vous auprès de l'ambassade ou du consulat de la destination.`,
-  it: (n, f) => `Fonte: ${n}. Consultato il ${f}. I requisiti possono cambiare: verificali con l'ambasciata o il consolato della destinazione prima di partire. Questi requisiti valgono per il passaporto messicano; se viaggi con un altro passaporto, rivolgiti all'ambasciata o al consolato della destinazione.`,
-  de: (n, f) => `Quelle: ${n}. Abgerufen am ${f}. Die Bestimmungen können sich ändern: Prüfen Sie sie vor der Reise bei der Botschaft oder dem Konsulat des Reiseziels. Diese Angaben gelten für mexikanische Reisepässe; mit einem anderen Reisepass wenden Sie sich an die Botschaft oder das Konsulat des Reiseziels.`,
+/** REQ-11565: la frase de pasaporte mexicano, sola, para la fuente y para el texto de visa propio de un viaje. */
+const PASAPORTE_MX: Record<Idioma, string> = {
+  es: "Estos requisitos son para pasaporte mexicano; si viajas con otro pasaporte, consulta la embajada o el consulado del destino.",
+  en: "These requirements are for Mexican passport holders; if you travel on another passport, check with the destination's embassy or consulate.",
+  pt: "Estes requisitos são para passaporte mexicano; se você viaja com outro passaporte, consulte a embaixada ou o consulado do destino.",
+  fr: "Ces conditions concernent le passeport mexicain ; si vous voyagez avec un autre passeport, renseignez-vous auprès de l'ambassade ou du consulat de la destination.",
+  it: "Questi requisiti valgono per il passaporto messicano; se viaggi con un altro passaporto, rivolgiti all'ambasciata o al consolato della destinazione.",
+  de: "Diese Angaben gelten für mexikanische Reisepässe; mit einem anderen Reisepass wenden Sie sich an die Botschaft oder das Konsulat des Reiseziels.",
 };
+const AVISO: Record<Idioma, (fuentes: string, fecha: string) => string> = {
+  es: (n, f) => `Fuente: ${n}. Consultado el ${f}. Los requisitos pueden cambiar: verifícalos con la embajada o el consulado del destino antes de viajar. ${PASAPORTE_MX.es}`, // REQ-11565
+  en: (n, f) => `Source: ${n}. Checked on ${f}. Requirements can change: confirm them with the destination's embassy or consulate before you travel. ${PASAPORTE_MX.en}`,
+  pt: (n, f) => `Fonte: ${n}. Consultado em ${f}. Os requisitos podem mudar: confirme com a embaixada ou o consulado do destino antes de viajar. ${PASAPORTE_MX.pt}`,
+  fr: (n, f) => `Source : ${n}. Consulté le ${f}. Les conditions peuvent changer : vérifiez-les auprès de l'ambassade ou du consulat de la destination avant de partir. ${PASAPORTE_MX.fr}`,
+  it: (n, f) => `Fonte: ${n}. Consultato il ${f}. I requisiti possono cambiare: verificali con l'ambasciata o il consolato della destinazione prima di partire. ${PASAPORTE_MX.it}`,
+  de: (n, f) => `Quelle: ${n}. Abgerufen am ${f}. Die Bestimmungen können sich ändern: Prüfen Sie sie vor der Reise bei der Botschaft oder dem Konsulat des Reiseziels. ${PASAPORTE_MX.de}`,
+};
+
+/** REQ-11565: renglones de un texto de visa propio más la frase de pasaporte mexicano, si no la dicen ya. */
+export function conPasaporteMx(lineas: string[], lang: string): string[] {
+  if (lineas.length === 0 || /pasaporte mexicano|mexican passport/i.test(lineas.join(" "))) return lineas;
+  return [...lineas, PASAPORTE_MX[idioma(lang)]];
+}
 
 /** Fecha fija, sin `Intl` (render determinista, INC-001). */
 export function fechaConsulta(iso: string, lang: string): string {

@@ -85,7 +85,7 @@ export const Navbar = ({ overHero = false }: { overHero?: boolean } = {}) => {
   const navLinks = sessionNavLinks(publicLinks, { loggedIn: !!user, accountPagesReady: ACCOUNT_PAGES_READY, myBookingsLabel: t('nav.myBookings') });
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-white/10 bg-[#070D24]/95 backdrop-blur-xl transition-colors data-[clear=true]:border-white/30 data-[clear=true]:bg-[#070D24]/50 data-[clear=true]:backdrop-blur-none" data-clear={clear}>{/* REQ-11603: menú de cristal */}
+    <nav className="sticky top-0 z-50 shadow-[0_1px_0] shadow-white/10 bg-[#070D24]/95 backdrop-blur-xl transition-colors data-[clear=true]:shadow-white/30 data-[clear=true]:bg-[#070D24]/50 data-[clear=true]:backdrop-blur-none" data-clear={clear}>{/* REQ-11603: menú de cristal */}
       {/* REQ-11142: 64 px en celular (sin el py-2); escritorio igual. */}
       <div className="container mx-auto px-4 md:py-2">
         <div className="flex items-center justify-between h-16">
@@ -199,7 +199,7 @@ export const Navbar = ({ overHero = false }: { overHero?: boolean } = {}) => {
             {/* Mobile Menu Button */}
             <button
               onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-              className="md:hidden -m-0.5 p-2.5 text-white hover:bg-white/10 rounded-md transition-colors" // REQ-10933: 44 px
+              className="md:hidden -my-0.5 -ml-0.5 p-2.5 text-white hover:bg-white/10 rounded-md transition-colors" // REQ-10933: 44 px; REQ-12430: sin margen a la derecha
               aria-label="Toggle menu"
             >
               {mobileMenuOpen ? <CloseIcon /> : <MenuIcon />}
