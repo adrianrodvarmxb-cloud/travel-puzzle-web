@@ -68,6 +68,7 @@ describe("REQ-775 respaldo retroactivo blindado: nunca a la par de un deploy o u
     const h = paso("Prueba de humo en producción");
     expect(h).toContain(escribe);
     expect(h).toMatch(/smoke\.ts https:\/\/travelpuzzle\.com\.mx/);
+    expect(h).toMatch(/playwright install .*chromium/); // sin el navegador el humo no corre (corrida 51033980419)
   });
   it("REQ-775 el resumen del ensayo publica solo cifras (sin el crudo)", () => {
     const r = paso("Cifras del ensayo");
