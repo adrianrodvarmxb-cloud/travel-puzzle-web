@@ -39,7 +39,7 @@ interface Props {
     bookTitle?: string;
     bookNote?: string;
     /** REQ-150: fecha y personas que manda el agente de WhatsApp en la liga (?fecha=&adultos=&ninos=). Opcional. */
-    prellenado?: { fecha?: string; adultos?: number; ninos?: number };
+    prellenado?: { fecha?: string; adultos?: number; ninos?: number; /** REQ-12398 */ opcion?: string };
     /** REQ-11147: fecha elegida en el calendario de la ficha; al cambiar, llena el campo «Fecha». Opcional. */
     fechaElegida?: string | null;
     /** REQ-11147: avisa cuando la persona cambia la fecha en el campo, para marcarla en el calendario. Opcional. */
@@ -64,7 +64,7 @@ export function TripRequestForm(p: Props) {
     const [time, setTime] = useState('');
     // REQ-11147: un clic en el calendario llena la fecha (y borra el horario elegido para otra fecha).
     useEffect(() => { if (p.fechaElegida && !p.custom) { setDate(p.fechaElegida); setTime(''); } }, [p.fechaElegida, p.custom]);
-    const [optionId, setOptionId] = useState(p.options[0]?.id ?? '');
+    const [optionId, setOptionId] = useState((p.options.find((o) => o.id === p.prellenado?.opcion) ?? p.options[0])?.id ?? '');
     const [pax, setPax] = useState({ adults: p.prellenado?.adultos ?? 2, children: p.prellenado?.ninos ?? 0, infants: 0 });
     const [ages, setAges] = useState<number[]>(() => Array.from({ length: p.prellenado?.ninos ?? 0 }, () => 7));
     const [busy, setBusy] = useState(false);

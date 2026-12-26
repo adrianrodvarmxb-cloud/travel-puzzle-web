@@ -35,8 +35,20 @@ function apply(r: Resolution, p: TourPlaceRow | null): EdgeDecision {
   return null;
 }
 
+/** REQ-12398: la fecha, las personas y la opción que ya eligió el viajero (REQ-150, REQ-10820) siguen en la URL nueva. */
+function conEleccion(location: string, search: URLSearchParams): string {
+  const q = new URLSearchParams();
+  for (const k of ["fecha", "adultos", "ninos", "opcion"]) { const v = search.get(k); if (v) q.set(k, v); }
+  return q.size && !location.includes("?") ? `${location}?${q}` : location;
+}
+
 // REQ-092 REQ-102
-export async function decideDestinationsRequest(pathname: string, search: URLSearchParams, { repo, tripVisible }: EdgeDeps): Promise<EdgeDecision> {
+export async function decideDestinationsRequest(pathname: string, search: URLSearchParams, deps: EdgeDeps): Promise<EdgeDecision> {
+  const d = await decide(pathname, search, deps);
+  return d?.type === "redirect" ? { ...d, location: conEleccion(d.location, search) } : d;
+}
+
+async function decide(pathname: string, search: URLSearchParams, { repo, tripVisible }: EdgeDeps): Promise<EdgeDecision> {
   const plan = planDestinationsRequest(pathname, search);
   if (!plan) return null;
   try {

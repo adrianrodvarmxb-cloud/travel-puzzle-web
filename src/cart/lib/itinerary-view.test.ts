@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayLabel, itineraryView } from "./itinerary-view";
+import { dayLabel, itineraryView, sinGritar } from "./itinerary-view";
 import { itineraryByDay, totalsByCurrency, type ServerCartLine } from "./server-store";
 
 const line = (o: Partial<ServerCartLine>): ServerCartLine => ({
@@ -76,5 +76,14 @@ describe("REQ-11650: visas por país en «Tu viaje por día»", () => {
   });
   it("REQ-11650: piezas viejas sin país = sin sección de visas (no inventa)", () => {
     expect(itineraryView(body([line({})]), "es").visa ?? []).toEqual([]);
+  });
+});
+
+describe("REQ-12398: opciones que el operador escribe en mayúsculas", () => {
+  it("REQ-12398: se leen normales; lo ya bien escrito y las siglas solas no se tocan", () => {
+    expect(sinGritar("WALKING CITY TOUR 12:00")).toBe("Walking City Tour 12:00");
+    expect(sinGritar("EXCURSIÓN A PERITO MORENO")).toBe("Excursión a Perito Moreno");
+    expect(sinGritar("Privado · 2 a 3 viajeros")).toBe("Privado · 2 a 3 viajeros");
+    expect(sinGritar("VIP 12:00")).toBe("VIP 12:00");
   });
 });
