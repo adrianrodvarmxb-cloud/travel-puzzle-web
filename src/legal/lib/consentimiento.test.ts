@@ -59,7 +59,7 @@ describe("REQ-11313: política y aviso solo suman (el §A y el §B siguen en el 
     expect(es.texto).toContain("no las usamos para publicidad");
     expect(es.texto).toContain("socios externos aplican sus propias políticas");
     expect(BANNER_COOKIES_CONSENTIMIENTO.en.aceptar).toBe("Accept");
-    expect(textoBannerConsentimiento("fr")).toBe(es);
+    expect(textoBannerConsentimiento("xx")).toBe(es);
     expect(textoBannerConsentimiento("en")).toBe(BANNER_COOKIES_CONSENTIMIENTO.en);
   });
 
