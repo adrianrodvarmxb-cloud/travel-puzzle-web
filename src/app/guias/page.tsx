@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
-import Link from '@/components/i18n/LocalizedLink';
 import { notFound } from 'next/navigation';
-import { DestinationsLayout, Section } from '@/components/destinations/DestinationsLayout';
+import { DestinationsLayout } from '@/components/destinations/DestinationsLayout';
+import { GuiasList } from '@/components/destinations/GuiasList';
 import { toMetadata } from '@/destinations/metadata';
 import { crumbsBreadcrumb, guidesItemList } from '@/seo/lib/listing-ld';
 import { destinosLanguage, getDestinations, primeraPiezaOn, siteUrl } from '@/destinations/server';
@@ -42,20 +42,7 @@ export default async function GuiasPage() {
     const crumbs = [{ name: c.home, href: '/' }, { name: c.h1, href: GUIDES_PATH }];
     return (
         <DestinationsLayout eyebrow="Travel Puzzle" h1={c.h1} intro={c.lead} crumbs={crumbs} featured={null} jsonLd={[crumbsBreadcrumb(siteUrl(), crumbs, l.lang) /* REQ-11274: el mismo arreglo de las migas visibles */, guidesItemList(siteUrl(), c.h1, index)].filter((x) => x !== null) /* REQ-11031 */}>
-            {index.map((country) => (
-                <Section key={country.pais} id={country.pais} title={country.name} subtitle={c.count(country.count)}>
-                    <ul className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                        {country.cities.map((city) => (
-                            <li key={city.ciudad}>
-                                <Link href={city.href} className="flex min-h-16 flex-col justify-center gap-1 rounded-2xl border border-white/10 bg-[#121D45] px-5 py-4 text-white hover:border-[#008DFF]/60">
-                                    <span className="font-display text-lg font-semibold">{city.nombre}</span>
-                                    <span className="text-sm text-[#A9B6D6]">{city.titulo}</span>
-                                </Link>
-                            </li>
-                        ))}
-                    </ul>
-                </Section>
-            ))}
+            <GuiasList index={index} counts={Object.fromEntries(index.map((x) => [x.pais, c.count(x.count)]))} label={c.search} none={c.none} />
         </DestinationsLayout>
     );
 }
