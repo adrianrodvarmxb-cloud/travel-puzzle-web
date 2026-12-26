@@ -47,12 +47,12 @@ export function formatMoney(amount: number, currency: Cur, lang = "es"): string 
 }
 
 const NOTE: Record<string, { fix: string; pay: string; final: string }> = {
-  es: { fix: "Tipo de cambio FIX Banxico", pay: "Pagadero en pesos al tipo de cambio del día", final: "Precio final en pesos" },
-  en: { fix: "Banxico FIX exchange rate", pay: "Payable in Mexican pesos at the day's exchange rate", final: "Final price in Mexican pesos" },
-  pt: { fix: "Câmbio FIX Banxico", pay: "Pagável em pesos mexicanos ao câmbio do dia", final: "Preço final em pesos mexicanos" },
-  de: { fix: "Banxico-FIX-Wechselkurs", pay: "Zahlbar in mexikanischen Pesos zum Tageskurs", final: "Endpreis in mexikanischen Pesos" },
-  fr: { fix: "Taux de change FIX Banxico", pay: "Payable en pesos mexicains au taux du jour", final: "Prix final en pesos mexicains" },
-  it: { fix: "Cambio FIX Banxico", pay: "Pagabile in pesos messicani al cambio del giorno", final: "Prezzo finale in pesos messicani" },
+  es: { fix: "Tipo de cambio FIX Banxico", pay: "Pagadero en pesos", final: "Precio final en pesos" },
+  en: { fix: "Banxico FIX exchange rate", pay: "Payable in Mexican pesos", final: "Final price in Mexican pesos" },
+  pt: { fix: "Câmbio FIX Banxico", pay: "Pagável em pesos mexicanos", final: "Preço final em pesos mexicanos" },
+  de: { fix: "Banxico-FIX-Wechselkurs", pay: "Zahlbar in mexikanischen Pesos", final: "Endpreis in mexikanischen Pesos" },
+  fr: { fix: "Taux de change FIX Banxico", pay: "Payable en pesos mexicains", final: "Prix final en pesos mexicains" },
+  it: { fix: "Cambio FIX Banxico", pay: "Pagabile in pesos messicani", final: "Prezzo finale in pesos messicani" },
 };
 
 /**

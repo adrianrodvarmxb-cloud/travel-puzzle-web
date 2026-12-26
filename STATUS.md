@@ -1,10 +1,22 @@
 # STATUS — travel-puzzle-web
 
+## Al 25-12-2026: revisión de textos de fichas, obligatoria antes de publicar (sin publicar)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11906 | Ningún precio menciona el 3 % de tipo de cambio | NUEVO | `src/ficha/lib/local-price.ts`, `src/ficha/lib/mobile-bar.ts`, `src/fx/lib/moneda-visitante.ts`, `src/components/precio/MonedaVisitante.tsx`, `src/trips/lib/money.ts`, `src/booking/lib/tangol-money.ts`, `src/tours/lib/price-label.ts` | `src/ficha/lib/precio-doble-visitante.test.ts`, `src/fx/lib/moneda-visitante.test.ts` | EN CURSO: falta verlo en vivo |
+| REQ-12404 | Términos: el importe en pesos es el precio final | NUEVO | `src/legal/lib/terminos.ts`, `src/legal/lib/traducciones/{en,pt,fr,de,it}.ts` | `src/legal/lib/terminos-precio-pesos.test.ts` | EN CURSO: falta verlo en vivo |
+| REQ-12399 | Ninguna experiencia nueva se publica con errores de texto | NUEVO | src/seo/lib/revision-publicacion.ts, src/trips/manage.ts, src/trips/lib/bulk-import.ts, src/trips/lib/publish-batch.ts | revision-publicacion, manage, bulk-import, publish-batch, descripciones-propias (.test.ts) | CUMPLIDO en código; sin publicar |
+| REQ-12402 | Mínimo de salida garantizada de Fantástica China según tarifario (desde 4 en algunos días y fechas), al leer | NUEVO | src/ficha/lib/correccion-agencia.ts | correccion-agencia.test.ts | CUMPLIDO en código; sin publicar |
+| REQ-12401 | Corrección al leer de los textos de viajes de agencia (6 idiomas, ficha y tarjetas), sin tocar D1 | NUEVO | src/ficha/lib/correccion-agencia.ts, src/trips/public-load.ts | correccion-agencia.test.ts | CUMPLIDO en código; sin publicar |
+| REQ-12400 | Corregir los textos de las fichas que lo requieren | NUEVO | imports/{extime,fantasticachina,exoticescapes}, src/ficha/lib/descripciones-propias.ts | descripciones-propias.test.ts | EN CURSO: la ficha ya sale corregida (REQ-12401); falta recargar D1 con OK del PO |
+
+Pendiente del PO: confirmar o corregir la decisión del coordinador (25-12): «salidas garantizadas» y el descuento de niños valen en viajes de agencia; las fichas que se sincronizan por API (Tangol, free tours) no pasan por este candado.
 ## 24-12-2026 (constructora): fichas sin 500 durante el import de la base
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
-| REQ-11898 | Reintentar lecturas mientras D1 importa | NUEVO (reemplaza PR #1750) | src/lib/d1/reintento.ts, src/lib/prisma.ts | src/lib/d1/reintento.test.ts | EN CURSO |
+| REQ-11898 | Reintentar lecturas mientras D1 importa | NUEVO (reemplaza PR #1750) | src/lib/d1/reintento.ts, src/lib/prisma.ts | src/lib/d1/reintento.test.ts | CUMPLIDO: reintento.test.ts 3/3; PR #1865 en producción (35a4737) con humo de producción verde, 25-12 |
 
 ## Al 23-12-2026: auditorías de accesibilidad, promesas de ficha, SEO de código y código engañoso (solo foliado)
 
@@ -3333,6 +3345,7 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-12395 | Aviso de privacidad: consultas desde ChatGPT y Claude | NUEVO | `src/legal/lib/privacidad.ts` | `src/legal/lib/privacidad-dictamen.test.ts` | CUMPLIDO |
 | REQ-12396 | Conector en Google, registro oficial MCP, Meta, Alexa+ y Copilot | NUEVO | `public/.well-known/mcp-registry-auth` | `src/agente/lib/mcp.test.ts` | EN CURSO (prueba de dominio lista; faltan inscripciones) |
 | REQ-12397 | Buscador: «islas del Rosario» lleva a Cartagena, no a Rosario (Argentina) | NUEVO | `src/catalog/lib/query.ts`, `src/search/lib/suggest.ts` | `src/search/lib/suggest.test.ts` | EN CURSO (prueba verde; falta publicar) |
+| REQ-12403 | Precios nuevos de seis viajes a China (R25, R33, R34, R35, R38, R40) | NUEVO | `imports/fantasticachina-2027.json`, `imports/calendario/fantasticachina-2027.json` | `src/trips/lib/calendario-fantastica-china.test.ts` | CUMPLIDO (en vivo, PR #1871) |
 | REQ-11701 | Carrito, dictamen 21-12-2026: cada pieza autorizada se pide a su prestador por reservas-proveedor (mismo candado, gate B y bandeja) y al confirmar se cobra con `cobrarPieza` (sin retención); «no hay lugar» o vencida = cargo «no_confirmada» sin cobro; pago del enlace de 24 h registrado por webhook | NUEVO | src/cart/reserva-pieza.ts, src/cart/cobrar-pieza-deps.ts, src/cart/cargo-repo.ts, src/cart/lib/ref-pieza.ts, src/cart/lib/enlace-pieza.ts, src/cart/cobrar-pieza.ts, src/cart/autorizar.ts, src/reservas-proveedor/resolucion.ts, src/reservas-proveedor/lib/dinero.ts, src/reservas-proveedor/solicitar.ts, src/reservas-proveedor/deps.ts, src/payments/deps.ts, src/payments/service.ts, src/payments/lib/webhook.ts | src/cart/reserva-pieza.test.ts (16), src/cart/cargo-repo.test.ts (6), src/cart/lib/ref-pieza.test.ts (4), cobrar-pieza.test.ts (+1), autorizar.test.ts (+1), dinero.test.ts (+1), webhook.test.ts (+2), service.test.ts (+2); `CART_CHECKOUT_ON` apagada; sin migración | EN CURSO |
 | REQ-11701 | Cobro del carrito: tarjeta una vez y un toque por pieza, cada una con su retención (R3-3) | NUEVO | docs/plan-cobro-carrito-2026-12-20.md, src/cart/lib/cobro.ts, src/cart/lib/cliente-stripe.ts, migrations/0058_user_stripe_customer.sql, src/payments/lib/checkout.ts, src/cart/lib/tarjeta-guardada.ts, src/cart/cobro-deps.ts, src/cart/lib/flags.ts, src/payments/stripe-client.ts | src/cart/lib/cobro.test.ts (7, PR 1), src/payments/lib/checkout.test.ts (+3), src/cart/lib/tarjeta-guardada.test.ts (1), src/cart/cobro-deps.test.ts (2), stripe-client.test.ts (+2), flags.test.ts (PR 2 de 4; `CART_CHECKOUT_ON` apagada); PR 3a: service.test.ts y webhook.test.ts (+2) | EN CURSO |
 | REQ-11698 | Hotelbeds ola 2: flujo de certificación de la Activities API (solo ambiente de prueba) | NUEVO | src/hotelbeds/api.ts, src/hotelbeds/lib/actividades.ts, src/hotelbeds/lib/fixtures-actividades.ts, src/scripts/hotelbeds-actividades.ts, src/scripts/hotelbeds-comun.ts, .github/workflows/hotelbeds-prueba.yml | src/hotelbeds/lib/actividades.test.ts, src/hotelbeds/api.test.ts | EN CURSO (falta la corrida real con las llaves de Activities) · 22-12-2026: la corrida real YA se hizo el 20-12 en el ambiente de prueba, run 50652732490 (actividades: reserva confirmada 102-21691757 y cancelada), con los secretos cargados; no depende del PO. Falta solo guardar las respuestas reales como fixture (M4). |
