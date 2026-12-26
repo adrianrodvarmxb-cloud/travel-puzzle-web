@@ -4,7 +4,7 @@ import type { TripCard } from "@/trips/public-load";
 import { aTourAgente, fechas, FREETOUR, indiceTours, type IndiceTours, type TourIndiceRow, type ViajeAgente } from "./lib/catalogo";
 import type { FxRates } from "@/trips/lib/money";
 
-export interface PrecioVivo { priceValue: number; priceCurrency: string }
+export interface PrecioVivo { priceValue: number; priceCurrency: string; /** REQ-12333: dice si la tarifa de Tangol es por grupo. */ externalId?: number }
 
 export interface CatalogoDeps {
   tarjetas(lang: string): Promise<TripCard[]>;
@@ -99,9 +99,9 @@ export async function indiceToursAgente(lang: string, o: { freetour?: boolean } 
 export async function preciosTours(slugs: string[]): Promise<Map<string, PrecioVivo>> {
   const { getD1 } = await import("@/lib/prisma");
   type D1 = { prepare(sql: string): { bind(...v: unknown[]): { all(): Promise<{ results: Record<string, unknown>[] }> } } };
-  const { results } = await (getD1() as unknown as D1).prepare(`SELECT "slug", "priceValue", "priceCurrency" FROM "Tour"
+  const { results } = await (getD1() as unknown as D1).prepare(`SELECT "slug", "externalId", "priceValue", "priceCurrency" FROM "Tour"
     WHERE "slug" IN (SELECT value FROM json_each(?1)) AND +"isActive" = 1 AND COALESCE("syncStatus", 'active') <> 'removed'`).bind(JSON.stringify(slugs)).all();
-  return new Map(results.map((r) => [String(r.slug), { priceValue: Number(r.priceValue), priceCurrency: String(r.priceCurrency) }]));
+  return new Map(results.map((r) => [String(r.slug), { priceValue: Number(r.priceValue), priceCurrency: String(r.priceCurrency), externalId: Number(r.externalId) }]));
 }
 
 /** REQ-152: la ventana del agente solo existe con la bandera encendida y la llave cargada. */

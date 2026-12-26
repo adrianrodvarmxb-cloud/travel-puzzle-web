@@ -4,7 +4,7 @@
  * (src/search/suggest.ts) pone nombres y títulos. Sin Intl, sin fechas, sin azar (INC-001).
  */
 import { conCostoPrimero, pideGratis } from "@/tours/lib/orden-origen"; // REQ-11116 REQ-11218 REQ-11248
-import { splitDestination, type CatalogEntry } from "@/catalog/lib/query";
+import { esParteDeOtroNombre, splitDestination, type CatalogEntry } from "@/catalog/lib/query";
 import { CATEGORY_GROUPS, categoryGroupOf } from "@/tours/lib/extra-filters";
 import { fold, foldTokens } from "./normalize";
 import { STOPWORDS } from "./words";
@@ -68,7 +68,9 @@ export function suggestDestinations(entries: CatalogEntry[], resolved: FuzzyResu
   const out: DestinationHit[] = [];
   for (const d of destinationsOf(entries)) {
     const isCorrected = d.names.some((n) => corrected.has(n));
-    const hit = isCorrected || d.names.some((n) => n.startsWith(fq) || n.includes(` ${fq}`) || (fq.includes(" ") && fq.startsWith(n)) || fq.split(" ").includes(n));
+    const suyo = (x: CatalogEntry) => (d.kind === "city" ? x.cityId : x.countryId) === d.id;
+    const hit = isCorrected || d.names.some((n) => n.startsWith(fq) || n.includes(` ${fq}`)
+      || (((fq.includes(" ") && fq.startsWith(n)) || fq.split(" ").includes(n)) && !esParteDeOtroNombre(entries, fq, n, suyo))); // REQ-12397
     if (hit) out.push({ kind: d.kind, id: d.id, count: d.count, corrected: isCorrected });
   }
   return out.sort(byCount).slice(0, max);
@@ -188,6 +190,25 @@ export function planRecovery(entries: CatalogEntry[], resolved: FuzzyResult, sea
   return { alternatives, autoApply: alternatives.length === 1 ? alternatives[0].query : null, didYouMean: didYouMean(entries, resolved), popular, categories };
 }
 
+/**
+ * Recorta a `max` sin dejar fuera ningún grupo: una de cada grupo por vuelta, en el orden en que llegan (UX-81, UX-83).
+ */
+// REQ-11820
+export function repartir<T extends { group: string }>(items: T[], max: number): T[] {
+  const porGrupo = new Map<string, T[]>();
+  for (const it of items) porGrupo.set(it.group, [...(porGrupo.get(it.group) ?? []), it]);
+  const vueltas = items.map((it) => ({ it, vuelta: porGrupo.get(it.group)!.indexOf(it) })).sort((a, b) => a.vuelta - b.vuelta);
+  const elegidas = new Set(vueltas.slice(0, max).map((x) => x.it));
+  return items.filter((it) => elegidas.has(it));
+}
+
+/** Lo que se pinta: 9 en escritorio o 6 en celular, más «Ver todos los resultados» si hay algo que se compra (UX-81, UX-88). */
+// REQ-11820
+export function visibles<T extends { group: string }>(items: T[], celular: boolean, verTodos: T): T[] {
+  const lista = repartir(items, celular ? MAX_ITEMS_MOBILE : MAX_ITEMS_DESKTOP - 1);
+  return items.some((it) => !["guide", "didYouMean"].includes(it.group)) ? [...lista, verTodos] : lista;
+}
+
 // ── Presentación (puro, para el cliente) ──────────────────────────────────────────────────────────────────────
 
 export interface Segment { text: string; strong: boolean }
@@ -196,33 +217,25 @@ export interface Segment { text: string; strong: boolean }
 const foldChar = (c: string) => fold(c) || (c === " " ? " " : "");
 
 /**
- * REQ-290: resalta lo que el usuario NO escribió (Baymard): la parte que coincide va normal y el resto en negritas.
- * Se busca lo escrito al inicio de una palabra del nombre, sin acentos ni mayúsculas.
+ * REQ-290, REQ-11820: resalta lo escrito dentro de cada sugerencia. Nuestras sugerencias lo traen en cualquier lugar del
+ * nombre, y en ese caso NN/g pide resaltar lo escrito (UX-85). Palabra por palabra, sin acentos ni mayúsculas.
  */
-// REQ-290
+// REQ-290 REQ-11820
 export function highlight(label: string, typed: string): Segment[] {
   const chars = [...label];
   const folded = chars.map(foldChar);
-  const q = fold(typed);
-  if (!q) return [{ text: label, strong: false }];
-  // posiciones de inicio en el texto plegado
+  const words = foldTokens(typed).filter((w) => w.length > 1 && !STOPWORDS.has(w));
   let flat = "";
-  const start: number[] = [];
-  folded.forEach((f, i) => { start.push(flat.length); flat += f; });
-  let at = -1;
-  for (let i = 0; i < chars.length; i++) {
-    const wordStart = i === 0 || !/[\p{L}\p{N}]/u.test(chars[i - 1]);
-    if (wordStart && flat.startsWith(q, start[i])) { at = i; break; }
-  }
-  if (at < 0) return [{ text: label, strong: true }];
-  let end = at, len = 0;
-  while (end < chars.length && len < q.length) { len += folded[end].length; end++; }
-  const segs: Segment[] = [
-    { text: chars.slice(0, at).join(""), strong: true },
-    { text: chars.slice(at, end).join(""), strong: false },
-    { text: chars.slice(end).join(""), strong: true },
-  ];
-  return segs.filter((s) => s.text);
+  const start = folded.map((f) => { const at = flat.length; flat += f; return at; });
+  const strong = chars.map(() => false);
+  chars.forEach((_, i) => {
+    if (i > 0 && /[\p{L}\p{N}]/u.test(chars[i - 1])) return; // solo al inicio de una palabra
+    const w = words.filter((x) => flat.startsWith(x, start[i])).sort((a, b) => b.length - a.length)[0];
+    if (w) for (let k = i; k < chars.length && start[k] < start[i] + w.length; k++) strong[k] = true;
+  });
+  const segs: Segment[] = [];
+  chars.forEach((c, i) => { const last = segs.at(-1); if (last?.strong === strong[i]) last.text += c; else segs.push({ text: c, strong: strong[i] }); });
+  return segs;
 }
 
 /** REQ-293: flechas, Inicio/Fin y Escape sobre la lista (-1 = el cuadro de texto). */
@@ -249,6 +262,9 @@ export interface TripSuggestEntry {
   cities: string[];
   /** Países ya traducidos (texto), tal como los muestra la tarjeta. */
   places: string;
+  /** REQ-11826: autobús turístico; va en su grupo, con otras formas de pedirlo. */
+  transporte?: boolean;
+  otras?: string;
 }
 
 export const MAX_TRIPS = 2;
@@ -263,7 +279,7 @@ export function suggestTrips(trips: TripSuggestEntry[], text: string, max = MAX_
   if (!words.length) return [];
   const scored = trips.flatMap((t) => {
     const title = fold(t.title);
-    const place = fold([...t.cities, ...t.countries, t.places].join(" "));
+    const place = fold([...t.cities, ...t.countries, t.places, t.otras ?? ""].join(" "));
     let score = 0;
     for (const w of words) {
       if (title.includes(w)) score += 2;

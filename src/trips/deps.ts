@@ -1,3 +1,5 @@
+import { dentroDelTope } from "@/ops/lib/tope";
+import { cacheKvText } from "@/cache/kv-binding";
 import { linkSecret } from "@/ops/lib/purpose-key";
 /** Arma las dependencias reales del gestor (D1 y R2) para rutas y páginas. */
 import { getCloudflareContext } from "@opennextjs/cloudflare";
@@ -44,6 +46,7 @@ export async function passwordDeps(): Promise<import("./password").PasswordDeps>
     now: new Date(),
     secret: linkSecret(process.env as Record<string, string | undefined>, "password-link"), // REQ-11021
     siteUrl: process.env.SITE_URL ?? "",
+    permitir: (email) => dentroDelTope(cacheKvText(), `clave:${email}`, 5, 3600),
     findUser: (email) => prisma.user.findUnique({ where: { email }, select: { email: true, name: true, role: true, password: true } }),
     savePassword: async (email, hash) => { await prisma.user.update({ where: { email }, data: { password: hash } }); },
     hash: (p) => bcrypt.hash(p, 10),

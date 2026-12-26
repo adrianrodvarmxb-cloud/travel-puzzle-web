@@ -69,6 +69,7 @@ async function abrir(token: string, d: DepsResponder) {
 const resumen = (s: Solicitud) => ({
   folio: ref(s).folio, viaje: s.detalle.viaje ?? "",
   pedido: { fecha: s.detalle.fecha ?? "", hora: s.detalle.hora ?? null, personas: Number(s.detalle.personas) || 0, puntoEncuentro: s.detalle.puntoEncuentro ?? null },
+  pide: s.detalle.pide, // REQ-11871 REQ-11872
   corte: s.corteAt ? horaProveedor(s.corteAt, s.detalle.zonaHoraria || "America/Mexico_City") : "",
 });
 
@@ -95,16 +96,18 @@ export async function responderEnlace(token: string, form: Record<string, string
   const ahora = d.ahora.toISOString();
   const cambio = s.detalle.cambioDeFecha; // REQ-11349
   if (a.accion === "confirmar") {
-    const f = leerConfirmo(form, idioma);
+    const f = leerConfirmo(form, idioma, s.detalle.pide);
     if (!f.ok) return { status: 400, html: paginaFormulario({ idioma, accion: "confirmar", resumen: resumen(s), errores: f.errores, valores: form }) };
-    const r = confirmar(s.estado, resumen(s).pedido, f.confirmacion, { nota: f.nota, precioSeMantiene: f.precioSeMantiene }); // REQ-11375
+    const r = confirmar(s.estado, resumen(s).pedido, f.confirmacion, { nota: f.nota, precioSeMantiene: f.precioSeMantiene, cancelacion: f.cancelacion }); // REQ-11375 REQ-11871
     if (!r.ok) return { status: 410, html: paginaInvalida(idioma, "usado") };
     const estado = r.estado as "confirmada" | "revision";
+    const dicho = { ...(f.cancelacion && { cancelacion: f.cancelacion }), // REQ-11871
+      ...(f.emergencia && { emergencia: { telefono: f.emergencia, fuente: `Confirmación ${f.confirmacion.numeroConfirmacion} del operador (${ahora.slice(0, 10)})` } }) }; // REQ-11872
     const ok = await d.repo.usarEnlace(s.id, s.tokenHash!, { estado, confirmacionProveedor: f.confirmacion.numeroConfirmacion, confirmadoPor: f.confirmacion.confirmadoPor,
-      detalle: { ...s.detalle, motivos: r.motivos, nota: f.nota, respondidoAt: ahora, puntoEncuentro: f.confirmacion.puntoEncuentro ?? s.detalle.puntoEncuentro ?? null } }, ahora);
+      detalle: { ...s.detalle, ...dicho, motivos: r.motivos, nota: f.nota, respondidoAt: ahora, puntoEncuentro: f.confirmacion.puntoEncuentro ?? s.detalle.puntoEncuentro ?? null } }, ahora);
     if (!ok) return { status: 410, html: paginaInvalida(idioma, "usado") };
     const resuelta: Solicitud = { ...s, estado, confirmacionProveedor: f.confirmacion.numeroConfirmacion, confirmadoPor: f.confirmacion.confirmadoPor,
-      detalle: { ...s.detalle, puntoEncuentro: f.confirmacion.puntoEncuentro ?? s.detalle.puntoEncuentro ?? null } };
+      detalle: { ...s.detalle, ...dicho, puntoEncuentro: f.confirmacion.puntoEncuentro ?? s.detalle.puntoEncuentro ?? null } };
     // REQ-11317: primero el dinero (si toca), luego un solo aviso al PO con lo que pasó.
     // REQ-11349: un cambio de fecha no mueve dinero (eso ya se resolvió con la reserva original); se graba la fecha nueva.
     const dinero = estado === "confirmada" && !cambio ? await cobrarOLiberar(d, resuelta, "confirmada") : undefined;
@@ -112,7 +115,7 @@ export async function responderEnlace(token: string, form: Record<string, string
       ? await d.viaje.aplicarCambio(s.ref, { fecha: s.detalle.fecha, hora: s.detalle.hora ?? null, endDate: cambio.endDate ?? null,
         nota: `Cambio de fecha confirmado por el proveedor (${f.confirmacion.numeroConfirmacion}): ${cambio.desde} → ${s.detalle.fecha}.` }, ahora).catch(() => false)
       : null;
-    const aviso = avisoRespuestaEnlace(ref(s), { estado, numero: f.confirmacion.numeroConfirmacion, quien: f.confirmacion.confirmadoPor, motivos: r.motivos, nota: f.nota }, dinero);
+    const aviso = avisoRespuestaEnlace(ref(s), { estado, numero: f.confirmacion.numeroConfirmacion, quien: f.confirmacion.confirmadoPor, motivos: r.motivos, nota: f.nota, cancelacion: f.cancelacion }, dinero);
     await avisar(d, cambio ? { ...aviso, texto: `${aviso.texto}\nCambio de fecha (${cambio.desde} → ${s.detalle.fecha}): ${aplicado ? "la nueva fecha ya quedó en la solicitud." : estado === "confirmada" ? "aplica la nueva fecha en /admin/solicitudes (no se pudo grabar sola)." : "revisa antes de aplicarla; la fecha original sigue."}` } : aviso);
     if (estado === "confirmada") {
       await alCliente(d, resuelta, "confirmada", { cobrado: dinero?.tipo === "cobrado" }); // REQ-11319

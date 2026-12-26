@@ -25,6 +25,7 @@ import { isAdultContactCheckEnabled } from '@/booking/lib/adult-contact';
 import { sessionIdentity } from '@/accounts/booking-session';
 import { cacheKvText } from '@/cache/kv-binding';
 import { kvTokenStore } from '@/freetour/lib/token-store';
+import { dentroDelTope } from '@/ops/lib/tope';
 import { recordBookingConsent } from '@/marketing/booking-consent';
 import { marketingRepo } from '@/marketing/deps';
 import { isMarketingConsentEnabled } from '@/legal/lib/marketing-consent';
@@ -72,6 +73,8 @@ export async function POST(request: NextRequest) {
         // REQ-11544: el token de FREETOUR se comparte por KV (como el sync); sin esto, cada reserva hacía un /login.
         const kvText = cacheKvText();
         const freetour = createFreetourApi({ config: ftConfig, fetch, tokenStore: kvText ? kvTokenStore(kvText) : undefined });
+        // REQ-12262: una cuenta no puede apartar el cupo de todos los tours.
+        if (!(await dentroDelTope(kvText, `reservar:${parsed.data.customer.email}`, 8))) return NextResponse.json({ error: 'too_many', message: 'Llegaste al máximo de reservas por hoy. Escríbenos si necesitas más.' }, { status: 429 });
         const repo = createBookingRepo(getPrisma());
         const { booking, price, fullPrice, isPaid } = await placeBooking({ ...parsed.data, idempotencyKey: parseIdempotencyKey(raw?.idempotencyKey), contactIsAdult: raw?.contactIsAdult === true }, {
             enabled: isBookingsEnabled(process.env.BOOKINGS_ENABLED),

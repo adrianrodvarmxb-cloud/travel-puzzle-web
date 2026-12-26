@@ -135,11 +135,11 @@ describe("REQ-10962: modelo del paso «tus datos» (G9 = B: leyenda de datos a U
     expect(m?.hotelRequired).toBe(true);
   });
 
-  it("REQ-10962: `?error=` de la URL se traduce a un mensaje; «disabled» dice que el pago en línea aún no está y manda al asesor, sin inventar otra cosa", () => {
+  it("REQ-10962: `?error=` de la URL se traduce a un mensaje; «disabled» dice que el pago en línea aún no está y manda con Mila, sin inventar otra cosa", () => {
     const q = { ...query, error: "disabled" };
     const m = tangolDetailsModel({ tangol: pasos(q), lang: "en", slug: "tour-ejemplo", query: q });
     expect(m?.error).toBe("disabled");
-    expect(tangolDetailsErrorText("disabled", "en")).toMatch(/advisor/i);
+    expect(tangolDetailsErrorText("disabled", "en")).toMatch(/Mila/);
     expect(tangolDetailsErrorText("datos", "es")).toMatch(/revisa/i);
     expect(tangolDetailsErrorText("child-age", "es")).toMatch(/edad/i);
     expect(tangolDetailsErrorText("hotel", "es")).toMatch(/hotel/i);
@@ -153,7 +153,7 @@ describe("REQ-10962: modelo del paso «tus datos» (G9 = B: leyenda de datos a U
     }
     expect(tangolDetailsErrorText("price-changed", "es")).toMatch(/precio/i);
     expect(tangolDetailsErrorText("not-offered", "es")).toMatch(/fecha/i);
-    expect(tangolDetailsErrorText("unavailable", "es")).toMatch(/asesor/i);
+    expect(tangolDetailsErrorText("unavailable", "es")).toMatch(/Mila/);
     const q = { ...query, error: "price-changed" };
     expect(tangolDetailsModel({ tangol: pasos(q), lang: "es", slug: "tour-ejemplo", query: q })?.error).toBe("price-changed");
     expect(detailsReturnPath({ slug: "tour-ejemplo", date: "2026-12-02", option: "A", people: null }, "price-changed")).toContain("error=price-changed");

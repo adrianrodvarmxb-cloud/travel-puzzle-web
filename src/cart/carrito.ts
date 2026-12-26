@@ -5,6 +5,8 @@
  */
 import { addLine, emptyServerCart, itineraryByDay, removeLine, ServerCartError, totalsByCurrency, type AddInput, type PricedPiece, type ServerCart } from "./lib/server-store";
 import { cartCookieHeader, isPastDay, parseCartCookie, parseCartRequest, pricedPieceFrom, type FichaSource } from "./lib/priced-piece";
+import { precioTangol } from "./lib/precio-tangol";
+import type { TangolRates } from "@/tangol/lib/schemas";
 import { precioViaje, type ViajeConPrecio } from "./lib/precio-viaje";
 import { leerPeticionEvento, piezaDeEvento, type EventoLeido, type PeticionEvento } from "./lib/evento"; // REQ-11738
 import type { FichaModel } from "@/ficha/lib/model";
@@ -16,7 +18,7 @@ export interface CarritoDeps {
   /** `save` es escritura condicionada: false = otra petición cambió el carrito desde la lectura (se relee y reintenta). */
   repo: { load(id: string, ownerHash: string): Promise<ServerCart | null>; save(cart: ServerCart, now: string): Promise<boolean> };
   /** Ficha publicada y su plan de panel (mismas banderas que la página); null si no existe o no se arma. */
-  ficha(source: FichaSource, slug: string, lang: "es" | "en"): Promise<{ ficha: FichaModel; plan: PanelPlan; /** REQ-11723: viaje de agencia con sus opciones, fechas y adicionales. */ viaje?: ViajeConPrecio } | null>;
+  ficha(source: FichaSource, slug: string, lang: "es" | "en"): Promise<{ ficha: FichaModel; plan: PanelPlan; /** REQ-11723: viaje de agencia con sus opciones, fechas y adicionales. */ viaje?: ViajeConPrecio; /** REQ-12391: tarifas en vivo de un tour de Tangol (null = no contestó). */ tangol?: TangolRates | null } | null>;
   /** REQ-11738: horario de un tour que cobra su operador, leído en vivo; null si no existe o esos pagos están apagados. */
   evento(p: PeticionEvento): Promise<EventoLeido | null>;
   /** `Proveedor.id` del directorio para una agencia de carga manual; null si no hay. */
@@ -68,14 +70,15 @@ export async function piezaVigente(
   const found = await deps.ficha(p.source, p.slug, p.lang);
   if (!found) return "no_existe";
   // REQ-11723: un viaje de agencia se cobra al precio de su fecha, con la opción y los adicionales elegidos.
-  const precio = found.viaje ? precioViaje(found.viaje, p.input, now) : null;
+  const precio = found.viaje ? precioViaje(found.viaje, p.input, now) : found.tangol !== undefined ? precioTangol(found.tangol, p.input, now) /* REQ-12391 */ : null;
   if (precio && !precio.ok) return precio.motivo;
   const pieza = pricedPieceFrom(found.ficha, found.plan, p.input, await proveedorId(deps, p.source, found.ficha), precio);
   if (!pieza) return "cambio";
   // REQ-11737: la ruta corta redirige sola a la definitiva de la ficha.
   const path = p.source === "viaje" ? tripPath({ slug: p.slug, countries: pieza.country ? [pieza.country] : [] }) : `/tours/${p.slug}`;
   const image = found.ficha.gallery[0]?.url;
-  return { ...pieza, ficha: { path, ...(image ? { image } : {}), ...(found.ficha.operator ? { operator: found.ficha.operator } : {}) } };
+  const dias = Math.ceil((found.ficha.facts?.durationMinutes ?? 0) / 1440); // REQ-12398
+  return { ...pieza, ficha: { path, ...(image ? { image } : {}), ...(found.ficha.operator ? { operator: found.ficha.operator } : {}), ...(dias > 1 ? { dias } : {}) } };
 }
 
 const falla = (status: number, error: string): CarritoResponse => ({ status, body: { ok: false, error } });

@@ -25,7 +25,7 @@ export function beforeYouGoView(whatToBring: string[], requirements: string[], v
   return v.length ? { bring, requirements: req, visa: v } : { bring, requirements: req };
 }
 
-export interface ConditionsView { cancellation: string | null; /** REQ-10915: tramos de reembolso, solo si hay. */ tiers?: { head: { plazo: string; reembolso: string }; rows: { plazo: string; reembolso: string }[] }; howTitle: string; howSteps: string[] }
+export interface ConditionsView { cancellation: string | null; /** REQ-10915: tramos de reembolso, solo si hay. */ tiers?: { head: { plazo: string; reembolso: string }; rows: { plazo: string; reembolso: string }[] }; /** REQ-12393 */ excepcion?: string; howTitle: string; howSteps: string[] }
 
 /**
  * Bloque 14: la única política (en horas, resumida; si no hay plazo, el texto del proveedor) y «Cómo funciona tu
@@ -35,7 +35,8 @@ export interface ConditionsView { cancellation: string | null; /** REQ-10915: tr
 export function conditionsView(c: FichaCancellation | null, lang: FichaLang, how: { title: string; steps: string[] }, o: { reembolsoTotal?: boolean } = {}): ConditionsView {
   const resumen = cancellationSummary(c?.hours, lang);
   const cancellation = resumen ? (o.reembolsoTotal ? `${resumen} ${reembolsoTotal("enPlazo", lang)}` : resumen) : (c?.text?.trim() || null);
-  return { cancellation, ...(c?.tiers?.length ? { tiers: { head: encabezadosReembolso(lang), rows: c.tiers } } : {}), howTitle: how.title, howSteps: clean(how.steps) };
+  if (c?.tabla) return { cancellation: null, howTitle: how.title, howSteps: clean(how.steps) }; // REQ-12422: se dice una sola vez, junto al precio
+  return { cancellation, ...(c?.tiers?.length ? { tiers: { head: encabezadosReembolso(lang), rows: c.tiers } } : {}), ...(c?.excepcion ? { excepcion: c.excepcion } : {}), howTitle: how.title, howSteps: clean(how.steps) };
 }
 
 export interface ImportantInfoView {
@@ -48,7 +49,8 @@ export interface ImportantInfoView {
 /** REQ-11073: notas de cómo se publicó o convirtió el precio: van en letra chica. */
 const FINE_PRINT = /tipo de cambio|exchange rate|publicado (por|en)|published (by|in)|^\s*precio por persona, desde\b|^\s*price per person, from\b/i;
 /** REQ-11073: la cancelación del proveedor ya sale completa en «Condiciones» (REQ-10998): aquí no se repite. */
-const CANCEL_NOTE = /^\s*(cancelación|cancelacion|cancellation)\s*:/i;
+// REQ-11835: en los 6 idiomas; el plural de Inca World («Cancelaciones: …») sigue saliendo.
+const CANCEL_NOTE = /^\s*(cancelaci[oó]n|cancellation|cancelamento|annulation|stornierung|cancellazione)\s*:/i;
 const norm = (s: string) => s.toLowerCase().replace(/[.;:,\s]+$/g, "").replace(/\s+/g, " ").trim();
 
 /** REQ-11073: fuera una nota que ya está dicha dentro de otra (p. ej. «Cualquier parada de la ruta.» suelta). */

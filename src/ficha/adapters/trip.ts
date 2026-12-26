@@ -14,7 +14,8 @@ import type { TaxonomyBlock } from "@/taxonomy/lib/block";
 import type { FichaMapView } from "@/map/lib/city-pin";
 import { operatorLine } from "../lib/operator";
 import { tramosReembolso } from "@/trips/lib/tramos-reembolso"; // REQ-10915
-import { policyNote, policySummary, policyText, politicaConRespaldo, type CancellationPolicy } from "@/trips/lib/cancel-policy";
+import { granLujoConTabla, hoyMexico, vistaTabla } from "@/proveedores/lib/gran-lujo"; // REQ-12422
+import { excepcionLinea, policyNote, policySummary, policyText, politicaConRespaldo, type CancellationPolicy } from "@/trips/lib/cancel-policy";
 import { tripCopy } from "@/trips/lib/copy";
 import { htmlToLines, htmlToText, sanitizeHtml } from "../lib/text";
 import { infoDepartureTime } from "@/trips/lib/trip-facts";
@@ -87,21 +88,31 @@ interface RawMeeting { name?: unknown; instructions?: unknown }
 const CONDICIONES_ESPECIALES: Record<string, string> = {
   es: "La cancelación de esta experiencia depende de los servicios incluidos (vuelos, entradas o fechas especiales). Pregúntale a Mila por las condiciones de tu fecha antes de reservar.",
   en: "Cancellation for this experience depends on the services included (flights, tickets or special dates). Ask Mila about the conditions for your date before booking.",
+  // REQ-12349
+  pt: "O cancelamento desta experiência depende dos serviços incluídos (voos, ingressos ou datas especiais). Pergunte à Mila pelas condições da sua data antes de reservar.",
+  fr: "L'annulation de cette expérience dépend des services inclus (vols, billets d'entrée ou dates spéciales). Demandez à Mila les conditions pour votre date avant de réserver.",
+  de: "Die Stornierung dieses Erlebnisses hängt von den enthaltenen Leistungen ab (Flüge, Eintrittskarten oder besondere Termine). Fragen Sie Mila vor der Buchung nach den Bedingungen für Ihren Termin.",
+  it: "La cancellazione di questa esperienza dipende dai servizi inclusi (voli, biglietti o date speciali). Chiedi a Mila le condizioni per la tua data prima di prenotare.",
 };
 
 // REQ-10890: «partial» y «none» salen con su texto real en el idioma de la ficha (`tripCopy`), nunca la clave interna
 // («Cancelación: none» en SIN-01, revisión visual del PO del 26-11-2026); sin política, null y la línea no se muestra.
-function cancellation(v: unknown, lang: FichaLang, ids: { tripId: string; agencyId: string | null } = { tripId: "", agencyId: null }): FichaModel["cancellation"] {
+export function fichaCancellation(v: unknown, lang: FichaLang, ids: { tripId: string; agencyId: string | null } = { tripId: "", agencyId: null }): FichaModel["cancellation"] {
   const p = v as Partial<CancellationPolicy> | null;
   if (!p || typeof p !== "object" || !p.type) return null;
   const pol = politicaConRespaldo({ type: p.type, tiers: Array.isArray(p.tiers) ? p.tiers : [], note: typeof p.note === "string" ? p.note : undefined, noteEn: typeof p.noteEn === "string" ? p.noteEn : undefined }, ids); // REQ-11465
   const s = policySummary(pol);
+  if (granLujoConTabla(ids.tripId)) { // REQ-12422
+    const v = vistaTabla({ hoy: hoyMexico(), lang })!;
+    return { hours: null, text: `${v.gratis}. ${v.despues}`, tabla: v };
+  }
   // REQ-11331: con nota del proveedor, la nota completa va en Condiciones y junto al precio la etiqueta corta («Reembolso parcial…»).
   const note = policyNote(pol, lang);
-  if (note) return { hours: null, text: note, tag: policyText(s, tripCopy(lang)) };
+  if (note && !pol.conditional /* REQ-11835: ese texto ya sale en los 6 idiomas, abajo */) return { hours: null, text: note, tag: policyText(s, tripCopy(lang)) };
   // REQ-10915: con más de un tramo, todos salen a la vista en «Condiciones», incluido el «sin cargo».
   const tramos = pol.type === "custom" ? tramosReembolso(pol.tiers, lang).map(({ plazo, reembolso }) => ({ plazo, reembolso })) : [];
-  const tiers = tramos.length > 1 ? { tiers: tramos } : {};
+  const [excepcion] = excepcionLinea(pol.excepcion, lang); // REQ-12393
+  const tiers = { ...(tramos.length > 1 ? { tiers: tramos } : {}), ...(excepcion ? { excepcion } : {}) };
   if (s.kind === "free") return { hours: "hours" in s ? s.hours : s.days * 24, text: null, ...tiers };
   if (s.kind === "see") return { hours: null, text: CONDICIONES_ESPECIALES[lang] ?? CONDICIONES_ESPECIALES.en, tag: policyText(s, tripCopy(lang)) }; // REQ-11465
   return { hours: null, text: policyText(s, tripCopy(lang)), ...tiers };
@@ -134,7 +145,9 @@ export function tripToFicha(i: TripInput): FichaModel {
   const deLaCiudad = (v: unknown) => lineasDeUnaCiudad(strs(v), Array.isArray(r.cities) ? strs(r.cities) : [], r.durationDays);
   const includes = sinExtrasNoNombrados(deLaCiudad(r.includes), options.map((o) => o.name)); // REQ-11972
   const languages = idiomasSegunIncluye(strs(r.languages).map((l) => l.toLowerCase()), includes); // REQ-11969
-  const ages = options.length ? (r.options as RawOption[]).map((o) => childRange({ child: typeof o.child === "number" ? o.child : null, infant: null, childAgeMin: o.childAgeMin as number, childAgeMax: o.childAgeMax as number })).find((x) => x !== null) ?? null : null;
+  // REQ-11836: Big Bus Londres y Mascate dicen «Edad de niño: se confirma al reservar»; el 3–11 es el relleno del esquema.
+  const edadPorConfirmar = /edad de niño: se confirma/i.test(r.priceNote ?? "");
+  const ages = options.length && !edadPorConfirmar ? (r.options as RawOption[]).map((o) => childRange({ child: typeof o.child === "number" ? o.child : null, infant: null, childAgeMin: o.childAgeMin as number, childAgeMax: o.childAgeMax as number })).find((x) => x !== null) ?? null : null;
 
   return {
     id: r.id, provider: TRIP_PROVIDER, externalRef: r.code, code: r.code, slug: r.slug, lang: i.lang, section,
@@ -171,7 +184,7 @@ export function tripToFicha(i: TripInput): FichaModel {
     whatToBring: htmlToLines(r.whatToBring),
     visa: tripVisa(i), // REQ-10907 + REQ-11473 (el texto del gestor tal cual; sin él, por país; VISA_ENABLED no cambia)
     requirements: htmlToLines(r.accessibility),
-    cancellation: cancellation(r.cancellation, i.lang, { tripId: r.id, agencyId: r.agencyId ?? null }), // REQ-10890, REQ-11465
+    cancellation: fichaCancellation(r.cancellation, i.lang, { tripId: r.id, agencyId: r.agencyId ?? null }), // REQ-10890, REQ-11465
     // REQ-10901: el punto final ya no va como nota suelta: va al bloque 11 («Termina en» o «Regresa al mismo punto»).
     notes: [...htmlToLines(r.importantInfo), ...(r.priceNote ? [htmlToText(r.priceNote)] : [])],
     endPoint: endText ? { text: endText, lat: null, lng: null } : null, // REQ-10901 (los viajes no traen coordenadas del final)

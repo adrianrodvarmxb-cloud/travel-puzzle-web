@@ -8,7 +8,7 @@ import { firmaValida } from "./lib/enlace-viaje";
 import { leerRefPieza } from "./lib/ref-pieza";
 
 export type EstadoPieza = "pendiente" | "cobrando" | "cobrado" | "rechazado" | "no_confirmada" | "no_pagada" | "quitada" | "revisar";
-export interface PiezaVista { itemId: string; servicio: string; opera: string; fecha: string; montoMxn: number; politica: string; estado: EstadoPieza; quitable: boolean; /** REQ-11732: el prestador espera datos de los viajeros. */ datosHref?: string }
+export interface PiezaVista { itemId: string; servicio: string; opera: string; fecha: string; montoMxn: number; politica: string; estado: EstadoPieza; quitable: boolean; /** REQ-11732: el prestador espera datos de los viajeros. */ datosHref?: string; /** REQ-12398: a más tardar cuándo se confirma. */ plazo?: string }
 export interface ViajeVista { folio: string; estado: "verificando" | "autorizado" | "tarjeta_quitada" | "cerrado"; ultimos4: string | null; totalMxn: number; piezas: PiezaVista[] }
 
 export interface GestionDeps {

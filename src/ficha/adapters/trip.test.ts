@@ -21,7 +21,7 @@ describe("REQ-10779: viaje de agencia → modelo de la ficha", () => {
   it("REQ-10915: los tramos de reembolso del viaje llegan a la ficha con el colchón del acuerdo; con el «sin cargo» en la misma tabla, y donde depende de la reserva no salen", () => {
     const con = (tiers: { daysBefore: number; refundPct: number }[], row = {}, lang: "es" | "en" = "es") => tripToFicha({ ...base(), lang, row: { ...base().row, cancellation: { type: "custom", tiers }, ...row } }).cancellation;
     const FCH = [{ daysBefore: 46, refundPct: 100 }, { daysBefore: 30, refundPct: 90 }, { daysBefore: 3, refundPct: 50 }, { daysBefore: 0, refundPct: 0 }];
-    expect(con(FCH, { agencyId: "ag-fch" })).toEqual({ hours: 46 * 24, text: null, tiers: [{ plazo: "46 días antes o más", reembolso: "100 %" }, { plazo: "De 45 a 30 días antes", reembolso: "90 %" }, { plazo: "De 29 a 3 días antes", reembolso: "50 %" }, { plazo: "Menos de 3 días antes", reembolso: "Sin reembolso" }] });
+    expect(con(FCH, { agencyId: "ag-fch" })).toEqual({ hours: 46 * 24, text: null, excepcion: expect.stringContaining("pago anticipado") /* REQ-12393 */, tiers: [{ plazo: "46 días antes o más", reembolso: "100 %" }, { plazo: "De 45 a 30 días antes", reembolso: "90 %" }, { plazo: "De 29 a 3 días antes", reembolso: "50 %" }, { plazo: "Menos de 3 días antes", reembolso: "Sin reembolso" }] });
     expect(con(FCH, { agencyId: "ag-exe" }, "en")).toEqual({ hours: 47 * 24, text: null, tiers: [{ plazo: "47 days before or more", reembolso: "100%" }, { plazo: "46 to 31 days before", reembolso: "90%" }, { plazo: "30 to 4 days before", reembolso: "50%" }, { plazo: "Less than 4 days before", reembolso: "No refund" }] });
     expect(con(FCH, { agencyId: "ag-fch", id: "fch-fch-l01" })).not.toHaveProperty("tiers");
     expect(tripToFicha({ ...base(), row: { ...base().row, cancellation: { type: "none", tiers: [] } } }).cancellation).not.toHaveProperty("tiers");
@@ -40,6 +40,12 @@ describe("REQ-10779: viaje de agencia → modelo de la ficha", () => {
     expect(f.meeting).toMatchObject({ kind: "exact", title: expect.stringContaining("Aeropuerto Internacional de Kuala Lumpur") });
     expect(f.booking).toEqual({ mode: "request", chargedBy: "travelpuzzle", leadHours: 744 });
     expect(f.notes[0]).toMatch(/^Salidas regulares/);
+  });
+  it("REQ-11836: si el operador confirma la edad de niño al reservar (Big Bus Londres y Mascate), no se dice un rango", () => {
+    const r = base().row;
+    const options = [{ id: "A", name: "24 h", adult: 40, child: 30, childAgeMin: 3, childAgeMax: 11 }];
+    expect(tripToFicha({ ...base(), row: { ...r, options, priceNote: "Precio por persona, desde." } }).facts.ages).toEqual({ childFrom: 3, childTo: 11 });
+    expect(tripToFicha({ ...base(), row: { ...r, options, priceNote: "Precio por persona, desde. Edad de niño: se confirma al reservar." } }).facts.ages).toBeNull();
   });
   it("REQ-10779: una sola cancelación (decisión 34): sin tramo con reembolso íntegro queda «parcial»; estándar = 24 h; con 100 % a N días, N×24 h", () => {
     expect(tripToFicha(base()).cancellation).toEqual({ hours: null, text: "Reembolso parcial según anticipación", tiers: [{ plazo: "47 días antes o más", reembolso: "85 %" }, { plazo: "De 46 a 31 días antes", reembolso: "70 %" }, { plazo: "De 30 a 16 días antes", reembolso: "30 %" }, { plazo: "Menos de 16 días antes", reembolso: "Sin reembolso" }] }); // REQ-10890, REQ-10915

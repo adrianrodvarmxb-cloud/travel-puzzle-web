@@ -61,6 +61,19 @@ describe("REQ-039 buildImportSql", () => {
     expect(report[0].status).toBe("draft");
     expect(report[0].missing.join()).toMatch(/al menos 1 foto/);
   });
+
+  it("REQ-12399: un viaje nuevo con errores de texto entra como borrador; el que ya estaba publicado sigue publicado", () => {
+    const mala = base({ descriptionEs: "Traslado al hotel.Alojamiento." });
+    const nuevo = db();
+    const r = buildImportSql([{ ref: "LIM-01", status: "published", trip: mala }], AG, "2026-11-05T01:00:00.000+00:00");
+    run(nuevo, r.sql);
+    expect(r.report[0]).toMatchObject({ status: "draft", missing: ["texto de la descripción: falta un espacio"] });
+    expect(nuevo.prepare(`SELECT "status" FROM "Trip"`).get()).toMatchObject({ status: "draft" });
+    const vivo = db();
+    run(vivo, buildImportSql([{ ref: "LIM-01", status: "published", trip: base() }], AG, "2026-11-05T01:00:00.000+00:00").sql);
+    run(vivo, buildImportSql([{ ref: "LIM-01", status: "published", trip: mala }], AG, "2026-11-06T01:00:00.000+00:00").sql);
+    expect(vivo.prepare(`SELECT "status","codeLocked" FROM "Trip"`).get()).toMatchObject({ status: "published", codeLocked: 1 });
+  });
 });
 
 describe("REQ-039 tandas", () => {

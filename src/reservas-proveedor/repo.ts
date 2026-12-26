@@ -3,9 +3,11 @@ import { idiomaCompra } from "@/i18n/lib/locales"; // REQ-11537
 // Recibe la base por parámetro. `run` devuelve las filas tocadas: el «un solo uso» del enlace es un UPDATE condicional.
 import type { EstadoSolicitud, Pedido } from "./lib/estado";
 import type { ViajeSolicitado } from "./lib/viaje";
-import { politicaAceptada } from "./lib/voucher"; // REQ-10915
+import type { Pide } from "./lib/solicitud";
+import { politicaAceptada, type Emergencia } from "./lib/voucher"; // REQ-10915
 import { leerConfigReserva, type DatoReserva } from "./lib/config";
 import { listoParaCobroAuto } from "./lib/ficha-reserva";
+import { corteParaCliente } from "./lib/plazo-cliente";
 import { permite, type Capacidad } from "@/proveedores/lib/publicacion";
 
 export interface DbReservas {
@@ -19,6 +21,8 @@ export interface Detalle extends Pedido {
   /** REQ-11290: el saludo y el trato con que salió la solicitud; los recordatorios usan los mismos. */
   saludo?: string | null; trato?: "tu" | "usted";
   borradorId?: string | null; motivos?: string[]; nota?: string; respondidoAt?: string;
+  /** REQ-11871, REQ-11872: lo que se le pidió escribir al confirmar y lo que contestó. */
+  pide?: Pide; cancelacion?: string; emergencia?: Emergencia;
   /** REQ-11318: el proveedor dijo por correo que no hay lugar; queda en revisión (no libera solo). */
   rechazoPorCorreo?: boolean;
   /** REQ-11376: plazo del convenio con que se pidió (null = 24 h), para recalcular el corte al salir el borrador. */
@@ -161,7 +165,8 @@ export function createReservasRepo(db: DbReservas, { candado = permite }: Opcion
     },
     /** REQ-11373, REQ-11383: el corte de la solicitud de ese folio que ya salió al proveedor (null si no salió o ya se cerró). */
     async corteEnviada(ref: string): Promise<string | null> {
-      return (await db.all<{ corteAt: string | null }>(`SELECT "corteAt" FROM "ReservaSolicitud" WHERE "ref"=? AND "estado" IN ('enviada','recordada','revision') ORDER BY "createdAt" DESC LIMIT 1`, ref))[0]?.corteAt ?? null;
+      const f = (await db.all<Cruda>(`SELECT * FROM "ReservaSolicitud" WHERE "ref"=? AND "estado" IN ('enviada','recordada','revision') ORDER BY "createdAt" DESC LIMIT 1`, ref))[0];
+      return f ? corteParaCliente(fila(f)) : null; // REQ-12424
     },
     /** REQ-11348, REQ-11353: todas las solicitudes de un folio, la más reciente primero. */
     async todasDe(ref: string): Promise<Solicitud[]> {

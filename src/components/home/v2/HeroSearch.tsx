@@ -11,6 +11,7 @@ import { destinationHref, nameIn, type DestinationCard } from '@/home/lib/destin
 import { heroFocusStyle, type HeroSlide } from '@/home/lib/hero';
 import { partirTitular } from '@/home/lib/titular';
 import { PlatformTextLogo } from '@/components/layout/PlatformTextLogo';
+import { ClearSearch, SearchIcon, SearchSuggestList, SuggestBackdrop, useSearchSuggest } from '@/components/search/SearchSuggest';
 import { HeroVideo } from './HeroVideo';
 import { heroSlidesToMount, imgLoading, transformedSrc, transformedSrcSet } from '@/perf/lib/image';
 
@@ -27,13 +28,15 @@ const SHOW_HERO_PHOTOS = false;
 // REQ-11806: en lugar de la fila fija de ciudades va el lugar que se ve en el video (reversible).
 const SHOW_QUICK_CITIES = false;
 
-export function HeroSearch({ slides, quickCities, sceneHrefs }: { slides: HeroSlide[]; quickCities: DestinationCard[]; sceneHrefs: string[] }) {
+export function HeroSearch({ slides, quickCities, sceneHrefs, suggest = false }: { slides: HeroSlide[]; quickCities: DestinationCard[]; sceneHrefs: string[]; /** REQ-11820: las mismas sugerencias que /tours (SEARCH_SUGGEST_ENABLED). */ suggest?: boolean }) {
   const { language } = useLanguage();
   const localize = useLocalizedHref();
   const c = homeCopy(language);
   const titular = partirTitular(c.heroHeadline); // REQ-11604
   const router = useRouter();
   const [q, setQ] = useState('');
+  const pick = (item: { href: string }) => router.push(item.href);
+  const s = useSearchSuggest(q, language, suggest, pick);
   const [i, setI] = useState(0);
   const [escena, setEscena] = useState(0); // REQ-11806
   const hold = useRef(false); // con el puntero o el foco encima no cambia de destino antes del clic
@@ -52,12 +55,13 @@ export function HeroSearch({ slides, quickCities, sceneHrefs }: { slides: HeroSl
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    s.close();
     const v = q.trim();
     router.push(localize(v ? `/tours?search=${encodeURIComponent(v)}` : '/tours')); // REQ-655
   };
 
   return (
-    <section className="relative -mt-16 flex min-h-[640px] items-center overflow-hidden bg-[#0A1330] md:-mt-20 md:min-h-[max(720px,92svh)]">{/* REQ-11772: el menú va encima */}
+    <section className={`relative -mt-16 flex min-h-[640px] items-center ${s.open ? 'z-10' : 'overflow-hidden'} bg-[#0A1330] md:-mt-20 md:min-h-[max(720px,92svh)]`}>{/* REQ-11772: el menú va encima */}
       {/* REQ-1564: solo se monta la foto visible y la que se pide; cambia cuando la nueva ya cargó (sin hueco). */}
       {SHOW_HERO_PHOTOS && heroSlidesToMount(list.length, n, want).map((k) => {
         const s = list[k];
@@ -103,15 +107,21 @@ export function HeroSearch({ slides, quickCities, sceneHrefs }: { slides: HeroSl
             {titular.ligera && <span className="font-extralight">{titular.ligera}</span>}<span className="font-semibold">{titular.fuerte}</span>
           </h1>
           <p className="font-slogan mb-7 mt-2 text-3xl text-[#EAF54F] md:text-4xl">{c.heroSlogan}</p>
-          <form onSubmit={submit} role="search" className="mx-auto flex max-w-2xl flex-col gap-2 rounded-2xl border border-white/20 bg-white/10 p-2 backdrop-blur-xl sm:flex-row">
+          <SuggestBackdrop open={s.open} />
+          <form onSubmit={submit} role="search" className="relative z-30 mx-auto flex max-w-2xl gap-2 rounded-2xl border border-white/20 bg-white/10 p-2 backdrop-blur-xl">
             <label htmlFor="home-search" className="sr-only">{c.searchPlaceholder}</label>
-            <div className="relative flex min-w-0 flex-1 items-center gap-3 rounded-xl bg-white px-4 text-left">
-              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#304A9F" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-              <input id="home-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={c.searchPlaceholder} className="peer min-w-0 flex-1 bg-transparent py-4 text-base text-[#0A1330] outline-none placeholder:text-transparent sm:placeholder:text-gray-500" />
+            <div className="relative flex min-w-0 flex-1 items-center gap-3 rounded-xl bg-white pl-4 text-left">
+              <SearchIcon className="text-[#304A9F] max-sm:hidden" />
+              <input id="home-search" value={s.value} onChange={(e) => { s.onInput(); setQ(e.target.value); }} {...s.inputProps} placeholder={c.searchPlaceholder} className="peer min-w-0 flex-1 bg-transparent py-4 text-base text-[#0A1330] outline-none placeholder:text-transparent sm:placeholder:text-gray-500" />
               {/* REQ-173: en celular, frase corta para que no se corte; solo CSS, mismo HTML en servidor y navegador (INC-001). */}
-              <span aria-hidden="true" data-testid="home-search-short" className="pointer-events-none absolute left-[48px] hidden text-base text-gray-500 peer-placeholder-shown:block sm:peer-placeholder-shown:hidden">{c.searchPlaceholderShort}</span>
+              <span aria-hidden="true" data-testid="home-search-short" className="pointer-events-none absolute left-4 hidden text-base text-gray-500 peer-placeholder-shown:block sm:peer-placeholder-shown:hidden">{c.searchPlaceholderShort}</span>
+              <ClearSearch q={q} language={language} onClear={() => setQ('')} />
             </div>
-            <button type="submit" className="rounded-xl bg-[#C12909] px-7 py-4 font-semibold text-white transition-opacity hover:opacity-90">{c.searchCta}</button>
+            {/* REQ-11820 (UX-89): en celular, la lupa junto al campo; así las sugerencias no la tapan. */}
+            <button type="submit" className="flex min-w-14 items-center justify-center rounded-xl bg-[#C12909] px-4 py-4 font-semibold text-white transition-opacity hover:opacity-90 sm:px-7">
+              <SearchIcon className="sm:hidden" /><span className="max-sm:sr-only">{c.searchCta}</span>
+            </button>
+            {suggest && <SearchSuggestList state={s} language={language} onPick={pick} />}
           </form>
           {/* REQ-11806: el lugar que se ve en el video, con su enlace. */}
           <div className="mt-4 flex justify-center">
