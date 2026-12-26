@@ -13,6 +13,8 @@ import type { PanelView } from "./panel-view";
 export interface MobileBarView {
   /** Precio del proveedor, igual para todos (null = sin precio: solo el botón). */
   priceText: string | null;
+  /** REQ-12351: «Desde» cuando el precio es el más bajo. */
+  desde?: string | null;
   /** REQ-10874: ruta para pedir el precio en la moneda del visitante; null = no se pide. */
   localUrl: string | null;
   /** PO 16 dic 2026: nota chica del precio (moneda del proveedor). */
@@ -37,8 +39,7 @@ const EN_LINEA = ["request-form", "purchase-box", "calendar"];
 export function notaBarra(note: string | null): string | null {
   if (!note) return null;
   const [primera] = note.split(" · ");
-  // REQ-11458 (17 dic): fuera de México con la misma moneda, la primera parte es «$98 USD + 3 % de tipo de cambio».
-  return isProviderCurrencyText(primera) || / \+ \d+(?:\.\d+)? %/.test(primera) ? primera : note;
+  return isProviderCurrencyText(primera) ? primera : note;
 }
 
 // REQ-10910
@@ -49,6 +50,7 @@ export function mobileBarView(panel: PanelView, lang: FichaLang): MobileBarView 
   if (!cta) return null;
   return {
     priceText: panel.price?.text?.trim() || null,
+    desde: panel.price?.desde ?? null, // REQ-12351
     localUrl: panel.price?.localUrl ?? null,
     note: notaBarra(panel.price?.note ?? null), // PO 16 dic 2026; REQ-11458: corta para que no se corte
     cta,

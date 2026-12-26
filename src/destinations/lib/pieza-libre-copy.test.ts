@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { cityFreeIntro, freeSectionTitle, fallbackTourTitle } from "./pieza-libre-copy";
+import { cityFreeIntro, freeSectionTitle, fallbackTourTitle, enlaceFreeTours } from "./pieza-libre-copy";
 import { es } from "@/lib/translations/es";
 import { en } from "@/lib/translations/en";
 
@@ -10,8 +10,10 @@ describe("REQ-271 «Pieza libre» en la ciudad, los pines del mapa y los asuntos
     expect(freeSectionTitle()).toBe("Pieza libre (La Primera Pieza)");
   });
   it("REQ-271 intro de la ciudad sin «free tours»", () => {
-    expect(cityFreeIntro("Barcelona", 67, 35)).toBe("67 en Pieza libre y 35 tours con guías locales en Barcelona.");
-    expect(cityFreeIntro("Lima", 1, 1)).toBe("1 en Pieza libre y 1 tour con guías locales en Lima.");
+    expect(cityFreeIntro("Barcelona", 67, 35)).toBe("35 tours y 67 en Pieza libre con guías locales en Barcelona.");
+    // REQ-12200 y REQ-416: con costo primero; sin «guías locales» si alguna experiencia no tiene guía en persona.
+    expect(cityFreeIntro("Roma", 3, 2, false)).toBe("2 tours y experiencias, y 3 en Pieza libre en Roma.");
+    expect(cityFreeIntro("Lima", 1, 1)).toBe("1 tour y 1 en Pieza libre con guías locales en Lima.");
   });
   it("REQ-271 asunto de los correos cuando no hay título del tour: «Pieza libre 6782» (en: «Free Puzzle 6782», REQ-1103)", () => {
     expect(fallbackTourTitle(6782, "es")).toBe("Pieza libre 6782");
@@ -39,5 +41,19 @@ describe("REQ-271 filtro «Tipo de actividad» de /tours (PO 6-11)", () => {
     const { groupLabel } = await import("@/tours/lib/extra-filters");
     expect(groupLabel("visitas", "es")).toBe("Visitas guiadas y Pieza libre");
     expect(groupLabel("visitas", "en")).toBe("Guided tours & Free Puzzle");
+  });
+});
+
+describe("REQ-11956 y REQ-11958: enlaces de la ficha y de los free tours", () => {
+  it("REQ-11958: enlace a cómo funciona un free tour, solo en español y sin «gratis»", () => {
+    expect(enlaceFreeTours("es")).toEqual({ href: "/la-primera-pieza", label: "Cómo funciona un free tour" });
+    expect(enlaceFreeTours("en")).toBeNull();
+    expect(readFileSync("src/app/destinos/[pais]/[ciudad]/page.tsx", "utf8")).toContain("enlaceFreeTours(lang)");
+  });
+
+  it("REQ-11956: la ficha enlaza la guía pilar y el artículo de su ciudad; el hub de free tours, solo si lo es", () => {
+    const src = readFileSync("src/app/destinos/[pais]/[ciudad]/[slug]/page.tsx", "utf8");
+    expect(src).toContain("[...blog.guides, blog.propio, tour.isFreeTour ? enlaceFreeTours(lang) : null]");
+    expect(src).toContain("guias={guias}");
   });
 });

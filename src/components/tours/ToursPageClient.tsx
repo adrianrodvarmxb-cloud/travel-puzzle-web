@@ -418,10 +418,11 @@ export function ToursPageClient({
     // REQ-11307: los filtros de los viajes propios en un solo objeto; la vista se calcula una vez (antes, 3 filtrados por render).
     const ownCountryCode = uiFilters.countryId ? countryCodeById[uiFilters.countryId] ?? null : null;
     const ownCityName = uiFilters.cityId ? cities.find((x) => x.id === uiFilters.cityId)?.name ?? null : null;
-    const ownQueryKey = JSON.stringify([ownCountryCode, kind, uiFilters.search, ownCityName, uiFilters.minPrice, uiFilters.maxPrice, extra, taxonomy]);
+    const ownSearch = (currentToursData as { busqueda?: string } | undefined)?.busqueda ?? uiFilters.search; // REQ-11825: corregido, igual que los tours
+    const ownQueryKey = JSON.stringify([ownCountryCode, kind, ownSearch, ownCityName, uiFilters.minPrice, uiFilters.maxPrice, extra, taxonomy]);
     const ownView: OwnTripsView = useMemo(
         // Sin la lista completa todavía, se queda la primera pintura del servidor (idéntica al hidratar).
-        () => (ownTrips ? ownTripsView(ownTrips, { countryCode: ownCountryCode, kind, search: uiFilters.search, cityName: ownCityName, minPrice: uiFilters.minPrice, maxPrice: uiFilters.maxPrice, extra, taxonomy }) : firstView!),
+        () => (ownTrips ? ownTripsView(ownTrips, { countryCode: ownCountryCode, kind, search: ownSearch, cityName: ownCityName, minPrice: uiFilters.minPrice, maxPrice: uiFilters.maxPrice, extra, taxonomy }) : firstView!),
         // eslint-disable-next-line react-hooks/exhaustive-deps
         [ownTrips, firstView, ownQueryKey],
     );

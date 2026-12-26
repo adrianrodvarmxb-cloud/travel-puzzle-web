@@ -1,20 +1,19 @@
 /**
- * REQ-962, REQ-983: mezcla 80/20 del blog diario y plan del día. Puro (fechas como texto AAAA-MM-DD; sin reloj).
- * REQ-10725: con B1 bloqueado no hay tope de pago (los días de free tour se escriben de pago).
- * Ventana móvil de 10 días que termina en la fecha de la entrada: máximo 8 de pago y 2 de free, una por día.
- * Se mide en días y no en entradas: un día sin publicar (p. ej. free tour bloqueado por B1) no rompe la cuenta.
+ * REQ-962, REQ-983: mezcla del blog diario y plan del día. Puro (fechas como texto AAAA-MM-DD; sin reloj).
+ * REQ-12100: ventana móvil de 10 días que termina en la fecha de la entrada: máximo 1 de free tour (REQ-10784, 70/20/10),
+ * una entrada por día y sin tope de pago: siempre hay algo que publicar y lo de pago tiene prioridad.
  */
 import type { CalendarItem } from "../content/calendario";
 
 export type Mix = "pago" | "free";
 export const MIX_WINDOW_DAYS = 10;
-export const MIX_MAX: Record<Mix, number> = { pago: 8, free: 2 };
+export const MIX_MAX: Record<Mix, number> = { pago: 10, free: 1 };
 
 /**
  * REQ-983: regla B1 de FREETOUR (§7.1, pregunta 7 de docs/freetour/autorizaciones.md). Promover free tours requiere
- * aprobación por escrito. Pasa a `true` solo en un PR que agregue esa respuesta al registro de autorizaciones.
+ * aprobación por escrito. REQ-12100: encendida con «5- Confirmado» de soporte (2-12-2026) y el «ok ok» del PO (23-12-2026).
  */
-export const FREE_TOUR_POSTS_B1 = false;
+export const FREE_TOUR_POSTS_B1 = true;
 
 export interface MixPost { publishedAt: string; mix?: Mix; draft: boolean; clusterId?: string; targetTerm?: string }
 
@@ -33,13 +32,11 @@ export function mixWindow(posts: MixPost[], date: string): Record<Mix, number> {
 }
 
 // REQ-962
-// REQ-10725: con B1 bloqueado los días de free tour se escriben de pago, así que el tope 8/10 de pago no aplica.
-export function mixProblems(candidate: { publishedAt: string; mix: Mix }, published: MixPost[], b1: boolean = FREE_TOUR_POSTS_B1): string[] {
+export function mixProblems(candidate: { publishedAt: string; mix: Mix }, published: MixPost[]): string[] {
   if (published.some((p) => !p.draft && p.publishedAt === candidate.publishedAt)) return [`ya hay una entrada publicada el ${candidate.publishedAt}`];
   const w = mixWindow(published, candidate.publishedAt);
-  if (candidate.mix === "pago" && !b1) return [];
   if (w[candidate.mix] + 1 > MIX_MAX[candidate.mix]) {
-    return [`mezcla 80/20: ya hay ${w[candidate.mix]} entradas de ${candidate.mix} en los ${MIX_WINDOW_DAYS} días que terminan el ${candidate.publishedAt}`];
+    return [`mezcla: ya hay ${w[candidate.mix]} entradas de ${candidate.mix} en los ${MIX_WINDOW_DAYS} días que terminan el ${candidate.publishedAt}`];
   }
   return [];
 }
@@ -53,11 +50,7 @@ export function planDelDia(o: { posts: MixPost[]; calendar: CalendarItem[]; toda
   const usedTerms = new Set(o.posts.map((p) => (p.targetTerm ?? "").trim().toLowerCase()));
   const pending = o.calendar.filter((c) => !usedIds.has(c.id) && !usedTerms.has(c.term.toLowerCase()));
   const w = mixWindow(o.posts, o.today);
-  // REQ-10725: con B1 bloqueado, pago siempre cabe (los días de free tour se escriben de pago)
-  const fits = (m: Mix) => (m === "pago" ? !o.b1 || w[m] + 1 <= MIX_MAX[m] : o.b1 && w[m] + 1 <= MIX_MAX[m]);
-  const order = o.b1 ? pending : pending.filter((c) => c.mix === "pago");
-  const pick = order.find((c) => c.mix === order[0]?.mix && fits(c.mix)) ?? order.find((c) => fits(c.mix));
+  const pick = pending.find((c) => (c.mix === "pago" || o.b1) && w[c.mix] < MIX_MAX[c.mix]);
   if (pick) return { kind: pick.mix, item: pick, motivo: `siguiente pendiente del calendario (${pick.id})` };
-  if (!o.b1 && w.pago >= MIX_MAX.pago) return { kind: "ninguno", item: null, motivo: "hoy toca free tour y B1 sigue sin autorización por escrito: no se publica" };
-  return { kind: "ninguno", item: null, motivo: pending.length ? "la mezcla 80/20 no deja publicar hoy" : "calendario agotado: hace falta la versión siguiente" };
+  return { kind: "ninguno", item: null, motivo: pending.length ? "solo quedan free tours y hoy no caben" : "calendario agotado: hace falta la versión siguiente" };
 }

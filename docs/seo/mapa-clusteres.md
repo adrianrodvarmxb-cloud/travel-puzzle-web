@@ -25,14 +25,14 @@ Regla de orden (REQ-11218/11219): cada artículo destaca y enlaza primero experi
 | 8 | chile | viajar a chile desde mexico | /destinos/cl | **N** | «requisitos», «excursiones desde santiago», «atacama» |
 | 9 | ecuador | viajar a ecuador desde mexico | /destinos/ec | **N** | «requisitos 2026», «galapagos desde mexico», «excursiones desde quito» |
 | 10 | caribe-mexicano | que hacer en cancun | /destinos/mx (Cancún, Tulum, Cozumel) | **N** | «tours en cancun», «chichen itza desde cancun», «cozumel» |
-| — | free-tours | que es un free tour | /la-primera-pieza | **bloqueado** (B1 del blog) | «free tour ciudad de mexico/madrid/roma» |
+| — | free-tours | que es un free tour | /tours (visitas guiadas) y /la-primera-pieza | activo (REQ-12050, 23-12-2026) | «free tour ciudad de mexico/madrid/roma» |
 | — | turquia, egipto, marruecos, japon, india, jordania | viajar a X desde mexico | — | **fase 2** | Hay búsqueda, pero el inventario con costo o el acuerdo no está listo: el copy solo promete lo que hay en producción |
 
 Uruguay y Bolivia no llevan pilar propio (poca búsqueda, 41 y 6 fichas): sus artículos cuelgan del pilar del país vecino (Colonia → Argentina; Uyuni → Chile solo si hay ficha).
 
 ---
 
-## 1. Europa (19 de pago en v1 + 8 nuevos = 27; los 7 FT-EU siguen bloqueados por B1)
+## 1. Europa (19 de pago en v1 + 8 nuevos = 27; los 7 FT-EU, 1 de cada 10 entradas (REQ-12100))
 | ID | Término objetivo | Estado |
 |---|---|---|
 | EU-01 | requisitos para entrar a europa 2026 mexicanos | ✓ |
@@ -101,7 +101,7 @@ Uruguay y Bolivia no llevan pilar propio (poca búsqueda, 41 y 6 fichas): sus ar
 | MX-09 | tour a teotihuacan desde la cdmx | N (*catálogo*) |
 | MX-10 | trajineras en xochimilco | N |
 | MX-11 | que ver en coyoacan | N |
-| MX-12 | free tour nocturno en la cdmx | N — free (FT-MX-03); bloqueado por B1 como todos los free |
+| MX-12 | free tour nocturno en la cdmx | N — free (FT-MX-03); encendido (REQ-12100) |
 | MX-13 | lucha libre en la cdmx con tour | N (*catálogo*) |
 | MX-14 | que hacer en la ciudad de mexico con adolescentes | N (reserva; se fusiona con MX-07 si comparten consultas) |
 | MX-15 | 3 dias en la ciudad de mexico | N — **riesgo con MX-03** «fin de semana»: se escribe como itinerario día por día y enlaza a MX-03 |

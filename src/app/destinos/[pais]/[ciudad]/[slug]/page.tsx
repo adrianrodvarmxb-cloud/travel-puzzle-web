@@ -4,6 +4,8 @@ import { publicRating } from "@/ficha/lib/rating-visibility"; // REQ-10652
 import { taxonomyLabelsEnabled } from '@/taxonomy/lib/copy';
 import { taxonomyBlockEnabled } from '@/taxonomy/lib/block';
 import type { Metadata } from 'next';
+import { fromBlog } from '@/blog/related-server';
+import { enlaceFreeTours } from '@/destinations/lib/pieza-libre-copy';
 import { notFound, permanentRedirect, unstable_rethrow } from 'next/navigation';
 // REQ-11396: la ficha vieja se pide solo cuando se pinta (antes bajaba en toda ficha de /destinos).
 import { TourDetailClientLazy as TourDetailClient } from '@/components/tours/one/TourDetailClientLazy';
@@ -41,6 +43,10 @@ import { loadFichaMap } from '@/map/ficha-map'; // REQ-10736
 import { getPrisma } from '@/lib/prisma';
 import { headers } from 'next/headers';
 import { FichaView, type FichaBlockViews } from '@/components/ficha/FichaView'; // REQ-10859
+import { GuiaCiudadNota } from '@/components/ficha/blocks/GuiaCiudadNota'; // REQ-11913
+import { guideNoteFor } from '@/destinations/guias';
+import { PracticosMxNota } from '@/components/ficha/blocks/PracticosMxNota'; // REQ-11944
+import { practicosMx } from '@/ficha/lib/practicos-mx';
 import { Navbar } from '@/components/layout/Navbar';
 import { FichaMobileAdd, FichaPanel } from '@/components/ficha/FichaPanel';
 import { addLocator } from '@/cart/lib/add-request'; // REQ-11163
@@ -56,7 +62,7 @@ import { loadOtherExperiences, cachedOtherExperiencesDeps } from '@/ficha/others
 import { paidInRecommendations } from '@/booking/lib/flags'; // REQ-014
 import { localCurrencyOn } from '@/ficha/lib/flags'; // REQ-10893
 import { AtraccionesNav } from '@/components/destinations/AtraccionesNav'; // REQ-11731
-import { atraccionesDelTour } from '@/destinations/lib/atracciones';
+import { lugaresDeLaFicha } from '@/destinations/lib/atracciones';
 import { AtraccionView, atraccionDe } from '@/components/destinations/AtraccionView'; // REQ-11579
 import { atraccionPage } from '@/destinations/lib/page-model';
 import type { FichaLang } from '@/ficha/lib/model';
@@ -134,11 +140,14 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
     const block = taxonomyBlockEnabled(process.env as Record<string, string | undefined>);
     const model = tourPage({ country, city, tour, siteUrl: siteUrl(), lang, labels, block }); // REQ-667
 
-    // REQ-11731: la ficha enlaza a las atracciones que visita (mismo árbol en caché), sea viaje o tour.
+    // REQ-11731 REQ-11961: la ficha enlaza a las atracciones que visita y a las demás de su ciudad (mismo árbol en caché), sea viaje o tour.
     const lugares = await getDestinations()
-        .then((arbol) => atraccionesDelTour(arbol, { pais: country.slug, ciudad: city.slug }, tour))
+        .then((arbol) => lugaresDeLaFicha(arbol, { pais: country.slug, ciudad: city.slug }, tour))
         .catch((e) => { console.error('[ficha] atracciones:', e); return []; });
-    const nav = lugares.length > 0 && <div className="tp-dark flow-root"><div className="mx-auto max-w-6xl px-4 pb-10"><AtraccionesNav lugares={lugares} lang={lang} /></div></div>;
+    // REQ-11956: y a la guía pilar y al artículo de su ciudad. REQ-11958: un free tour, además a cómo funciona.
+    const blog = fromBlog({ pais: country.slug, ciudad: city.slug }, lang);
+    const guias = [...blog.guides, blog.propio, tour.isFreeTour ? enlaceFreeTours(lang) : null].filter((g) => g !== null);
+    const nav = (lugares.length > 0 || guias.length > 0) && <div className="tp-dark flow-root"><div className="mx-auto max-w-6xl px-4 pb-10"><AtraccionesNav lugares={lugares} lang={lang} guias={guias} /></div></div>;
 
     if (tour.kind === 'own') {
         const data = await loadTripBySlug((await params).slug);
@@ -219,24 +228,27 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
                 const controls = fichaControls(unica.ficha, { reserveFlowOn: bookingFlowUnicoOn(process.env as Record<string, string | undefined>, h.get('host')) }); // REQ-11326: botón «Reservar» de Tangol hacia /reservar
                 const movil = mobileBooking(unica.page.panel.plan, controls); // REQ-11159
                 const cart = addLocator('tour', (await params).slug, unica.ficha.lang) ?? undefined; // REQ-11163: «Agregar a mi viaje» al carrito en servidor
+                const guiaNota = guideNoteFor(tour.href, language); // REQ-11913
+                const practicos = practicosMx(country.iso2, city.name, language); // REQ-11944
                 // Mismo marco que la ficha de hoy: barra de navegación y fondo oscuro (`tp-dark`), pie una sola vez.
                 return (
                     <div className="min-h-screen bg-background">
                         <JsonLd data={full.jsonLd} />
                         <Navbar />
-                        <div className="tp-dark pt-8">
+                        <main className="tp-dark pt-8">{/* REQ-11922 */}
                             <FichaView
                                 order={unica.page.order}
                                 views={views}
                                 enrichment={full.enrichment}
+                                trasDescripcion={<>{guiaNota && <GuiaCiudadNota {...guiaNota} />}{practicos && <PracticosMxNota {...practicos} />}</>}
                                 panel={<FichaPanel panel={unica.page.panel} lang={unica.ficha.lang} controls={controls /* REQ-10925: calendario en vivo solo en FREETOUR */} cart={cart} />}
                                 mobileAdd={movil.panelOnMobile ? undefined : <FichaMobileAdd panel={unica.page.panel} cart={cart} />}
                                 // REQ-11159: con el calendario de FREETOUR, el panel se pinta también en celular y la barra salta a
                                 // `#disponibilidad`, como la plantilla vieja; sin calendario, el asesor (Tangol, REQ-10573; REQ-10860).
                                 panelOnMobile={movil.panelOnMobile}
-                                mobileBar={shownTour ? <TourMobileBar tour={shownTour} priceLabel={props.initialTour ? tourPriceLabel(props.initialTour.price, props.initialTour.currency, rates, language, { providerId: row?.providerId }) : null} mode={movil.barMode} whatsapp={props.whatsapp} cupo={row?.providerId === 'tangol' ? cupoDelGrupo(Number((props.initialTourData as unknown as { externalId?: number } | null)?.externalId ?? 0)) : null} /> : undefined}
+                                mobileBar={shownTour ? <TourMobileBar tour={shownTour} priceLabel={props.initialTour ? tourPriceLabel(props.initialTour.price, props.initialTour.currency, rates, language, { providerId: row?.providerId }) : null} mode={movil.barMode} whatsapp={props.whatsapp} desde={unica.page.panel.price?.desde} cupo={row?.providerId === 'tangol' ? cupoDelGrupo(Number((props.initialTourData as unknown as { externalId?: number } | null)?.externalId ?? 0)) : null} /> : undefined}
                             />
-                        </div>
+                        </main>
                         {footer}
                     </div>
                 );
