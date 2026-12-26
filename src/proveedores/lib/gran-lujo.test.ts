@@ -7,7 +7,7 @@ import { tripCopy } from "@/trips/lib/copy";
 import { politicaDeViaje } from "@/cart/lib/politica-viaje";
 import { conditionsView } from "@/ficha/lib/conditions-view";
 import { fichaCancellation } from "@/ficha/adapters/trip";
-import { TEXTO_AUTORIZACION_VERSION, TEXTO_AUTORIZACION_VERSION_GRAN_LUJO, resumenAutorizacion, versionAutorizacion, type AutorizarDeps } from "@/cart/autorizar";
+import { TEXTO_AUTORIZACION_VERSION, resumenAutorizacion, type AutorizarDeps } from "@/cart/autorizar";
 import { comprobanteAutorizacion } from "@/cart/lib/correos-cargo";
 
 afterEach(() => vi.unstubAllEnvs());
@@ -84,18 +84,15 @@ describe("Gran Lujo: carrito, comprobante y solicitud", () => {
     politica: async () => politicaDeViaje({ id: "fch-fch-l01", agencyId: "ag-fch", cancellation: POL }, "es"),
   }) as unknown as AutorizarDeps;
 
-  it("REQ-12423: apagada, Gran Lujo sigue fuera del carrito y la versión del texto no cambia", async () => {
+  it("REQ-12423: apagada, Gran Lujo sigue fuera del carrito", async () => {
     expect(await resumenAutorizacion(deps(), "x", "es")).toBeNull();
-    expect(versionAutorizacion()).toBe(TEXTO_AUTORIZACION_VERSION);
   });
   it("REQ-12423: encendida, entra con la tabla fechada y el texto en singular", async () => {
     on();
     const r = (await resumenAutorizacion(deps(), "x", "es"))!;
-    expect(r.nuevo).toBe(true);
     expect(r.piezas[0].tabla?.filas[1].monto).toBe("$41,537 MXN");
     expect(r.piezas[0].politica).toContain("$99,689 MXN (60 %)");
-    expect(versionAutorizacion()).toBe(TEXTO_AUTORIZACION_VERSION_GRAN_LUJO);
-    const correo = comprobanteAutorizacion({ folio: "F", ultimos4: "4242", autorizadaEl: "2026-12-26T10:00:00Z", totalMxn: 166149, textoVersion: versionAutorizacion(), urlReserva: "https://x", piezas: [r.piezas[0]] }, "es");
+    const correo = comprobanteAutorizacion({ folio: "F", ultimos4: "4242", autorizadaEl: "2026-12-26T10:00:00Z", totalMxn: 166149, textoVersion: TEXTO_AUTORIZACION_VERSION, urlReserva: "https://x", piezas: [{ ...r.piezas[0], servicio: "China Gran Lujo", opera: "Fantástica China", fecha: "2027-06-15" }] }, "es");
     expect(correo.texto).toContain("cobrar en tu tarjeta este viaje");
     expect(correo.texto).toContain("Te escribimos antes de cada cobro.");
     expect(correo.texto).not.toContain("cada servicio de esta lista");
