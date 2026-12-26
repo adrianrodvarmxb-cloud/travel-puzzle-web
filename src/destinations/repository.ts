@@ -9,6 +9,7 @@ import { STORED_JOIN, STORED_SELECT, storedFromRow } from "@/taxonomy/lib/stored
 import { ISO2_SQL } from "./lib/ids";
 import { placeStatus, type TourStatus } from "./lib/routes";
 import { providerSql, type ProviderVisibilityEnv } from "@/catalog/lib/provider-visibility";
+import { corregirTexto } from "@/ficha/lib/correccion-agencia";
 
 export interface D1Read {
   prepare(sql: string): { bind(...v: unknown[]): { all(): Promise<{ results: Record<string, unknown>[] }> } };
@@ -130,16 +131,17 @@ export function createDestinationsRepo(db: D1Read, opts: { cityName: (tr: unknow
       const rows = await all('SELECT tr."id", tr."slug", tr."kind", tr."titleEs", tr."titleEn", tr."summaryEs", tr."durationDays", tr."agencyId", a."name" AS "agencyName", tr."countries", tr."cities", tr."images", tr."priceFrom", tr."currency", tr."updatedAt" FROM "Trip" tr LEFT JOIN "Agency" a ON a."id" = tr."agencyId" WHERE tr."status" = \'published\'');
       return rows.map((r) => {
         const images = json(r.images);
+        const texto = (v: unknown, l: "es" | "en") => (r.agencyId ? corregirTexto(String(v ?? ""), l) : String(v ?? "")); // REQ-12401
         const first = Array.isArray(images) && images[0] && typeof (images[0] as { key?: unknown }).key === "string" ? (images[0] as { key: string }).key : null;
         return {
-          id: String(r.id), slug: String(r.slug), kind: String(r.kind), title: String(r.titleEs ?? ""), image: first ? opts.tripImage(first) : null,
+          id: String(r.id), slug: String(r.slug), kind: String(r.kind), title: texto(r.titleEs, "es"), image: first ? opts.tripImage(first) : null,
           countries: strs(r.countries), cities: strs(r.cities), priceLabel: opts.tripPrice(r.priceFrom === null ? null : Number(r.priceFrom), String(r.currency ?? "MXN")),
           updatedAt: iso(r.updatedAt) ?? new Date(0).toISOString(),
           agencyId: (r.agencyId as string | null) ?? null, agency: (r.agencyName as string | null) ?? null,
-          durationDays: r.durationDays === null || r.durationDays === undefined ? null : Number(r.durationDays), summary: (r.summaryEs as string | null) ?? null,
+          durationDays: r.durationDays === null || r.durationDays === undefined ? null : Number(r.durationDays), summary: r.summaryEs == null ? null : texto(r.summaryEs, "es"),
           priceFrom: r.priceFrom === null || r.priceFrom === undefined ? null : Number(r.priceFrom),
           currency: String(r.currency ?? "MXN"), // REQ-11458: pesos finales + moneda del proveedor en la tarjeta
-          titleEn: (r.titleEn as string | null) ?? null, // REQ-662
+          titleEn: r.titleEn == null ? null : texto(r.titleEn, "en"), // REQ-662
         };
       });
     },

@@ -1,5 +1,15 @@
 # STATUS — travel-puzzle-web
 
+## Al 25-12-2026: revisión de textos de fichas, obligatoria antes de publicar (sin publicar)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-12399 | Ninguna experiencia nueva se publica con errores de texto | NUEVO | src/seo/lib/revision-publicacion.ts, src/trips/manage.ts, src/trips/lib/bulk-import.ts, src/trips/lib/publish-batch.ts | revision-publicacion, manage, bulk-import, publish-batch, descripciones-propias (.test.ts) | CUMPLIDO en código; sin publicar |
+| REQ-12402 | Mínimo de salida garantizada de Fantástica China según tarifario (desde 4 en algunos días y fechas), al leer | NUEVO | src/ficha/lib/correccion-agencia.ts | correccion-agencia.test.ts | CUMPLIDO en código; sin publicar |
+| REQ-12401 | Corrección al leer de los textos de viajes de agencia (6 idiomas, ficha y tarjetas), sin tocar D1 | NUEVO | src/ficha/lib/correccion-agencia.ts, src/trips/public-load.ts | correccion-agencia.test.ts | CUMPLIDO en código; sin publicar |
+| REQ-12400 | Corregir los textos de las fichas que lo requieren | NUEVO | imports/{extime,fantasticachina,exoticescapes}, src/ficha/lib/descripciones-propias.ts | descripciones-propias.test.ts | EN CURSO: la ficha ya sale corregida (REQ-12401); falta recargar D1 con OK del PO |
+
+Pendiente del PO: confirmar o corregir la decisión del coordinador (25-12): «salidas garantizadas» y el descuento de niños valen en viajes de agencia; las fichas que se sincronizan por API (Tangol, free tours) no pasan por este candado.
 ## 24-12-2026 (constructora): fichas sin 500 durante el import de la base
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
