@@ -61,7 +61,7 @@ describe("REQ-10958: página del paso de reserva único (ola 8, PR 2)", () => {
     const a = flowPage({ read, flow: flujo(["advisor"], { channel: "advisor", payment: "none" }), lang: "en", slug: "minitrekking", query: { paso: "payment" } });
     expect(a.current).toBe("advisor");
     expect(a.steps).toHaveLength(1);
-    expect(a.steps[0].label).toBe("Talk to an advisor");
+    expect(a.steps[0].label).toBe("Message us on WhatsApp");
     expect(a.prev).toBeNull();
     expect(a.next).toBeNull();
     expect(a.payment).toBe("none");

@@ -14,7 +14,7 @@ describe("REQ-11374: el formulario muestra el precio en pesos finales y sin «Tu
   it("REQ-11374: sin retención se conserva la nota del asesor (flujo de enlace de pago)", () => {
     const v = estimadoFormulario(1000, "MXN", null, "es", { cardHold: false, asesorNote: tripCopy("es").estimateNote });
     expect(v.main).toBe("MXN $1,000");
-    expect(v.note).toBe("Tu asesor confirma precio y disponibilidad.");
+    expect(v.note).toBe("Mila te confirma precio y disponibilidad.");
   });
   it("REQ-11374: la cardMissing (REQ-11382) existe en español e inglés", () => {
     expect(tripCopy("es").cardMissing).toContain("falta tu tarjeta");

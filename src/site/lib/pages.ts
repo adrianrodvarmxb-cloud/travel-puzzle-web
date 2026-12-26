@@ -26,8 +26,8 @@ export const PAGE_PATHS: Record<SitePageKey, string> = {
 const LABELS: Record<SitePageKey, { es: string; en: string }> = {
   nosotros: { es: "Nosotros", en: "About us" },
   contacto: { es: "Contacto", en: "Contact" },
-  // «Habla con nuestros viajeros expertos» del encargo, sin prometer expertos (PO, 6 nov 2026): asesores de viaje.
-  expertos: { es: "Habla con un asesor de viaje", en: "Talk to a travel advisor" },
+  // «Habla con nuestros viajeros expertos» del encargo, sin prometer expertos (PO, 6 nov 2026). REQ-11873: atiende Mila.
+  expertos: { es: "Habla con Mila", en: "Talk to Mila" },
   blog: { es: "Blog", en: "Blog" },
 };
 
