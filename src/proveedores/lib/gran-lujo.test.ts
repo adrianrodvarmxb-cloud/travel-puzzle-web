@@ -94,6 +94,7 @@ describe("Gran Lujo: carrito, comprobante y solicitud", () => {
     expect(versionAutorizacion()).toBe(TEXTO_AUTORIZACION_VERSION_GRAN_LUJO);
     const correo = comprobanteAutorizacion({ folio: "F", ultimos4: "4242", autorizadaEl: "2026-12-26T10:00:00Z", totalMxn: 166149, textoVersion: versionAutorizacion(), urlReserva: "https://x", piezas: [r.piezas[0]] }, "es");
     expect(correo.texto).toContain("cobrar en tu tarjeta este viaje");
+    expect(correo.texto).toContain("Te escribimos antes de cada cobro.");
     expect(correo.texto).not.toContain("cada servicio de esta lista");
   });
 });
