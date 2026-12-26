@@ -51,7 +51,7 @@ describe("REQ-11351: la política del convenio manda sobre la ficha", () => {
 });
 
 const fila = (o: Partial<FilaSolicitudProveedor> & { detalle?: FilaSolicitudProveedor["detalle"] }): FilaSolicitudProveedor =>
-  ({ estado: "enviada", corteAt: "2026-12-13T18:00:00.000Z", confirmacionProveedor: null, createdAt: "2026-12-12T10:00:00.000Z", detalle: { fecha: "2027-03-10" }, ...o });
+  ({ proveedorId: "exotic-escapes", estado: "enviada", corteAt: "2026-12-13T18:00:00.000Z", confirmacionProveedor: null, createdAt: "2026-12-12T10:00:00.000Z", detalle: { fecha: "2027-03-10" }, ...o });
 
 describe("REQ-11353: Mila ve el estado real con el proveedor", () => {
   it("REQ-11353: enviada con su fecha límite en hora de CDMX; confirmada con número y punto; sin lugar; vencida; cancelada", () => {

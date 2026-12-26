@@ -10,9 +10,11 @@ import { intentoDe, vistaGracias } from '@/reservas-proveedor/lib/gracias'; // R
 import { cargarEstadoFolio, graciasIo } from '@/reservas-proveedor/gracias-load';
 import { anyTripsVisible } from '@/trips/public-load';
 import { getRouteLanguage } from '@/i18n/server';
-import { headers } from 'next/headers';
+import { cookies, headers } from 'next/headers';
 import { addonsPickOn } from '@/trips/lib/addon-pick';
-import { cartFlags } from '@/cart/lib/flags';
+import { cartAddOn, cartFlags } from '@/cart/lib/flags';
+import { cartCopy, cartLang } from '@/cart/lib/copy';
+import { CART_COOKIE } from '@/cart/lib/priced-piece';
 import { parseTripPieceQuery, tripPieceHref } from '@/cart/lib/trip-piece';
 import { intentoDeQuery, reservaConfirmadaView } from '@/booking/lib/reserva-confirmada';
 import { loadReservaEnLinea, reservaConfirmadaIo } from '@/booking/reserva-confirmada-load';
@@ -34,6 +36,11 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
     const env = process.env as Record<string, string | undefined>;
     const pieza = cartFlags(env).enabled && addonsPickOn(env.FICHA_ADDONS_ENABLED, (await headers()).get('host')) ? parseTripPieceQuery({ ...q, folio: folio ?? undefined }) : null;
     const arma = pieza ? tripPieceHref(pieza) : null;
+    // REQ-12398: si vino de su carrito, regresa a «Tu viaje» para seguir con el que falta.
+    const host = (await headers()).get('host');
+    const cookie = cartAddOn(env, host) ? (await cookies()).get(CART_COOKIE)?.value ?? null : null;
+    const conCarrito = !!cookie && await import('@/cart/carrito-deps').then((m) => m.tieneCarrito(host, cookie)).catch(() => false);
+    const alViaje = conCarrito && <Link href="/arma-tu-viaje" data-volver-al-viaje className="inline-flex min-h-12 items-center rounded-full bg-[#C12909] px-6 text-base font-semibold text-white hover:bg-[#A32207]">{cartCopy(cartLang(lang0)).backToTrip}</Link>;
     const wa = process.env.WHATSAPP_NUMBER ? `https://wa.me/${process.env.WHATSAPP_NUMBER}?text=${encodeURIComponent(`Hola Travel Puzzle, mi folio es ${folio ?? ''}.`)}` : null;
     const footer = <SiteFooter contact={{ whatsapp: contactFromEnv(process.env as Record<string, string | undefined>).whatsapp, email: process.env.EMAIL_REPLY_TO, socials: contactFromEnv(process.env as Record<string, string | undefined>).socials }} helpEnabled={isHelpVisible(process.env.BOOKINGS_ENABLED)} />;
 
@@ -66,6 +73,7 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
                             <p className="font-data mt-6 text-sm uppercase tracking-[0.2em] text-[#A9B6D6]">{v.folio}</p>
                         )}
                         <div className="mt-8 flex flex-col items-center gap-3">
+                            {alViaje}
                             {v.kind === 'confirmando' && <a href={v.nextHref} className="text-sm text-[#7CC4FF] underline">↻</a>}
                             <Link href="/" className="text-sm text-[#7CC4FF] underline">{v.back}</Link>
                         </div>
@@ -92,7 +100,7 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
                     {folio && <p className="font-data mt-6 text-sm uppercase tracking-[0.2em] text-[#A9B6D6]">{c.thanksFolio}: <span className="text-white">{folio}</span></p>}
                     <p className="mt-2 text-sm text-[#A9B6D6]">{c.thanksMail}</p>
                     <div className="mt-8 flex flex-col items-center gap-3">
-                        {arma && <Link href={arma} data-arma-tu-viaje className="rounded-full bg-[#EAF54F] px-6 py-3 text-sm font-bold text-[#0A1330]">{c.thanksBuild}</Link>}
+                        {alViaje || arma && <Link href={arma} data-arma-tu-viaje className="rounded-full bg-[#EAF54F] px-6 py-3 text-sm font-bold text-[#0A1330]">{c.thanksBuild}</Link>}
                         {wa && <a href={wa} className="rounded-full bg-[#25D366] px-6 py-3 text-sm font-bold text-[#0A1330]">{c.thanksWa}</a>}
                         <Link href={back} className="text-sm text-[#7CC4FF] underline">{c.thanksBack}</Link>
                     </div>

@@ -9,9 +9,11 @@ import { leerConfigReserva, destinatariosReserva } from "./lib/config";
 import type { Capacidad } from "@/proveedores/lib/publicacion";
 import { decidirSalida, estadoInicial } from "./lib/aprobacion";
 import { calcularCorte, limiteExterior } from "./lib/plazo";
+import { corteParaCliente } from "./lib/plazo-cliente";
 import { armarSolicitud, folioReserva, type Pide } from "./lib/solicitud";
 import { CONFIG_RESERVA_INICIAL } from "./lib/config-inicial";
 import { pideCancelacionPorReserva } from "@/proveedores/lib/cancelacion-respaldo";
+import { granLujoConTabla } from "@/proveedores/lib/gran-lujo"; // REQ-12423
 import { crearEnlaces } from "./lib/token";
 import { captureBefore, datosDeViaje, inicioTour, pedidoDeViaje } from "./lib/viaje";
 import { avisoComentarios, avisoNoSalio, avisoPendiente } from "./lib/avisos";
@@ -82,6 +84,7 @@ export async function solicitarReserva(ref: string, d: DepsSolicitar, cambio?: C
   const v = datos.viaje;
   const folio = folioReserva(v.ref);
   const pide: Pide = { ...(pideCancelacionPorReserva(v.tripId) && { cancelacion: true }), // REQ-11871
+    ...(granLujoConTabla(v.tripId) && { sinCompras: true }), // REQ-12423 (convenio v6, cl. 4.6)
     ...(CONFIG_RESERVA_INICIAL.find((x) => x.proveedorId === config.proveedorId)?.emergenciaAlConfirmar && { emergencia: true }) }; // REQ-11872
   const info = { ...datosDeViaje(v), pide };
   const r = { folio, proveedor: nombre, viaje: info.viaje };
@@ -130,7 +133,7 @@ export async function solicitarReserva(ref: string, d: DepsSolicitar, cambio?: C
     const messageId = await d.enviar(sol.correo);
     await d.repo.cambiar(id, "enviada", { messageId, enviadaAt: ahora }, ahora);
     if (d.cliente && !cambio) await avisarCliente({ id, ref: v.ref, proveedorId: config.proveedorId, estado: "enviada", messageId, tokenHash: null, enviadaAt: ahora, corteAt: corte.corteAt,
-      recordatorios: 0, confirmacionProveedor: null, confirmadoPor: null, detalle, createdAt: ahora, updatedAt: ahora }, "recibida", { plazoHoras: horasHasta(corte.corteAt, d.ahora) },
+      recordatorios: 0, confirmacionProveedor: null, confirmadoPor: null, detalle, createdAt: ahora, updatedAt: ahora }, "recibida", { plazoHoras: horasHasta(corteParaCliente({ proveedorId: config.proveedorId, corteAt: corte.corteAt, createdAt: ahora, detalle }), d.ahora) /* REQ-12424 */ },
       { ...d.cliente, soloMila: true }); // REQ-11319; REQ-11383: el correo «Tu tarjeta está retenida» ya lleva el plazo (un solo correo del mismo evento)
     if (sol.comentariosOmitidos) await avisar(avisoComentarios(r)); // REQ-11370
     return "enviada";

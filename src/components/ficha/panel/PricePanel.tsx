@@ -1,4 +1,6 @@
 import type React from 'react';
+import { TablaCancelacion } from '../TablaCancelacion';
+import type { VistaTabla } from '@/proveedores/lib/gran-lujo';
 import type { PriceView } from '@/ficha/lib/panel-view';
 import { LocalPrice, PriceNote } from './LocalPrice';
 
@@ -10,7 +12,7 @@ import { LocalPrice, PriceNote } from './LocalPrice';
  * texto lo actualiza `LocalPrice` en el navegador con la moneda del visitante (el HTML en caché es igual para todos).
  * REQ-10910: lleva el ancla `#reserva` a la que salta la barra fija de celular.
  */
-export function PricePanel({ price, cancellation, children }: { price: PriceView | null; cancellation: string | null; children?: React.ReactNode }) {
+export function PricePanel({ price, cancellation, tabla, children }: { price: PriceView | null; cancellation: string | null; /** REQ-12422 */ tabla?: VistaTabla; children?: React.ReactNode }) {
     return (
         <aside id="reserva" data-panel="reserva" className="scroll-mt-20 rounded-xl border border-white/10 bg-white/5 p-6">
             {price && (
@@ -19,7 +21,7 @@ export function PricePanel({ price, cancellation, children }: { price: PriceView
                     {price.localUrl ? <LocalPrice text={price.text} localUrl={price.localUrl} note={price.note} withNote /> : <>{price.text}{price.note && <PriceNote text={price.note} />}</>}
                 </p>
             )}
-            {cancellation && <p data-cancelacion className="mt-1 text-sm text-[#E3E9F7]">{cancellation}</p>}
+            {tabla ? <TablaCancelacion v={tabla} /> /* REQ-12422 */ : cancellation && <p data-cancelacion className="mt-1 text-sm text-[#E3E9F7]">{cancellation}</p>}
             {children && <div className="mt-5 space-y-4">{children}</div>}
         </aside>
     );

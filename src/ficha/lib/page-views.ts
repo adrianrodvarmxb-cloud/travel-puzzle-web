@@ -200,7 +200,7 @@ export function fichaViews(i: Omit<PageViewsInput, "visitorCountry" | "fx"> & { 
       text: { heading: conditionsText("condiciones", lang), cancellation: conditionsText("cancelacion", lang) },
     },
     // REQ-11073 (pedido de ficha F1): con la cancelación ya en Condiciones, su nota no se repite aquí.
-    "informacion-importante": { view: importantInfoView(f.notes, OPERATOR_AT_END ? null : f.operator /* REQ-11189: va al pie */, lang, { cancellationShown: conditions.cancellation !== null }), heading: conditionsText("informacion", lang) },
+    "informacion-importante": { view: importantInfoView(f.notes, OPERATOR_AT_END ? null : f.operator /* REQ-11189: va al pie */, lang, { cancellationShown: !!f.cancellation?.tabla /* REQ-12422 */ || conditions.cancellation !== null }), heading: conditionsText("informacion", lang) },
     preguntas: { view: faqBlockView(f) },
     mila: { view: milaBlockView(f, i.whatsapp, i.prefill) },
     resenas: { view: reviewsBlockView(f, i.reviews.items, i.reviews.total), language: lang },
