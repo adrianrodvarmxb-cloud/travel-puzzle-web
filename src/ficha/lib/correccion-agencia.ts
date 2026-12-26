@@ -67,6 +67,14 @@ const MINIMO: Record<Lang, [RegExp, string]> = {
 };
 const conMinimo = (texto: string, lang: Lang) => texto.replace(MINIMO[lang][0], (m) => `${m} ${MINIMO[lang][1]}`);
 
+// Los textos propios (REQ-11744) dicen «2 viajeros», «2 people», etc. con sus palabras: la nota va tras esa cifra.
+const DOS = /(?<![\p{N}.,])2 (?:viajeros|personas|travellers|travelers|people|viajantes|pessoas|voyageurs|personnes|Reisenden|Personen|viaggiatori|persone)(?![\p{L}])/u;
+
+/** REQ-12402: el texto propio de un programa con fechas «desde 4» no puede afirmar «desde 2» a secas. */
+export function minimoPropio(html: string | null, code: string, lang: Lang): string | null {
+  return html && DESDE_4.has(code) ? html.replace(DOS, (m) => `${m} ${MINIMO[lang][1]}`) : html;
+}
+
 const CAMPOS = ["titleEs", "summaryEs", "descriptionEs", "importantInfo", "whatToBring", "accessibility", "visaInfo", "priceNote", "endPoint",
   "highlights", "includes", "excludes", "itinerary", "options", "extras", "meetingPoints"];
 const TEXTOS = new Set(["name", "title", "text", "condition", "instructions"]);
