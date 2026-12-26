@@ -4,6 +4,8 @@
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
+| REQ-11906 | Ningún precio menciona el 3 % de tipo de cambio | NUEVO | `src/ficha/lib/local-price.ts`, `src/ficha/lib/mobile-bar.ts`, `src/fx/lib/moneda-visitante.ts`, `src/components/precio/MonedaVisitante.tsx`, `src/trips/lib/money.ts`, `src/booking/lib/tangol-money.ts`, `src/tours/lib/price-label.ts` | `src/ficha/lib/precio-doble-visitante.test.ts`, `src/fx/lib/moneda-visitante.test.ts` | EN CURSO: falta verlo en vivo |
+| REQ-12404 | Términos: el importe en pesos es el precio final | NUEVO | `src/legal/lib/terminos.ts`, `src/legal/lib/traducciones/{en,pt,fr,de,it}.ts` | `src/legal/lib/terminos-precio-pesos.test.ts` | EN CURSO: falta verlo en vivo |
 | REQ-12399 | Ninguna experiencia nueva se publica con errores de texto | NUEVO | src/seo/lib/revision-publicacion.ts, src/trips/manage.ts, src/trips/lib/bulk-import.ts, src/trips/lib/publish-batch.ts | revision-publicacion, manage, bulk-import, publish-batch, descripciones-propias (.test.ts) | CUMPLIDO en código; sin publicar |
 | REQ-12402 | Mínimo de salida garantizada de Fantástica China según tarifario (desde 4 en algunos días y fechas), al leer | NUEVO | src/ficha/lib/correccion-agencia.ts | correccion-agencia.test.ts | CUMPLIDO en código; sin publicar |
 | REQ-12401 | Corrección al leer de los textos de viajes de agencia (6 idiomas, ficha y tarjetas), sin tocar D1 | NUEVO | src/ficha/lib/correccion-agencia.ts, src/trips/public-load.ts | correccion-agencia.test.ts | CUMPLIDO en código; sin publicar |
