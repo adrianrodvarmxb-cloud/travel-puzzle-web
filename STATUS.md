@@ -4,7 +4,7 @@
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
-| REQ-12428 | El plazo de un año no aplica a derechos de menores, en 6 idiomas | NUEVO (26-12) | `src/legal/lib/terminos.ts`, `src/legal/lib/traducciones/` | `src/legal/lib/terminos-menores.test.ts` | EN CURSO: falta OK del PO |
+| REQ-12428 | El plazo de un año no aplica a derechos de menores, en 6 idiomas | NUEVO (26-12) | `src/legal/lib/terminos.ts`, `src/legal/lib/traducciones/` | `src/legal/lib/terminos-menores.test.ts` | CUMPLIDO (26-12, en vivo) |
 
 ## Al 25-12-2026: revisión de textos de fichas, obligatoria antes de publicar (sin publicar)
 
@@ -105,6 +105,13 @@ REQ-11945 a 11951, todos PENDIENTE. AUDITA: 8,426 pruebas REQ en verde; 202 CUMP
 |----|----|----|----|----|----|
 | REQ-11932 | Títulos de inicio, traslados y blog en pt, fr, de e it | auditoría UX/UI 23-12 | src/i18n/lib/copy.ts, src/app/blog/page.tsx | src/i18n/lib/paginas-idiomas.test.ts | EN CURSO (falta OK visual) |
 | REQ-11931 | Contacto, Asesores y Nosotros en pt, fr, de e it | auditoría UX/UI 23-12 | src/contact/lib/copy.ts, src/advisors/lib/copy.ts, src/about/lib/content.ts | src/i18n/lib/paginas-idiomas.test.ts | EN CURSO (falta OK visual) |
+| REQ-11925 | Precio «Desde» con opciones de distinto precio; «Incluye» aclara el traslado | auditoría UX/UI 23-12 | src/ficha/lib/panel-view.ts, local-price.ts, src/ficha/adapters/tangol.ts | src/ficha/lib/precio-desde.test.ts | EN CURSO (falta OK visual) |
+| REQ-11933 | html lang = idioma pintado | auditoría UX/UI 23-12 | src/i18n/lib/locales.ts | src/i18n/lib/guias-idioma.test.ts | EN CURSO (falta OK visual) |
+| REQ-11929 | Guías en pt/fr/de/it va a /en/guias, sin 404 | auditoría UX/UI 23-12 | src/i18n/lib/path.ts | src/i18n/lib/guias-idioma.test.ts | EN CURSO (falta OK visual) |
+| REQ-11928 | Aviso de cookies en 6 idiomas, con lang correcto | auditoría UX/UI 23-12 | src/legal/lib/cookies-banner.ts, CookiesAviso.tsx | src/legal/lib/cookies-banner-idiomas.test.ts | EN CURSO (falta OK visual) |
+| REQ-11927 | Fallo de fechas avisa y reintenta | auditoría UX/UI 23-12 | `FreetourCalendar.tsx`, `TourSidebar.tsx`, `ficha/lib/calendar-state.ts` | `calendar-state.test.ts` | EN CURSO (falta OK visual) |
+| REQ-11926 | «Entrar» visible en el menú del celular | auditoría UX/UI 23-12 | `src/components/layout/Navbar.tsx` | `navbar-menu.test.ts` | EN CURSO (falta OK visual) |
+| REQ-11935 | Menú cierra con Escape y nombre traducido | auditoría UX/UI 23-12 | `Navbar.tsx`, `src/lib/translations/` | `navbar-menu.test.ts` | EN CURSO (falta OK visual) |
 
 ## Al 20-12-2026 (frente #1560: el cliente del formulario inicia el WhatsApp con Mila)
 - Plan `docs/plan-cliente-inicia-whatsapp-2026-12-20.md`, firmado por el PO el 20-12-2026 05:05 UTC. Código listo en el PR del frente: acuse de Mila desde comercial@ (cambia al fusionar, por eso espera el OK visual del PO), tabla `ContactoSeguimiento` (migración 0055, sin aplicar), recordatorio único a las 48 h y `POST /api/agente/contacto-inicio`, apagados con `RECORDATORIO_CONTACTO_ON = false`. Mila: zoefel-mila REQ-112. Al encender (REQ-11693): aplicar la migración 0055 primero. REQ-11697 (plan `docs/plan-mila-contesta-correos-2026-12-20.md`, firmado 20-12-2026 19:04 UTC): Mila contesta sola el correo del cliente, apagado con `CORREO_CLIENTE_ON` (sitio) y `CORREO_CLIENTE_ON` (zoefel-mila). Adri eligió publicar todo junto.
@@ -3360,7 +3367,7 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-12395 | Aviso de privacidad: consultas desde ChatGPT y Claude | NUEVO | `src/legal/lib/privacidad.ts` | `src/legal/lib/privacidad-dictamen.test.ts` | CUMPLIDO |
 | REQ-12396 | Conector en Google, registro oficial MCP, Meta, Alexa+ y Copilot | NUEVO | `public/.well-known/mcp-registry-auth` | `src/agente/lib/mcp.test.ts` | EN CURSO (prueba de dominio lista; faltan inscripciones) |
 | REQ-12397 | Buscador: «islas del Rosario» lleva a Cartagena, no a Rosario (Argentina) | NUEVO | `src/catalog/lib/query.ts`, `src/search/lib/suggest.ts` | `src/search/lib/suggest.test.ts` | EN CURSO (prueba verde; falta publicar) |
-| REQ-12429 | Conector: «tours en …» no se toma como la ciudad de Tours | NUEVO | `src/agente/lib/free-tour-respaldo.ts` | `src/agente/lib/free-tour-respaldo.test.ts` | EN CURSO (prueba verde; falta publicar) |
+| REQ-12429 | Conector: «tours en …» no se toma como la ciudad de Tours | NUEVO | `src/agente/lib/free-tour-respaldo.ts` | `src/agente/lib/free-tour-respaldo.test.ts` | CUMPLIDO (26-12-2026: suite 9,454 verde, PR 1886; en producción «tours en Oaxaca» da resultados) |
 | REQ-12403 | Precios nuevos de seis viajes a China (R25, R33, R34, R35, R38, R40) | NUEVO | `imports/fantasticachina-2027.json`, `imports/calendario/fantasticachina-2027.json` | `src/trips/lib/calendario-fantastica-china.test.ts` | CUMPLIDO (en vivo, PR #1871) |
 | REQ-12426 | Precio nuevo de dos viajes a China (R36, R37) | NUEVO | `imports/fantasticachina-2027.json`, `imports/calendario/fantasticachina-2027.json` | `src/trips/lib/calendario-fantastica-china.test.ts` | CUMPLIDO |
 | REQ-11701 | Carrito, dictamen 21-12-2026: cada pieza autorizada se pide a su prestador por reservas-proveedor (mismo candado, gate B y bandeja) y al confirmar se cobra con `cobrarPieza` (sin retención); «no hay lugar» o vencida = cargo «no_confirmada» sin cobro; pago del enlace de 24 h registrado por webhook | NUEVO | src/cart/reserva-pieza.ts, src/cart/cobrar-pieza-deps.ts, src/cart/cargo-repo.ts, src/cart/lib/ref-pieza.ts, src/cart/lib/enlace-pieza.ts, src/cart/cobrar-pieza.ts, src/cart/autorizar.ts, src/reservas-proveedor/resolucion.ts, src/reservas-proveedor/lib/dinero.ts, src/reservas-proveedor/solicitar.ts, src/reservas-proveedor/deps.ts, src/payments/deps.ts, src/payments/service.ts, src/payments/lib/webhook.ts | src/cart/reserva-pieza.test.ts (16), src/cart/cargo-repo.test.ts (6), src/cart/lib/ref-pieza.test.ts (4), cobrar-pieza.test.ts (+1), autorizar.test.ts (+1), dinero.test.ts (+1), webhook.test.ts (+2), service.test.ts (+2); `CART_CHECKOUT_ON` apagada; sin migración | EN CURSO |
