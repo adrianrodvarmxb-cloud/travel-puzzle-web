@@ -64,6 +64,7 @@ export function scrubTranslation<T extends { title?: string | null; brief?: stri
 // REQ-1243: fila de tour del repositorio (Prisma) lista para salir al cliente: traducciones e «incluye».
 export function scrubTourRow<R extends { translations?: readonly { title?: string | null; brief?: string | null; description?: string | null }[]; includes?: unknown }>(row: R): R {
   const out = { ...row };
+  if ("providerPhone" in out) (out as { providerPhone: unknown }).providerPhone = null; // REQ-12263: el teléfono del guía no sale al cliente
   if (Array.isArray(row.translations)) (out as { translations: unknown }).translations = row.translations.map(scrubTranslation);
   if (Array.isArray(row.includes)) (out as { includes: unknown }).includes = scrubList(row.includes.filter((x): x is string => typeof x === "string"));
   return out;
