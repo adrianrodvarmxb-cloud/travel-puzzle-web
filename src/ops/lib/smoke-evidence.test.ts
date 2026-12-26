@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { evidenceSlug, firstDifference, normalizeForDiff, retryNote } from "./smoke-evidence";
+import { peticionesAbiertas, evidenceSlug, firstDifference, normalizeForDiff, retryNote } from "./smoke-evidence";
 import { smokeVerdict } from "./smoke";
 
 const ok = { path: "/la-primera-pieza", viewport: 1366, status: 200, pageErrors: [], appError: false };
@@ -60,5 +60,13 @@ describe("REQ-500 (INC-007): evidencia de la prueba de humo cuando falla una pá
 
   it("REQ-500: sin falla no hay reintento ni nota", () => {
     expect(smokeVerdict([{ ...ok }])).toEqual({ ok: true, failures: [] });
+  });
+});
+
+describe("REQ-10665: qué seguía abierto cuando la carga venció", () => {
+  it("REQ-10665: nombra cada petición abierta con sus milisegundos, la más vieja primero", () => {
+    const m = new Map([[1, { url: "https://t.mx/a.js", at: 900 }], [2, { url: "https://t.mx/mapa", at: 100 }]]);
+    expect(peticionesAbiertas(m, 1000)).toEqual([{ url: "https://t.mx/mapa", ms: 900 }, { url: "https://t.mx/a.js", ms: 100 }]);
+    expect(peticionesAbiertas(new Map(), 1000)).toEqual([]);
   });
 });

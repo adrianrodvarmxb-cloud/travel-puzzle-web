@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { panelView, type PanelContext } from "./panel-view";
+import { mobileBarView } from "./mobile-bar";
 import { panelPlan, type PanelFlags } from "./panel-plan";
 import { fichaEjemplo } from "./fixtures";
 import { advisorConfirmation } from "./payment-copy";
@@ -92,9 +93,9 @@ describe("Panel de reserva de la ficha única (vista pura)", () => {
     expect(decodeURIComponent(v.advisor!.href)).toContain("código ejemplo-1");
     const ft = view(ficha({ provider: "freetour" }), off);
     expect(ft.advisor!.kind).toBe("asesor");
-    expect(ft.advisor!.cta).toBe("Hablar con un asesor");
+    expect(ft.advisor!.cta).toBe("Escribir por WhatsApp");
     expect(view(ficha(), off, ctx({ milaEnabled: false })).advisor!.kind).toBe("asesor");
-    expect(v.advisor!.title).toBe("Apártalo con un asesor");
+    expect(v.advisor!.title).toBe("Apártalo por WhatsApp");
   });
 
   it("REQ-10921: la guía de propina va al panel solo cuando la ficha la trae y no tiene precio (con reservas encendidas o con el asesor); con precio o sin guía, null", () => {
@@ -144,5 +145,19 @@ describe("REQ-10897: cancelación junto al precio", () => {
     expect(view(ficha({ provider: "freetour", price: { amount: 0, currency: "EUR", per: "person" }, booking: { mode: "calendar", chargedBy: "none", leadHours: null } }), on).paidPolicy).toBeNull();
     expect(view(ficha({ provider: "tangol", booking: { mode: "calendar", chargedBy: "travelpuzzle", leadHours: null } }), on).paidPolicy).toBeNull();
     expect(view(ficha({ provider: "freetour", price: { amount: 20, currency: "EUR", per: "person" }, booking: { mode: "calendar", chargedBy: "provider", leadHours: null } }), off).paidPolicy).toBeNull();
+  });
+});
+
+describe("REQ-12351: «Desde» cuando el precio de la ficha es el más bajo", () => {
+  const op = (id: string, amount: number) => ({ id, name: id, price: { amount, currency: "USD", per: "person" as const }, transferIncluded: null, startTime: null });
+  const con = (provider: string, montos: number[], lang: FichaModel["lang"] = "es") => {
+    const v = view(ficha({ provider, lang, price: { amount: 199, currency: "USD", per: "person" }, options: montos.map((m, k) => op(`o${k}`, m)) }), off);
+    return [v.price!.desde, mobileBarView(v, lang)?.desde];
+  };
+  it("REQ-12351: opciones con precios distintos dicen «Desde» en el panel y la barra; con uno solo, no; Tangol siempre", () => {
+    expect(con("agencia", [404, 199])).toEqual(["Desde", "Desde"]);
+    expect(con("agencia", [404, 199], "de")).toEqual(["Ab", "Ab"]);
+    expect(con("agencia", [199, 199])).toEqual([null, null]);
+    expect(con("tangol", [])[0]).toBe("Desde");
   });
 });

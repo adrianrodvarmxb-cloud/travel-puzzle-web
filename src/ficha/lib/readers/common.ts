@@ -5,6 +5,7 @@
  * correo, página de reserva y buscador sale por construcción y no por disciplina (dictamen punto 19, REQ-10803:
  * «datos dinámicos iguales al voucher»). Puro.
  */
+import { unidadPrecio } from "../unidad-precio";
 import { cancellationSummary } from "../cancellation";
 import { keyFactsRows } from "../key-facts";
 import { formatAmount } from "../local-price";
@@ -52,7 +53,7 @@ const FREE: Record<FichaLang, string> = { es: "Free tour", en: "Free tour", pt: 
 export function providerPriceText(p: FichaPrice | null, lang: FichaLang): string | null {
   if (!p) return null;
   if (p.amount <= 0) return FREE[lang] ?? FREE.en;
-  return `${formatAmount(p.amount, p.currency, lang)} ${(PER[lang] ?? PER.en)[p.per]}`;
+  return `${formatAmount(p.amount, p.currency, lang)} ${unidadPrecio(p, PER[lang] ?? PER.en, lang)}`;
 }
 
 // REQ-10826

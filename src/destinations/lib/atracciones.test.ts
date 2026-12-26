@@ -25,6 +25,11 @@ describe("REQ-11579: página por atracción", () => {
     expect(p.href).toBe("/destinos/mx/san-juan-teotihuacan/piramides-de-teotihuacan");
   });
 
+  it("REQ-11730: High Line cuenta los títulos con guion («High-Line»), como en el catálogo de Nueva York", () => {
+    const { titulo } = ATRACCIONES.find((x) => x.slug === "high-line")!;
+    for (const t of ["recorrido a pie por la high-line y hudson yards de nueva york", "excursion urbana gratuita por el high line"]) expect(titulo.test(t)).toBe(true);
+  });
+
   it("REQ-11579: con 2 tours no existe, ni en el sitemap", () => {
     expect(ver(tres.slice(0, 2))).toBeNull();
     expect(sitemapInput(arbol(tres.slice(0, 2)), site).atracciones).toEqual([]);
@@ -40,7 +45,7 @@ describe("REQ-11579: página por atracción", () => {
     expect(m.meta.title).toBe("Pirámides de Teotihuacán: tours | Travel Puzzle");
     expect(m.meta.index).toBe(true);
     expect(m.h1).toBe("Pirámides de Teotihuacán: tours y excursiones");
-    expect(m.intro).toContain("Compara 3 tours y excursiones");
+    expect(m.intro).toContain("compara 3 tours y excursiones");
     expect(m.crumbs.map((c) => c.href)).toEqual(["/", "/destinos", "/destinos/mx", "/destinos/mx/san-juan-teotihuacan", "/destinos/mx/san-juan-teotihuacan/piramides-de-teotihuacan"]);
     const lista = (m.jsonLd as { "@type": string; itemListElement: unknown[] }[]).find((x) => x["@type"] === "ItemList")!;
     expect(lista.itemListElement).toHaveLength(3);
@@ -112,9 +117,9 @@ describe("REQ-11579: página por atracción", () => {
 describe("REQ-11759: buscar un destino o una atracción abre su página", () => {
   const t = arbol([...tres, tour(10, 1, { title: "Coyoacán 1" }), tour(10, 1, { title: "Coyoacán 2" }), tour(10, 1, { title: "Coyoacán 3" })]);
   it("REQ-11759: sugiere la atracción por su nombre, a medias, sin acentos y en inglés", () => {
-    for (const q of ["piramides teoti", "Teotihuacan Pyramids", "TEOTIHUACÁN"]) expect(sugerirAtracciones(t, q)[0]?.href, q).toBe("/destinos/mx/san-juan-teotihuacan/piramides-de-teotihuacan");
-    expect(sugerirAtracciones(t, "louvre")).toEqual([]);
-    expect(sugerirAtracciones(t, "  ")).toEqual([]);
+    for (const q of ["piramides teoti", "Teotihuacan Pyramids", "TEOTIHUACÁN"]) expect(sugerirAtracciones([t], q)[0]?.href, q).toBe("/destinos/mx/san-juan-teotihuacan/piramides-de-teotihuacan");
+    expect(sugerirAtracciones([t], "louvre")).toEqual([]);
+    expect(sugerirAtracciones([t], "  ")).toEqual([]);
   });
   it("REQ-11759: el nombre exacto de ciudad, país o atracción da su página; otro texto o dos ciudades iguales, la lista", () => {
     expect(paginaExacta([t], "ciudad de mexico")).toBe("/destinos/mx/ciudad-de-mexico");

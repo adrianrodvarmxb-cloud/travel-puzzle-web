@@ -19,7 +19,7 @@ describe("CompanionCarousel", () => {
 
   it("REQ-108: cada tarjeta dice quién cobra y lleva el título del carrusel", () => {
     expect(html).toContain("Ya tienes tu primera pieza. ¿Armamos las demás?");
-    expect(html.match(/Te lo cotiza tu asesor de Travel Puzzle/g)).toHaveLength(4);
+    expect(html.match(/Te lo cotiza Mila, de Travel Puzzle/g)).toHaveLength(4);
   });
 
   it("REQ-106: nada preseleccionado (sin casillas marcadas) y sin mencionar al mayorista", () => {
@@ -60,7 +60,7 @@ describe("CompanionCarousel", () => {
     expect(first).toContain("City Tour en Cusco");
     expect(first).toContain("Desde USD $35 (aprox. MXN $648)");
     expect(first).toContain("Lo reservas con Travel Puzzle");
-    expect(first).not.toContain("Te lo cotiza tu asesor");
+    expect(first).not.toContain("Te lo cotiza Mila");
     expect(first).not.toContain("wa.me");
   });
 });

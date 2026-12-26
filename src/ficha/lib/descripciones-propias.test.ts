@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { erroresDeEscritura } from "@/seo/lib/revision-publicacion";
 import { DESCRIPCIONES_PROPIAS, descripcionPropiaHtml } from "./descripciones-propias";
 
 const IDIOMAS = ["es", "en", "pt", "fr", "de", "it"] as const;
@@ -9,7 +10,9 @@ describe("descripciones propias", () => {
       for (const l of IDIOMAS) {
         const html = descripcionPropiaHtml(...(clave.split(":") as [string, string]), l);
         expect(html, `${clave} ${l}`).toBeTruthy();
-        expect(porIdioma[l].destacan.length).toBeGreaterThanOrEqual(3);
+        const n = porIdioma[l].destacan.length; // 0 = sin reseñas reales: la sección se omite
+        expect(n === 0 || n >= 3, `${clave} ${l}`).toBe(true);
+        expect(html).not.toContain("<ul></ul>");
         expect(html).not.toMatch(/gratis|gratuit|kostenlos|\bfree\b(?! time)|[$€£]|tangol|tripadvisor|losviajeros|civitatis/i);
         if (l === "es") expect(html).not.toMatch(/(?<!\p{L})(podés|tenés|vení|llevá|reservá|recorré|disfrutá|conocé|elegí|revisá)(?!\p{L})/iu);
       }
@@ -24,10 +27,18 @@ describe("descripciones propias por proveedor", () => {
   it("REQ-11744: hay texto para FREETOUR y para los viajes de agencia", () => {
     expect(descripcionPropiaHtml("freetour", "4032", "es")).toContain("Sachsenhausen");
     expect(descripcionPropiaHtml("propios", "FCH-CN-C10-001", "es")).toContain("Beijing");
+    expect(descripcionPropiaHtml("tangol", "168", "es")).toContain("Purmamarca");
   });
 });
 
 describe("guía de redacción en las descripciones", () => {
+  it("REQ-12399: ningún texto propio, en ningún idioma, falla la revisión de publicación", () => {
+    const mal = Object.keys(DESCRIPCIONES_PROPIAS).flatMap((clave) => IDIOMAS.flatMap((l) => {
+      const texto = descripcionPropiaHtml(...(clave.split(":") as [string, string]), l)!.replace(/<[^>]+>/g, " ");
+      return erroresDeEscritura(texto, l).map((e) => `${clave} ${l}: ${e}`);
+    }));
+    expect(mal).toEqual([]);
+  });
   it("REQ-11757: cierra con un solo llamado a la acción y sin palabras que la línea de comunicación prohíbe", () => {
     for (const clave of Object.keys(DESCRIPCIONES_PROPIAS)) {
       const html = descripcionPropiaHtml(...(clave.split(":") as [string, string]), "es")!;

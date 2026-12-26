@@ -23,7 +23,11 @@ export async function carritoDeps(host: string | null = null): Promise<CarritoDe
             if (source === 'tour') {
                 const { loadTourFicha, tourFichaDeps } = await import('@/ficha/source-tour');
                 const { load } = await loadTourFicha(await tourFichaDeps(), slug, lang, { freetour: false }); // decisión 42
-                return load.ok ? { ficha: load.ficha, plan: panelPlan(load.ficha, planFlags) } : null;
+                if (!load.ok) return null;
+                const f = load.ficha;
+                if (f.provider !== 'tangol') return { ficha: f, plan: panelPlan(f, planFlags) };
+                const { loadTangolRates, tangolRatesDeps } = await import('@/booking/tangol-rates'); // REQ-12391: misma caché que su página de reserva
+                return { ficha: f, plan: panelPlan(f, planFlags), tangol: await loadTangolRates(Number(f.externalRef), await tangolRatesDeps(env)) };
             }
             const { loadTripFicha, tripFichaDeps } = await import('@/ficha/source');
             const td = await tripFichaDeps();

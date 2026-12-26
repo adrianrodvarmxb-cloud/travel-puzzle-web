@@ -22,9 +22,9 @@ export async function sitemapResponse(file: string): Promise<Response> {
     // REQ-584: viajes con ficha canónica en /viajes (los que no viven bajo /destinos), con su interruptor.
     const placed = new Set(tree.flatMap((c) => c.cities.flatMap((ci) => allTours(ci).filter((t) => t.kind === 'own').map((t) => t.id))));
     const vis = visibilityFromEnv(process.env as Record<string, string | undefined>);
-    const trips = viajesSitemapTrips(tripRows, placed, (k) => isKindVisible(k, vis));
     // REQ-663 (Gate 3): con LOCALE_URLS_ENABLED, alternates por idioma; apagada, el XML de siempre.
     const locales = localeUrlsEnabled(process.env as Record<string, string | undefined>);
+    const trips = viajesSitemapTrips(tripRows, placed, (k) => isKindVisible(k, vis), locales);
     const input = sitemapInput(tree, siteUrl(), { locales });
     // REQ-276 REQ-1341 REQ-11272: sitemap-paginas.xml (con la home y /tours) se arma junto con los demás, sin repetir
     // URLs, y el índice lo lista con el lastmod real de sus URLs.
