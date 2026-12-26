@@ -56,6 +56,15 @@ describe("setTripStatus v2", () => {
     expect(await setTripStatus("t1", "published", d)).toEqual({ ok: true });
     expect(d.setStatus).toHaveBeenCalledWith("t1", "published", true);
   });
+  it("REQ-12399: un viaje con errores de escritura no se publica y dice dónde", async () => {
+    const d = deps({ findById: vi.fn(async () => stored({ descriptionEs: "Traslado al hotel.Alojamiento." })) });
+    expect(await setTripStatus("t1", "published", d)).toEqual({ ok: false, error: "Para publicar falta: texto de la descripción: falta un espacio" });
+    expect(d.setStatus).not.toHaveBeenCalled();
+  });
+  it("REQ-12399: el que ya estaba publicado se puede seguir guardando", async () => {
+    const d = deps({ findById: vi.fn(async () => stored({ status: "published", codeLocked: true })) });
+    expect((await saveTrip("t1", { ...input, descriptionEs: "Traslado al hotel.Alojamiento." }, d)).ok).toBe(true);
+  });
   it("REQ-11437: un viaje de una agencia sin alta en el candado de publicación no se publica y dice por qué", async () => {
     const d = deps({ findById: vi.fn(async () => stored({ agencyId: "ag-sin-alta" })) });
     const r = await setTripStatus("t1", "published", d);

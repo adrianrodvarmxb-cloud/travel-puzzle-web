@@ -129,3 +129,27 @@ describe("REQ-11324: con tipo de cambio, los pasos de Tangol muestran pesos fina
     expect(out).toMatch(/data-siguiente="" href="[^"]+" class="[^"]*min-h-12 w-full/);
   });
 });
+
+describe("REQ-11775: edad permitida en el paso «personas»", () => {
+  it("REQ-11775: la regla va junto a «Adultos»; sin selector de niños ni bebés, y con uno en el enlace hay salida solo con adultos", () => {
+    const query = { fecha: "2026-12-02", opcion: "A", adultos: "1", ninos: "1", bebes: "0" };
+    const p = pagina(query);
+    const page = { ...p, tangol: tangolSteps({ rates, today: "2026-11-28", now, months: 2, lang: "es", slug: "tour-ejemplo", query, ages: null, allowedAge: { min: 18, max: 50 }, fx: null }) };
+    const out = r(createElement(TangolPeopleBody, { page, lang: "es" }));
+    expect(out).toMatch(/Adultos<\/span><span[^>]*>18 a 50 años/);
+    expect(out).toContain("No admite menores de 18 ni mayores de 50 años.");
+    expect(out).toContain('aria-label="Agregar uno: Adultos"');
+    expect(out).not.toMatch(/name="(ninos|bebes)"/);
+    expect(out).not.toContain("data-siguiente");
+    expect(out).toContain("Continuar solo con adultos");
+  });
+  it("REQ-11775: de 8 a 65 años con niños: «8 a 11 años» en Niños y «12 a 65 años» en Adultos; nunca «desde 8 años» como adulto", () => {
+    const query = { fecha: "2026-12-02", opcion: "A", adultos: "1", ninos: "0", bebes: "0" };
+    const p = pagina(query);
+    const con = (max: number | null) => r(createElement(TangolPeopleBody, { page: { ...p, tangol: tangolSteps({ rates, today: "2026-11-28", now, months: 2, lang: "es", slug: "tour-ejemplo", query, ages: { childFrom: 8, childTo: 11 }, allowedAge: { min: 8, max }, fx: null }) }, lang: "es" }));
+    expect(con(65)).toContain("8 a 11 años");
+    expect(con(65)).toMatch(/Adultos<\/span><span[^>]*>12 a 65 años/);
+    expect(con(null)).toMatch(/Adultos<\/span><span[^>]*>desde 12 años/);
+    expect(con(null)).toContain("No admite menores de 8 años.");
+  });
+});

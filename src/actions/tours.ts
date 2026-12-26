@@ -28,6 +28,7 @@ import { withFinalHref } from '@/tours/lib/card-sources';
 import { loadFreeCancelIds } from '@/tours/card-cancel-load'; // REQ-11140
 import { getD1 } from '@/lib/prisma';
 import { loadCitiesFromApi } from '@/tours/cities-api'; // REQ-11285
+import { cleanLang, cleanPagination, cleanTourFilters, cleanTourId } from '@/tours/lib/fetch-args'; // REQ-12264
 
 /**
  * Serialize Prisma Decimals and Dates to plain values for client components
@@ -69,12 +70,14 @@ export async function fetchTours(
   clientFilters: TourFilters = {},
   pagination: PaginationParams = {}
 ) {
+  clientFilters = cleanTourFilters(clientFilters); // REQ-12264: solo campos conocidos, antes de la llave de caché
+  pagination = cleanPagination(pagination);
   // T4 (REQ-413): la bandera la decide el servidor, nunca el cliente; apagada, ?formato= no filtra nada.
   const taxonomy = taxonomyFiltersEnabled(process.env as Record<string, string | undefined>);
   const filters: TourFilters = { ...clientFilters, taxonomy, formatos: taxonomy ? clientFilters.formatos ?? [] : [], temas: taxonomy ? clientFilters.temas ?? [] : [], atributos: taxonomy ? clientFilters.atributos ?? [] : [] }; // REQ-1421 / REQ-1422
   try {
     // REQ-032: caché compartida (L1+L2) con single-flight; REQ-029: reintento si D1 está saturada.
-    const list = await cached(cacheKey('tours', { ...filters, ...pagination, v: 'temas-1421', tr: 11427 /* REQ-11427 REQ-11528: títulos con caída al español (la copia vieja trae tarjetas sin título en pt/fr/it/de) */, cancel: 11140 /* REQ-11140: la lista trae cardCancel;  REQ-1250: las filas traen el formato del índice; REQ-1421/1422: temas y atributos */, orden: isOrdenNoFreetourPrimero(process.env as Record<string, string | undefined>) /* REQ-11116 */ }), POLICY.toursList, async () => {
+    const list = await cached(cacheKey('tours', { ...filters, ...pagination, ...(pagination.searchValue && { busqueda: 11825 }), v: 'temas-1421', tr: 11427 /* REQ-11427 REQ-11528: títulos con caída al español (la copia vieja trae tarjetas sin título en pt/fr/it/de) */, cancel: 11140 /* REQ-11140: la lista trae cardCancel;  REQ-1250: las filas traen el formato del índice; REQ-1421/1422: temas y atributos */, orden: isOrdenNoFreetourPrimero(process.env as Record<string, string | undefined>) /* REQ-11116 */ }), POLICY.toursList, async () => {
       const result = await withRetry(() => getToursFromCatalog(filters, pagination));
       // REQ-11140: «Cancelación gratis» de cada tarjeta, dentro de la caché del listado (no suma lecturas por visita).
       const cardCancel = await loadFreeCancelIds(getD1() as never, result.data.map((t) => t.id), process.env as Record<string, string | undefined>);
@@ -105,6 +108,9 @@ export async function fetchTours(
  * Fetch a single tour by ID
  */
 export async function fetchTourById(tourId: string, language: string = 'en') {
+  const id = cleanTourId(tourId); // REQ-12264
+  if (!id) return null;
+  tourId = id; language = cleanLang(language);
   try {
     return await cached(cacheKey('tour', { tourId, language }), POLICY.tourDetail, async () => { // REQ-032
       const result = await withRetry(() => getTourById(tourId, language));
@@ -204,7 +210,9 @@ export async function fetchToursMetadata() {
 /** Frases destacadas de reseñas reales para las tarjetas de la lista de tours. */
 export async function fetchTourHighlights(tourExternalIds: number[], language: string = 'es') {
   const ids = tourExternalIds.filter((n) => Number.isInteger(n) && n > 0).slice(0, 50);
+  language = cleanLang(language, 'es'); // REQ-12264
+  const unique = [...new Set(ids)].sort((a, b) => a - b);
   // REQ-032: caché compartida 1 h (la consulta de reseñas leía ~39 mil filas por llamada).
-  return cached(cacheKey('highlights', { ids: [...ids].sort((a, b) => a - b).join(','), language }), { ttlSec: 3600, staleSec: 86400 },
-    () => withRetry(() => loadTourHighlights(ids, language)));
+  return cached(cacheKey('highlights', { ids: unique.join(','), language }), { ttlSec: 3600, staleSec: 86400 },
+    () => withRetry(() => loadTourHighlights(unique, language)));
 }

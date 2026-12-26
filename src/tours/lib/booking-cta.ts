@@ -33,25 +33,25 @@ interface BookingCopy {
 }
 
 const ES: BookingCopy = {
-  advisorTitle: "Apártalo con un asesor",
+  advisorTitle: "Apártalo por WhatsApp",
   advisorSub: advisorConfirmation("es"), // REQ-10653: plazo único de confirmación
-  advisorCta: "Hablar con un asesor",
-  barCta: (m: BookingMode) => (m === "advisor" ? "Apartar con un asesor" : LO_QUIERO.es),
+  advisorCta: "Escribir por WhatsApp",
+  barCta: (m: BookingMode) => (m === "advisor" ? "Apartar por WhatsApp" : LO_QUIERO.es),
 };
 
 const EN: BookingCopy = {
-  advisorTitle: "Book it with an advisor",
+  advisorTitle: "Book it on WhatsApp",
   advisorSub: advisorConfirmation("en"), // REQ-10653
-  advisorCta: "Talk to an advisor",
-  barCta: (m) => (m === "advisor" ? "Book with an advisor" : LO_QUIERO.en),
+  advisorCta: "Message us on WhatsApp",
+  barCta: (m) => (m === "advisor" ? "Book on WhatsApp" : LO_QUIERO.en),
 };
 
 // REQ-11427 REQ-11527: pt/fr/de/it (antes caían al inglés).
 const OTROS: Record<string, BookingCopy> = {
-  pt: { advisorTitle: "Reserve com um consultor", advisorSub: advisorConfirmation("pt"), advisorCta: "Falar com um consultor", barCta: (m) => (m === "advisor" ? "Reservar com um consultor" : LO_QUIERO.pt) },
-  fr: { advisorTitle: "Réservez avec un conseiller", advisorSub: advisorConfirmation("fr"), advisorCta: "Parler à un conseiller", barCta: (m) => (m === "advisor" ? "Réserver avec un conseiller" : LO_QUIERO.fr) },
-  de: { advisorTitle: "Mit einem Berater buchen", advisorSub: advisorConfirmation("de"), advisorCta: "Mit einem Berater sprechen", barCta: (m) => (m === "advisor" ? "Mit einem Berater buchen" : LO_QUIERO.de) },
-  it: { advisorTitle: "Prenota con un consulente", advisorSub: advisorConfirmation("it"), advisorCta: "Parla con un consulente", barCta: (m) => (m === "advisor" ? "Prenota con un consulente" : LO_QUIERO.it) },
+  pt: { advisorTitle: "Reserve pelo WhatsApp", advisorSub: advisorConfirmation("pt"), advisorCta: "Escrever pelo WhatsApp", barCta: (m) => (m === "advisor" ? "Reservar pelo WhatsApp" : LO_QUIERO.pt) },
+  fr: { advisorTitle: "Réservez sur WhatsApp", advisorSub: advisorConfirmation("fr"), advisorCta: "Écrire sur WhatsApp", barCta: (m) => (m === "advisor" ? "Réserver sur WhatsApp" : LO_QUIERO.fr) },
+  de: { advisorTitle: "Per WhatsApp buchen", advisorSub: advisorConfirmation("de"), advisorCta: "Per WhatsApp schreiben", barCta: (m) => (m === "advisor" ? "Per WhatsApp buchen" : LO_QUIERO.de) },
+  it: { advisorTitle: "Prenota su WhatsApp", advisorSub: advisorConfirmation("it"), advisorCta: "Scrivi su WhatsApp", barCta: (m) => (m === "advisor" ? "Prenota su WhatsApp" : LO_QUIERO.it) },
 };
 
 export function bookingCopy(lang: string): BookingCopy {

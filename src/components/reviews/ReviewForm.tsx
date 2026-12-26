@@ -6,7 +6,7 @@ import { useState } from 'react';
 const COPY = {
   es: {
     labels: ['Malo', 'Regular', 'Bueno', 'Muy bueno', 'Excelente'], thanks: '¡Gracias por tu reseña!',
-    sorry: 'Sentimos que no haya sido perfecto. Un asesor te escribirá para saber qué pasó.', helps: 'Tu opinión ayuda a otros viajeros a elegir su próxima experiencia.',
+    sorry: 'Sentimos que no haya sido perfecto. Te escribiremos para saber qué pasó.', helps: 'Tu opinión ayuda a otros viajeros a elegir su próxima experiencia.',
     whatsapp: 'Contarnos por WhatsApp', stars: '1. Tus estrellas', rating: 'Calificación', text: '2. Tu reseña (opcional)',
     placeholder: '¿Qué te gustó del guía, del recorrido, de la ciudad? ¿Qué le recomendarías a otro viajero?',
     consent: 'Acepto que Travel Puzzle publique mi reseña en su sitio como', error: 'No pudimos guardar tu reseña. Intenta de nuevo en un momento.',
@@ -14,7 +14,7 @@ const COPY = {
   },
   en: {
     labels: ['Poor', 'Fair', 'Good', 'Very good', 'Excellent'], thanks: 'Thank you for your review!',
-    sorry: "We're sorry it wasn't perfect. An advisor will write to you to find out what happened.", helps: 'Your feedback helps other travelers choose their next experience.',
+    sorry: "We're sorry it wasn't perfect. We will write to you to find out what happened.", helps: 'Your feedback helps other travelers choose their next experience.',
     whatsapp: 'Tell us on WhatsApp', stars: '1. Your stars', rating: 'Rating', text: '2. Your review (optional)',
     placeholder: 'What did you like about the guide, the itinerary, the places? What would you tell another traveler?',
     consent: 'I agree that Travel Puzzle may publish my review on its site as', error: "We couldn't save your review. Please try again in a moment.",

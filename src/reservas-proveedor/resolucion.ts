@@ -9,9 +9,12 @@ import type { SettleInput } from "@/payments/settle";
 import { decidirDinero, interpretarSettle, LIBERAR_AL_INSTANTE, type Evento, type Liquidacion, type ResultadoDinero } from "./lib/dinero";
 import type { AlternativasCorreo } from "@/acompanamiento/lib/alternativas";
 import { correoRespaldo, cuerpoAvisoMila, necesitaCorreo, type CuerpoAvisoMila, type DatosAviso, type EstadoAviso } from "./lib/aviso-cliente";
-import type { Cliente, Solicitud } from "./repo";
-import { listaDe, politicaEnTexto, type DatosVoucher } from "./lib/voucher";
+import type { Cliente, ReservasRepo, Solicitud } from "./repo";
+import { seCierraAlCobrar } from "./lib/estado";
+import { lineaCancelacion, listaDe, politicaEnTexto, type DatosVoucher } from "./lib/voucher";
 import { emergenciaDe } from "./lib/config-inicial";
+import type { DatoReserva } from "./lib/config";
+import { faltantesParaViajero, rutaDatos } from "./lib/datos-operador";
 import { fechaLimiteRetencion } from "./lib/plazo-cliente";
 
 // REQ-11372, REQ-11377: el comprobante con lo que el operador confirmó y lo que el cliente aceptó en la ficha.
@@ -20,8 +23,8 @@ function voucherDe(s: Solicitud, c: Cliente, siteUrl: string): DatosVoucher {
     folio: s.ref, numeroOperador: s.confirmacionProveedor ?? "", operador: s.detalle.proveedor ?? null, viaje: s.detalle.viaje ?? "",
     fecha: s.detalle.fecha ?? "", hora: s.detalle.hora ?? null, punto: s.detalle.puntoEncuentro ?? null,
     titular: `${c.nombre} ${c.apellido ?? ""}`.trim(), adultos: c.adultos ?? 0, menores: c.menores ?? 0, infantes: c.infantes ?? 0,
-    incluye: listaDe(c.incluye), noIncluye: listaDe(c.excluye), politica: politicaEnTexto(c.cancelacion, c.idioma),
-    emergencia: emergenciaDe(s.proveedorId), siteUrl,
+    incluye: listaDe(c.incluye), noIncluye: listaDe(c.excluye), politica: [...politicaEnTexto(c.cancelacion, c.idioma), ...lineaCancelacion(s.detalle.cancelacion, c.idioma)], // REQ-12390
+    emergencia: s.detalle.emergencia ?? emergenciaDe(s.proveedorId), siteUrl, // REQ-11872
   };
 }
 
@@ -43,6 +46,8 @@ export interface DepsAvisoCliente {
   siteUrl?: string;
   /** REQ-11360: alternativas para el correo de «no hubo lugar»; opcional. */
   alternativas?(ref: string): Promise<AlternativasCorreo | null>;
+  /** REQ-11895: datos que exige el convenio del proveedor, para pedírselos al viajero en «¡Confirmado!». */
+  datosObligatorios?(proveedorId: string): Promise<DatoReserva[]>;
 }
 
 export interface DepsResolucion {
@@ -116,6 +121,11 @@ export async function avisarCliente(s: Solicitud, estado: EstadoAviso, extra: Pi
     if (d.soloMila) return "sin_canal"; // REQ-11383
     // REQ-11360
     if ((estado === "rechazada" || estado === "vencida") && !extra.liberada && d.alternativas) a.alternativas = await d.alternativas(s.ref).catch(() => null);
+    // REQ-11895: si la lectura falla, el correo sale igual, sin el botón (sigue en «Mis reservas»).
+    if (estado === "confirmada" && d.datosObligatorios) {
+      a.datosFaltan = await d.datosObligatorios(s.proveedorId).then((k) => faltantesParaViajero(k, s)).catch((x) => { log(`datos que faltan: ${(x as Error).message}`); return []; });
+      a.datosHref = `${site}${rutaDatos(s.ref, { idioma: c.idioma })}`; // el formulario abre en el idioma de la compra
+    }
     const m = correoRespaldo(a, d.logoUrl);
     if (!m) return "sin_canal";
     await d.correo(m);
@@ -124,4 +134,16 @@ export async function avisarCliente(s: Solicitud, estado: EstadoAviso, extra: Pi
     log((x as Error).message);
     return "error";
   }
+}
+
+/**
+ * REQ-12390: el PO cobró desde el panel una reserva que el operador ya había confirmado con su número y que esperaba
+ * revisión (p. ej. el importe de cancelación de Gran Lujo): pasa a 'confirmada' y el viajero recibe su comprobante.
+ * true = el viajero ya tiene su correo (no mandar el genérico de pago).
+ */
+export async function confirmarAlCobrar(ref: string, d: { repo: Pick<ReservasRepo, "todasDe" | "cambiar">; ahora: Date; cliente: DepsAvisoCliente }): Promise<boolean> {
+  const s = (await d.repo.todasDe(ref))[0];
+  if (!s || !seCierraAlCobrar(s)) return false;
+  if (!(await d.repo.cambiar(s.id, "revision", { estado: "confirmada" }, d.ahora.toISOString()))) return false;
+  return (await avisarCliente({ ...s, estado: "confirmada" }, "confirmada", { cobrado: true }, d.cliente)) === "correo";
 }

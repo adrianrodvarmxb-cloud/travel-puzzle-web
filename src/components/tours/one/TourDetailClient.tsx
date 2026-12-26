@@ -33,6 +33,7 @@ import type { PracticalView } from '@/tours/lib/practical-info';
 import { TourMeetingPoint } from './TourMeetingPoint';
 import type { FichaMapView } from '@/map/lib/city-pin';
 import { TourSidebar } from './TourSidebar';
+import { cupoDelGrupo } from '@/tangol/lib/por-grupo';
 import { TourMobileBar } from './TourMobileBar';
 import { sidebarPlan } from '@/tours/lib/sidebar-plan'; // REQ-10573
 import { freetourSourceId } from '@/tours/lib/provider-source'; // REQ-10578
@@ -245,7 +246,7 @@ export function TourDetailClient({
                     </div>
                 </div>
             </div>
-            <TourMobileBar tour={tour} priceLabel={priceLabel} mode={plan.mode} whatsapp={whatsapp} onAdvisorClick={onAdvisorClick} />
+            <TourMobileBar tour={tour} priceLabel={priceLabel} mode={plan.mode} whatsapp={whatsapp} onAdvisorClick={onAdvisorClick} cupo={(initialTourData as { providerId?: string | null } | null)?.providerId === 'tangol' ? cupoDelGrupo(Number(tour.externalId)) : null /* REQ-12334 */} />
             {sheetOpen && crossSell && (
                 <SectionBoundary name="ventana-completa-tu-viaje">
                     <CompleteTripSheet city={crossSell.city} items={csItems} copy={csCopy} onDone={onSheetDone} />

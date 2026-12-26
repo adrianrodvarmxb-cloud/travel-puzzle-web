@@ -21,6 +21,10 @@ export function faltantesParaViajero(datosObligatorios: readonly DatoReserva[], 
 // Control y saltos raros fuera; el texto del viajero va tal cual al operador.
 const limpio = (v: unknown) => (typeof v === "string" ? v.replace(/[\u0000-\u0008\u000B-\u001F\u007F]/g, "").trim() : "");
 
+/** Ruta del formulario «Datos para el operador»; el idioma va siempre para que el viajero no caiga en español. */
+// REQ-11895
+export const rutaDatos = (ref: string, q: { idioma: string } & Record<string, string>) => `/mi-cuenta/reservas/${encodeURIComponent(ref)}/datos?${new URLSearchParams(q)}`;
+
 /** REQ-11770: los datos que identifican a CADA viajero; lo demás (vuelos, dieta, contacto…) va una vez por reserva. */
 export const porViajero = (k: DatoReserva): boolean => k === "pasaporte" || k === "documento";
 export const CAMPOS_VIAJERO = { pasaporte: ["nombre", "numero", "nacionalidad", "vence"], documento: ["nombre", "numero"] } as const;

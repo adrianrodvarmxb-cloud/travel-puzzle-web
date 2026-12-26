@@ -124,6 +124,10 @@ jobs:
       # REQ-1564: la carga inicial (sin scroll) a 390 y 1366 px no descarga imágenes fuera de la pantalla.
       - name: Imágenes fuera de pantalla (REQ-1564)
         run: npx tsx src/scripts/offscreen-images.ts "${{ steps.version.outputs.url }}" / /tours /viajes/reino-unido/bus-turistico-hop-on-hop-off-en-londres-bbt-gb-m01-010 /destinos/mx/ciudad-de-mexico /destinos/ar/el-calafate/minitrekking-glaciar-perito-moreno
+      # REQ-12343: capturas para el OK visual (REQ-12236 apagó las direcciones públicas). No decide nada.
+      - name: Capturas para el OK visual
+        continue-on-error: true
+        run: npx tsx src/scripts/capturas.ts "${{ steps.version.outputs.url }}" smoke-evidencia/capturas
       - name: Cerrar el sitio local
         if: always()
         run: |

@@ -11,8 +11,8 @@ import type { ReactNode } from 'react';
 
 export const mono = 'font-mono text-[11px] uppercase tracking-[0.15em]';
 
-export function Eyebrow({ n, children, dim }: { n: number; children: ReactNode; dim?: boolean }) {
-    return <p className={`${mono} mb-1.5 ${dim ? 'text-[#9AAEE0]' : 'text-[#008DFF]'}`}>{String(n).padStart(2, '0')} — {children}</p>;
+export function Eyebrow({ n, children, dim }: { n?: number; children: ReactNode; dim?: boolean }) {
+    return <p className={`${mono} mb-1.5 ${dim ? 'text-[#9AAEE0]' : 'text-[#008DFF]'}`}>{n !== undefined && `${String(n).padStart(2, '0')} — `}{children}</p>;
 }
 
 export function Ghost({ href, children, external = true }: { href: string; children: ReactNode; external?: boolean }) {
@@ -127,7 +127,7 @@ export function BookingPass({ label, value, badge, badgeClass = 'text-[#7CE3A1]'
 }
 
 /** Tarjeta de soporte con la burbuja de WhatsApp. */
-export function SupportCard({ n, wa, text, eyebrow = 'Soporte', title = '¿Dudas? Estamos para ayudarte', aria = 'Escríbenos por WhatsApp' }: { n: number; wa: string; text: string; eyebrow?: string; title?: string; aria?: string }) {
+export function SupportCard({ n, wa, text, eyebrow = 'Soporte', title = '¿Dudas? Estamos para ayudarte', aria = 'Escríbenos por WhatsApp' }: { n?: number; wa: string; text: string; eyebrow?: string; title?: string; aria?: string }) {
     return (
         <section className="px-5 pb-7 pt-7">
             <div className="flex items-center gap-4 rounded-2xl bg-gradient-to-br from-[#0A1330] to-[#14214D] p-5">

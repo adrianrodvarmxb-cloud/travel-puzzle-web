@@ -6,6 +6,7 @@
 import generated from "./data/search-index.generated.json";
 import { curatedFromArtifact, type CuratedArtifact, type CuratedAliases } from "./lib/aliases";
 import { buildFuzzyDict, resolveFuzzy, type FuzzyDict, type FuzzyResult, type FuzzySource } from "./lib/fuzzy";
+import { searchTokens } from "./lib/words";
 import { mergeDbAliases, type CityNames } from "./lib/db-aliases";
 
 /** Interruptor SEARCH_FUZZY_ENABLED (apagado por defecto). */
@@ -42,14 +43,24 @@ function mergedAliases(entries: FuzzySource[], rows: readonly unknown[]): Curate
 
 /** Texto ya resuelto (alias + corrección). Sin bandera, o si algo falla, el texto original sin cambios. */
 // REQ-285
-export function fuzzySearch(entries: FuzzySource[], text: string | undefined, enabled: boolean, dbAliases?: readonly unknown[]): FuzzyResult | null {
+export function fuzzySearch(entries: FuzzySource[], text: string | undefined, enabled: boolean, dbAliases?: readonly unknown[], extra?: ReadonlySet<string>): FuzzyResult | null {
   if (!enabled || !text || !text.trim()) return null;
   try {
     // REQ-354: alias de destino_alias (S5) si la tabla existe y trae filas; si no, solo los curados
     const curated = dbAliases?.length ? mergedAliases(entries, dbAliases) : curatedAliases();
-    return resolveFuzzy(text, fuzzyDictFor(entries), curated);
+    return resolveFuzzy(text, fuzzyDictFor(entries), curated, extra);
   } catch (error) {
     console.error("[busqueda] corrección no disponible, se busca el texto tal cual:", (error as Error).message);
     return null;
   }
+}
+
+/** Como `fuzzySearch`, pero solo si hay una palabra que ningún tour usa pide `cargar` (viajes, atracciones y guías). */
+// REQ-11825
+export async function resolverBusqueda(entries: FuzzySource[], text: string | undefined, enabled: boolean, dbAliases: readonly unknown[] | undefined, cargar: () => Promise<ReadonlySet<string>>): Promise<FuzzyResult | null> {
+  if (!enabled || !text?.trim()) return null;
+  const { vocabulary } = fuzzyDictFor(entries);
+  const rara = searchTokens(text).some((w) => !vocabulary.has(w));
+  const extra = rara ? await cargar().catch((error) => { console.error("[busqueda] sin palabras de viajes y guías:", (error as Error).message); return undefined; }) : undefined;
+  return fuzzySearch(entries, text, enabled, dbAliases, extra);
 }

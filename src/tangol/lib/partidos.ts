@@ -341,7 +341,7 @@ export function partidoToRow(p: Partido, deps: PartidoRowDeps): PartidoConvertid
     recogida ? `Hora de recogida: ${recogida} h.` : null,
     mismas.length > 1 ? `Ubicaciones disponibles: ${mismas.map((e) => scrubProviderName(e.Ubicacion)).filter(Boolean).join(", ")}.` : null,
     scrubProviderName(p.Comentarios) || null,
-    "Un asesor de Travel Puzzle confirma la ubicación y el lugar antes de cobrar.",
+    "Te confirmamos la ubicación y el lugar antes de cobrar.",
   ].filter((x): x is string => !!x);
 
   const image = p.ImageUrl && /^https:\/\//i.test(p.ImageUrl) ? p.ImageUrl : null;

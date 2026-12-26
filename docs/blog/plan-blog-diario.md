@@ -30,7 +30,7 @@ Catálogo publicado el 6 nov 2026: 7,699 URL en los sitemaps; páginas de ciudad
 | Colombia desde México | activo | viajar a colombia desde mexico | CO-01…CO-07, FT-CO-01 |
 | Perú y Machu Picchu | activo | viajar a peru desde mexico | PE-01…PE-07, FT-PE-01 |
 | **Ciudad de México (nuevo)** | activo | que hacer en la ciudad de mexico | MX-01…MX-06, FT-MX-01…02 |
-| Free tours | **bloqueado** (Gate B1 del blog) | que es un free tour | — |
+| Free tours | activo desde el 23-12-2026 (REQ-12050) | que es un free tour | — |
 
 Fuera por ahora (se reporta para decisión del PO): Estambul, El Cairo, Marrakech y Zanzíbar tienen inventario alto pero no hay pilar; Asia sigue fuera (Gate B1).
 Un término objetivo por artículo; el validador rechaza términos iguales o casi iguales (Jaccard ≥ 0.75 sobre palabras sin acentos ni artículos) contra artículos, pilares y otros IDs del calendario. Calendario completo: `docs/blog/calendario.md`.
@@ -38,7 +38,7 @@ Un término objetivo por artículo; el validador rechaza términos iguales o cas
 ## 3. Mezcla 80/20
 - De cada 10 entradas, 8 de experiencias de pago y 2 de free tour (Pieza libre). Cada entrada declara `mix: "pago" | "free"`.
 - **Ventana móvil de 10 días** que termina el día de la entrada: máximo 8 de pago y 2 de free, y una entrada por día. Se mide en días y no en entradas para que un día sin publicar no rompa la cuenta.
-- Con B1 bloqueado (hoy), los días de free tour no se publica nada: quedan 8 entradas cada 10 días.
+- B1 encendido el 23-12-2026 (REQ-12100): 1 free tour cada 10 entradas, sin días vacíos.
 
 ## 4. Regla FREETOUR en el blog
 - Texto propio. No se copian descripciones de las fichas (C2): el validador compara la entrada con el texto de las fichas que enlaza y rechaza 12 palabras seguidas iguales (los títulos entre «» se permiten, C4).

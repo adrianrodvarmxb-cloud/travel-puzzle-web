@@ -24,12 +24,13 @@ const tok = (texto: string, i: number) => [...texto.matchAll(/\/api\/reservas-pr
 type Mila = { enviado: boolean; motivo?: string } | "falla";
 
 /** Solicitud enviada de verdad; Stripe con $45,000 retenidos (más del tope de $20,000 de decideCapture). */
-async function montar(p: { cobroAuto?: boolean; mila?: Mila; telefono?: string; liberarAlInstante?: boolean; stripeFalla?: boolean; modo?: "directo" | "aprobacion" } = {}) {
+async function montar(p: { idioma?: string; cobroAuto?: boolean; mila?: Mila; telefono?: string; liberarAlInstante?: boolean; stripeFalla?: boolean; modo?: "directo" | "aprobacion" } = {}) {
   const { db, sql } = dbDePrueba();
   sembrar(sql, { reservaModo: p.modo ?? "directo" });
   if (p.cobroAuto) activarCobroAuto(sql); // REQ-11664
   if (p.telefono !== undefined) sql.prepare(`UPDATE "TripRequest" SET "phone"=?`).run(p.telefono);
   else sql.prepare(`UPDATE "TripRequest" SET "phone"='+52 55 1234 5678'`).run();
+  if (p.idioma) sql.prepare(`UPDATE "TripRequest" SET "language"=?`).run(p.idioma); // REQ-11895
   const repo = createReservasRepo(db, { candado: conConvenioDePrueba });
 
   const stripe: string[] = [];
@@ -53,6 +54,7 @@ async function montar(p: { cobroAuto?: boolean; mila?: Mila; telefono?: string; 
   };
   const cliente: DepsAvisoCliente = {
     cliente: (ref) => repo.cliente(ref),
+    datosObligatorios: (id) => repo.datosObligatorios(id),
     mila: async (c) => { mila.push(c); if (p.mila === "falla") throw new Error("avisos/reserva 503"); return { ok: true, ...(p.mila ?? { enviado: true }) }; },
     correo: async (m) => { correosCliente.push({ to: m.to, subject: m.subject, text: m.text }); },
     logoUrl: "https://travelpuzzle.com.mx/brand/logo-tp-oscuro.png",
@@ -70,8 +72,8 @@ async function montar(p: { cobroAuto?: boolean; mila?: Mila; telefono?: string; 
   return { res, correo, confirmar: () => tok(correo.text, 0), rechazar: () => tok(correo.text, 1), deps, barrer, avisos, stripe, correosCliente, mila, fila, pago: () => estadoPago };
 }
 
-describe("gate C: «Confirmo» válido por el enlace (REQ-11317)", () => {
-  it("REQ-11317: con cobroAuto=1 cobra lo retenido SIN tope ($45,000) y al PO le llega el aviso con folio, proveedor, número y monto", async () => {
+describe("gate C: «Confirmo» válido por el enlace (REQ-11317, parte de REQ-11153)", () => {
+  it("REQ-11153 REQ-11317: con cobroAuto=1 cobra lo retenido SIN tope ($45,000) y al PO le llega el aviso con folio, proveedor, número y monto", async () => {
     const t = await montar({ cobroAuto: true });
     await responderEnlace(t.confirmar(), FORM, t.deps());
     expect(t.fila().estado).toBe("confirmada");
@@ -110,8 +112,8 @@ describe("gate C: «Confirmo» válido por el enlace (REQ-11317)", () => {
   });
 });
 
-describe("gate D firmado «B y luego A» (hoy B; A con liberarAlInstante): rechazo y vencimiento (REQ-11318)", () => {
-  it("REQ-11318: «No hay lugar» por el enlace con cobroAuto=1 → libera al instante y avisa al PO", async () => {
+describe("gate D firmado «B y luego A» (hoy B; A con liberarAlInstante): rechazo y vencimiento (REQ-11318, parte de REQ-11153)", () => {
+  it("REQ-11153 REQ-11318: «No hay lugar» por el enlace con cobroAuto=1 → libera al instante y avisa al PO", async () => {
     const t = await montar({ cobroAuto: true, liberarAlInstante: true });
     await responderEnlace(t.rechazar(), { nombre: "Raj" }, t.deps());
     expect(t.fila().estado).toBe("rechazada");
@@ -193,6 +195,24 @@ describe("avisos al viajero por Mila y correo de respaldo (REQ-11319)", () => {
     await responderEnlace(t.confirmar(), { ...FORM, punto: "Lobby Hotel Taj" }, t.deps());
     expect(t.mila[1]).toMatchObject({ estado: "confirmada", confirmacion: "EX-4471", cobrado: true });
     expect(t.mila[1]).not.toHaveProperty("liberada");
+  });
+
+  it("REQ-11895: «¡Confirmado!» le pide al viajero los datos del convenio con su enlace; rechazada no los pide y Mila no recibe campos extra", async () => {
+    const t = await montar();
+    await responderEnlace(t.confirmar(), FORM, t.deps());
+    const c = t.correosCliente.find((x) => x.subject.includes("confirmada"))!;
+    expect(c.text).toContain("Te falta un paso\nEl operador necesita estos datos para tu reserva: pasaportes. Mándalos cuanto antes.");
+    expect(c.text).toContain(`https://travelpuzzle.com.mx/mi-cuenta/reservas/${REF}/datos?idioma=es`);
+    expect(Object.keys(t.mila[1]).filter((k) => k.startsWith("datos"))).toEqual([]);
+    const r = await montar({ telefono: "" });
+    await responderEnlace(r.rechazar(), {}, r.deps());
+    expect(r.correosCliente[0].text).not.toContain("/datos");
+  });
+
+  it.each(["en", "pt", "fr", "de", "it"])("REQ-11895: quien compró en %s abre el formulario en su idioma", async (idioma) => {
+    const t = await montar({ idioma });
+    await responderEnlace(t.confirmar(), FORM, t.deps());
+    expect(t.correosCliente.at(-1)!.text).toContain(`https://travelpuzzle.com.mx/mi-cuenta/reservas/${REF}/datos?idioma=${idioma}`);
   });
 
   it("REQ-11319: rechazada → liberada:true solo si se canceló en Stripe", async () => {

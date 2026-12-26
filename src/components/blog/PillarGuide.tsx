@@ -14,6 +14,7 @@ export function PillarGuide({ guia, toc, posts }: { guia: GuiaPilar; toc: string
   const indice = tocFor(guia.sections.map((s) => s.h2));
   return (
     <article className="mx-auto max-w-5xl px-4 pb-12 pt-8 leading-relaxed text-white/90 [&>*]:max-w-3xl">
+      {guia.apertura && <p className="mb-4 text-xl font-semibold text-white">{guia.apertura}</p>}
       <p className="text-lg text-white"><Inline text={guia.respuesta} /></p>
       {indice.length > 0 && (
         <nav aria-label={toc} className="mt-8 rounded-2xl border border-white/10 bg-white/5 p-5">

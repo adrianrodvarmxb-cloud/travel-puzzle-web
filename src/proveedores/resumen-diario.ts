@@ -22,6 +22,8 @@ export interface DepsResumenDiario {
   avisar: (numero: string, texto: string) => Promise<void>;
   destinos: string[];
   hoy: string;
+  /** REQ-12268 */
+  traducir?: (texto: string) => Promise<string>;
 }
 
 const DIA = 86_400_000;
@@ -52,7 +54,7 @@ export async function datosResumenDiario(deps: Omit<DepsResumenDiario, "avisar" 
     if (m.direccion !== "entrada" || m.tipo === "boletin" || esBoletin({ asunto: "", resumen: texto })) continue;
     ultimo.set(m.proveedor, m.tipo === "automatica" || AUTOMATICA.test(texto) ? "respuesta automática, está fuera de la oficina" : loQuePide(texto));
   }
-  const respondieron = [...ultimo].map(([proveedor, resumen]) => ({ proveedor, resumen }));
+  const respondieron = await Promise.all([...ultimo].map(async ([proveedor, resumen]) => ({ proveedor, resumen: deps.traducir ? await deps.traducir(resumen) /* REQ-12268 */ : resumen })));
   // 2. Decisiones: borradores que esperan su «sí B-…».
   const decisiones = programados.map((b) => ({ codigo: codigoBorrador(b.id), proveedor: nombre.get(b.proveedorId) ?? b.proveedorId, asunto: b.asunto }));
   // Incidencias: correos que no salieron en 24 h. REQ-11795: los rebotes ya no se repiten a diario (van en el semanal).

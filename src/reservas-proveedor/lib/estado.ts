@@ -30,7 +30,7 @@ export interface Confirmacion {
   personas: number;
   puntoEncuentro?: string | null;
 }
-export type MotivoRevision = "sin_numero" | "sin_nombre" | "fecha" | "hora" | "personas" | "punto" | "nota" | "precio"; // REQ-11375: nota, precio
+export type MotivoRevision = "sin_numero" | "sin_nombre" | "fecha" | "hora" | "personas" | "punto" | "nota" | "precio" | "cancelacion"; // REQ-11375: nota, precio · REQ-11871: cancelacion
 
 const hhmm = (h?: string | null) => {
   const m = (h ?? "").trim().match(/^(\d{1,2}):(\d{2})/);
@@ -51,9 +51,20 @@ export function motivosRevision(pedido: Pedido, c: Confirmacion): MotivoRevision
 }
 
 // REQ-11375
-export function motivosExtra(e: { nota?: string; precioSeMantiene?: boolean }): MotivoRevision[] {
-  return [...((e.nota ?? "").trim() ? ["nota" as const] : []), ...(e.precioSeMantiene ? [] : ["precio" as const])];
+// REQ-11871: un importe de cancelación por reserva se le dice al viajero antes de confirmarle: siempre va a revisión.
+export interface Extra { nota?: string; precioSeMantiene?: boolean; cancelacion?: string }
+export function motivosExtra(e: Extra): MotivoRevision[] {
+  return [...((e.nota ?? "").trim() ? ["nota" as const] : []), ...(e.precioSeMantiene ? [] : ["precio" as const]),
+    ...(e.cancelacion ? ["cancelacion" as const] : [])];
 }
+
+// REQ-12390: con estos motivos lo confirmado sigue siendo lo pedido (el punto ya es el del operador); con otra fecha, hora o personas, no.
+const CERRABLES: readonly string[] = ["punto", "nota", "precio", "cancelacion"] satisfies MotivoRevision[];
+export const motivosCierran = (m: readonly string[] = []) => m.length > 0 && m.every((x) => CERRABLES.includes(x));
+/** REQ-12390: ¿cobrarla desde el panel (OK del PO) la confirma? Solo si el operador ya dio su número por el enlace y nada pedido cambió. */
+export const seCierraAlCobrar = (s: { estado: EstadoSolicitud; confirmacionProveedor: string | null; detalle: { motivos?: string[]; cambioDeFecha?: unknown; rechazoPorCorreo?: boolean; canceladaPorCliente?: string; reemplazadaPorCambio?: string } }) =>
+  s.estado === "revision" && !!s.confirmacionProveedor?.trim() && motivosCierran(s.detalle.motivos)
+  && !s.detalle.cambioDeFecha && !s.detalle.rechazoPorCorreo && !s.detalle.canceladaPorCliente && !s.detalle.reemplazadaPorCambio;
 
 export type Resultado =
   | { ok: true; estado: EstadoSolicitud; motivos: MotivoRevision[] }
@@ -64,7 +75,7 @@ export type Resultado =
  * REQ-11375: con `extra` (la página del proveedor siempre lo pasa), una nota no vacía o sin la casilla «el precio se
  * mantiene» también la mandan a 'revision': el gate C no cobra solo y el PO revisa con el viajero.
  */
-export function confirmar(actual: EstadoSolicitud, pedido: Pedido, c: Confirmacion, extra?: { nota?: string; precioSeMantiene?: boolean }): Resultado {
+export function confirmar(actual: EstadoSolicitud, pedido: Pedido, c: Confirmacion, extra?: Extra): Resultado {
   const motivos = [...motivosRevision(pedido, c), ...(extra ? motivosExtra(extra) : [])];
   const estado: EstadoSolicitud = motivos.length ? "revision" : "confirmada";
   return puedeTransitar(actual, estado) ? { ok: true, estado, motivos } : { ok: false, motivo: "transicion_invalida" };

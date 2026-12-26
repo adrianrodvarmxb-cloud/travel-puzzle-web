@@ -97,7 +97,7 @@ export async function TripDetailView({ data, path, breadcrumbs, nav, prellenado 
     // REQ-10863 (plan REQ-3454, G1–G5 = A): calendario con precio por día del viaje, tras TRIP_CALENDAR_ENABLED. Apagada, o sin
     // un solo día que salga en la ventana, queda en null y la ficha se ve como hoy (nunca un calendario vacío ni un neto).
     const calendario = isTripCalendarEnabled(env.TRIP_CALENDAR_ENABLED)
-        ? (() => { const cal = tripCalendar({ availability: trip.availability, options: trip.options, currency: trip.currency, minNoticeHours: trip.minNoticeHours }, { today: new Date().toISOString().slice(0, 10), months: 6 }); return cal ? calendarViewFinal(cal, fx, lang) : null; /* REQ-11458 */ })()
+        ? (() => { const cal = tripCalendar({ availability: trip.availability, options: trip.options, currency: trip.currency, minNoticeHours: trip.minNoticeHours }, { today: new Date().toISOString().slice(0, 10), months: 6 }); return cal ? calendarViewFinal(cal, fx, lang, new Set((trip.options ?? []).map((o) => o.adult)).size > 1 /* REQ-12351 */) : null; /* REQ-11458 */ })()
         : null;
     // REQ-3423
     const bigBusRef = bigBusOctoConfig(process.env as Record<string, string | undefined>) ? bigBusRefForTrip(trip.id, Object.keys(bigBusCities).filter((k) => !k.startsWith('_')), trip.code, bigBusCities._codigos) : null;

@@ -25,6 +25,10 @@ describe("REQ-1347: revisión previa a publicar (título, precio, destino, image
     expect(checkForPublish(parseD1TripRow(raw({ images: JSON.stringify([{ key: "foto.jpg" }]) })))).toContain("foto válida");
     expect(checkForPublish(parseD1TripRow(raw({ titleEs: " " })))).toContain("título");
   });
+  it("REQ-12399: un draft con errores de texto (también en el itinerario) no se publica", () => {
+    expect(checkForPublish(parseD1TripRow(raw({ itinerary: JSON.stringify([{ title: "Día 1", text: "Traslado al hotel.Alojamiento." }]) }))))
+      .toEqual(["texto del itinerario (día 1): falta un espacio"]);
+  });
   it("REQ-1347: las columnas JSON de D1 llegan como texto y se leen como listas", () => {
     const t = parseD1TripRow(raw());
     expect(t.cities).toEqual(["Pekín"]);

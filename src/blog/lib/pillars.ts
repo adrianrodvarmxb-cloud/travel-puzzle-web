@@ -1,6 +1,6 @@
 /**
  * Pilares del blog (plan del 6 nov 2026, §1; Gate A pendiente de firma). Puro.
- * «bloqueado» = no se pinta ni enlaza (free tours espera la autorización B1 por escrito; Asia, su inventario).
+ * «bloqueado» = no se pinta ni enlaza (Asia espera su inventario).
  * La página comercial apunta a /destinos/{pais} solo con PRIMERA_PIEZA_ENABLED; apagada, al buscador de /tours
  * (nunca a una ruta que da 404).
  * REQ-977: las rutas de país son por código (/destinos/cn, /pe, /co); /destinos/china daba 404.
@@ -70,9 +70,10 @@ export const PILLARS: Pillar[] = [
     status: "activo", commercial: { label: "Ver experiencias en Cancún", destinos: "/destinos/mx/cancun", search: "Cancún" },
   },
   {
+    // REQ-12050: con costo primero: el botón lleva a las visitas guiadas; la guía enlaza La Primera Pieza al final.
     slug: "free-tours", name: "Free tours", h1: "Qué es un free tour y cómo funciona", term: "que es un free tour",
     intro: "Cómo funcionan los free tours: reserva, propina al guía y qué esperar.",
-    status: "bloqueado", commercial: { label: "Ver La Primera Pieza", destinos: "/la-primera-pieza", search: "free tour" },
+    status: "activo", commercial: { label: "Ver visitas guiadas", destinos: null, search: "visita guiada" },
   },
 ];
 

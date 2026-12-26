@@ -43,6 +43,7 @@ export function ISO2_SQL(alias: string): string {
  */
 export const ISO_COUNTRY_NAMES: Readonly<Record<string, Readonly<Record<string, string>>>> = {
   GB: { es: "Reino Unido", en: "United Kingdom", pt: "Reino Unido", de: "Vereinigtes Königreich", fr: "Royaume-Uni", it: "Regno Unito" },
+  CN: { es: "China", en: "China", pt: "China", de: "China", fr: "Chine", it: "Cina" }, // REQ-12247
   VA: { es: "Ciudad del Vaticano", en: "Vatican City", pt: "Cidade do Vaticano", de: "Vatikanstadt", fr: "Cité du Vatican", it: "Città del Vaticano" }, // REQ-11754
 };
 

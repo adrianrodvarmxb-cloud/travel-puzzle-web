@@ -8,9 +8,12 @@
  * - REQ-11355: los boletos guardados en OctoBooking.delivery (Big Bus/OCTO) en el modelo común de pases.
  * - REQ-11354: las reservas de FREETOUR del titular con su liga de autogestión (/reserva/[token]).
  */
-import type { CancellationPolicy } from "@/trips/lib/cancel-policy";
+import { politicaConRespaldo, type CancellationPolicy } from "@/trips/lib/cancel-policy";
+import { cancellationSchema } from "@/trips/schemas/trip";
+import { plazoTangol, politicaTangol } from "@/tangol/lib/cancelacion-respaldo"; // REQ-11835
 import { singleCancellation } from "@/ficha/lib/cancellation";
 import { cancellationHours } from "@/tours/lib/practical-info";
+import { corteParaCliente } from "@/reservas-proveedor/lib/plazo-cliente";
 import { pasesOcto } from "@/octo/lib/pases";
 import type { Delivery } from "@/octo/lib/booking-flow";
 import type { EntregaPases } from "@/booking/lib/pases";
@@ -19,11 +22,23 @@ import type { FuentePolitica } from "./gestion";
 
 const json = (v: unknown): unknown => { if (typeof v !== "string") return v; try { return JSON.parse(v); } catch { return null; } };
 
+/** La política que el cliente ve en la ficha del viaje (colchón y ajustes del acuerdo), no la fila cruda; null si no se puede leer. */
+// REQ-11835
+export function politicaDeFicha(raw: unknown, ids: { tripId: string; agencyId: string | null | undefined }): CancellationPolicy | null {
+  const p = cancellationSchema.safeParse(raw);
+  return p.success ? politicaConRespaldo(p.data, ids) : null;
+}
+
 // REQ-11350
-export function politicaDeTour(row: { availabilityRules?: unknown; cancellationPolicy?: unknown } | null | undefined): { politica: CancellationPolicy | null; texto: string | null } {
+export function politicaDeTour(row: { availabilityRules?: unknown; cancellationPolicy?: unknown; providerId?: unknown; externalId?: unknown } | null | undefined): { politica: CancellationPolicy | null; texto: string | null } {
   if (!row) return { politica: null, texto: null };
   const texto = typeof row.cancellationPolicy === "string" && row.cancellationPolicy.trim() ? row.cancellationPolicy.trim() : null;
-  const { hours } = singleCancellation({ structuredHours: cancellationHours(json(row.availabilityRules)), text: texto });
+  // REQ-11835: en Tangol, la nota del operador o el plazo más estricto, como en su ficha.
+  const tangol = row.providerId === "tangol" ? Number(row.externalId) : null;
+  const nota = tangol === null ? null : politicaTangol(tangol);
+  if (nota) return { politica: nota, texto };
+  const { hours: horas } = singleCancellation({ structuredHours: cancellationHours(json(row.availabilityRules)), text: texto });
+  const hours = horas && tangol !== null ? plazoTangol(tangol, horas) : horas;
   if (!hours) return { politica: null, texto };
   const politica: CancellationPolicy = hours === 24 ? { type: "standard", tiers: [] } : { type: "custom", tiers: [{ daysBefore: hours / 24, refundPct: 100 }] };
   return { politica, texto };
@@ -34,7 +49,7 @@ export interface TerminosProveedor { cancelacion: string; cambios: string; polit
 // REQ-11351
 export function politicaVigente(p: { convenio?: TerminosProveedor | null; ficha?: CancellationPolicy | null; tour?: CancellationPolicy | null }): { politica: CancellationPolicy | null; fuente: FuentePolitica | null; terminosConvenio: { cancelacion: string; cambios: string } | null } {
   const terminosConvenio = p.convenio ? { cancelacion: p.convenio.cancelacion, cambios: p.convenio.cambios } : null;
-  if (p.convenio?.politica) return { politica: p.convenio.politica, fuente: "convenio", terminosConvenio };
+  if (p.convenio?.politica && !p.ficha?.conditional /* REQ-11835: caso por caso, sin los tramos generales */) return { politica: p.convenio.politica, fuente: "convenio", terminosConvenio };
   if (p.ficha) return { politica: p.ficha, fuente: "ficha", terminosConvenio };
   if (p.tour) return { politica: p.tour, fuente: "tour", terminosConvenio };
   return { politica: null, fuente: null, terminosConvenio };
@@ -42,7 +57,7 @@ export function politicaVigente(p: { convenio?: TerminosProveedor | null; ficha?
 
 /** Lo mínimo de una fila de ReservaSolicitud que se lee aquí (sin importar de la raíz del dominio). */
 export interface FilaSolicitudProveedor {
-  estado: string; corteAt: string | null; confirmacionProveedor: string | null; createdAt: string;
+  proveedorId: string; estado: string; corteAt: string | null; confirmacionProveedor: string | null; createdAt: string;
   detalle: { fecha?: string; hora?: string | null; puntoEncuentro?: string | null; canceladaPorCliente?: string; reemplazadaPorCambio?: string;
     cambioDeFecha?: { desde: string; desdeHora?: string | null } };
 }
@@ -80,7 +95,7 @@ export function estadoConProveedor(filas: FilaSolicitudProveedor[]) {
   const una = (f: FilaSolicitudProveedor) => ({
     estado: etiqueta(f),
     ...(f.estado === "confirmada" && f.confirmacionProveedor && !f.detalle.canceladaPorCliente && { numeroDelOperador: f.confirmacionProveedor }),
-    ...(ABIERTA.has(f.estado) && f.corteAt && !f.detalle.canceladaPorCliente && !f.detalle.reemplazadaPorCambio && { respondeAMasTardar: horaMexico(f.corteAt) }),
+    ...(ABIERTA.has(f.estado) && f.corteAt && !f.detalle.canceladaPorCliente && !f.detalle.reemplazadaPorCambio && { respondeAMasTardar: horaMexico(corteParaCliente(f)!) }),
     ...(f.estado === "confirmada" && f.detalle.puntoEncuentro && { puntoDeEncuentro: f.detalle.puntoEncuentro }),
   });
   return {

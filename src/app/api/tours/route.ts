@@ -6,30 +6,31 @@ import { cached, cacheKey, POLICY } from '@/cache/edge';
 import { withRetry } from '@/tours/lib/d1-load';
 import type { PaginationParams } from '@/lib/db/pagination';
 import type { TourFilters } from '@/lib/db/repositories/tour-repository';
+import { cleanPagination, cleanTourFilters } from '@/tours/lib/fetch-args'; // REQ-12264
 
 export async function GET(request: NextRequest) {
   try {
     const searchParams = request.nextUrl.searchParams;
 
     // Parse filters
-    const filters: TourFilters = {
+    const filters: TourFilters = cleanTourFilters({
       language: searchParams.get('language') || 'en',
       countryId: searchParams.get('countryId') ? Number(searchParams.get('countryId')) : undefined,
       cityId: searchParams.get('cityId') ? Number(searchParams.get('cityId')) : undefined,
       minPrice: searchParams.get('minPrice') ? Number(searchParams.get('minPrice')) : undefined,
       maxPrice: searchParams.get('maxPrice') ? Number(searchParams.get('maxPrice')) : undefined,
       categoryId: searchParams.get('categoryId') ? Number(searchParams.get('categoryId')) : undefined,
-    };
+    });
 
     // Parse pagination
-    const pagination: PaginationParams = {
+    const pagination: PaginationParams = cleanPagination({
       page: searchParams.get('page') ? Number(searchParams.get('page')) : 1,
       limit: searchParams.get('limit') ? Number(searchParams.get('limit')) : 20,
       sortBy: searchParams.get('sortBy') || undefined,
       sortOrder: (searchParams.get('sortOrder') as 'asc' | 'desc') || 'desc',
       searchValue: searchParams.get('searchValue') || undefined,
       searchBy: searchParams.get('searchBy') ? JSON.parse(searchParams.get('searchBy')!) : undefined,
-    };
+    });
 
     // Get base URL for pagination links
     const baseUrl = `${request.nextUrl.protocol}//${request.nextUrl.host}${request.nextUrl.pathname}`;
