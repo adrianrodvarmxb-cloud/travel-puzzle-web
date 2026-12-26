@@ -1,0 +1,87 @@
+{
+  "pais": "es",
+  "ciudad": "malaga",
+  "nombre": "Málaga",
+  "targetTerm": "que hacer en malaga",
+  "titulo": "Qué hacer en Málaga: Alcazaba, catedral y tapas",
+  "publishedAt": "2026-12-27",
+  "author": "editorial",
+  "origen": "agente-diario",
+  "enBreve": "En Málaga puedes ver la Alcazaba, la catedral y el centro histórico a pie, y cerrar con tapas y flamenco. La Alcazaba publica sus horarios y precios en su [página oficial](https://alcazabaygibralfaro.malaga.eu/en/visits/price-list-and-visiting-hours), y la catedral vende la entrada con audioguía según su [sitio de visita cultural](https://malagacatedral.com/cultural-visit).",
+  "sections": [
+    {
+      "h2": "¿Qué experiencias elegir en Málaga?",
+      "answer": "Una noche de flamenco y tapas y un paseo en catamarán al atardecer.",
+      "body": [
+        "En la [página de Málaga](/destinos/es/malaga) hay opciones con costo como el tour de flamenco, tapas y vino, el catamarán al atardecer, la caminata sobre Picasso y la experiencia de espetos.",
+        "También hay free tours: reservas sin pagar y al terminar le das al guía lo que te parezca justo. Para seguir el viaje, mira [destinos de España](/destinos/es) y la [guía para viajar a Europa](/blog/europa)."
+      ]
+    },
+    {
+      "h2": "¿Cuánto cuesta la Alcazaba?",
+      "answer": "La entrada general cuesta 7 euros y la combinada con Gibralfaro 10 euros, según la [página oficial](https://alcazabaygibralfaro.malaga.eu/en/visits/price-list-and-visiting-hours).",
+      "body": [
+        "Del 1 de noviembre al 31 de marzo abre de 9:00 a 18:00 y del 1 de abril al 31 de octubre hasta las 20:00; el último pase es una hora antes del cierre, indica la misma [página de horarios](https://alcazabaygibralfaro.malaga.eu/en/visits/price-list-and-visiting-hours).",
+        "Los domingos desde las 14:00 la entrada no se cobra, publica la [Alcazaba](https://alcazabaygibralfaro.malaga.eu/en/visits/price-list-and-visiting-hours), así que espera más gente a esa hora."
+      ]
+    },
+    {
+      "h2": "¿Cómo visitar la catedral?",
+      "answer": "Con entrada de 10 euros para adulto, que incluye audioguía, según la [catedral de Málaga](https://malagacatedral.com/cultural-visit).",
+      "body": [
+        "Los menores de 13 años entran sin costo de forma individual. El horario cambia en fechas especiales, por lo que conviene revisarlo el mismo día en la [página de la catedral](https://malagacatedral.com/cultural-visit).",
+        "Las visitas a las cubiertas pueden suspenderse por mal tiempo y tienen muchos escalones; decide según tu condición física."
+      ]
+    },
+    {
+      "h2": "¿Cómo armar un día en Málaga?",
+      "answer": "Monumentos por la mañana, comida en el centro y puerto al atardecer.",
+      "body": [
+        "La Alcazaba, el teatro romano y la catedral quedan cerca entre sí, así que no necesitas transporte entre ellos. La subida a Gibralfaro cansa más: lleva agua y calzado con buena suela.",
+        "En verano empieza temprano para evitar el calor y reserva la tarde para el paseo marítimo. Para comer, revisa la carta con precios antes de sentarte y pregunta por la ración del día."
+      ]
+    }
+  ],
+  "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 26 de diciembre de 2026) y del catálogo del sitio. Confirma horarios, precios y condiciones antes de viajar.",
+  "en": {
+    "nombre": "Malaga",
+    "targetTerm": "things to do in malaga",
+    "titulo": "Things to do in Malaga: Alcazaba, cathedral, tapas",
+    "enBreve": "In Malaga you can see the Alcazaba, the cathedral and the historic centre on foot, then finish with tapas and flamenco. The Alcazaba lists hours and prices on its [official page](https://alcazabaygibralfaro.malaga.eu/en/visits/price-list-and-visiting-hours), and the cathedral sells entry with an audio guide according to its [cultural visit site](https://malagacatedral.com/cultural-visit).",
+    "sections": [
+      {
+        "h2": "Which experiences should you pick in Malaga?",
+        "answer": "A flamenco and tapas evening and a catamaran trip at sunset.",
+        "body": [
+          "The [Malaga page](/destinos/es/malaga) has paid options such as the flamenco, tapas and wine tour, the sunset catamaran, the Picasso walk and the grilled sardine skewer experience.",
+          "There are free tours too: you book without paying and at the end you give the guide what you think is fair. To keep travelling, see [Spain destinations](/destinos/es) and the [Europe travel guide](/blog/europa)."
+        ]
+      },
+      {
+        "h2": "How much is the Alcazaba?",
+        "answer": "General admission is 7 euros and the combined ticket with Gibralfaro is 10 euros, according to the [official page](https://alcazabaygibralfaro.malaga.eu/en/visits/price-list-and-visiting-hours).",
+        "body": [
+          "From November 1 to March 31 it opens 9 am to 6 pm and from April 1 to October 31 until 8 pm; last entry is one hour before closing, says the same [hours page](https://alcazabaygibralfaro.malaga.eu/en/visits/price-list-and-visiting-hours).",
+          "On Sundays from 2 pm there is no charge, the [Alcazaba](https://alcazabaygibralfaro.malaga.eu/en/visits/price-list-and-visiting-hours) states, so expect more people then."
+        ]
+      },
+      {
+        "h2": "How do you visit the cathedral?",
+        "answer": "With an adult ticket of 10 euros that includes an audio guide, according to [Malaga Cathedral](https://malagacatedral.com/cultural-visit).",
+        "body": [
+          "Children under 13 enter at no charge with individual visits. Hours change on special dates, so check them that day on the [cathedral page](https://malagacatedral.com/cultural-visit).",
+          "Roof visits can be suspended in bad weather and involve many steps; decide according to your fitness."
+        ]
+      },
+      {
+        "h2": "How should you plan a day in Malaga?",
+        "answer": "Monuments in the morning, lunch in the centre and the port at sunset.",
+        "body": [
+          "The Alcazaba, the Roman theatre and the cathedral are close together, so you need no transport between them. The climb to Gibralfaro is more tiring: carry water and shoes with good grip.",
+          "In summer start early to avoid the heat and keep the evening for the seafront. Before sitting down to eat, check the menu with prices and ask about the daily dish."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Written by the Travel Puzzle editorial team with the help of AI, using the linked public sources (checked on December 26, 2026) and the site's catalogue. Check hours, prices and conditions before you travel."
+  }
+}
