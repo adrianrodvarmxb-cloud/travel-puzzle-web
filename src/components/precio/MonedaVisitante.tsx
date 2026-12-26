@@ -41,10 +41,12 @@ export function MontoVisitante({ text }: { text: string }) {
     return <>{textoEnMonedaVisitante(text, m)}</>;
 }
 
-/** Línea chica: la moneda del proveedor se queda (o «€84 EUR + 3 % …» si es la misma del visitante); «aprox. MXN» se convierte. */
+/** Línea chica: la moneda del proveedor se queda (o los pesos del cargo si es la misma del visitante); «aprox. MXN» se convierte. */
 // REQ-11458
-export function LineaVisitante({ text, main, lang = 'es' }: { text: string; main: string; lang?: string }) {
+export function LineaVisitante({ text, main }: { text: string; main: string }) {
     const m = useMonedaVisitante();
+    // REQ-11906: `m` solo existe ya en el navegador, así que `document` está disponible y el primer pintado no cambia.
+    const lang = (m && document.documentElement.lang.slice(0, 2)) || 'es';
     return <>{lineaProveedor(text, main, m, lang)}</>;
 }
 

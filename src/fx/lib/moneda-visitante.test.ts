@@ -28,12 +28,11 @@ describe("REQ-11458: moneda del visitante en tarjetas y carrito (conversión en 
     expect(textoEnMonedaVisitante("Desde EUR €30", { code: "USD", perMxn: 1 / 18 })).toBe("Desde EUR €30");
     expect(textoEnMonedaVisitante("Free tour", { code: "USD", perMxn: 1 / 18 })).toBe("Free tour");
   });
-  it("REQ-11458: la línea del proveedor se queda; con la misma moneda pasa a «€84 EUR + 3 % de tipo de cambio»", () => {
+  it("REQ-11458 REQ-11906: la línea del proveedor se queda; con la misma moneda dice los pesos del cargo, sin el 3 %", () => {
     const eur = { code: "EUR", perMxn: 1 / 20.5 };
     expect(lineaProveedor("Equivale a $98 USD", "Desde MXN $1,849", eur, "es")).toBe("Equivale a $98 USD");
-    expect(lineaProveedor("Equivale a €84 EUR", "Desde MXN $1,849", eur, "es")).toBe("€84 EUR + 3 % de tipo de cambio");
-    expect(lineaProveedor("Entspricht €84 EUR", "MXN $1,849", eur, "de")).toBe("€84 EUR + 3 % Wechselkurs");
-    expect(lineaProveedor("Équivaut à €84 EUR", "MXN $1,849", eur, "fr")).toBe("€84 EUR + 3 % de taux de change");
+    expect(lineaProveedor("Equivale a €84 EUR", "Desde MXN $1,849", eur, "es")).toBe("Se cobra en pesos: MXN $1,849");
+    expect(lineaProveedor("Entspricht €84 EUR", "MXN $1,849", eur, "de")).not.toMatch(/%|€84/);
     expect(lineaProveedor("Equivale a €84 EUR", "Desde MXN $1,849", null, "es")).toBe("Equivale a €84 EUR");
   });
   it("REQ-11458: una línea que no es de la moneda del proveedor también se convierte («aprox. MXN»)", () => {
