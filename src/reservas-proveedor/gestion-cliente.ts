@@ -19,6 +19,8 @@ export interface DepsGestionProveedor {
   ahora: Date;
   enviar: (c: Correo) => Promise<string>;
   avisarPO: (asunto: string, texto: string) => Promise<unknown>;
+  /** REQ-12267: false si esa reserva ya pidió demasiados cambios de fecha hoy. */
+  permitirCambio?: (ref: string) => Promise<boolean>;
   /** REQ-11349: pide la fecha nueva al proveedor (solicitarReserva con `cambio`). Sin ella, solo el correo por su canal. */
   solicitar?: (ref: string, cambio: CambioFecha) => Promise<ResultadoSolicitar>;
   log?: (m: string) => void;
@@ -104,6 +106,11 @@ export async function cambiarFechaConProveedor(ref: string, p: DatosGestion & { 
   const ahora = d.ahora.toISOString();
   const filas = await d.repo.todasDe(ref);
   const out: ResultadoProveedor = { solicitudes: { invalidadas: 0, confirmadas: filas.filter((r) => r.estado === "confirmada").length }, proveedor: "no_hace_falta" };
+  // REQ-12267: cada fecha distinta manda un correo al proveedor; pasado el tope lo ve el equipo.
+  if (d.permitirCambio && !(await d.permitirCambio(ref))) {
+    await avisar(d, { asunto: `${folioReserva(ref)}: demasiados cambios de fecha`, texto: `${p.viaje}: pidieron otro cambio (al ${p.nueva.fecha}) y ya van varios hoy. No se le escribió al proveedor; revísalo tú.` });
+    return { ...out, proveedor: "error", motivo: "demasiados cambios de fecha hoy; lo revisa el equipo" };
+  }
   // La solicitud abierta ya no vale (pedía la fecha vieja); la confirmada sigue en pie hasta que confirmen la nueva.
   for (const r of filas.filter((x) => alCancelar(x.estado) === "invalidar")) {
     if (await d.repo.cambiar(r.id, r.estado, { estado: "vencida", invalidarEnlace: true, detalle: { ...r.detalle, reemplazadaPorCambio: ahora } }, ahora)) out.solicitudes.invalidadas++;
