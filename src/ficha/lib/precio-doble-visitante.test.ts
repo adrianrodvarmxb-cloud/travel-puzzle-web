@@ -30,11 +30,17 @@ describe("REQ-11458: todo visitante ve la moneda del proveedor y la suya con el 
     expect(p.note).toBe("Se cobra en pesos: MXN $1,817");
     expect(localPrice(eur, { visitorCountry: "DE", fx: t, lang: "de", cobroStripe: true }).note).not.toContain("€84");
   });
-  it("REQ-11906: en ningún idioma ni país se menciona el 3 %", () => {
+  it("REQ-11906: en ningún idioma, moneda del operador ni país del visitante se menciona el 3 %", () => {
+    const paises = ["MX", "US", "EC", "CA", "GB", "ES", "DE", "FR", "IT", "PT", "BR", "AR", "CO", "CL", "PE", "CN", "JP", "IN", "AU", "CH", null];
+    const fx = { base: "MXN", date: "26/12/2026", rates: { USD: 1 / 18, EUR: 1 / 20.5, GBP: 1 / 24, CNY: 1 / 2.6, CAD: 1 / 13, BRL: 1 / 3.3 } };
     for (const lang of ["es", "en", "pt", "fr", "de", "it"] as const) {
-      for (const visitorCountry of ["US", "ES", "DE", "MX", null]) {
-        const p = localPrice(usd, { visitorCountry, fx: t, lang, cobroStripe: true });
-        expect(`${p.text} ${p.note}`).not.toContain("%");
+      for (const visitorCountry of paises) {
+        for (const currency of ["MXN", "USD", "EUR", "GBP", "CNY"]) {
+          for (const cobroStripe of [true, false]) {
+            const p = localPrice({ amount: 98, currency, per: "person" }, { visitorCountry, fx, lang, cobroStripe });
+            expect(`${p.text} ${p.note ?? ""}`, `${lang} ${visitorCountry} ${currency}`).not.toMatch(/%|tipo de cambio|exchange rate|câmbio|taux de change|wechselkurs|al cambio/i);
+          }
+        }
       }
     }
   });

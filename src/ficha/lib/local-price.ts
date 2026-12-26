@@ -68,14 +68,14 @@ export function formatAmount(amount: number, currency: string, lang: FichaLang |
   return `${currency} ${sym}${grouped}${dec ? `.${dec}` : ""}`;
 }
 
-interface Copy { approx: string; charged: string; free: string; per: Record<FichaPrice["per"], string>; fxNote: (charge: string, shown: string) => string; final?: string; /** REQ-11458 */ cobroPesos: string }
+interface Copy { approx: string; charged: string; free: string; per: Record<FichaPrice["per"], string>; fxNote: (charge: string) => string; final?: string; /** REQ-11458 */ cobroPesos: string }
 const COPY: Record<FichaLang, Copy> = {
-  es: { approx: "aprox.", charged: "se cobra en", free: "Free tour" /* REQ-11250 */, per: { person: "por persona", group: "por grupo", total: "en total" }, fxNote: (ch, sh) => `Se cobra en ${ch}. El monto en ${sh} puede variar según el tipo de cambio.`, final: "Precio final en pesos", cobroPesos: "Se cobra en pesos" },
-  en: { approx: "approx.", charged: "charged in", free: "Free tour" /* REQ-11250 */, per: { person: "per person", group: "per group", total: "in total" }, fxNote: (ch, sh) => `Charged in ${ch}. The ${sh} amount may vary with the exchange rate.`, final: "Final price in Mexican pesos", cobroPesos: "Charged in Mexican pesos" },
-  pt: { approx: "aprox.", charged: "cobrado em", free: "Free tour" /* REQ-11250 */, per: { person: "por pessoa", group: "por grupo", total: "no total" }, fxNote: (ch, sh) => `Cobrado em ${ch}. O valor em ${sh} pode variar conforme o câmbio.`, final: "Preço final em pesos mexicanos", cobroPesos: "Cobrado em pesos mexicanos" },
-  fr: { approx: "env.", charged: "facturé en", free: "Free tour" /* REQ-11250 */, per: { person: "par personne", group: "par groupe", total: "au total" }, fxNote: (ch, sh) => `Facturé en ${ch}. Le montant en ${sh} peut varier selon le taux de change.`, final: "Prix final en pesos mexicains", cobroPesos: "Facturé en pesos mexicains" },
-  de: { approx: "ca.", charged: "abgerechnet in", free: "Free tour" /* REQ-11250 */, per: { person: "pro Person", group: "pro Gruppe", total: "insgesamt" }, fxNote: (ch, sh) => `Abgerechnet in ${ch}. Der Betrag in ${sh} kann je nach Wechselkurs abweichen.`, final: "Endpreis in mexikanischen Pesos", cobroPesos: "Abgerechnet in mexikanischen Pesos" },
-  it: { approx: "circa", charged: "addebitato in", free: "Free tour" /* REQ-11250 */, per: { person: "a persona", group: "a gruppo", total: "in totale" }, fxNote: (ch, sh) => `Addebitato in ${ch}. L'importo in ${sh} può variare in base al cambio.`, final: "Prezzo finale in pesos messicani", cobroPesos: "Addebitato in pesos messicani" },
+  es: { approx: "aprox.", charged: "se cobra en", free: "Free tour" /* REQ-11250 */, per: { person: "por persona", group: "por grupo", total: "en total" }, fxNote: (ch) => `Se cobra en ${ch}.`, final: "Precio final en pesos", cobroPesos: "Se cobra en pesos" },
+  en: { approx: "approx.", charged: "charged in", free: "Free tour" /* REQ-11250 */, per: { person: "per person", group: "per group", total: "in total" }, fxNote: (ch) => `Charged in ${ch}.`, final: "Final price in Mexican pesos", cobroPesos: "Charged in Mexican pesos" },
+  pt: { approx: "aprox.", charged: "cobrado em", free: "Free tour" /* REQ-11250 */, per: { person: "por pessoa", group: "por grupo", total: "no total" }, fxNote: (ch) => `Cobrado em ${ch}.`, final: "Preço final em pesos mexicanos", cobroPesos: "Cobrado em pesos mexicanos" },
+  fr: { approx: "env.", charged: "facturé en", free: "Free tour" /* REQ-11250 */, per: { person: "par personne", group: "par groupe", total: "au total" }, fxNote: (ch) => `Facturé en ${ch}.`, final: "Prix final en pesos mexicains", cobroPesos: "Facturé en pesos mexicains" },
+  de: { approx: "ca.", charged: "abgerechnet in", free: "Free tour" /* REQ-11250 */, per: { person: "pro Person", group: "pro Gruppe", total: "insgesamt" }, fxNote: (ch) => `Abgerechnet in ${ch}.`, final: "Endpreis in mexikanischen Pesos", cobroPesos: "Abgerechnet in mexikanischen Pesos" },
+  it: { approx: "circa", charged: "addebitato in", free: "Free tour" /* REQ-11250 */, per: { person: "a persona", group: "a gruppo", total: "in totale" }, fxNote: (ch) => `Addebitato in ${ch}.`, final: "Prezzo finale in pesos messicani", cobroPesos: "Addebitato in pesos messicani" },
 };
 
 /** REQ-11837: «Se cobra en pesos», el mismo texto de la ficha para el total del carrito. */
@@ -119,9 +119,9 @@ export function localPrice(price: FichaPrice, ctx: { visitorCountry: string | nu
       return {
         shown: { amount: shownAmount, currency: cur, approx: true },
         charge,
-        // REQ-11148: sin «aprox.»; la moneda del cargo y el tipo de cambio van en la nota (como los referentes).
+        // REQ-11148: sin «aprox.»; la moneda del cargo va en la nota. REQ-11906: sin hablar del tipo de cambio.
         text: `${formatAmount(shownAmount, cur, ctx.lang)} ${unidadPrecio(price, c.per, ctx.lang)}`,
-        note: c.fxNote(formatAmount(price.amount, price.currency, ctx.lang), cur),
+        note: c.fxNote(formatAmount(price.amount, price.currency, ctx.lang)),
       };
     }
   }
