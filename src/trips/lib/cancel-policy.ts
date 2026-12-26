@@ -1,4 +1,5 @@
 import { tramosReembolso } from "./tramos-reembolso"; // REQ-10915
+import { granLujoConTabla, notaTabla } from "@/proveedores/lib/gran-lujo"; // REQ-12422
 import { CANCELACION_TRAMOS_CORREGIDOS, POLITICA_POR_AGENCIA, EXCEPCION_POR_AGENCIA, NOTA_VER_POLITICA, NOTA_VER_POLITICA_TRAD, colchonHoras, verPolitica } from "@/proveedores/lib/cancelacion-respaldo"; // REQ-11465
 
 /**
@@ -14,6 +15,8 @@ export interface CancellationPolicy {
   note?: string; noteEn?: string;
   /** REQ-11465: el «sin cargo» depende de lo que incluya la reserva (vuelos, entradas, caso por caso): «Ver política». */
   conditional?: boolean;
+  /** REQ-12422: la nota ya traducida (gana sobre `note`/`noteEn`). */
+  notaPorIdioma?: Readonly<Record<string, string>>;
   /** REQ-12393: excepción del acuerdo, por idioma, que va junto a los tramos. */
   excepcion?: Readonly<Record<string, string>>;
 }
@@ -39,7 +42,8 @@ export function policyText(s: PolicySummary, c: { policyFreeHours: (h: number) =
 
 /** REQ-11331: la nota de la política en el idioma del visitante (español → `note`; otro → `noteEn`, o `note` si falta); sin nota, null. */
 // REQ-11331
-export function policyNote(p: Pick<CancellationPolicy, "note" | "noteEn">, lang: string): string | null {
+export function policyNote(p: Pick<CancellationPolicy, "note" | "noteEn" | "notaPorIdioma">, lang: string): string | null {
+  if (p.notaPorIdioma) return p.notaPorIdioma[lang] ?? p.notaPorIdioma.en; // REQ-12422
   const es = p.note?.trim();
   if (!es) return null;
   if (lang === "es") return es;
@@ -53,7 +57,7 @@ export const excepcionLinea = (e: CancellationPolicy["excepcion"], lang: string)
 // REQ-11331
 export function policyLines(p: CancellationPolicy, c: { cancelStandard: string; cancelNone: string }, lang: string): string[] {
   const note = policyNote(p, lang);
-  if (note) return [note];
+  if (note) return p.notaPorIdioma ? note.split(/(?<=\.) /) : [note]; // REQ-12422: un plazo por renglón
   const lineas = p.type === "standard" ? [c.cancelStandard] : p.type === "none" ? [c.cancelNone] : tramosReembolso(p.tiers, lang).map((t) => t.linea);
   return [...lineas, ...excepcionLinea(p.excepcion, lang)];
 }
@@ -72,5 +76,9 @@ export function politicaConRespaldo(p: CancellationPolicy, o: { tripId: string; 
   const extraDays = Math.ceil(colchonHoras(o.agencyId) / 24);
   const shifted = extraDays > 0 ? tiers.map((t) => (t.daysBefore > 0 ? { ...t, daysBefore: t.daysBefore + extraDays } : t)) : tiers;
   const excepcion = o.agencyId ? EXCEPCION_POR_AGENCIA[o.agencyId]?.texto : undefined; // REQ-12393
+  if (granLujoConTabla(o.tripId)) { // REQ-12422: la misma tabla en ficha, voucher y Mila
+    const notaPorIdioma = Object.fromEntries(["es", "en", "pt", "fr", "de", "it"].map((l) => [l, notaTabla(l)]));
+    return { ...p, tiers: [], conditional: true, note: notaPorIdioma.es, noteEn: notaPorIdioma.en, notaPorIdioma };
+  }
   return { ...p, tiers: shifted, ...(verPolitica(o.tripId) ? { conditional: true, ...NOTA_VER_POLITICA } /* REQ-11835 */ : excepcion ? { excepcion } : {}) };
 }

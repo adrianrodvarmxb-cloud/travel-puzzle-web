@@ -21,6 +21,8 @@ export interface ContactDeps {
   log: (line: string) => void;
   /** REQ-11246: si viene, se manda el acuse al viajero (número de WhatsApp de Mila y logo del correo). */
   acuse?: { whatsapp?: string; logoUrl: string };
+  /** REQ-12262: tope de acuses por destinatario; el aviso al equipo sale siempre. */
+  permitirAcuse?: (email: string) => Promise<boolean>;
   /** REQ-11690: solo con RECORDATORIO_CONTACTO_ON. Código nuevo para el botón y guardado de la fila. */
   seguimiento?: { nuevoCodigo: () => string; guardar: (l: NuevoLead) => Promise<void>; now: () => Date };
 }
@@ -41,7 +43,7 @@ export async function submitContact(m: InboundMessage, d: ContactDeps): Promise<
     return { ok: false, error: "envio" };
   }
   // REQ-11246: el acuse va después del aviso al equipo; si falla, el mensaje ya llegó y la persona ve «enviado».
-  if (d.acuse) {
+  if (d.acuse && (!d.permitirAcuse || (await d.permitirAcuse(m.email)))) {
     const codigo = d.seguimiento?.nuevoCodigo();
     const lang = m.language === "es" ? "es" : "en";
     try {

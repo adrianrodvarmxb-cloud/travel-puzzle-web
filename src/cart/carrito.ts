@@ -77,7 +77,8 @@ export async function piezaVigente(
   // REQ-11737: la ruta corta redirige sola a la definitiva de la ficha.
   const path = p.source === "viaje" ? tripPath({ slug: p.slug, countries: pieza.country ? [pieza.country] : [] }) : `/tours/${p.slug}`;
   const image = found.ficha.gallery[0]?.url;
-  return { ...pieza, ficha: { path, ...(image ? { image } : {}), ...(found.ficha.operator ? { operator: found.ficha.operator } : {}) } };
+  const dias = Math.ceil((found.ficha.facts?.durationMinutes ?? 0) / 1440); // REQ-12398
+  return { ...pieza, ficha: { path, ...(image ? { image } : {}), ...(found.ficha.operator ? { operator: found.ficha.operator } : {}), ...(dias > 1 ? { dias } : {}) } };
 }
 
 const falla = (status: number, error: string): CarritoResponse => ({ status, body: { ok: false, error } });

@@ -120,4 +120,13 @@ describe("calendario de Fantástica China 2027/28 (REQ-10945)", () => {
     }
     expect(precio("FCH-R38", "2027-09-07", "v0")).toEqual({ status: "open", adult: 2358 });
   });
+
+  it("REQ-12426: R36 y R37 suben al tope (PO, 26-12-2026) y los suplementos de temporada quedan igual", () => {
+    for (const [ref, desde, suplementos] of [["FCH-R36", 3630, [0, 12, 36, 48]], ["FCH-R37", 3420, [0, 36, 72]]] as const) {
+      expect(bundle.trips.find((t) => t.ref === ref)!.trip.options.map((o) => o.adult), ref).toEqual([desde]);
+      const t = calendario.trips.find((x) => x.ref === ref)!;
+      expect(t.base.v0, ref).toBe(desde);
+      expect([...new Set([0, ...t.periods.map((p) => p.prices.v0! - desde)])].sort((a, b) => a - b), ref).toEqual([...suplementos]);
+    }
+  });
 });

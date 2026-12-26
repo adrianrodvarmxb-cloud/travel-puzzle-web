@@ -25,7 +25,7 @@ describe("enriquecerCliente (frente #1206)", () => {
   });
   it("REQ-11353: el estado con el proveedor entra al bloque `servicio` sin pisar lo de #1202", async () => {
     const out = await enriquecerCliente({ ok: true, reservas: [{ folio: "SOL-1", servicio: { confirmacionOperador: "OX1" } }] }, {}, deps({
-      solicitudes: async () => [{ estado: "confirmada", corteAt: null, confirmacionProveedor: "EX-9", createdAt: "2026-12-11", detalle: { puntoEncuentro: "Lobby" } }] }));
+      solicitudes: async () => [{ proveedorId: "exotic-escapes", estado: "confirmada", corteAt: null, confirmacionProveedor: "EX-9", createdAt: "2026-12-11", detalle: { puntoEncuentro: "Lobby" } }] }));
     expect(out.reservas![0].servicio).toEqual({ confirmacionOperador: "OX1", solicitudConOperador: { estado: "confirmada por el operador", numeroDelOperador: "EX-9", puntoDeEncuentro: "Lobby" } });
   });
   it("REQ-11355: boletos de OctoBooking.delivery (antes pases=null)", async () => {

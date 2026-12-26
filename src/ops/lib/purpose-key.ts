@@ -3,7 +3,7 @@
  * ya no usan CRON_SECRET. Cada propósito tiene su propia llave, derivada de LINK_SECRET (clave interna que
  * genera la publicación una sola vez). Sin LINK_SECRET devuelve "" y `verifyLink` no acepta nada (falla cerrada).
  */
-export type LinkPurpose = "password-link" | "review-link";
+export type LinkPurpose = "password-link" | "review-link" | "folio-cliente";
 
 // REQ-11021
 export function linkSecret(env: Record<string, string | undefined>, purpose: LinkPurpose): string {

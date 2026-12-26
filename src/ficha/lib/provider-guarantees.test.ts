@@ -47,6 +47,14 @@ describe("REQ-10889: garantías por proveedor (bloque 21)", () => {
     expect(providerGuaranteesFor({ providerId: "cmw1i6ny60000psp7qpewtc21", lang: "es" }).map((g) => g.id)).toEqual(["proveedor-reembolso"]);
   });
 
+  it("REQ-11822: la garantía sale también en el transporte de una agencia (así están los buses de Big Bus en producción); sin la bandera o sin dato, nada", () => {
+    const bus = viaje({ providerId: "cmw1i6ny60000psp7qpewtc21", section: "traslados" });
+    expect(guaranteesFor(bus, { providerGuarantees: true }).map((g) => g.id)).toEqual(["proveedor-reembolso"]);
+    expect(guaranteesFor(bus)).toEqual([]);
+    expect(guaranteesFor(viaje({ providerId: "ag-ext", section: "traslados" }), { providerGuarantees: true })).toEqual([]);
+    expect(guaranteesFor(viaje({ provider: "tangol", section: "traslados" }), { providerGuarantees: true })).toEqual([]);
+  });
+
   it("REQ-11822: ninguna garantía de proveedor repite plazos de cancelación, y Big Bus usa su id de producción", () => {
     for (const fila of Object.values(PROVIDER_GUARANTEES)) for (const g of fila) if (g.id === "cancelacion") expect(g.text.es).not.toMatch(/\d/);
     expect(PROVIDER_GUARANTEES["ag-bbt"]).toBeUndefined();

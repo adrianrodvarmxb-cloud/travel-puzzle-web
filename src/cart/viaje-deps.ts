@@ -16,7 +16,7 @@ import { refDePieza } from "./lib/ref-pieza";
 
 type Env = Record<string, string | undefined>;
 
-async function base(): Promise<DbReservas> {
+export async function base(): Promise<DbReservas> {
   const { getPrisma } = await import("@/lib/prisma");
   const p = getPrisma() as unknown as { $queryRawUnsafe<T>(q: string, ...v: unknown[]): Promise<T>; $executeRawUnsafe(q: string, ...v: unknown[]): Promise<number> };
   return { all: <T,>(q: string, ...v: unknown[]) => p.$queryRawUnsafe<T[]>(q, ...v), run: (q: string, ...v: unknown[]) => p.$executeRawUnsafe(q, ...v) };
@@ -33,26 +33,25 @@ export interface PagoDelViaje {
   resumen: ResumenAutorizacion | null;
   /** Viajes autorizados que ve este visitante: el del enlace firmado y los de su propio carrito. */
   viajes: (ViajeVista & { t: string })[];
-  /** Piezas del carrito ya autorizadas o pagadas: salen en su viaje autorizado, no en «Tu viaje por día». */
-  autorizadas: string[];
 }
-const NADA: PagoDelViaje = { resumen: null, viajes: [], autorizadas: [] };
+const NADA: PagoDelViaje = { resumen: null, viajes: [] };
 
 // REQ-11701: con la bandera apagada y sin enlace firmado no toca la base.
 export async function pagoDelViaje(env: Env, i: { host: string | null; cookie: string | null; idioma: CartLang; folio?: unknown; t?: unknown }): Promise<PagoDelViaje> {
   const enabled = pagoVisible(env, i.host), secreto = secretoViaje(env);
   if (!secreto || (!enabled && typeof i.folio !== "string")) return NADA;
-  const repo = createCargoRepo(await base());
+  const db = await base(), repo = createCargoRepo(db);
   const viajes: PagoDelViaje["viajes"] = [];
   // REQ-11732: en cada pieza cuyo prestador espera datos de los viajeros, el enlace a su formulario. Si falla, solo no sale el enlace.
   const conDatos = async (v: ViajeVista, t: string) => {
     if (v.estado !== "autorizado" && v.estado !== "cerrado") return { ...v, t };
-    const [{ datosPendientes }, { datosOperadorDeps }] = await Promise.all([import("@/reservas-proveedor/datos-operador"), import("@/reservas-proveedor/deps")]);
-    const d = datosOperadorDeps(env);
+    const [{ datosPendientes }, { datosOperadorDeps }, { createReservasRepo }, { plazoEnFrase }] = await Promise.all([import("@/reservas-proveedor/datos-operador"), import("@/reservas-proveedor/deps"), import("@/reservas-proveedor/repo"), import("./reservas-linea")]);
+    const d = datosOperadorDeps(env), reservas = createReservasRepo(db);
     const piezas = await Promise.all(v.piezas.map(async (p, n) => {
       const ref = refDePieza(v.folio, n + 1);
       const falta = await datosPendientes(ref, { t }, d).catch((e) => { console.error("[carrito] datos del viajero:", (e as Error).message); return null; });
-      return falta ? { ...p, datosHref: `/mi-cuenta/reservas/${ref}/datos?${new URLSearchParams({ t, idioma: i.idioma })}` } : p;
+      const plazo = p.estado === "pendiente" ? plazoEnFrase(await reservas.corteEnviada(ref).catch(() => null), i.idioma) : null; // REQ-12398
+      return { ...p, ...(falta ? { datosHref: `/mi-cuenta/reservas/${ref}/datos?${new URLSearchParams({ t, idioma: i.idioma })}` } : {}), ...(plazo ? { plazo } : {}) };
     }));
     return { ...v, piezas, t };
   };
@@ -71,7 +70,7 @@ export async function pagoDelViaje(env: Env, i: { host: string | null; cookie: s
     const v = await verViaje(folio, t, { repo, secreto });
     if (v) viajes.push(await conDatos(v, t));
   }
-  return { resumen: await resumenAutorizacion(deps, i.cookie, i.idioma), viajes, autorizadas: await repo.vivasDelCarrito(cart.id) };
+  return { resumen: await resumenAutorizacion(deps, i.cookie, i.idioma), viajes };
 }
 
 /** Condición 7: en Mi cuenta, los viajes de esta persona con tarjeta por usar, con el enlace para quitarla. */

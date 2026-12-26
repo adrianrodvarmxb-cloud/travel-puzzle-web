@@ -14,6 +14,7 @@ import type { TaxonomyBlock } from "@/taxonomy/lib/block";
 import type { FichaMapView } from "@/map/lib/city-pin";
 import { operatorLine } from "../lib/operator";
 import { tramosReembolso } from "@/trips/lib/tramos-reembolso"; // REQ-10915
+import { granLujoConTabla, hoyMexico, vistaTabla } from "@/proveedores/lib/gran-lujo"; // REQ-12422
 import { excepcionLinea, policyNote, policySummary, policyText, politicaConRespaldo, type CancellationPolicy } from "@/trips/lib/cancel-policy";
 import { tripCopy } from "@/trips/lib/copy";
 import { htmlToLines, htmlToText, sanitizeHtml } from "../lib/text";
@@ -101,6 +102,10 @@ export function fichaCancellation(v: unknown, lang: FichaLang, ids: { tripId: st
   if (!p || typeof p !== "object" || !p.type) return null;
   const pol = politicaConRespaldo({ type: p.type, tiers: Array.isArray(p.tiers) ? p.tiers : [], note: typeof p.note === "string" ? p.note : undefined, noteEn: typeof p.noteEn === "string" ? p.noteEn : undefined }, ids); // REQ-11465
   const s = policySummary(pol);
+  if (granLujoConTabla(ids.tripId)) { // REQ-12422
+    const v = vistaTabla({ hoy: hoyMexico(), lang })!;
+    return { hours: null, text: `${v.gratis}. ${v.despues}`, tabla: v };
+  }
   // REQ-11331: con nota del proveedor, la nota completa va en Condiciones y junto al precio la etiqueta corta («Reembolso parcial…»).
   const note = policyNote(pol, lang);
   if (note && !pol.conditional /* REQ-11835: ese texto ya sale en los 6 idiomas, abajo */) return { hours: null, text: note, tag: policyText(s, tripCopy(lang)) };
