@@ -4,7 +4,7 @@
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
-| REQ-12428 | El plazo de un año no aplica a derechos de menores, en 6 idiomas | NUEVO (26-12) | `src/legal/lib/terminos.ts`, `src/legal/lib/traducciones/` | `src/legal/lib/terminos-menores.test.ts` | EN CURSO: falta OK del PO |
+| REQ-12428 | El plazo de un año no aplica a derechos de menores, en 6 idiomas | NUEVO (26-12) | `src/legal/lib/terminos.ts`, `src/legal/lib/traducciones/` | `src/legal/lib/terminos-menores.test.ts` | CUMPLIDO (26-12, en vivo) |
 
 ## Al 25-12-2026: revisión de textos de fichas, obligatoria antes de publicar (sin publicar)
 
