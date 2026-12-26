@@ -7,7 +7,7 @@ const ALL: CartItemType[] = ["tour", "day_trip", "transfer", "esim", "tickets", 
 
 const cand = (type: CartItemType, kind: "book" | "deeplink" | "whatsapp" = "deeplink", chargedBy = "Civitatis"): CarouselCandidate => ({
   type, title: `T ${type}`, chargedBy,
-  action: kind === "whatsapp" ? { kind, label: "Te lo cotiza tu asesor por WhatsApp", url: "https://wa.me/x" }
+  action: kind === "whatsapp" ? { kind, label: "Te lo cotiza Mila por WhatsApp", url: "https://wa.me/x" }
     : kind === "book" ? { kind, label: "Reservar", adapterId: "a" } : { kind, label: "Ver opciones", url: "https://p", adapterId: "a" },
 });
 
@@ -47,7 +47,7 @@ describe("Carrusel de acompañamiento", () => {
   it("REQ-108: cada tarjeta dice quién cobra", () => {
     const d = build({}, "desktop", [cand("tour", "book", "Travel Puzzle"), cand("transfer", "deeplink", "Kiwitaxi"), cand("esim", "whatsapp")]);
     expect(d.map((c) => c.chargedByLabel)).toEqual([
-      "Lo reservas con Travel Puzzle", "Lo reservas con Kiwitaxi", "Te lo cotiza tu asesor de Travel Puzzle",
+      "Lo reservas con Travel Puzzle", "Lo reservas con Kiwitaxi", "Te lo cotiza Mila, de Travel Puzzle",
     ]);
   });
 
