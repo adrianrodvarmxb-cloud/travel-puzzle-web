@@ -3,6 +3,8 @@
  * «Autorizar y pagar mi viaje». Orquesta, no calcula; todo llega por parámetro. Con CART_CHECKOUT_ON apagada: 404.
  * Cada autorización usa un cliente de Stripe propio, así la tarjeta del viaje nunca se mezcla con otras compras.
  */
+import { granLujoEncendido, hoyMexico, textoTabla, vistaTabla, type VistaTabla } from "@/proveedores/lib/gran-lujo"; // REQ-12423
+import type { GranLujoEnCarrito } from "./lib/politica-viaje";
 import { z } from "zod";
 import { autorizacionViaje, type AutorizacionViaje } from "./lib/autorizacion-viaje";
 import { paramsSesionAutorizacion } from "./lib/sesion-autorizacion";
@@ -13,6 +15,9 @@ import type { CodigoError } from "./lib/pago-copy";
 
 /** Versión del texto legal que ve el cliente (condición 5). Cambia cuando cambie el texto. */
 export const TEXTO_AUTORIZACION_VERSION = "2026-12-21";
+/** REQ-12423: texto en singular o por servicio numerado; rige mientras Gran Lujo está encendido. */
+export const TEXTO_AUTORIZACION_VERSION_GRAN_LUJO = "2026-12-26";
+export const versionAutorizacion = (): string => (granLujoEncendido() ? TEXTO_AUTORIZACION_VERSION_GRAN_LUJO : TEXTO_AUTORIZACION_VERSION);
 
 export interface NuevaAutorizacion {
   folio: string; cartId: string; email: string; userId: string | null; stripeCustomerId: string; setupSessionId: string;
@@ -38,7 +43,9 @@ export interface AutorizarDeps {
   /** REQ-11724: el precio de hoy de esa línea, con su opción y adicionales; null = no se puede cobrar en línea ahora. */
   montoVigente(line: ServerCartLine): Promise<{ amount: number; currency: string } | null>;
   /** Política de cancelación de la ficha de esa línea; null si no se puede leer (entonces no se autoriza la pieza). */
-  politica(line: ServerCartLine, idioma: CartLang): Promise<string | null>;
+  politica(line: ServerCartLine, idioma: CartLang): Promise<string | GranLujoEnCarrito | null>;
+  /** REQ-12423: día de hoy (ISO) para la tabla de Gran Lujo. */
+  hoy?: () => string;
   crearCliente(email: string): Promise<string>;
   crearSesion(params: Record<string, string>): Promise<{ id: string; url: string }>;
   guardar(a: NuevaAutorizacion): Promise<void>;
@@ -56,34 +63,47 @@ export const idDeLinea = (l: Pick<ServerCartLine, "ref" | "date">) => `${l.ref}|
 type Piezas = Pick<NuevaAutorizacion, "autorizacion" | "servicios" | "personas">;
 type Precios = Record<string, { amount: number; currency: string }>;
 
-async function piezasPorAutorizar(deps: AutorizarDeps, cart: { id: string; lines: ServerCartLine[] }, idioma: CartLang): Promise<{ p: Piezas; precios: Precios }> {
+async function piezasPorAutorizar(deps: AutorizarDeps, cart: { id: string; lines: ServerCartLine[] }, idioma: CartLang): Promise<{ p: Piezas; precios: Precios; tablas: Record<string, VistaTabla> }> {
   const ya = new Set(await deps.yaAutorizadas(cart.id));
   const piezas: CartItem[] = [];
   const servicios: Piezas["servicios"] = {};
   const personas: Piezas["personas"] = {};
   const precios: Precios = {};
+  const tablas: Record<string, VistaTabla> = {};
   for (const l of cart.lines) {
     const id = idDeLinea(l);
     if (ya.has(id) || l.evento /* REQ-11738: la cobra su operador */ || l.quote || l.amount == null || !l.currency || !(await deps.puedeCobrar(l.provider))) continue;
-    const politica = (await deps.politica(l, idioma))?.trim().replace(/\.$/, ""); // los correos ya cierran la frase
-    const price = politica ? await deps.montoVigente(l) : null; // REQ-11724: nunca el monto guardado al agregar
-    if (!politica || !price) continue;
+    const regla = await deps.politica(l, idioma);
+    const price = regla ? await deps.montoVigente(l) : null; // REQ-11724: nunca el monto guardado al agregar
+    if (!regla || !price) continue;
+    let politica: string;
+    if (typeof regla === "string") politica = regla.trim().replace(/\.$/, ""); // los correos ya cierran la frase
+    else { // REQ-12423: Gran Lujo, con la fecha de llegada y el monto de hoy
+      const totalMxn = deps.aMxn(price.amount, price.currency);
+      const v = vistaTabla({ hoy: deps.hoy?.() ?? hoyMexico(), llegada: l.date, totalMxn, personas: l.adults + l.children, lang: idioma });
+      if (!v) continue;
+      tablas[id] = v;
+      politica = textoTabla(v);
+    }
+    if (!politica) continue;
     precios[id] = price;
     servicios[id] = l.title;
     personas[id] = { adults: l.adults, children: l.children };
     piezas.push({ id, providerId: l.provider, chargedBy: deps.nombreProveedor(l.provider), date: l.date, price, cancellationPolicy: { text: politica } } as unknown as CartItem);
   }
-  return { p: { autorizacion: autorizacionViaje(piezas, (m) => deps.aMxn(m.amount, m.currency)), servicios, personas }, precios };
+  return { p: { autorizacion: autorizacionViaje(piezas, (m) => deps.aMxn(m.amount, m.currency)), servicios, personas }, precios, tablas };
 }
 
 /** Huella de la lista que vio el cliente (piezas, montos, prestadores, fechas y políticas). Si algo cambió, no se autoriza. */
 async function huellaDe(p: Piezas): Promise<string> {
-  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify([TEXTO_AUTORIZACION_VERSION, p])));
+  const h = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(JSON.stringify([versionAutorizacion(), p])));
   return [...new Uint8Array(h)].map((b) => b.toString(16).padStart(2, "0")).join("");
 }
 
 export interface ResumenAutorizacion {
-  piezas: { itemId: string; servicio: string; opera: string; fecha: string; montoMxn: number; politica: string }[];
+  piezas: { itemId: string; servicio: string; opera: string; fecha: string; montoMxn: number; politica: string; /** REQ-12423 */ tabla?: VistaTabla; personas?: number }[];
+  /** REQ-12423: textos nuevos (un viaje en singular o «Servicio 1 de 2»). */
+  nuevo?: boolean;
   totalMxn: number; huella: string;
   /** El viaje tiene otros servicios que no entran en este pago. */
   hayAparte: boolean;
@@ -96,11 +116,12 @@ export interface ResumenAutorizacion {
 export async function resumenAutorizacion(deps: AutorizarDeps, cookie: string | null, idioma: CartLang): Promise<ResumenAutorizacion | null> {
   const cart = deps.enabled ? await deps.carrito(cookie) : null;
   if (!cart || cart.lines.length === 0) return null;
-  const { p, precios } = await piezasPorAutorizar(deps, cart, idioma);
+  const { p, precios, tablas } = await piezasPorAutorizar(deps, cart, idioma);
   if (p.autorizacion.lineas.length === 0) return null;
   const ya = new Set(await deps.yaAutorizadas(cart.id));
   return {
-    piezas: p.autorizacion.lineas.map((l) => ({ itemId: l.itemId, servicio: p.servicios[l.itemId], opera: l.opera, fecha: l.fecha, montoMxn: l.montoMxn, politica: l.politica })),
+    piezas: p.autorizacion.lineas.map((l) => ({ itemId: l.itemId, servicio: p.servicios[l.itemId], opera: l.opera, fecha: l.fecha, montoMxn: l.montoMxn, politica: l.politica, ...(tablas[l.itemId] ? { tabla: tablas[l.itemId] } : {}), ...(granLujoEncendido() ? { personas: p.personas[l.itemId].adults + p.personas[l.itemId].children } : {}) })),
+    ...(granLujoEncendido() ? { nuevo: true } : {}),
     totalMxn: p.autorizacion.totalMxn, huella: await huellaDe(p),
     hayAparte: cart.lines.filter((l) => !l.evento && !ya.has(idDeLinea(l))).length > p.autorizacion.lineas.length,
     precios,
@@ -126,9 +147,9 @@ export async function autorizarViaje(
   const successUrl = await deps.urlReserva(folio);
   const customer = await deps.crearCliente(b.data.email);
   const sesion = await deps.crearSesion(paramsSesionAutorizacion({
-    customer, folio, totalMxn: p.autorizacion.totalMxn, version: TEXTO_AUTORIZACION_VERSION, idioma: b.data.idioma,
+    customer, folio, totalMxn: p.autorizacion.totalMxn, version: versionAutorizacion(), idioma: b.data.idioma,
     successUrl, cancelUrl: `${deps.baseUrl}/arma-tu-viaje`,
   }));
-  await deps.guardar({ folio, cartId: cart.id, email: b.data.email, userId, stripeCustomerId: customer, setupSessionId: sesion.id, textoVersion: TEXTO_AUTORIZACION_VERSION, idioma: b.data.idioma, titular: { nombre: b.data.nombre, apellidos: b.data.apellidos }, ...p });
+  await deps.guardar({ folio, cartId: cart.id, email: b.data.email, userId, stripeCustomerId: customer, setupSessionId: sesion.id, textoVersion: versionAutorizacion(), idioma: b.data.idioma, titular: { nombre: b.data.nombre, apellidos: b.data.apellidos }, ...p });
   return { status: 200, body: { ok: true, url: sesion.url, folio } };
 }
