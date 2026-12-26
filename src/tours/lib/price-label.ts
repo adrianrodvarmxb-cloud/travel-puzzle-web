@@ -36,10 +36,10 @@ export function cobraElProveedor(currency: string, providerId?: string | null): 
 }
 
 const PAY_DAY: Record<Lang6, string> = {
-  es: "Pagadero en pesos al tipo de cambio del día.", en: "Payable in Mexican pesos at the day's exchange rate.",
+  es: "Pagadero en pesos.", en: "Payable in Mexican pesos.",
   // REQ-11427 REQ-11528: mismo texto que la nota de money.ts en cada idioma.
-  pt: "Pagável em pesos mexicanos ao câmbio do dia.", fr: "Payable en pesos mexicains au taux du jour.",
-  it: "Pagabile in pesos messicani al cambio del giorno.", de: "Zahlbar in mexikanischen Pesos zum Tageskurs.",
+  pt: "Pagável em pesos mexicanos.", fr: "Payable en pesos mexicains.",
+  it: "Pagabile in pesos messicani.", de: "Zahlbar in mexikanischen Pesos.",
 };
 
 // REQ-170, REQ-11211
