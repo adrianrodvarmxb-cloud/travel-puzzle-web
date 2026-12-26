@@ -13,7 +13,7 @@ export const CARGA = {
     { tipo: "ficha", peso: 8, rutas: [
       "/destinos/ar/el-calafate/minitrekking-glaciar-perito-moreno",
       "/destinos/co/medellin/tour-comuna-trece-con-guias-locales-reales",
-      "/destinos/co/bogota/colombia-esencial-bogota-medellin-y-cartagena-8-dias-dco-co-c08-001",
+      "/destinos/cn/pekin/china-beijing-shanghai-6-dias-fch-cn-c06-009",
       "/viajes/reino-unido/bus-turistico-hop-on-hop-off-en-londres-bbt-gb-m01-010",
       "/en/destinos/ar/el-calafate/minitrekking-glaciar-perito-moreno",
     ] },

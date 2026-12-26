@@ -104,6 +104,11 @@ describe("REQ-11073 (pedido de ficha F1): «Información importante» solo con l
     expect(importantInfoView(["Precio por persona en USD, en grupo con guía de habla inglesa."], null, "es")).toEqual({ notes: ["Precio por persona en USD, en grupo con guía de habla inglesa."], operatorLine: null });
   });
 
+  it("REQ-11835: la nota de cancelación traducida tampoco se repite ni contradice a Condiciones, en los 6 idiomas; el plural de Inca World sigue", () => {
+    const notas = ["Cancelación: x", "Cancellation: x", "Cancelamento: x", "Annulation : x", "Stornierung: x", "Cancellazione: x", "Cancelaciones: por escrito"];
+    expect(importantInfoView(notas, null, "it", { cancellationShown: true })!.notes).toEqual(["Cancelaciones: por escrito"]);
+  });
+
   it("REQ-11073: el bloque pinta la letra chica aparte, más pequeña, después de las notas", () => {
     const html = renderToStaticMarkup(createElement(InfoImportanteBlock, { view: importantInfoView(BIG_BUS, null, "es", { cancellationShown: true }), heading: "Información importante" }));
     expect(html).toContain("data-letra-chica");

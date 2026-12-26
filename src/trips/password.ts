@@ -9,6 +9,8 @@ import { buildPasswordLinkEmail } from "./lib/password-email";
 interface StoredUser { email: string; name: string | null; role: string; password: string | null }
 
 export interface PasswordDeps {
+  /** REQ-12262: tope de enlaces por cuenta del equipo. */
+  permitir?(email: string): Promise<boolean>;
   now: Date;
   secret: string;
   siteUrl: string;
@@ -24,6 +26,7 @@ export async function requestPasswordLink(rawEmail: string, d: PasswordDeps): Pr
   const email = norm(rawEmail);
   const user = await d.findUser(email);
   if (!user || !isAdmin({ user })) return "sent";
+  if (d.permitir && !(await d.permitir(email))) return "sent"; // REQ-12262
   try {
     const exp = d.now.getTime() + PASSWORD_LINK_TTL_MS;
     const sig = await signPasswordLink(d.secret, email, await passwordFingerprint(user.password), exp);

@@ -28,12 +28,18 @@ export const ESPERA_PUBLICACION = { intentos: 60, pausaMs: 60_000 };
 
 export type Historial = { yaPublicadoEnRed(red: RedName): Promise<boolean>; registrar(red: RedName): Promise<void> };
 
-export async function runRedes(o: { post: Post; siteUrl: string; config: RedesConfig; fetch: Fetch; wait?: (ms: number) => Promise<void>; espera?: { intentos: number; pausaMs: number }; historial?: Historial }): Promise<{ pack: SocialPack; problemas: string[]; resultados: Resultado[]; laminas: string[] }> {
+/** REQ-11907: publicación que no es una entrada del blog (la encuesta), con su texto ya aprobado por el PO y una sola imagen, que sale como foto. */
+export interface PiezaSuelta { url: string; titulo: string; resumen: string; imagen: string; alt: string; textos: Record<RedName, string> }
+const packSuelto = (s: PiezaSuelta): SocialPack => ({ linkedin: s.textos.linkedin, facebook: s.textos.facebook, instagram: { caption: s.textos.instagram, laminas: [] } });
+
+export async function runRedes(o: ({ post: Post; suelta?: undefined } | { suelta: PiezaSuelta; post?: undefined }) & { siteUrl: string; config: RedesConfig; fetch: Fetch; wait?: (ms: number) => Promise<void>; espera?: { intentos: number; pausaMs: number }; historial?: Historial }): Promise<{ pack: SocialPack; problemas: string[]; resultados: Resultado[]; laminas: string[] }> {
   const site = o.siteUrl.replace(/\/+$/, "");
-  const url = `${site}${postPath(o.post)}`;
-  const pack = socialPack(o.post, site);
-  const problemas = socialProblems(pack, o.post, site);
-  const laminas = pack.instagram.laminas.map((_, i) => laminaUrl(o.post.slug, i + 1, site));
+  const { suelta, post } = o;
+  const url = suelta ? suelta.url : `${site}${postPath(post)}`;
+  const pack = suelta ? packSuelto(suelta) : socialPack(post, site);
+  const problemas = suelta ? [] : socialProblems(pack, post, site);
+  const laminas = suelta ? [suelta.imagen] : pack.instagram.laminas.map((_, i) => laminaUrl(post.slug, i + 1, site));
+  const titulo = suelta?.titulo ?? post!.title;
   const wait = o.wait ?? sleep;
   const out: Resultado[] = [];
   const bad = (red: RedName) => problemas.filter((p) => p.startsWith(`${red}:`));
@@ -88,7 +94,7 @@ export async function runRedes(o: { post: Post; siteUrl: string; config: RedesCo
     // REQ-11442: las láminas del día van como imágenes del post (los posts con imagen alcanzan más que la tarjeta del enlace).
     let imagenes: { id: string; altText: string }[] = [];
     let sinImagenes = "";
-    if (laminas.length >= LI_MULTI.min && author) {
+    if ((suelta || laminas.length >= LI_MULTI.min) && author) {
       try {
         for (const [i, l] of laminas.entries()) {
           const ini = linkedinImagenInitRequest(c, author);
@@ -100,7 +106,7 @@ export async function runRedes(o: { post: Post; siteUrl: string; config: RedesCo
           const up = await o.fetch(uploadUrl, { method: "PUT", headers: { Authorization: `Bearer ${c.token}`, "Content-Type": "image/jpeg" }, body: await g.arrayBuffer() });
           if (!up.ok) throw new Error(`imagen ${i + 1}: subida HTTP ${up.status}: ${(await up.text()).slice(0, 200)}`);
           const lam = pack.instagram.laminas[i];
-          imagenes.push({ id: image, altText: (lam?.tipo === "portada" ? lam.titulo : lam?.texto ?? o.post.title).slice(0, 120) });
+          imagenes.push({ id: image, altText: (suelta?.alt ?? (lam?.tipo === "portada" ? lam.titulo : lam?.texto ?? titulo)).slice(0, 120) });
         }
       } catch (e) {
         // REQ-11442: si una imagen falla, el post sale igual, con la tarjeta del enlace (no se pierde el día).
@@ -108,8 +114,8 @@ export async function runRedes(o: { post: Post; siteUrl: string; config: RedesCo
         sinImagenes = ` (sin imágenes: ${(e as Error).message})`;
       }
     }
-    const r = linkedinPostRequest({ ...c, author }, pack.linkedin, { url: utmUrl(url, "linkedin"), title: o.post.title, description: o.post.summary }, imagenes);
-    const res = await o.fetch(r.url, { method: "POST", headers: r.headers, body: JSON.stringify(r.json) });
+    const r = linkedinPostRequest({ ...c, author }, pack.linkedin, { url: utmUrl(url, "linkedin"), title: titulo, description: suelta?.resumen ?? post!.summary }, imagenes);
+    const res = await o.fetch(r.url, { method: "POST", headers: r.headers, body: JSON.stringify(suelta && imagenes[0] ? { ...r.json, content: { media: imagenes[0] } } : r.json) }); // REQ-11907: una sola imagen
     if (!res.ok) throw new Error(`HTTP ${res.status}: ${(await res.text()).slice(0, 300)}`);
     return `post ${res.headers?.get("x-restli-id") ?? "creado"}${imagenes.length ? ` con ${imagenes.length} imágenes` : sinImagenes}`;
   });
@@ -124,8 +130,8 @@ export async function runRedes(o: { post: Post; siteUrl: string; config: RedesCo
     const link = utmUrl(url, "facebook");
     // REQ-11466 (INC-038): Facebook vuelve a leer la página antes de publicar; si no ve la imagen, sale como foto.
     let imagen: string | undefined;
-    let porQue = "";
-    try {
+    let porQue = suelta ? "imagen aprobada" : ""; // REQ-11907
+    if (!suelta) try {
       const s = await sendForm(o.fetch, facebookScrapeRequest(fc, link));
       imagen = imagenDeScrape(s);
       if (!imagen) porQue = "Facebook no vio la imagen del enlace";

@@ -4,7 +4,7 @@ import { SITE_META, tourMeta, clip } from "./meta";
 describe("vista previa al compartir", () => {
   it("el sitio en español con su imagen", () => {
     expect(SITE_META.title).toBe("Travel Puzzle · Te armamos tu viaje");
-    expect(SITE_META.description).toBe("Tours con guías locales en todo el mundo y un asesor en español que te acompaña por WhatsApp.");
+    expect(SITE_META.description).toBe("Tours con guías locales en todo el mundo y Mila, asistente con IA, que te acompaña por WhatsApp.");
     expect(SITE_META.image).toBe("/og-2.jpg");
   });
   it("el tour lleva calificación y reseñas en el título, y su foto", () => {
@@ -49,9 +49,9 @@ describe("REQ-11581: el inicio en Google dice «viajes, circuitos y tours desde 
   });
   it("REQ-11581: descripción de búsqueda en español (≤ 160) y la vista previa al compartir no cambia", async () => {
     const { pageCopy } = await import("@/i18n/lib/copy");
-    expect(SITE_META.searchDescription).toBe("Agencia de viajes desde México: circuitos, tours, free tours y traslados en todo el mundo, con precio final en pesos y un asesor en español por WhatsApp.");
+    expect(SITE_META.searchDescription).toBe("Agencia de viajes desde México: circuitos, tours, free tours y traslados en todo el mundo, con precio final en pesos y Mila, asistente con IA, por WhatsApp.");
     expect(SITE_META.searchDescription.length).toBeLessThanOrEqual(160);
     expect(pageCopy("es").home.description).toBe(SITE_META.searchDescription);
-    expect(SITE_META.description).toBe("Tours con guías locales en todo el mundo y un asesor en español que te acompaña por WhatsApp.");
+    expect(SITE_META.description).toBe("Tours con guías locales en todo el mundo y Mila, asistente con IA, que te acompaña por WhatsApp.");
   });
 });

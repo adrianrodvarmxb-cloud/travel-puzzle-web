@@ -14,6 +14,8 @@ const T: Record<"es" | "en" | "pt" | "fr" | "de" | "it", Texto> = {
   de: { mas: (d) => `${d} Tage vorher oder mehr`, rango: (a, b) => `${a} bis ${b} Tage vorher`, justo: (d) => `${d} Tage vorher`, menos: (d) => d === 1 ? "Weniger als 1 Tag vorher" : `Weniger als ${d} Tage vorher`, pct: (p) => `${p} %`, de: (p) => `${p} Erstattung`, nada: "Keine Erstattung", siCancelas: "Bei Stornierung", teReembolsamos: "Erstattung" },
   it: { mas: (d) => `${d} giorni prima o più`, rango: (a, b) => `Da ${a} a ${b} giorni prima`, justo: (d) => `${d} giorni prima`, menos: (d) => d === 1 ? "Meno di 1 giorno prima" : `Meno di ${d} giorni prima`, pct: (p) => `${p}%`, de: (p) => `${p} di rimborso`, nada: "Nessun rimborso", siCancelas: "Se cancelli", teReembolsamos: "Ti rimborsiamo" },
 };
+/** «1 días antes» → «1 día antes», en los 6 idiomas. */
+const singular = (s: string) => s.replace(/^1 (día|day|dia|jour|Tag|giorn)(?:s|e|i)\b/, (_, d) => `1 ${d === "giorn" ? "giorno" : d}`);
 const texto = (lang: string): Texto => T[lang as keyof typeof T] ?? T.en;
 
 /** REQ-10915: los encabezados de la tabla de tramos. */
@@ -27,6 +29,6 @@ export function tramosReembolso(tiers: readonly { daysBefore: number; refundPct:
     const previo = orden[i - 1]?.daysBefore;
     const plazo = previo === undefined ? t.mas(d) : d === 0 ? t.menos(previo) : previo - 1 === d ? t.justo(d) : t.rango(previo - 1, d);
     const reembolso = refundPct > 0 ? t.pct(refundPct) : t.nada;
-    return { plazo, reembolso, linea: `${plazo}: ${refundPct > 0 ? t.de(reembolso) : reembolso.toLowerCase()}.` };
+    return { plazo: singular(plazo), reembolso, linea: `${singular(plazo)}: ${refundPct > 0 ? t.de(reembolso) : reembolso.toLowerCase()}.` };
   });
 }

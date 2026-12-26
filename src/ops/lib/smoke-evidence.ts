@@ -49,3 +49,8 @@ export function retryNote(retry: LoadOutcome | undefined): string {
   if (!retry) return "";
   return loadFailed(retry) ? "reintento: también falla" : "reintento: pasó (falla intermitente)";
 }
+
+/** REQ-10665 (INC-024): peticiones que seguían abiertas al guardar la evidencia, con sus milisegundos; la más vieja primero. */
+export function peticionesAbiertas(inicios: ReadonlyMap<unknown, { url: string; at: number }>, ahora: number): { url: string; ms: number }[] {
+  return [...inicios.values()].map((p) => ({ url: p.url, ms: ahora - p.at })).sort((a, b) => b.ms - a.ms);
+}

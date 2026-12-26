@@ -5,6 +5,11 @@ import { tripPath } from '@/trips/lib/public';
 import { TripDetailView, tripMetadata } from '@/components/trips/TripDetailView';
 import { leerPrellenado } from '@/agente/lib/catalogo';
 import { headers } from 'next/headers';
+import { routeLanguageState } from '@/i18n/server';
+import { localeAlternates } from '@/i18n/lib/alternates';
+import { ogLocale } from '@/i18n/lib/locales';
+import { viajeLangs } from '@/seo/lib/sitemaps-viajes';
+import { siteUrl } from '@/destinations/server';
 import { tripUsesFichaUnica } from '@/ficha/page'; // REQ-10870
 import { TripFichaUnica } from '@/components/trips/TripFichaUnica'; // REQ-10870
 
@@ -16,7 +21,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     const { slug } = await params;
     const data = await loadTripBySlug(slug);
     if (!data) return {};
-    return tripMetadata(data, tripPath(data.trip));
+    const path = tripPath(data.trip);
+    const base = await tripMetadata(data, path);
+    const { lang, locked } = await routeLanguageState();
+    if (!locked) return base;
+    // REQ-12000: canonical, og:url y hreflang del idioma de la URL.
+    const a = localeAlternates({ siteUrl: siteUrl(), path, lang, langs: viajeLangs(data.trip) });
+    return { ...base, alternates: { canonical: a.canonical, ...(a.languages ? { languages: a.languages } : {}) }, openGraph: { ...base.openGraph, url: a.canonical, locale: ogLocale(lang) }, ...(a.index ? {} : { robots: { index: false, follow: true } }) };
 }
 
 /**

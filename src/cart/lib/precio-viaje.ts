@@ -22,7 +22,7 @@ export interface PedidoViaje { date: string; adults: number; children: number; o
 export type PrecioViaje =
   | { ok: false; motivo: "fecha" | "cambio" }
   /** `amount` null = por cotizar. `detalle`: opción (si hay varias) y adicionales, para el nombre de la línea. */
-  | { ok: true; amount: number | null; detalle: string };
+  | { ok: true; amount: number | null; detalle: string; /** REQ-12391: moneda de la tarifa en vivo; sin ella, la de la ficha. */ currency?: string };
 
 // REQ-11723
 export function precioViaje(v: ViajeConPrecio, p: PedidoViaje, now: Date): PrecioViaje {

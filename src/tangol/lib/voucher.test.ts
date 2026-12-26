@@ -89,4 +89,10 @@ describe("REQ-11325: voucher de Tangol al cliente (lógica pura)", () => {
     });
     expect(e).toMatchObject({ lang: "pt" /* REQ-11538: el idioma de la compra */, optionName: "Opción B", time: "10:30", pickUpLocation: "Hotel Madero", pickUpTime: null, hoursCancelation: null });
   });
+
+  it("REQ-11835: un tour no reembolsable lo dice en el voucher, no «depende del tour»", () => {
+    const v = voucherTangol({ ...base, hoursCancelation: null, politica: "Sin reembolso." });
+    expect(v.text).toContain("Sin reembolso.");
+    expect(v.text).not.toContain("El plazo para cancelar depende del tour");
+  });
 });

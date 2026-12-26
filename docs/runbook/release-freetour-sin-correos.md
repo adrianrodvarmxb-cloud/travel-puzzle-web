@@ -30,3 +30,20 @@ El JSON de remitentes no se sube al repo: contiene el buzón de prueba. Guárdal
 | Fecha | Release / PR | refNumber de prueba | Remitentes recibidos | Resultado | Cancelada y avisada |
 |---|---|---|---|---|---|
 | (pendiente: primera corrida con OK del PO) | | | | | |
+
+## Registro de reservas de prueba (REQ-078)
+
+Reservas hechas con datos de prueba, tomadas de la base el 23-12-2026. No cuentan como corridas de la tabla de arriba: nadie revisó los remitentes.
+
+| refNumber | Estado en la base | Nota |
+|---|---|---|
+| 6782-20261030162746-244 | activa | No se canceló; su fecha ya pasó |
+| 6782-20261103000835-765 | activa | No se canceló; su fecha ya pasó |
+| 6782-20261103205032-366 | cancelada | |
+| 6782-20261103214021-270 | cancelada | |
+| 6782-20261104134017-915 | cancelación pedida | Sin confirmación de FREETOUR; su fecha ya pasó |
+| 6782-20261104140813-761 | cancelada | |
+| 6782-20261106150621-683 | cancelada | |
+| 6782-20261113174614-281 | cancelada | |
+
+Toda reserva de prueba nueva se anota aquí y se cancela el mismo día.

@@ -24,6 +24,8 @@ export interface CorreoClienteDeps {
   whatsapp?: string;
   logoUrl: string;
   log: (line: string) => void;
+  /** REQ-12255: el remitente es nuestro o de un proveedor; no pasa al flujo de clientes. */
+  esDeCasaOProveedor?: (de: string) => Promise<boolean>;
 }
 
 export type ResultadoCorreoCliente =
@@ -33,6 +35,7 @@ export type ResultadoCorreoCliente =
 // REQ-11697
 export async function atenderCorreoCliente(c: CorreoEntrante, d: CorreoClienteDeps): Promise<ResultadoCorreoCliente> {
   if (!d.enabled) return { estado: "apagado" };
+  if (await d.esDeCasaOProveedor?.(c.de)) return { estado: "no_es_lead" }; // REQ-12255
   const now = d.now();
   const lead = await d.repo.leadPorCorreo(c.de, now);
   if (!lead) return { estado: "no_es_lead" };

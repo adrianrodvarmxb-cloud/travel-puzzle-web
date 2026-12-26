@@ -24,4 +24,10 @@ describe("REQ-10874: consulta de precio local (Zod) y liga que arma la ficha", (
     expect(url).toBe("/api/precio-local?amount=98&currency=USD&per=person&lang=pt");
     expect(parseLocalPriceQuery(new URL(url, "https://travelpuzzle.com.mx").searchParams)).toEqual({ price: { amount: 98, currency: "USD", per: "person" }, lang: "pt" });
   });
+
+  it("REQ-12348: el cupo del precio por grupo viaja a la ruta y regresa igual; uno inválido se rechaza", () => {
+    const price = { amount: 230, currency: "USD", per: "group" as const, upTo: 7 };
+    expect(parseLocalPriceQuery(new URL(localPriceUrl(price, "es"), "https://travelpuzzle.com.mx").searchParams)?.price).toEqual(price);
+    expect(parseLocalPriceQuery(new URLSearchParams("amount=1&currency=USD&per=group&upTo=-2"))).toBeNull();
+  });
 });

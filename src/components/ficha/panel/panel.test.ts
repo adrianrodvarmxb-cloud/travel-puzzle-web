@@ -84,7 +84,7 @@ describe("Panel de reserva de la ficha única (componentes)", () => {
     const mila = r(createElement(AdvisorLink, { view: build(fichaEjemplo(), off).advisor }));
     expect(mila).toContain('data-ayuda="mila"');
     expect(mila).toContain("https://wa.me/5215512345678");
-    expect(mila).toContain("Apártalo con un asesor");
+    expect(mila).toContain("Apártalo por WhatsApp");
     const ft = r(createElement(AdvisorLink, { view: build({ ...fichaEjemplo(), provider: "freetour" }, off).advisor, compact: true }));
     expect(ft).toContain('data-ayuda="asesor"');
     expect(ft).not.toContain("Mila");

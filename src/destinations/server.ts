@@ -2,6 +2,7 @@
  * Dependencias reales de las páginas de /destinos (D1 de la petición y caché compartida).
  * Solo para server components y route handlers; el middleware usa edge.ts con su propio D1.
  */
+import { redirect } from "next/navigation";
 import { getD1 } from "@/lib/prisma";
 import { storedReadVersion } from "@/taxonomy/stored-read";
 import { cached, cacheKey, POLICY } from "@/cache/edge";
@@ -11,7 +12,7 @@ import { visibilityFromEnv } from "@/trips/lib/visibility";
 import { destinationsRepo, loadTree, SITE_URL_DEFAULT } from "./load";
 import { taxonomyPublishEnabled } from "@/taxonomy/lib/publish";
 import type { D1Read, TourPlaceRow } from "./repository";
-import { nonFreetourFirstTree, type CountryNode } from "./lib/catalog";
+import { destinoSinTours, findCity, findCountry, nonFreetourFirstTree, type CityNode, type CountryNode } from "./lib/catalog";
 import { isOrdenNoFreetourPrimero } from "@/tours/lib/orden-origen"; // REQ-11116
 import type { SupportedLanguage } from "@/types";
 import { routeLanguageState } from "@/i18n/server";
@@ -53,6 +54,21 @@ export async function destinosLanguage(): Promise<{ lang: SupportedLanguage; hre
 /** REQ-665: el árbol (en caché, en español) traducido al idioma de la página, sin mutarlo. */
 export async function getDestinationsIn(lang: SupportedLanguage): Promise<CountryNode[]> {
   return localizeTree(await getDestinations(), lang);
+}
+
+/**
+ * La ciudad de la URL, o null si no existe. REQ-12335: si existe pero hoy no tiene nada publicado, redirige. Es 307 y no
+ * 301 porque sus viajes pueden volver (temporada, tarifa vencida): Google conserva la URL.
+ */
+export async function cityOrRedirect(pais: string, ciudad: string, lang: SupportedLanguage, hreflang: boolean): Promise<{ country: CountryNode; city: CityNode } | null> {
+  const tree = await getDestinationsIn(lang);
+  const hit = findCity(tree, pais, ciudad);
+  const country = hit ? null : findCountry(tree, pais);
+  if (!country) return hit;
+  const cities = await withRetry(() => destinationsRepo(getD1() as unknown as D1Read).citiesOf([country.iso2]));
+  const href = destinoSinTours(tree, pais, ciudad, cities);
+  if (href) redirect(hreflang && lang !== "es" ? `/${lang}${href}` : href);
+  return null;
 }
 
 /** REQ-092: el tour de la página 410, leído de D1 por id. Si la base falla, null (la página usa su texto fijo). */

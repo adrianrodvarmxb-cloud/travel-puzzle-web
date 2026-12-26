@@ -25,4 +25,12 @@ describe("REQ-584: sitemap-viajes.xml con las fichas /viajes canónicas", () => 
     expect(files["sitemap-viajes.xml"]).toBeUndefined();
     expect(index).not.toContain("sitemap-viajes.xml");
   });
+  it("REQ-12000: con idiomas por URL, el viaje con título en inglés sale también en /en, con hreflang recíproco", () => {
+    const filas = [{ ...rows[0], titleEn: "London bus" }, { ...rows[1], titleEn: null }];
+    const trips = viajesSitemapTrips(filas, new Set(), () => true, true);
+    const xml = buildSitemaps({ ...base, trips }).files["sitemap-viajes.xml"];
+    expect(xml).toContain(`<loc>${site}/en/viajes/reino-unido/londres-bus</loc>`);
+    expect(xml).not.toContain(`${site}/en/viajes/francia/louvre`);
+    expect(xml).toContain('hreflang="x-default"');
+  });
 });

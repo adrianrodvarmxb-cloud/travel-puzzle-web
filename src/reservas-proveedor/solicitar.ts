@@ -9,7 +9,11 @@ import { leerConfigReserva, destinatariosReserva } from "./lib/config";
 import type { Capacidad } from "@/proveedores/lib/publicacion";
 import { decidirSalida, estadoInicial } from "./lib/aprobacion";
 import { calcularCorte, limiteExterior } from "./lib/plazo";
-import { armarSolicitud, folioReserva } from "./lib/solicitud";
+import { corteParaCliente } from "./lib/plazo-cliente";
+import { armarSolicitud, folioReserva, type Pide } from "./lib/solicitud";
+import { CONFIG_RESERVA_INICIAL } from "./lib/config-inicial";
+import { pideCancelacionPorReserva } from "@/proveedores/lib/cancelacion-respaldo";
+import { granLujoConTabla } from "@/proveedores/lib/gran-lujo"; // REQ-12423
 import { crearEnlaces } from "./lib/token";
 import { captureBefore, datosDeViaje, inicioTour, pedidoDeViaje } from "./lib/viaje";
 import { avisoComentarios, avisoNoSalio, avisoPendiente } from "./lib/avisos";
@@ -79,7 +83,10 @@ export async function solicitarReserva(ref: string, d: DepsSolicitar, cambio?: C
   const nombre = String(datos.proveedor.nombre ?? config.proveedorId);
   const v = datos.viaje;
   const folio = folioReserva(v.ref);
-  const info = datosDeViaje(v);
+  const pide: Pide = { ...(pideCancelacionPorReserva(v.tripId) && { cancelacion: true }), // REQ-11871
+    ...(granLujoConTabla(v.tripId) && { sinCompras: true }), // REQ-12423 (convenio v6, cl. 4.6)
+    ...(CONFIG_RESERVA_INICIAL.find((x) => x.proveedorId === config.proveedorId)?.emergenciaAlConfirmar && { emergencia: true }) }; // REQ-11872
+  const info = { ...datosDeViaje(v), pide };
   const r = { folio, proveedor: nombre, viaje: info.viaje };
   const avisar = (a: { asunto: string; texto: string }) => d.avisarPO(a.asunto, a.texto).catch((e) => d.log?.(`[reserva-proveedor] aviso al PO ${folio}: ${(e as Error).message}`));
   const { para } = destinatariosReserva(config, info.personas);
@@ -108,6 +115,7 @@ export async function solicitarReserva(ref: string, d: DepsSolicitar, cambio?: C
   const detalle: Detalle = { ...pedidoDeViaje(v), viaje: info.viaje, proveedor: nombre, idioma: config.idioma, zonaHoraria: config.zonaHoraria,
     para, cc, contacto: String(datos.proveedor.contacto ?? ""), saludo: config.saludo, trato: config.trato, // REQ-11290
       plazoHoras: config.plazoHoras, // REQ-11376
+      pide, // REQ-11871 REQ-11872
     ...(cambio && leido && { cambioDeFecha: { desde: leido.viaje.date, desdeHora: leido.viaje.time || null, endDate: cambio.endDate, pedidoAt: ahora } }) }; // REQ-11349
   const id = d.nuevoId();
   await d.repo.crear({ id, ref: v.ref, proveedorId: config.proveedorId, estado, messageId: null, tokenHash: enlaces.tokenHash,
@@ -125,7 +133,7 @@ export async function solicitarReserva(ref: string, d: DepsSolicitar, cambio?: C
     const messageId = await d.enviar(sol.correo);
     await d.repo.cambiar(id, "enviada", { messageId, enviadaAt: ahora }, ahora);
     if (d.cliente && !cambio) await avisarCliente({ id, ref: v.ref, proveedorId: config.proveedorId, estado: "enviada", messageId, tokenHash: null, enviadaAt: ahora, corteAt: corte.corteAt,
-      recordatorios: 0, confirmacionProveedor: null, confirmadoPor: null, detalle, createdAt: ahora, updatedAt: ahora }, "recibida", { plazoHoras: horasHasta(corte.corteAt, d.ahora) },
+      recordatorios: 0, confirmacionProveedor: null, confirmadoPor: null, detalle, createdAt: ahora, updatedAt: ahora }, "recibida", { plazoHoras: horasHasta(corteParaCliente({ proveedorId: config.proveedorId, corteAt: corte.corteAt, createdAt: ahora, detalle }), d.ahora) /* REQ-12424 */ },
       { ...d.cliente, soloMila: true }); // REQ-11319; REQ-11383: el correo «Tu tarjeta está retenida» ya lleva el plazo (un solo correo del mismo evento)
     if (sol.comentariosOmitidos) await avisar(avisoComentarios(r)); // REQ-11370
     return "enviada";
