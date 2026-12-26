@@ -1,3 +1,4 @@
+import { autenticadoComo } from "./clasificar";
 // Puro · REQ-11295: Mila lee en Gmail (travelpuzzlemexico@gmail.com, donde viven adrianrodvar@, claulet@ y comercial@)
 // los hilos con cada proveedor. Aquí solo se arma la consulta, se normaliza la respuesta de `users.threads.get`
 // (format=full) y se deduplica por Message-ID. Sin fetch, sin D1, sin cPanel.
@@ -114,6 +115,14 @@ export function direcciones(valor?: string): string[] {
   return out;
 }
 
+// REQ-12255: el remitente es la dirección entre los últimos «<>»; lo que diga el nombre visible no cuenta y dos remitentes, ninguno.
+export function remitente(valor = ""): string {
+  const sinNombre = valor.replace(/"(\\.|[^"\\])*"/g, "");
+  const enAngulos = [...sinNombre.matchAll(/<([^<>]*)>/g)].map((m) => m[1]);
+  const lista = direcciones(enAngulos.length ? enAngulos.map((x) => `<${x}>`).join(",") : sinNombre);
+  return lista.length === 1 ? lista[0] : "";
+}
+
 // REQ-12267: tope y patrones que no se releen, para que un HTML hostil no detenga al lector.
 const DE_HTML = (h: string) => h.slice(0, 100_000).replace(/<(style|script)[\s\S]*?<\/\1>/gi, "").replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|div|tr|li|h\d)>/gi, "\n")
   .replace(/<blockquote[\s\S]*?<\/blockquote>/gi, "").replace(/<[^<>]*>/g, "").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'");
@@ -158,7 +167,7 @@ export function normalizarMensaje(m: GmailMensajeApi, hiloId: string, buzon?: st
     else if (mime === "text/html" && html === null) html = t;
   });
   const cuerpo = plano ?? (html !== null ? DE_HTML(html) : "");
-  const de = direcciones(encabezado(hs, "From"))[0] ?? "";
+  const de = remitente(encabezado(hs, "From"));
   const labels = m.labelIds ?? [];
   const encabezados: Record<string, string> = {};
   for (const h of hs) {
@@ -177,7 +186,7 @@ export function normalizarMensaje(m: GmailMensajeApi, hiloId: string, buzon?: st
     references: (encabezado(hs, "References") ?? "").split(/\s+/).map((x) => x.trim()).filter(Boolean),
     de, para: direcciones(encabezado(hs, "To")), cc: direcciones(encabezado(hs, "Cc")), fecha,
     asunto: encabezado(hs, "Subject") ?? "", texto: quitarCitado(cuerpo), adjuntos, encabezados,
-    enviadoPorNosotros: labels.includes("SENT") || INTERNO.test(de) || (!!buzon && de === buzon.toLowerCase()),
+    enviadoPorNosotros: labels.includes("SENT") || ((INTERNO.test(de) || (!!buzon && de === buzon.toLowerCase())) && autenticadoComo(de, encabezados)), // REQ-12255
     borrador: labels.includes("DRAFT"),
   };
 }

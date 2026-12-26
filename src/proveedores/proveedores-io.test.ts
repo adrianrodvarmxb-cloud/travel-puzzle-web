@@ -77,7 +77,8 @@ describe("REQ-1297: el primer correo de Adri llega con copia a Mila", () => {
   it("REQ-1297: al registrarse su correo, el proveedor pasa a «contactado» y Mila sigue el hilo", async () => {
     const m = memoria([base({ id: "tangol", dominios: ["tangol.com"] })]);
     const r = await procesarEntrante({ messageId: "<adri@x>", fecha: "2026-11-09T16:00:00Z", de: "adrianrodvar@travelpuzzle.com.mx",
-      para: ["agencias@tangol.com"], cc: ["comercial@travelpuzzle.com.mx"], asunto: "Travel Puzzle · Les presento a Mila", texto: "", adjuntos: [] },
+      para: ["agencias@tangol.com"], cc: ["comercial@travelpuzzle.com.mx"], asunto: "Travel Puzzle · Les presento a Mila", texto: "", adjuntos: [],
+      encabezados: { "Authentication-Results": "mx.cloudflare.net; dmarc=pass header.from=travelpuzzle.com.mx" } }, // REQ-12255
       { repo: m.repo, subir: async () => {} });
     expect(r).toEqual({ estado: "nuestro" });
     expect(m.lista[0]).toMatchObject({ etapa: "contactado", ultimoNuestro: "2026-11-09T16:00:00Z", hiloId: "<adri@x>" });
@@ -104,7 +105,8 @@ describe("REQ-1565: respuestas automáticas y rebotes", () => {
   it("REQ-1565: un rebote marca la dirección inválida, no cambia la etapa y Mila ya no le escribe", async () => {
     const m = memoria([base({ id: "inca", correos: ["vieja@incaworld.com", "centralincaworldtravel@gmail.com"], ...enviado })]);
     const r = await procesarEntrante({ messageId: "<b@x>", fecha: "2026-11-09T11:00:00Z", de: "mailer-daemon@googlemail.com", para: ["comercial@travelpuzzle.com.mx"], cc: [],
-      asunto: "Delivery Status Notification (Failure)", texto: "Address not found: vieja@incaworld.com", adjuntos: [] }, { repo: m.repo, subir: async () => {} });
+      asunto: "Delivery Status Notification (Failure)", texto: "Address not found: vieja@incaworld.com", adjuntos: [], encabezados: { "In-Reply-To": "<h@x>" } }, // REQ-12255: el rebote cita nuestro correo
+      { repo: { ...m.repo, proveedorDeMensaje: async (id: string) => (id === "<h@x>" ? "inca" : null) }, subir: async () => {} });
     expect(r).toEqual({ estado: "rebote", proveedorId: "inca", correos: ["vieja@incaworld.com"] });
     expect(m.lista[0]).toMatchObject({ etapa: "contactado", correosInvalidos: ["vieja@incaworld.com"] });
     const enviados: Correo[] = [];
