@@ -21,6 +21,11 @@ describe("REQ-092: 301 desde URLs viejas, solo si el slug existe", () => {
     expect(await go("/tours/ck1", repo({ tourPlaceById: async () => place() }))).toEqual({ type: "redirect", status: 301, location: "/destinos/mx/ciudad-de-mexico/centro-historico" });
   });
 
+  it("REQ-12398: la fecha, las personas y la opción siguen en la URL nueva; lo demás no", async () => {
+    const r = repo({ tourPlaceById: async () => place() });
+    expect(await go("/tours/ck1", r, "fecha=2027-01-18&adultos=2&ninos=1&utm=x")).toEqual({ type: "redirect", status: 301, location: "/destinos/mx/ciudad-de-mexico/centro-historico?fecha=2027-01-18&adultos=2&ninos=1" });
+  });
+
   it("REQ-092: sin slug del tour, de la ciudad o del país, no redirige (sigue la URL vieja)", async () => {
     for (const p of [place({ slug: null }), place({ citySlug: null }), place({ countrySlug: null })]) {
       expect(await go("/tours/ck1", repo({ tourPlaceById: async () => p }))).toBeNull();

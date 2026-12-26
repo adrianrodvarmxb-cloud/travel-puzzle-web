@@ -36,9 +36,9 @@ export function useMonedaVisitante(): MonedaVisitante | null {
 
 /** Monto grande («Desde MXN $1,849» → «Desde EUR €91»). */
 // REQ-11458
-export function MontoVisitante({ text }: { text: string }) {
-    const m = useMonedaVisitante();
-    return <>{textoEnMonedaVisitante(text, m)}</>;
+export function MontoVisitante({ text, corto = false }: { text: string; /** REQ-12398: «$16,575», sin el código (el total sí lo lleva). */ corto?: boolean }) {
+    const t = textoEnMonedaVisitante(text, useMonedaVisitante());
+    return <>{corto ? t.replace(/^[A-Z]{3} (?=\D)/, '') : t}</>;
 }
 
 /** Línea chica: la moneda del proveedor se queda (o los pesos del cargo si es la misma del visitante); «aprox. MXN» se convierte. */

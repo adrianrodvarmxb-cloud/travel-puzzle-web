@@ -135,13 +135,16 @@ export function horasHasta(corteAt: string | null | undefined, ahora: Date): num
   return h >= 1 ? Math.min(h, 168) : undefined;
 }
 
+// REQ-12424: «6 días» se lee mejor que «144 h».
+const enDias = (h: number, dias: string) => (h >= 72 ? `${Math.ceil(h / 24)} ${dias}` : `${h} h`);
+
 const T = {
   es: {
     labels: { myBooking: "", help: "", follow: "", footer: "Travel Puzzle México", slogan: "Te armamos tu viaje" },
     filas: { folio: "Folio", viaje: "Viaje", fecha: "Fecha", hora: "Hora", personas: "Personas", numero: "Confirmación del operador", punto: "Punto de encuentro" },
     recibida: {
       asunto: "Pedimos tu lugar al operador", titulo: "Pedimos tu lugar",
-      lead: (n: string, h?: number) => `Hola${n ? ` ${n}` : ""}, ya le pedimos tu lugar al operador y te avisamos en cuanto responda${h ? ` (a más tardar en ${h} h)` : ""}.`,
+      lead: (n: string, h?: number) => `Hola${n ? ` ${n}` : ""}, ya le pedimos tu lugar al operador y te avisamos en cuanto responda${h ? ` (a más tardar en ${enDias(h, "días")})` : ""}.`,
       nota: "Tu tarjeta solo está retenida: no se hace ningún cargo hasta que el operador confirme, y si no hay lugar, la retención se libera sin cargo.",
     },
     confirmada: {
@@ -172,7 +175,7 @@ const T = {
     filas: { folio: "Reference", viaje: "Trip", fecha: "Date", hora: "Time", personas: "People", numero: "Operator confirmation", punto: "Meeting point" },
     recibida: {
       asunto: "We've asked the operator", titulo: "We've asked for your spot",
-      lead: (n: string, h?: number) => `Hi${n ? ` ${n}` : ""}, we've asked the operator for your spot and we'll let you know as soon as they reply${h ? ` (within ${h} h at the latest)` : ""}.`,
+      lead: (n: string, h?: number) => `Hi${n ? ` ${n}` : ""}, we've asked the operator for your spot and we'll let you know as soon as they reply${h ? ` (within ${enDias(h, "days")} at the latest)` : ""}.`,
       nota: "Your card is only on hold: nothing is charged until the operator confirms, and if there's no space, the hold is released at no charge.",
     },
     confirmada: {
@@ -203,7 +206,7 @@ const T = {
     filas: { folio: "Referência", viaje: "Viagem", fecha: "Data", hora: "Horário", personas: "Pessoas", numero: "Confirmação do operador", punto: "Ponto de encontro" },
     recibida: {
       asunto: "Pedimos sua vaga ao operador", titulo: "Pedimos sua vaga",
-      lead: (n: string, h?: number) => `Olá${n ? ` ${n}` : ""}, já pedimos sua vaga ao operador e avisaremos assim que ele responder${h ? ` (no máximo em ${h} h)` : ""}.`,
+      lead: (n: string, h?: number) => `Olá${n ? ` ${n}` : ""}, já pedimos sua vaga ao operador e avisaremos assim que ele responder${h ? ` (no máximo em ${enDias(h, "dias")})` : ""}.`,
       nota: "Seu cartão está apenas retido: nada é cobrado até o operador confirmar e, se não houver vaga, a retenção é liberada sem custo.",
     },
     confirmada: {
@@ -233,7 +236,7 @@ const T = {
     filas: { folio: "Référence", viaje: "Voyage", fecha: "Date", hora: "Heure", personas: "Personnes", numero: "Confirmation de l'opérateur", punto: "Point de rendez-vous" },
     recibida: {
       asunto: "Nous avons demandé votre place à l'opérateur", titulo: "Nous avons demandé votre place",
-      lead: (n: string, h?: number) => `Bonjour${n ? ` ${n}` : ""}, nous avons demandé votre place à l'opérateur et nous vous prévenons dès qu'il répond${h ? ` (au plus tard dans ${h} h)` : ""}.`,
+      lead: (n: string, h?: number) => `Bonjour${n ? ` ${n}` : ""}, nous avons demandé votre place à l'opérateur et nous vous prévenons dès qu'il répond${h ? ` (au plus tard dans ${enDias(h, "jours")})` : ""}.`,
       nota: "Votre carte est seulement bloquée : rien n'est débité avant la confirmation de l'opérateur et, s'il n'y a pas de place, le blocage est levé sans frais.",
     },
     confirmada: {
@@ -263,7 +266,7 @@ const T = {
     filas: { folio: "Referenz", viaje: "Reise", fecha: "Datum", hora: "Uhrzeit", personas: "Personen", numero: "Bestätigung des Veranstalters", punto: "Treffpunkt" },
     recibida: {
       asunto: "Wir haben Ihren Platz beim Veranstalter angefragt", titulo: "Wir haben Ihren Platz angefragt",
-      lead: (n: string, h?: number) => `Hallo${n ? ` ${n}` : ""}, wir haben Ihren Platz beim Veranstalter angefragt und melden uns, sobald er antwortet${h ? ` (spätestens in ${h} h)` : ""}.`,
+      lead: (n: string, h?: number) => `Hallo${n ? ` ${n}` : ""}, wir haben Ihren Platz beim Veranstalter angefragt und melden uns, sobald er antwortet${h ? ` (spätestens in ${enDias(h, "Tagen")})` : ""}.`,
       nota: "Ihre Karte ist nur reserviert: Es wird nichts belastet, bis der Veranstalter bestätigt, und wenn kein Platz frei ist, wird die Reservierung kostenlos aufgehoben.",
     },
     confirmada: {
@@ -293,7 +296,7 @@ const T = {
     filas: { folio: "Riferimento", viaje: "Viaggio", fecha: "Data", hora: "Orario", personas: "Persone", numero: "Conferma dell'operatore", punto: "Punto d'incontro" },
     recibida: {
       asunto: "Abbiamo chiesto il tuo posto all'operatore", titulo: "Abbiamo chiesto il tuo posto",
-      lead: (n: string, h?: number) => `Ciao${n ? ` ${n}` : ""}, abbiamo già chiesto il tuo posto all'operatore e ti avvisiamo appena risponde${h ? ` (al massimo entro ${h} h)` : ""}.`,
+      lead: (n: string, h?: number) => `Ciao${n ? ` ${n}` : ""}, abbiamo già chiesto il tuo posto all'operatore e ti avvisiamo appena risponde${h ? ` (al massimo entro ${enDias(h, "giorni")})` : ""}.`,
       nota: "La tua carta è solo bloccata: non viene addebitato nulla finché l'operatore non conferma e, se non c'è posto, il blocco viene rilasciato senza costi.",
     },
     confirmada: {
