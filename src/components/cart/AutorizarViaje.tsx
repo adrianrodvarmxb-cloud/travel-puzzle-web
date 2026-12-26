@@ -39,8 +39,7 @@ export function AutorizarViaje({ resumen, lang, email, segundoPago = false }: { 
 
     return (
         <section data-autorizar-viaje aria-labelledby="autorizar-viaje" className="mt-8 rounded-2xl border border-[#008DFF]/40 bg-[#008DFF]/10 p-5 md:p-6">
-            <h2 id="autorizar-viaje" className="scroll-mt-24 text-xl font-bold text-white">{segundoPago ? cartCopy(lang).firstPay /* REQ-11738: con dos pagos no dice «Pagas una vez» */ : n ? (varios === 1 ? n.tituloUno : n.tituloVarios) : c.titulo}</h2>
-            {n && <p className="mt-1 text-base text-slate-200">{n.hoy}</p>}
+            <h2 id="autorizar-viaje" className="scroll-mt-24 text-xl font-bold text-white">{segundoPago ? cartCopy(lang).firstPay /* REQ-11738: con dos pagos no dice «Pagas una vez» */ : n ? n.titulo : c.titulo}</h2>
             {n ? ( // REQ-12423
                 <div className="mt-4 space-y-3">
                     {resumen.piezas.map((p, k) => (
@@ -77,7 +76,7 @@ export function AutorizarViaje({ resumen, lang, email, segundoPago = false }: { 
                 <Campo id="apellidos" label={c.apellidos} autoComplete="family-name" />
                 <div className="sm:col-span-2"><Campo id="email" label={c.correo} type="email" autoComplete="email" defaultValue={email ?? ''} /></div>
                 <button type="submit" disabled={busy} className="min-h-12 rounded-full bg-[#C12909] px-6 text-base font-bold text-white hover:bg-[#A32207] disabled:opacity-60 sm:col-span-2 sm:justify-self-start">
-                    {busy ? c.enviando : c.boton}
+                    {busy ? c.enviando : (n ?? c).boton}
                 </button>
             </form>
             {error && <p role="alert" className="mt-3 text-sm text-[#FFB4A6]">{c.errores[error]}</p>}

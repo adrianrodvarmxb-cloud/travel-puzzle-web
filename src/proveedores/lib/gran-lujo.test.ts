@@ -1,9 +1,12 @@
+import { pagoCopyNuevo } from "@/cart/lib/pago-copy";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { filasTabla, fechaSinCargo, granLujoConTabla, textoTabla, vistaTabla } from "./gran-lujo";
 import { politicaConRespaldo, policyLines } from "@/trips/lib/cancel-policy";
 import { tripCopy } from "@/trips/lib/copy";
 import { politicaDeViaje } from "@/cart/lib/politica-viaje";
+import { conditionsView } from "@/ficha/lib/conditions-view";
+import { fichaCancellation } from "@/ficha/adapters/trip";
 import { TEXTO_AUTORIZACION_VERSION, TEXTO_AUTORIZACION_VERSION_GRAN_LUJO, resumenAutorizacion, versionAutorizacion, type AutorizarDeps } from "@/cart/autorizar";
 import { comprobanteAutorizacion } from "@/cart/lib/correos-cargo";
 
@@ -96,5 +99,21 @@ describe("Gran Lujo: carrito, comprobante y solicitud", () => {
     expect(correo.texto).toContain("cobrar en tu tarjeta este viaje");
     expect(correo.texto).toContain("Te escribimos antes de cada cobro.");
     expect(correo.texto).not.toContain("cada servicio de esta lista");
+  });
+});
+
+describe("Gran Lujo: la ficha", () => {
+  it("REQ-12423: el bloque de pago titula como los referentes y no anuncia que hoy no se cobra", () => {
+    expect(pagoCopyNuevo("es").titulo).toBe("Reserva ahora y paga después");
+    expect(pagoCopyNuevo("es").boton).toBe("Reservar ahora"); // el botón no puede decir «pagar»
+    expect(JSON.stringify(pagoCopyNuevo("es"))).not.toMatch(/hoy no se te cobra|verificamos/i);
+  });
+  it("REQ-12422: la cancelación sale una sola vez (junto al precio), no también en Condiciones", () => {
+    on();
+    const c = fichaCancellation(POL, "es", ids);
+    expect(c?.tabla).toBeDefined();
+    const v = conditionsView(c, "es", { title: "Cómo funciona", steps: ["1"] });
+    expect(v.cancellation).toBeNull();
+    expect(v).not.toHaveProperty("tabla");
   });
 });

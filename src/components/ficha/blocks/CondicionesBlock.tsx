@@ -1,4 +1,3 @@
-import { TablaCancelacion } from '../TablaCancelacion';
 import type { ConditionsView } from '@/ficha/lib/conditions-view';
 
 /**
@@ -10,7 +9,7 @@ export function CondicionesBlock({ view, text }: { view: ConditionsView; text: {
     return (
         <section data-bloque="condiciones" className="mb-8">
             <h2 className="mb-3 font-display text-xl font-bold text-white">{text.heading}</h2>
-            {view.tabla ? <div className="mb-4"><TablaCancelacion v={view.tabla} /></div> /* REQ-12422 */ : view.cancellation && (
+            {view.cancellation && (
                 <p data-cancelacion className="mb-4 leading-relaxed text-[#E3E9F7]"><span className="font-semibold text-white">{text.cancellation}:</span> {view.cancellation}</p>
             )}
             {view.excepcion && <p data-excepcion-cancelacion className="mb-4 max-w-xl text-sm leading-6 text-[#E3E9F7]">{view.excepcion}</p> /* REQ-12393 */}
