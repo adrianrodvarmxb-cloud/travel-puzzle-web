@@ -125,7 +125,7 @@ export function decidirGestion(e: EntradaGestion): PlanGestion {
     ? (ev.segunProveedor ? { pct: 0, segunProveedor: true } : { pct: ev.cancelar.procede ? pct : 0 }) // REQ-11331
     : undefined;
   // REQ-12255: la retención no se suelta sola si el proveedor ya confirmó o la fecha ya pasó: la decide el equipo.
-  if (liberar.length && !e.poAprobado && (e.confirmadaConProveedor || salida(s.date, s.time) <= e.ahora.getTime())) {
+  if (liberar.length && !e.poAprobado && (e.confirmadaConProveedor || inicioServicio(s.date, s.time, s.zona) <= e.ahora.getTime())) {
     return { ok: false, code: "needs_po", motivo: "El operador ya la tenía confirmada o la fecha ya pasó; el equipo revisa la retención y te confirmamos." };
   }
   if (liberar.length && !e.dinero) {
