@@ -1,5 +1,11 @@
 # STATUS — travel-puzzle-web
 
+## 25-12-2026: umbral diario de lecturas de D1 a 10 M (decisión del PO)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-12420 | La alerta de lecturas de D1 sale desde 10 M filas al día (antes 3.5 M) | NUEVO | `src/perf/lib/presupuesto-d1.ts`, `src/ops/lib/salud-cuenta.ts` | `src/perf/lib/presupuesto-d1.test.ts`, `src/ops/lib/salud-cuenta.test.ts` | CUMPLIDO en código (sin publicar) |
+
 ## 24-12-2026 (constructora): fichas sin 500 durante el import de la base
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
@@ -325,7 +331,7 @@ Pedido de Adri (19-12-2026 16:15 UTC): «toda la carga pesada pendiente de este 
 
 ## TRASPASO — Lecturas de D1 (PRIORIDAD 1)
 - **Pedido de Adri** (19-12 16:23 UTC): «pide que un hilo revise de dónde salen las 34 millones de lecturas de D1 antes de encender algo más. pon esto como prioritario a resolver en el traspaso de Claude Duet». Mientras este frente no esté en verde, ninguna sesión enciende banderas nuevas.
-- **Folios:** REQ-11454 (EN CURSO) y REQ-11109 (presupuesto). Regla en `src/perf/lib/presupuesto-d1.ts`: menos de 3.5 M filas al día y ninguna consulta arriba de 20,000 por ejecución. Cambiar esos umbrales lo decide Adri, con una sola tarjeta y un reporte limpio.
+- **Folios:** REQ-11454 (EN CURSO) y REQ-11109 (presupuesto). Regla en `src/perf/lib/presupuesto-d1.ts`: menos de 10 M filas al día (REQ-12420, PO, 25-12-2026; antes 3.5 M) y ninguna consulta arriba de 20,000 por ejecución. Cambiar esos umbrales lo decide Adri, con una sola tarjeta y un reporte limpio.
 - **Mediciones** (workflow «Presupuesto de lecturas de D1», `presupuesto-d1.yml`, 6:41 UTC):
   - Corrida 50416086798: 34.0 M, inflada por la prueba de carga del 18-12 (TourSearch MATCH, 8.3 M).
   - Corrida 50489204913 (19-12 15:30 UTC): 40.0 M, ROJO.
