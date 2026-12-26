@@ -5,6 +5,8 @@
  * no sea JSON (avisos del propio wrangler) se conserva tal cual. Sin I/O: el script `worker-tail-resumen.ts` lee el
  * archivo y escribe el resumen.
  */
+import { sinTokens } from "./clientError";
+
 interface TailLog { level?: string; message?: unknown[]; timestamp?: number }
 interface TailException { name?: string; message?: string }
 interface TailEvent {
@@ -23,11 +25,18 @@ function when(ts: number | undefined): string {
 
 function pathOf(url: string | undefined): string {
   if (!url) return "(sin url)";
-  try { const u = new URL(url); return `${u.pathname}${u.search}`; } catch { return url; }
+  // REQ-12265: el resumen es público: sin parámetros y con los tramos que parecen token tapados.
+  try { return sinTokens(new URL(url).pathname); } catch { return limpiar(url); }
 }
 
+// REQ-12265: texto libre de los avisos: fuera correos, parámetros de URL y cadenas que parecen token.
+const limpiar = (s: string) => s
+  .replace(/[\w.%+-]+@[\w.-]+\.[A-Za-z]{2,}/g, ":correo")
+  .replace(/\?[\w%.-]+=[^\s"')]*/g, "?:x")
+  .replace(/(?=[\w-]*\d)[\w-]{24,}/g, ":id");
+
 const ERROR_MAX = 1500;
-const text = (l: TailLog) => (l.message ?? []).map((m) => (typeof m === "string" ? m : JSON.stringify(m))).join(" ");
+const text = (l: TailLog) => limpiar((l.message ?? []).map((m) => (typeof m === "string" ? m : JSON.stringify(m))).join(" "));
 
 function cacheLogs(logs: TailLog[] | undefined): string[] {
   return (logs ?? []).map(text).filter((m) => m.includes(CACHE_TAG));
@@ -45,7 +54,7 @@ export function tailHighlights(lines: string[]): string[] {
     const line = raw.trim();
     if (!line) continue;
     let ev: TailEvent;
-    try { ev = JSON.parse(line) as TailEvent; } catch { out.push(line); continue; }
+    try { ev = JSON.parse(line) as TailEvent; } catch { out.push(limpiar(line)); continue; }
     const req = ev.event?.request;
     const status = ev.event?.response?.status;
     const head = `${when(ev.eventTimestamp)} `;
@@ -55,7 +64,7 @@ export function tailHighlights(lines: string[]): string[] {
     for (const m of cacheLogs(ev.logs)) out.push(`${head}${where}: ${m}`);
     for (const m of errorLogs(ev.logs)) out.push(`${head}${where}: error ${m}`); // REQ-10956
     if (ev.outcome && ev.outcome !== "ok") {
-      const exc = (ev.exceptions ?? []).map((e) => `${e.name ?? "Error"}: ${e.message ?? ""}`).join("; ");
+      const exc = (ev.exceptions ?? []).map((e) => `${e.name ?? "Error"}: ${limpiar(e.message ?? "")}`).join("; ");
       out.push(`${head}${ev.outcome} ${where}${ray}${exc ? ` ${exc}` : ""}`);
     }
   }
