@@ -2,7 +2,7 @@
 // solicitud, siempre en hora del centro de México y con idioma fijo (render determinista, INC-001). Sin Date.now():
 // `heldAt` y `corteAt` llegan por parámetro. Se llama en el servidor (correos y /viajes/gracias), nunca al pintar en cliente.
 import { HOLD_EXPIRY_DAYS } from "@/payments/lib/hold-notices";
-import { MARGEN_HORAS } from "./plazo";
+import { limiteExterior, MARGEN_HORAS } from "./plazo";
 
 const DIA = 86_400_000;
 const H = 3_600_000;
@@ -24,6 +24,18 @@ export function confirmarAntesDeIso(p: { corteAt?: string | null; heldAt: string
   if (Number.isFinite(corte)) return new Date(corte).toISOString();
   const lim = limiteRetencionIso(p.heldAt);
   return lim ? new Date(Date.parse(lim) - MARGEN_HORAS * H).toISOString() : null;
+}
+
+/** Proveedores que sí nos dieron por escrito en cuánto confirman (Exotic, cl. 3.4: 48 h). Los demás no han dado plazo. */
+const DIERON_PLAZO = new Set(["exotic-escapes"]);
+
+/**
+ * REQ-12424 (PO, 26-12-2026, «Sí, preguntarles»): el límite que ve el CLIENTE. Las 24 h por omisión son nuestras (para los
+ * recordatorios), no una promesa del operador: sin plazo suyo, el límite es el de la retención (6 días) o 24 h antes del tour.
+ */
+export function corteParaCliente(s: { proveedorId: string; corteAt: string | null; createdAt: string; detalle: { fecha?: string; hora?: string | null } }): string | null {
+  if (!s.corteAt || DIERON_PLAZO.has(s.proveedorId) || !Number.isFinite(Date.parse(s.createdAt))) return s.corteAt;
+  return limiteExterior(new Date(s.createdAt), undefined, { date: s.detalle.fecha ?? "", time: s.detalle.hora ?? "" });
 }
 
 /** REQ-11428: también pt/fr/it/de (idioma fijo por petición, en el servidor). */
