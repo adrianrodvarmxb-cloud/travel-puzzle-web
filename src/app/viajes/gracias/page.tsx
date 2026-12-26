@@ -11,6 +11,7 @@ import { cargarEstadoFolio, graciasIo } from '@/reservas-proveedor/gracias-load'
 import { anyTripsVisible } from '@/trips/public-load';
 import { getRouteLanguage } from '@/i18n/server';
 import { cookies, headers } from 'next/headers';
+import { folioPropio, nombreCookieFolio } from '@/trips/lib/folio-cookie';
 import { addonsPickOn } from '@/trips/lib/addon-pick';
 import { cartAddOn, cartFlags } from '@/cart/lib/flags';
 import { cartCopy, cartLang } from '@/cart/lib/copy';
@@ -26,10 +27,12 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
     if (!anyTripsVisible()) notFound();
     const q = await searchParams;
     const folio = /^SOL-\d{8}-[A-Z0-9]{4}$/.test(q.folio ?? '') ? q.folio! : null;
+    // REQ-12263: sin la cookie de quien hizo la solicitud, la página no lee nada del folio.
+    const mio = folio && (await folioPropio(process.env, folio, (await cookies()).get(nombreCookieFolio(folio))?.value)) ? folio : null;
     const back = q.volver?.startsWith('/viajes/') ? q.volver : '/tours';
     // REQ-11373: el estado real del folio (retenida, confirmando o sin tarjeta), leído en el servidor; si falla, la página de siempre.
     const lang0 = await getRouteLanguage();
-    const ret = folio ? await cargarEstadoFolio(folio, lang0, await graciasIo()).then((e) => vistaGracias(e, { lang: lang0, ahoraMs: Date.now(), tarjetaFalta: q.tarjeta === 'falta', intento: intentoDe(q.n), volver: back, folio }))
+    const ret = mio ? await cargarEstadoFolio(mio, lang0, await graciasIo()).then((e) => vistaGracias(e, { lang: lang0, ahoraMs: Date.now(), tarjetaFalta: q.tarjeta === 'falta', intento: intentoDe(q.n), volver: back, folio: mio }))
         .catch((e) => { console.error(`[gracias] estado del folio ${folio}:`, (e as Error).message); return null; }) : null;
     const c = tripCopy(await getRouteLanguage());
     // REQ-11227 (opción B del PO): tras solicitar un viaje de agencia, «Arma tu viaje» con sus adicionales y complementos.
@@ -45,7 +48,7 @@ export default async function ThanksPage({ searchParams }: { searchParams: Promi
     const footer = <SiteFooter contact={{ whatsapp: contactFromEnv(process.env as Record<string, string | undefined>).whatsapp, email: process.env.EMAIL_REPLY_TO, socials: contactFromEnv(process.env as Record<string, string | undefined>).socials }} helpEnabled={isHelpVisible(process.env.BOOKINGS_ENABLED)} />;
 
     // REQ-11335: reserva en línea (Tangol): «Tu reserva está confirmada» con el número del proveedor, como los referentes.
-    const enLinea = folio ? await loadReservaEnLinea(folio, await reservaConfirmadaIo()).catch((e) => { console.error(`[gracias] reserva en línea ${folio}:`, (e as Error).message); return null; }) : null;
+    const enLinea = mio ? await loadReservaEnLinea(mio, await reservaConfirmadaIo()).catch((e) => { console.error(`[gracias] reserva en línea ${folio}:`, (e as Error).message); return null; }) : null;
     if (enLinea) {
         const v = reservaConfirmadaView(enLinea, { lang: await getRouteLanguage(), intento: intentoDeQuery(q.n), thanksPath: '/viajes/gracias', backHref: '/' });
         return (
