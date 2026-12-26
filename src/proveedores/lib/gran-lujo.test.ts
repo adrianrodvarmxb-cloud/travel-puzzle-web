@@ -105,7 +105,7 @@ describe("Gran Lujo: carrito, comprobante y solicitud", () => {
 describe("Gran Lujo: la ficha", () => {
   it("REQ-12423: el bloque de pago titula como los referentes y no anuncia que hoy no se cobra", () => {
     expect(pagoCopyNuevo("es").titulo).toBe("Reserva ahora y paga después");
-    expect(pagoCopyNuevo("es").boton).toBe("Reservar ahora"); // el botón no puede decir «pagar»
+    expect(readFileSync("src/components/cart/AutorizarViaje.tsx", "utf8")).toContain("LO_QUIERO[lang]"); // el botón es «Lo quiero», como en toda la compra (REQ-11788)
     expect(JSON.stringify(pagoCopyNuevo("es"))).not.toMatch(/hoy no se te cobra|verificamos/i);
   });
   it("REQ-12422: la cancelación sale una sola vez (junto al precio), no también en Condiciones", () => {

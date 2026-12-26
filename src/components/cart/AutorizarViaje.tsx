@@ -1,4 +1,5 @@
 'use client';
+import { LO_QUIERO } from '@/ficha/lib/lo-quiero';
 import { useState } from 'react';
 import type { ResumenAutorizacion } from '@/cart/autorizar';
 import { cartCopy, shortDateIn, type CartLang } from '@/cart/lib/copy';
@@ -76,7 +77,7 @@ export function AutorizarViaje({ resumen, lang, email, segundoPago = false }: { 
                 <Campo id="apellidos" label={c.apellidos} autoComplete="family-name" />
                 <div className="sm:col-span-2"><Campo id="email" label={c.correo} type="email" autoComplete="email" defaultValue={email ?? ''} /></div>
                 <button type="submit" disabled={busy} className="min-h-12 rounded-full bg-[#C12909] px-6 text-base font-bold text-white hover:bg-[#A32207] disabled:opacity-60 sm:col-span-2 sm:justify-self-start">
-                    {busy ? c.enviando : (n ?? c).boton}
+                    {busy ? c.enviando : n ? LO_QUIERO[lang] /* REQ-11788 */ : c.boton}
                 </button>
             </form>
             {error && <p role="alert" className="mt-3 text-sm text-[#FFB4A6]">{c.errores[error]}</p>}
