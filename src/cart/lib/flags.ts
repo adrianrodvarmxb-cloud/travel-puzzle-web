@@ -2,7 +2,7 @@
  * REQ-104: banderas de «Arma tu viaje». Todo apagado salvo "true" exacto.
  * ARMA_TU_VIAJE_ENABLED: página /arma-tu-viaje y carrusel (apagada = 404, no se pinta nada).
  * CART_PAYMENTS_ENABLED: cobros por adaptador (candado Stripe/pagos, solo con OK del PO).
- * CART_CHECKOUT_ON: pago por pieza del carrito con tarjeta guardada (REQ-11701; nace en "false", Gate B del PO).
+ * CART_CHECKOUT_ON: pago por pieza del carrito con tarjeta guardada (REQ-11701; encendida por el PO el 24-12-2026).
  *   "preview" = solo se ve la pantalla en versiones sin tráfico, para el OK visual; el botón no autoriza nada.
  * VISA_ENABLED / ETIAS_ENABLED: tarjetas de asesoría de visa y ETIAS (REQ-109).
  */

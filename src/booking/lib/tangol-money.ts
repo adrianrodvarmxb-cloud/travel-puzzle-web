@@ -64,12 +64,12 @@ const NOTE_FINAL: Record<string, string> = {
   it: "Prezzo finale in pesos messicani",
 };
 const NOTE_PAY: Record<string, string> = {
-  es: "Pagadero en pesos al tipo de cambio del día",
-  en: "Payable in Mexican pesos at the day's exchange rate",
-  pt: "Pagável em pesos mexicanos ao câmbio do dia",
-  de: "Zahlbar in mexikanischen Pesos zum Tageskurs",
-  fr: "Payable en pesos mexicains au taux du jour",
-  it: "Pagabile in pesos messicani al cambio del giorno",
+  es: "Pagadero en pesos",
+  en: "Payable in Mexican pesos",
+  pt: "Pagável em pesos mexicanos",
+  de: "Zahlbar in mexikanischen Pesos",
+  fr: "Payable en pesos mexicains",
+  it: "Pagabile in pesos messicani",
 };
 
 export interface TangolQuoteView {

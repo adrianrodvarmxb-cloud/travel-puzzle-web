@@ -23,10 +23,15 @@ export function conVersion(res: Response, id: string): Response {
   return out;
 }
 
-/** REQ-12236: wrangler.jsonc para el humo del PR: sin dominios (wrangler dev usaría su host) y D1 y fotos reales. */
+/**
+ * REQ-12236: wrangler.jsonc para el humo del PR: sin dominios (wrangler dev usaría su host) y D1 y fotos reales.
+ * REQ-11454: con la caché KV vacía cada humo rearmaba el catálogo desde D1 (13.8 M filas en dos horas el 23-12-2026). CACHE_KV_LECTURA es
+ * la de producción y solo se lee (`lazyCacheKv`); lo que el PR guarda va a CACHE_KV, local.
+ */
 export function configCi(wrangler: string): string {
   const sinRutas = wrangler.replace(/^[ \t]*"routes":\s*\[[\s\S]*?\],[ \t]*\n/m, "");
-  const remoto = sinRutas.replace(/("binding":\s*"(?:DB|TRIP_IMAGES)")/g, '$1, "remote": true');
-  if (sinRutas === wrangler || remoto.split('"remote": true').length !== 3) throw new Error("wrangler.jsonc cambió: revisar configCi (REQ-12236)");
+  const remoto = sinRutas.replace(/("binding":\s*"(?:DB|TRIP_IMAGES)")/g, '$1, "remote": true')
+    .replace(/(\{ "binding": "CACHE_KV", ("id": "\w+") \})/, '$1, { "binding": "CACHE_KV_LECTURA", $2, "remote": true }');
+  if (sinRutas === wrangler || remoto.split('"remote": true').length !== 4) throw new Error("wrangler.jsonc cambió: revisar configCi (REQ-12236, REQ-11454)");
   return remoto;
 }

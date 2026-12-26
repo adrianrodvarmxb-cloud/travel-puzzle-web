@@ -7,7 +7,7 @@
  * producción en `src/scripts/medir-arbol-destinos.mjs`); sus llaves solo cambian por banderas del deploy y por versión
  * (`previousKeys`, REQ-1359), así que un isolate nunca necesita dos a la vez: la copia de la versión anterior sale
  * cuando entra la nueva.
- * Las demás familias (fichas, países, inicio…) son chicas y siguen sin tope.
+ * Las demás familias (fichas, países, inicio…) usan el tope por omisión L1_DEFAULT (REQ-12264).
  */
 export const L1_LIMITS: Readonly<Record<string, number>> = Object.freeze({
   catalog: 1,

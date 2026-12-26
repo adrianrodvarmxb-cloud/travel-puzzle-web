@@ -16,6 +16,7 @@ import type { ReservasRepo, Solicitud } from "./repo";
 import { avisarCliente, resolverDinero, type DepsResolucion } from "./resolucion";
 import { horasHasta } from "./lib/aviso-cliente";
 import { calcularCorte } from "./lib/plazo";
+import { corteParaCliente } from "./lib/plazo-cliente";
 import { captureBefore, inicioTour } from "./lib/viaje";
 
 /**
@@ -80,7 +81,7 @@ export async function barrerSolicitudes(d: DepsBarrido): Promise<ResultadoBarrid
             await d.repo.sumarAprobada(s.proveedorId, ahora);
             r.aprobadas++;
             // REQ-11319: la solicitud salió al proveedor: el viajero sabe que se pidió y cuánto puede tardar.
-            if (d.resolucion) await avisarCliente({ ...s, estado: "enviada", corteAt }, "recibida", { plazoHoras: horasHasta(corteAt, d.ahora) }, d.resolucion.cliente);
+            if (d.resolucion) await avisarCliente({ ...s, estado: "enviada", corteAt }, "recibida", { plazoHoras: horasHasta(corteParaCliente({ ...s, corteAt }), d.ahora) /* REQ-12424 */ }, d.resolucion.cliente);
           }
         } else if (b && (b.estado === "cancelado" || b.estado === "vencido" || b.estado === "error")) {
           await vencer(s, avisoNoSalio(ref(s), `el borrador quedó «${b.estado}» y no se le pidió la reserva`));
@@ -90,6 +91,8 @@ export async function barrerSolicitudes(d: DepsBarrido): Promise<ResultadoBarrid
         continue;
       }
       if (s.estado === "revision") {
+        // REQ-11871: el operador sí confirmó y solo falta decirle el importe al viajero: no vence como «sin respuesta».
+        if (s.detalle.motivos?.includes("cancelacion")) continue;
         if (Number.isFinite(corte) && t >= corte) await vencer(s);
         continue;
       }

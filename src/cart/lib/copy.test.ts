@@ -54,7 +54,7 @@ describe("REQ-11428: carrito, reserva y página final en cada idioma del sitio (
   it("REQ-11428: las tarjetas del carrusel se traducen por llave (categoría y tipo de acción); en español quedan igual", () => {
     const card = { type: "transfer", category: "transfer", title: CATEGORY_TITLES.transfer, chargedBy: "Kiwitaxi", chargedByLabel: "Lo reservas con Kiwitaxi", selected: false, mobile: true, desktop: true,
       action: { kind: "deeplink", label: "Ver opciones", adapterId: "kiwi", url: "https://x" } } as unknown as CarouselCard;
-    const wa = { ...card, category: "esim", type: "esim", priceLabel: "A cotizar", action: { kind: "whatsapp", label: "Te lo cotiza tu asesor por WhatsApp", url: "https://wa.me/1" } } as unknown as CarouselCard;
+    const wa = { ...card, category: "esim", type: "esim", priceLabel: "A cotizar", action: { kind: "whatsapp", label: "Te lo cotiza Mila por WhatsApp", url: "https://wa.me/1" } } as unknown as CarouselCard;
     const [t, w] = localizeCards([card, wa], "it", "Roma");
     expect(t).toMatchObject({ title: "Transfer dall’aeroporto al tuo hotel", chargedByLabel: "Lo prenoti con Kiwitaxi", action: { label: actionLabelIn("deeplink", "it"), url: "https://x" } });
     expect(w).toMatchObject({ chargedByLabel: cartCopy("it").advisorQuotes, priceLabel: "Su preventivo" });

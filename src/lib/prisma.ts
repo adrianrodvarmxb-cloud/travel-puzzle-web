@@ -1,6 +1,7 @@
 import { PrismaClient } from '@prisma/client'
 import { PrismaD1 } from '@prisma/adapter-d1'
 import { getCloudflareContext } from '@opennextjs/cloudflare'
+import { conReintento } from '@/lib/d1/reintento'
 import { providerExtension, type ProviderVisibilityEnv } from '@/catalog/lib/provider-visibility'
 
 /**
@@ -29,7 +30,8 @@ export function getPrisma(opciones?: { todosLosProveedores?: boolean }): PrismaC
   const db = (env as unknown as { DB: ConstructorParameters<typeof PrismaD1>[0] }).DB
   let par = clients.get(db)
   if (!par) {
-    const crudo = new PrismaClient({ adapter: new PrismaD1(db) })
+    // REQ-11898: las lecturas esperan si D1 está importando.
+    const crudo = new PrismaClient({ adapter: new PrismaD1(conReintento(db as unknown as { prepare(sql: string): object }) as unknown as typeof db) })
     par = { crudo, publico: conFiltroDeProveedor(crudo, env as ProviderVisibilityEnv) }
     clients.set(db, par)
   }

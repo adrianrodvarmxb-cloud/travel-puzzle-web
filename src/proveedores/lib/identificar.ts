@@ -23,3 +23,9 @@ export function proveedorDeCorreo(direcciones: string[], proveedores: ContactoPr
   }
   return null;
 }
+
+// REQ-12255: correo nuestro, de un proveedor o bloqueado: nunca se trata como de un cliente.
+export function esDeCasaOProveedor(de: string, proveedores: ContactoProveedor[]): boolean {
+  const d = dominio(de.trim());
+  return INTERNOS.test(d) || BLOQUEADOS.test(d) || proveedorDeCorreo([de], proveedores) !== null;
+}

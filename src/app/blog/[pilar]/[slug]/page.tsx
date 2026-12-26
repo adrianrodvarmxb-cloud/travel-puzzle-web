@@ -5,7 +5,10 @@ import { ArticleView } from '@/components/blog/ArticleView';
 import { JsonLd } from '@/components/destinations/JsonLd';
 import { AtraccionesNav } from '@/components/destinations/AtraccionesNav';
 import { atracciones } from '@/destinations/lib/atracciones';
-import { getDestinations, primeraPiezaOn } from '@/destinations/server';
+import { findCity } from '@/destinations/lib/catalog';
+import { hubCopy } from '@/destinations/lib/hub-copy';
+import { regionDePilar, regionH1, regionPath } from '@/destinations/lib/regiones';
+import { getDestinations, getDestinationsIn, primeraPiezaOn } from '@/destinations/server';
 import { ciudadDe } from '@/blog/lib/related';
 import { CALENDARIO } from '@/blog/content/calendario';
 import { SectionBoundary } from '@/components/common/SectionBoundary';
@@ -60,7 +63,12 @@ export default async function ArticlePage({ params }: { params: Params }) {
   const model = articleModel(d.post, d.visible, { author, siteUrl: d.siteUrl, primeraPieza: d.flags.primeraPieza, whatsapp: d.whatsapp, authorHref: d.nosotros ? '/nosotros' : null, lang: d.lang });
   // REQ-11731: las atracciones de la ciudad del artículo; si falla, el artículo sale sin ellas.
   const ciudad = primeraPiezaOn() ? ciudadDe(d.post, CALENDARIO) : null;
-  const lugares = ciudad ? await getDestinations().then((t) => atracciones(t, ciudad)).catch((e) => { console.error('[blog] atracciones:', e); return []; }) : [];
+  const [lugares, lugar] = ciudad
+    ? await Promise.all([getDestinations().then((t) => atracciones(t, ciudad)), getDestinationsIn(d.lang).then((t) => findCity(t, ciudad.pais, ciudad.ciudad)?.city)]).catch((e) => { console.error('[blog] atracciones:', e); return [[], undefined] as const; })
+    : [[], undefined];
+  // REQ-11957: la página de su ciudad; sin ciudad, la de la región de su guía pilar.
+  const region = primeraPiezaOn() && !lugar ? regionDePilar(d.post.pillar) : null;
+  const guias = lugar ? [{ href: lugar.href, label: hubCopy(d.lang).cityList(lugar.name) }] : region ? [{ href: regionPath(region), label: regionH1(region, d.lang) }] : [];
   return (
     <BlogShell>
       <JsonLd data={[
@@ -73,7 +81,7 @@ export default async function ArticlePage({ params }: { params: Params }) {
         ]),
       ]} />
       <SectionBoundary name="blog-articulo"><ArticleView m={model} /></SectionBoundary>
-      <div className="mx-auto max-w-5xl px-4 pb-16"><AtraccionesNav lugares={lugares} lang={d.lang} /></div>
+      <div className="mx-auto max-w-5xl px-4 pb-16"><AtraccionesNav lugares={[...lugares]} lang={d.lang} guias={guias} /></div>
     </BlogShell>
   );
 }

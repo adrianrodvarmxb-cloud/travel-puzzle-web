@@ -34,6 +34,11 @@ describe("REQ-10778: FREETOUR → modelo de la ficha", () => {
     expect(f.booking).toEqual({ mode: "calendar", chargedBy: "none", leadHours: null });
     expect(f.cancellation).toEqual({ hours: null, text: "Cancelación gratis hasta el inicio del tour." }); // gratis hasta el inicio (D3, REQ-10923)
   });
+  it("REQ-11836: la edad mínima que escribe el guía sale en los datos clave, en cualquier idioma", () => {
+    const f = freetourToFicha({ ...base(), lang: "en", textosEs: ["La visita no es apta para menores de 14 años (según normativa del memorial)"] });
+    expect(checkFicha(f).ok).toBe(true);
+    expect(f.facts.allowedAge).toEqual({ min: 14, max: null });
+  });
   it("REQ-10921: un free tour lleva la guía de propina de hoy (título, cómo funciona, sugerido del destino y consejos), sin precio y sin nombrar a FREETOUR; un tour de pago no la lleva", () => {
     const f = freetourToFicha(base());
     expect(f.tipGuide).toMatchObject({ title: "¿Cómo funciona un free tour?", amountLabel: "Sugerido en este destino" });
@@ -188,5 +193,13 @@ describe("REQ-11573: título de la ficha de FREETOUR sin «gratuito»", () => {
     const b = base();
     const f = freetourToFicha({ ...b, translation: { ...b.translation, title: "Descubre Tallin: visita guiada gratuita por el casco antiguo" } });
     expect(f.title).toBe("Descubre Tallin: free tour por el casco antiguo");
+  });
+});
+
+describe("REQ-11899: descripciones de FREETOUR sin rehacer (PO, 23-12-2026)", () => {
+  it("REQ-11899: un tour con texto propio guardado muestra el del proveedor", () => {
+    const f = freetourToFicha({ ...base(), row: { ...base().row, externalId: 4032 } });
+    expect(f.descriptionHtml).toBeTruthy();
+    expect(f.descriptionHtml).not.toContain("Sachsenhausen");
   });
 });

@@ -8,6 +8,7 @@
 import type { Post } from "./schema";
 import { PILLARS, pillarBySlug, commercialHref, offRoutes, type Pillar } from "./pillars";
 import { inlineLinks } from "./inline";
+import { GUIAS_PILAR } from "../content/pilares";
 
 export const BLOG_NAV_MIN_POSTS = 3;
 export const postPath = (p: Pick<Post, "pillar" | "slug">) => `/blog/${p.pillar}/${p.slug}`;
@@ -60,9 +61,14 @@ export function pillarSummaries(pillar: string, posts: Post[]): { title: string;
   return posts.filter((p) => p.pillar === pillar).sort(byDateDesc).map((p) => ({ title: p.title, summary: p.summary, href: postPath(p) }));
 }
 
-/** Pilares activos con al menos un artículo visible (los únicos que tienen página y filtro). */
-export function pillarsWithPosts(posts: Post[]): Pillar[] {
-  return PILLARS.filter((pl) => pl.status === "activo" && posts.some((p) => p.pillar === pl.slug));
+/** REQ-12050: tema de todos los destinos: sus artículos viven en el pilar de cada destino y existe aunque solo tenga su guía. */
+const FREE_TOURS = "free-tours";
+// REQ-12050
+export const postsDelPilar = <P extends { pillar: string; mix?: Post["mix"] }>(slug: string, posts: P[]): P[] => posts.filter((p) => p.pillar === slug || (slug === FREE_TOURS && p.mix === "free"));
+
+/** Pilares activos con página: con algún artículo visible; «Free tours», también en español con solo su guía aprobada (REQ-12050). */
+export function pillarsWithPosts(posts: Post[], lang = "es"): Pillar[] {
+  return PILLARS.filter((pl) => pl.status === "activo" && (postsDelPilar(pl.slug, posts).length > 0 || (pl.slug === FREE_TOURS && lang === "es" && !!GUIAS_PILAR[FREE_TOURS]?.aprobado)));
 }
 
 const GENERIC = /^(aqu[ií]|clic|click|haz clic|aqu[ií] mismo|ver m[aá]s|here|click here)$/i;
