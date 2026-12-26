@@ -40,11 +40,17 @@ export interface DepsEntrante {
    * REQ-11266: respuesta a una solicitud de reserva ([TP-…] en el asunto o en el hilo). Opcional (DIP); nunca confirma.
    * Solo se llama con correos del proveedor (no los nuestros, ni automáticos, ni con autenticación fallida).
    */
-  reserva?: (m: { asunto: string; texto: string; inReplyTo: string | null; references: string[] }) => Promise<unknown>;
+  reserva?: (m: { asunto: string; texto: string; inReplyTo: string | null; references: string[]; de: string }) => Promise<unknown>;
 }
 
 export type ResultadoEntrante = { estado: "duplicado" | "sin_proveedor" | "nuestro" } | { estado: "sospechoso"; proveedorId: string }
   | { estado: "automatica"; proveedorId: string } | { estado: "boletin"; proveedorId: string } /* REQ-11421 */ | { estado: "rebote"; proveedorId: string; correos: string[] } | { estado: "registrado"; proveedorId: string; documentos: number; fallidos: number; propuestas?: number /* REQ-10811 */; historico?: boolean /* REQ-11295 */ };
+
+// REQ-12267: la fecha la pone quien escribe; una del futuro dejaría como «historia» todo lo que llegue después.
+export function fechaRecibida(fecha: string | undefined, ahora = new Date()): string {
+  const t = Date.parse(fecha ?? "");
+  return new Date(Number.isNaN(t) ? ahora.getTime() : Math.min(t, ahora.getTime())).toISOString();
+}
 
 const INTERNO = /@(.+\.)?travelpuzzle\.com(\.mx)?$/i;
 
@@ -105,7 +111,7 @@ export async function procesarEntrante(c: CorreoEntrante, deps: DepsEntrante): P
   const masivoSuelto = senalesMasivo(c).length > 0 && referenciasDe(c.encabezados).length === 0;
   if (deps.reserva && tipo !== "automatica" && !masivoSuelto && !INTERNO.test(c.de) && !autenticacionFallida(c.encabezados)) {
     const enc = Object.fromEntries(Object.entries(c.encabezados ?? {}).map(([k, v]) => [k.toLowerCase(), String(v)]));
-    await deps.reserva({ asunto: c.asunto, texto: c.texto, inReplyTo: respondeA(c.encabezados), references: (enc.references ?? "").split(/\s+/).filter(Boolean) })
+    await deps.reserva({ de: c.de, asunto: c.asunto, texto: c.texto, inReplyTo: respondeA(c.encabezados), references: (enc.references ?? "").split(/\s+/).filter(Boolean) })
       .catch((e) => deps.log?.(`[reserva-proveedor] respuesta por correo: ${(e as Error).message}`));
   }
   // REQ-12255: nuestro dominio en el From solo cuenta autenticado. REQ-11295: el lector de Gmail ya lo trae resuelto.

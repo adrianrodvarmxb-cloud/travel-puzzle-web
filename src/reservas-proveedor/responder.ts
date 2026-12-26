@@ -143,6 +143,16 @@ export async function responderEnlace(token: string, form: Record<string, string
 }
 
 const EN_CURSO: EstadoSolicitud[] = ["enviada", "recordada", "revision"];
+const CORREO_GRATUITO = /^(gmail|hotmail|outlook|yahoo|live|icloud|proton(mail)?)\./;
+
+// REQ-12267: la misma dirección a la que se envió, o su dominio si es propio. Sin direcciones guardadas no hay con qué comparar.
+export function deLaSolicitud(de: string, detalle: { para?: string[]; cc?: string[] }): boolean {
+  const limpio = (x: string) => (/<([^<>]*)>/.exec(x)?.[1] ?? x).trim().toLowerCase();
+  const pedidos = [...(detalle.para ?? []), ...(detalle.cc ?? [])].map(limpio);
+  if (!pedidos.length) return true;
+  const quien = limpio(de), dominio = quien.split("@")[1] ?? "";
+  return pedidos.includes(quien) || (!CORREO_GRATUITO.test(dominio) && pedidos.some((p) => p.split("@")[1] === dominio));
+}
 
 /**
  * REQ-11266: un correo que llega a comercial@. Si es de una solicitud abierta (por hilo o por [TP-…] en el asunto):
@@ -150,12 +160,17 @@ const EN_CURSO: EstadoSolicitud[] = ["enviada", "recordada", "revision"];
  * REQ-11318 (gate D): un rechazo claro por correo ya no la deja 'rechazada' ni libera: queda 'revision' con un aviso al PO
  * de que parece no haber lugar (un correo es menos certero que el enlace). Devuelve el folio tocado o null.
  */
-export async function procesarRespuestaCorreo(c: { asunto: string; texto: string; inReplyTo?: string | null; references?: string[] | null }, d: DepsResponder): Promise<{ folio: string; estado: "rechazada" | "revision" } | null> {
+export async function procesarRespuestaCorreo(c: { asunto: string; texto: string; inReplyTo?: string | null; references?: string[] | null; de?: string }, d: DepsResponder): Promise<{ folio: string; estado: "rechazada" | "revision" } | null> {
   const abiertas = await d.repo.porEstado(EN_CURSO);
   const porFolio = new Map(abiertas.map((s) => [ref(s).folio, s]));
   const cl = clasificarRespuesta(c, abiertas.map((s) => ({ folio: ref(s).folio, messageId: s.messageId })));
   const s = cl ? porFolio.get(cl.folio) : undefined;
   if (!cl || !s) return null;
+  // REQ-12267: el folio lo conoce también el viajero; de una dirección ajena no se mueve nada y se dice de quién llegó.
+  if (c.de && !deLaSolicitud(c.de, s.detalle)) {
+    await avisar(d, { asunto: `Reserva ${cl.folio}: correo de una dirección que no es la del proveedor`, texto: `Llegó de ${c.de} y no cambié nada. Si sí es del proveedor, confírmalo en /admin/solicitudes.\nDice: «${textoPropio(c.texto).slice(0, 400)}»` });
+    return null;
+  }
   const rechazo = cl.estado === "rechazada"; // REQ-11318: se anota, pero no cierra
   const t = transitar(s.estado, "revision");
   if (!t.ok) return null;
