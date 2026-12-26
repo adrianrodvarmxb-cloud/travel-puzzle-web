@@ -24,4 +24,11 @@ describe("Páginas y títulos en pt, fr, de e it", () => {
     expect(distintos((l) => pageCopy(l).home.ogTitle)).toBe(5);
     expect(distintos((l) => pageCopy(l).traslados.title)).toBe(5);
   });
+  it("REQ-11873: ninguna traducción manda con un asesor; atiende Mila", () => {
+    for (const l of OTROS) {
+      const todo = textsOf([contactCopy(l), advisorCopy(l), aboutContent(l), pageCopy(l)]).join(" ");
+      expect(todo).not.toMatch(/consultor|conseiller|beratung|consulente/i);
+      expect(advisorCopy(l).h1).toMatch(/Mila/);
+    }
+  });
 });

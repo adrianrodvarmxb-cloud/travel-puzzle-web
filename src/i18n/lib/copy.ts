@@ -9,20 +9,20 @@ const EN = {
   traslados: { title: "Airport transfers to your hotel", description: "Book your private transfer from the airport to your hotel and other transport for your trip, with help from Mila, our AI assistant, on WhatsApp." },
 };
 const PT: typeof EN = {
-  home: { title: "Montamos sua viagem: passeios e experiências | Travel Puzzle", ogTitle: "Travel Puzzle · Montamos sua viagem", description: "Passeios com guias locais no mundo todo e um consultor que fala espanhol e acompanha você pelo WhatsApp." },
-  traslados: { title: "Traslados do aeroporto ao seu hotel", description: "Reserve seu traslado privado do aeroporto ao hotel e outros transportes para sua viagem, com um consultor no WhatsApp." },
+  home: { title: "Montamos sua viagem: passeios e experiências | Travel Puzzle", ogTitle: "Travel Puzzle · Montamos sua viagem", description: "Passeios com guias locais no mundo todo e a Mila, nossa assistente com IA, acompanha você pelo WhatsApp." },
+  traslados: { title: "Traslados do aeroporto ao seu hotel", description: "Reserve seu traslado privado do aeroporto ao hotel e outros transportes para sua viagem, com a ajuda da Mila, assistente com IA, no WhatsApp." },
 };
 const FR: typeof EN = {
-  home: { title: "Nous composons votre voyage : visites guidées | Travel Puzzle", ogTitle: "Travel Puzzle · Nous composons votre voyage", description: "Des visites avec des guides locaux dans le monde entier et un conseiller hispanophone qui vous accompagne sur WhatsApp." },
-  traslados: { title: "Transferts de l’aéroport à votre hôtel", description: "Réservez votre transfert privé de l’aéroport à l’hôtel et d’autres transports pour votre voyage, avec un conseiller sur WhatsApp." },
+  home: { title: "Nous composons votre voyage : visites guidées | Travel Puzzle", ogTitle: "Travel Puzzle · Nous composons votre voyage", description: "Des visites avec des guides locaux dans le monde entier et Mila, notre assistante IA, qui vous accompagne sur WhatsApp." },
+  traslados: { title: "Transferts de l’aéroport à votre hôtel", description: "Réservez votre transfert privé de l’aéroport à l’hôtel et d’autres transports pour votre voyage, avec l’aide de Mila, assistante IA, sur WhatsApp." },
 };
 const DE: typeof EN = {
-  home: { title: "Wir stellen deine Reise zusammen: Touren | Travel Puzzle", ogTitle: "Travel Puzzle · Wir stellen deine Reise zusammen", description: "Touren mit lokalen Guides auf der ganzen Welt und eine spanischsprachige Beratung, die dich über WhatsApp begleitet." },
-  traslados: { title: "Transfers vom Flughafen zum Hotel", description: "Buche deinen privaten Transfer vom Flughafen zum Hotel und weitere Transporte für deine Reise, mit Beratung über WhatsApp." },
+  home: { title: "Wir stellen deine Reise zusammen: Touren | Travel Puzzle", ogTitle: "Travel Puzzle · Wir stellen deine Reise zusammen", description: "Touren mit lokalen Guides auf der ganzen Welt und Mila, unsere KI-Assistentin, die dich über WhatsApp begleitet." },
+  traslados: { title: "Transfers vom Flughafen zum Hotel", description: "Buche deinen privaten Transfer vom Flughafen zum Hotel und weitere Transporte für deine Reise, mit Hilfe von Mila, unserer KI-Assistentin, über WhatsApp." },
 };
 const IT: typeof EN = {
-  home: { title: "Componiamo il tuo viaggio: tour ed esperienze | Travel Puzzle", ogTitle: "Travel Puzzle · Componiamo il tuo viaggio", description: "Tour con guide locali in tutto il mondo e un consulente che parla spagnolo e ti segue su WhatsApp." },
-  traslados: { title: "Trasferimenti dall’aeroporto al tuo hotel", description: "Prenota il tuo trasferimento privato dall’aeroporto all’hotel e altri trasporti per il viaggio, con un consulente su WhatsApp." },
+  home: { title: "Componiamo il tuo viaggio: tour ed esperienze | Travel Puzzle", ogTitle: "Travel Puzzle · Componiamo il tuo viaggio", description: "Tour con guide locali in tutto il mondo e Mila, la nostra assistente con IA, che ti segue su WhatsApp." },
+  traslados: { title: "Trasferimenti dall’aeroporto al tuo hotel", description: "Prenota il tuo trasferimento privato dall’aeroporto all’hotel e altri trasporti per il viaggio, con l’aiuto di Mila, assistente con IA, su WhatsApp." },
 };
 const ES = {
   home: { title: SITE_META.searchTitle /* REQ-11581 */, ogTitle: SITE_META.title, description: SITE_META.searchDescription /* REQ-11581 */ },
