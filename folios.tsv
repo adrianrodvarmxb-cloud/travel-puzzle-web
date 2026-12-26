@@ -10513,3 +10513,4 @@ REQ-12404	claude/sin-tres-por-ciento-1798248000	2026-12-26 01:33	Términos: el i
 REQ-12421	claude/project-thread-2zmgnb	2026-12-26 02:06	
 REQ-12422	claude/project-thread-2zmgnb	2026-12-26 02:06	
 REQ-12423	claude/project-thread-2zmgnb	2026-12-26 02:06	
+REQ-12424	local/carrito-reservar-aparte	2026-12-26 03:33	Límite de 6 días al cliente mientras el operador no da su plazo (hilo carrito)
