@@ -7,6 +7,8 @@ import { tripCopy } from "@/trips/lib/copy";
 import { politicaDeViaje } from "@/cart/lib/politica-viaje";
 import { conditionsView } from "@/ficha/lib/conditions-view";
 import { fichaCancellation } from "@/ficha/adapters/trip";
+import { checkFicha } from "@/ficha/schemas/ficha";
+import { fichaEjemplo } from "@/ficha/lib/fixtures";
 import { TEXTO_AUTORIZACION_VERSION, resumenAutorizacion, type AutorizarDeps } from "@/cart/autorizar";
 import { comprobanteAutorizacion } from "@/cart/lib/correos-cargo";
 
@@ -112,5 +114,13 @@ describe("Gran Lujo: la ficha", () => {
     const v = conditionsView(c, "es", { title: "Cómo funciona", steps: ["1"] });
     expect(v.cancellation).toBeNull();
     expect(v).not.toHaveProperty("tabla");
+  });
+});
+
+describe("Gran Lujo: la tabla llega a la página", () => {
+  it("REQ-12422: la validación de la ficha no quita la tabla", () => {
+    on();
+    const r = checkFicha({ ...fichaEjemplo(), cancellation: fichaCancellation(POL, "es", ids) });
+    expect(r.ok && r.ficha.cancellation?.tabla?.filas.length).toBe(5);
   });
 });
