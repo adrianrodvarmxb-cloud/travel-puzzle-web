@@ -6,8 +6,8 @@ import { evaluarPresupuestoD1, reporteD1, totalesPorDiaD1, PRESUPUESTO_D1, type 
 const q = (query: string, avgRowsRead: number, numberOfTimesRun: number): InsightD1 => ({ query, avgRowsRead, numberOfTimesRun, totalRowsRead: avgRowsRead * numberOfTimesRun });
 
 describe("REQ-11109: presupuesto de filas leídas de D1 por consulta (reemplaza REQ-11096)", () => {
-  it("REQ-11109: presupuestos iniciales: 20,000 filas por ejecución y 3,500,000 al día (70 % del tope gratuito)", () => {
-    expect(PRESUPUESTO_D1).toEqual({ filasPorEjecucion: 20_000, filasDelDia: 3_500_000 });
+  it("REQ-12420: presupuestos: 20,000 filas por ejecución y 10,000,000 al día (PO, 25-12-2026)", () => {
+    expect(PRESUPUESTO_D1).toEqual({ filasPorEjecucion: 20_000, filasDelDia: 10_000_000 });
   });
 
   it("REQ-11109: dentro del presupuesto no hay excedidas", () => {
@@ -24,8 +24,8 @@ describe("REQ-11109: presupuesto de filas leídas de D1 por consulta (reemplaza 
   });
 
   it("REQ-11109: el total del día sobre el presupuesto falla aunque cada consulta sea barata", () => {
-    const r = evaluarPresupuestoD1([q("SELECT * FROM Tour WHERE cityId = ?", 100, 35_000)]);
-    expect(r.total).toBe(3_500_000);
+    const r = evaluarPresupuestoD1([q("SELECT * FROM Tour WHERE cityId = ?", 100, 100_000)]);
+    expect(r.total).toBe(10_000_000);
     expect(r.ok).toBe(false);
     expect(r.excedidas).toEqual([]);
   });
@@ -82,16 +82,16 @@ describe("REQ-11454: presupuesto de D1 con el total real del día", () => {
     expect(totalesPorDiaD1(null)).toEqual([]);
   });
   it("REQ-11454: con total real, el veredicto usa el último día completo aunque la lista sume poco", () => {
-    const r = evaluarPresupuestoD1([q("SELECT 1", 10, 10)], PRESUPUESTO_D1, [{ date: "2026-12-18", rowsRead: 1_000 }, { date: "2026-12-19", rowsRead: 4_000_000 }]);
+    const r = evaluarPresupuestoD1([q("SELECT 1", 10, 10)], PRESUPUESTO_D1, [{ date: "2026-12-18", rowsRead: 1_000 }, { date: "2026-12-19", rowsRead: 12_000_000 }]);
     expect(r.ok).toBe(false);
-    expect(r.totalReal).toBe(4_000_000);
+    expect(r.totalReal).toBe(12_000_000);
     const v = evaluarPresupuestoD1([q("SELECT 1", 10, 10)], PRESUPUESTO_D1, [{ date: "2026-12-19", rowsRead: 3_000_000 }]);
     expect(v.ok).toBe(true);
   });
   it("REQ-11454: el reporte da el total real y la tendencia por día", () => {
-    const md = reporteD1(evaluarPresupuestoD1([q("SELECT 1", 10, 10)], PRESUPUESTO_D1, [{ date: "2026-12-18", rowsRead: 9_000_000 }, { date: "2026-12-19", rowsRead: 3_000_000 }]));
+    const md = reporteD1(evaluarPresupuestoD1([q("SELECT 1", 10, 10)], PRESUPUESTO_D1, [{ date: "2026-12-18", rowsRead: 19_000_000 }, { date: "2026-12-19", rowsRead: 3_000_000 }]));
     expect(md).toContain("total real de D1 (2026-12-19): 3,000,000");
-    expect(md).toContain("| 2026-12-18 | 9,000,000 | ROJO |");
+    expect(md).toContain("| 2026-12-18 | 19,000,000 | ROJO |");
     expect(md).toContain("| 2026-12-19 | 3,000,000 | VERDE |");
   });
 });
