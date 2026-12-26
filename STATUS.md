@@ -16,7 +16,7 @@ Pendiente del PO: confirmar o corregir la decisión del coordinador (25-12): «s
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
-| REQ-11898 | Reintentar lecturas mientras D1 importa | NUEVO (reemplaza PR #1750) | src/lib/d1/reintento.ts, src/lib/prisma.ts | src/lib/d1/reintento.test.ts | EN CURSO |
+| REQ-11898 | Reintentar lecturas mientras D1 importa | NUEVO (reemplaza PR #1750) | src/lib/d1/reintento.ts, src/lib/prisma.ts | src/lib/d1/reintento.test.ts | CUMPLIDO: reintento.test.ts 3/3; PR #1865 en producción (35a4737) con humo de producción verde, 25-12 |
 
 ## Al 23-12-2026: auditorías de accesibilidad, promesas de ficha, SEO de código y código engañoso (solo foliado)
 
