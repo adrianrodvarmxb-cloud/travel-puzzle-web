@@ -1365,7 +1365,7 @@ Ensayo (nada subido): 342/371 viajes ligados a su original (Inca World 76/76 con
 |---|---|---|---|---|---|
 | REQ-10534 | Extime se liga a su Excel original | NUEVO | `src/ingest/lib/backfill-plan.ts`, `src/scripts/raw-backfill.ts` | `src/ingest/lib/backfill-plan.test.ts` | EN CURSO (PR #551) |
 | REQ-10575 | Big Bus: copia HTML de la página como documento original | NUEVO | `src/ingest/lib/backfill-plan.ts`, `src/scripts/raw-backfill.ts` | `src/ingest/lib/backfill-plan.test.ts` | REEMPLAZADO por REQ-10761/REQ-10763 (original = respuesta OCTO, #658); frente #558 cerrado |
-| REQ-10576 | Subir a R2 y D1 los 370 viajes | NUEVO | `src/scripts/raw-backfill.ts`, `src/ingest/lib/import-archive.ts` | `src/ingest/lib/import-archive.test.ts` | EN CURSO (guardados los 370; falta repetir Big Bus con la liga por código) |
+| REQ-10576 | Subir a R2 y D1 los 370 viajes | NUEVO | `src/scripts/raw-backfill.ts`, `src/ingest/lib/import-archive.ts` | `src/ingest/lib/import-archive.test.ts` | CUMPLIDO (23-12-2026: los 370 guardados y ligados a su viaje; corrida 51378800090) |
 | REQ-10577 | OK para mergear #507, #548, #551 | NUEVO | — | — (VALIDACIÓN) | CUMPLIDO (los tres fusionados; autorización global REQ-10743) |
 Actualizado: 14 nov 2026, 15:00 (CDMX): ficha única, olas 0–1 cerradas, ola 2 en curso (REQ-10651, REQ-10652).
 Actualizado: 15 nov 2026, 03:00 (CDMX): ficha única, ola 2 cerrada (REQ-10658); ola 3 abierta con la tabla de dificultad de Tangol (REQ-10656, gate REQ-10657).
