@@ -3321,6 +3321,7 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-11682 | Causa raíz de INC-030 con el stack del próximo 5xx de /en | NUEVO | docs/incidentes/INC-030.md | (al reproducirse) | PENDIENTE |
 | REQ-11683 | Regla «Antes de preguntarle al PO» | NUEVO | CLAUDE.md | — (DEFINICIÓN) | CUMPLIDO |
 | REQ-11771 | Las decisiones de UX/UI salen de la guía de referentes | NUEVO (PO 22-12) | `docs/guia-ux-ui-referentes.md`, `CLAUDE.md` | — (DEFINICIÓN) | CUMPLIDO |
+| REQ-12430 | El encabezado no desborda 2 px a 390 px | NUEVO | `src/components/layout/Navbar.tsx` | `src/components/layout/navbar-ancho.test.ts` | EN CURSO |
 | REQ-11687 | Ficha con ≥10 reseñas indexable aunque su ciudad esté en noindex | NUEVO | src/destinations/lib/indexing.ts, locale.ts, page-model.ts, src/seo/lib/sitemaps.ts | src/destinations/lib/ficha-indexable-sola.test.ts | CUMPLIDO |
 | REQ-11688 | Descripción larga propia de cada ficha con reseñas de API y fuentes externas del proveedor | NUEVO | — | — | REEMPLAZADO por REQ-11744 (23-12) |
 | REQ-11744 | Descripción propia a partir de temas de foros y reseñas; tanda 1 (10 de Tangol, #1665) publicada; tanda 2 (3 FREETOUR y 7 de agencia) en revisión; las 20 suman al texto del proveedor sin copiar frases | NUEVO | src/ficha/lib/descripciones-propias.ts, src/ficha/adapters/{tangol,trip,freetour}.ts | src/ficha/lib/descripciones-propias.test.ts, src/ficha/adapters/tangol.test.ts, src/ficha/lib/descripciones-originales.test.ts | EN CURSO |
