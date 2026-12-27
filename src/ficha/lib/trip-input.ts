@@ -77,6 +77,7 @@ export function tripFichaInput(s: TripFichaSource, o: TripFichaOptions): TripInp
         condition: localized(tr, o.lang, `extras.${i}.condition`, (x as { condition?: string | null }).condition ?? ""),
       })),
     },
+    traducir: (key, es) => localized(tr, o.lang, key, es), // REQ-12431
     gallery: t.images.map((im) => ({ url: absoluteUrl(o.siteUrl, imageUrl(im.key)), alt: im.alt?.trim() || null })),
     city: { slug: slugify(cityName), name: cityName },
     country: { code, name: code ? countryName(code, o.lang) : "" },
