@@ -1,5 +1,9 @@
 # STATUS — travel-puzzle-web
 
+## 27-12-2026 (constructora): limpieza del staging del sync (REQ-11454, sin publicar)
+
+El 26-12 el borrado de `TourStage` leía 75,560 filas por corrida (tope 20,000). Ahora busca por `runId` y solo lee lo que borra. `guarded-repository-proveedor.test.ts` 6/6. Falta medirlo en el reporte de D1 después de publicar.
+
 ## Al 26-12-2026: excepción de menores en el plazo de reclamo (sin publicar)
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |

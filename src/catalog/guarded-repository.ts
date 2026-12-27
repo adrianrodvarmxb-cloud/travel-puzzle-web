@@ -86,7 +86,8 @@ export function createGuardedRepo(prisma: PrismaClient, db: D1Read, newId: () =>
     async cleanupStages(keepRuns) {
       // Staging propio del sync (no datos del sitio): se conservan las últimas corridas como respaldo.
       await runBatch(db as D1Like, [{
-        sql: 'DELETE FROM "TourStage" WHERE "runId" NOT IN (SELECT "id" FROM "SyncRun" WHERE "provider" = ? ORDER BY "startedAt" DESC LIMIT ?)',
+        // REQ-11454: por índice de runId; el "NOT IN" recorría toda la tabla (75,560 filas por corrida, 26-12).
+        sql: 'DELETE FROM "TourStage" WHERE "runId" IN (SELECT "id" FROM "SyncRun" WHERE "provider" = ? ORDER BY "startedAt" DESC LIMIT 50 OFFSET ?)',
         params: [PROVIDER, keepRuns],
       }]);
     },
