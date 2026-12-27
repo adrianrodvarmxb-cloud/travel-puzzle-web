@@ -7,6 +7,7 @@ import { tripCopy } from "@/trips/lib/copy";
 import { politicaDeViaje } from "@/cart/lib/politica-viaje";
 import { conditionsView } from "@/ficha/lib/conditions-view";
 import { fichaCancellation } from "@/ficha/adapters/trip";
+import { agentView } from "@/ficha/lib/agent-view";
 import { checkFicha } from "@/ficha/schemas/ficha";
 import { fichaEjemplo } from "@/ficha/lib/fixtures";
 import { TEXTO_AUTORIZACION_VERSION, resumenAutorizacion, type AutorizarDeps } from "@/cart/autorizar";
@@ -106,6 +107,13 @@ describe("Gran Lujo: la ficha", () => {
     expect(pagoCopyNuevo("es").titulo).toBe("Reserva ahora y paga después");
     expect(readFileSync("src/components/cart/AutorizarViaje.tsx", "utf8")).toContain("LO_QUIERO[lang]"); // el botón es «Lo quiero», como en toda la compra (REQ-11788)
     expect(JSON.stringify(pagoCopyNuevo("es"))).not.toMatch(/hoy no se te cobra|verificamos/i);
+  });
+  it("REQ-12422: Mila recibe la tabla completa (y en cualquier viaje, el mismo texto de cancelación que la ficha)", () => {
+    const vista = (cancellation: ReturnType<typeof fichaCancellation>) => agentView({ ...fichaEjemplo(), cancellation }, { path: "/x" })!.cancellation;
+    expect(vista(fichaCancellation({ type: "none", tiers: [] }, "es"))).toBe(fichaCancellation({ type: "none", tiers: [] }, "es")!.text);
+    on();
+    const gl = vista(fichaCancellation(POL, "es", ids));
+    for (const t of ["Gratis", "25 %", "40 %", "60 %", "100 %", "pagas solo eso"]) expect(gl).toContain(t);
   });
   it("REQ-12422: la cancelación sale una sola vez (junto al precio), no también en Condiciones", () => {
     on();
