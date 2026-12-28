@@ -7,7 +7,9 @@ const LIMITED = new Set([
   "/api/contacto", "/api/encuesta", MCP, "/api/lista-espera", "/api/client-error",
   "/api/cuenta/enlace", "/api/admin/contrasena", "/api/admin/contrasena/enlace",
   "/api/auth/callback/credentials", "/api/auth/callback/enlace",
+  "/api/reviews", "/api/reviews/viaje", "/api/arma-tu-viaje/carrito", // REQ-12262
 ]);
+const LIMITED_TOKEN = /^\/api\/reserva\/[^/]+\/(modificar|cancelar)$/; // REQ-12262: la ruta lleva el token de la reserva
 
 const MESSAGE: Record<string, string> = {
   es: "Demasiados intentos. Espera un minuto y vuelve a intentarlo.",
@@ -20,18 +22,28 @@ const MESSAGE: Record<string, string> = {
 
 const messageFor = (referer: string | null) => MESSAGE[/^https?:\/\/[^/]+\/([a-z]{2})(?:[/?#]|$)/.exec(referer ?? "")?.[1] ?? "es"] ?? MESSAGE.es;
 
+// REQ-12262: en IPv6 cuenta la red /64; una sola conexión tiene millones de direcciones dentro de ella.
+export function claveDeIp(ip: string): string {
+  if (!ip.includes(":") || ip.includes(".")) return ip;
+  const [ini, fin = ""] = ip.toLowerCase().split("::");
+  const a = ini.split(":").filter(Boolean), b = fin.split(":").filter(Boolean);
+  const grupos = ip.includes("::") ? [...a, ...Array(Math.max(0, 8 - a.length - b.length)).fill("0"), ...b] : a;
+  return grupos.slice(0, 4).map((g) => g.replace(/^0+(?=.)/, "")).join(":");
+}
+
 // REQ-11005: 429 si la IP pasó el tope; null si la petición sigue. Si el contador falla, la petición sigue.
 export async function limitPost(request: Request, limiter: RateLimiter | undefined): Promise<Response | null> {
   if (!limiter || request.method !== "POST") return null;
   const { pathname, origin } = new URL(request.url);
-  const path = pathname.replace(/\/+$/, "");
+  // REQ-12262: OpenNext sirve /_next/data/<build>/<ruta>.json como <ruta>; se cuenta con la ruta real.
+  const path = pathname.replace(/^\/_next\/data\/[^/]+(\/.*)\.json$/, "$1").replace(/\/+$/, "");
   const ip = request.headers.get("cf-connecting-ip");
-  if (!ip || !LIMITED.has(path)) return null;
+  if (!ip || !(LIMITED.has(path) || LIMITED_TOKEN.test(path))) return null;
   // REQ-11742: ChatGPT y Claude llegan por pocas IP compartidas. Con el mismo contador, una llave por cada 5 s = 10 cada 5 s, 120 por minuto.
   // shortcut: tope por IP del asistente, no por usuario; pasar a un binding propio si el uso real llega a 429.
   const turno = path === MCP ? `:${Math.floor(Date.now() / 5000) % 12}` : "";
   try {
-    if ((await limiter.limit({ key: `${path}:${ip}${turno}` })).success) return null;
+    if ((await limiter.limit({ key: `${LIMITED_TOKEN.test(path) ? "reserva-token" : path}:${claveDeIp(ip)}${turno}` })).success) return null;
   } catch (e) {
     console.error("[limite] contador no disponible; la petición sigue", e);
     return null;

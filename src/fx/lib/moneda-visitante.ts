@@ -7,7 +7,7 @@
  * Sin `Intl` (INC-001). Puro.
  */
 import type { FxTable } from "@/ficha/lib/local-price";
-import { cobroPesosTexto, formatAmount, masCambioTexto, visitorCurrency } from "@/ficha/lib/local-price";
+import { cobroPesosTexto, formatAmount, visitorCurrency } from "@/ficha/lib/local-price";
 import { isProviderCurrencyText } from "@/trips/lib/money";
 
 export interface MonedaVisitante { code: string; perMxn: number }
@@ -41,17 +41,14 @@ export function cobroEnPesos(text: string, m: MonedaVisitante | null, lang: stri
 
 /**
  * La línea chica bajo el precio. «Equivale a $98 USD» (moneda del proveedor) se queda; si el visitante usa esa misma
- * moneda y el precio grande sale de pesos finales, pasa a «$98 USD + 3 % de tipo de cambio» (como la ficha, PR #1367).
+ * moneda y el precio grande sale de pesos finales, pasa a «Se cobra en pesos: MXN $1,849» (REQ-11906, como la ficha).
  * Cualquier otra línea con pesos («aprox. MXN $642», FREETOUR) se convierte.
  */
 // REQ-11458
 export function lineaProveedor(sub: string, main: string, m: MonedaVisitante | null, lang: string): string {
   if (!m || !sub) return sub;
   if (isProviderCurrencyText(sub)) {
-    const amount = /[€$£¥₹₩\d].*$/.exec(sub)?.[0] ?? sub; // «Équivaut à €84 EUR» → «€84 EUR»
-    const mismaMoneda = amount.trim().endsWith(` ${m.code}`) && MXN_AMOUNT.test(main);
-    MXN_AMOUNT.lastIndex = 0;
-    return mismaMoneda ? `${amount.trim()} ${masCambioTexto(lang)}` : sub;
+    return sub.trim().endsWith(` ${m.code}`) ? cobroEnPesos(main, m, lang) || sub : sub; // REQ-11906
   }
   return textoEnMonedaVisitante(sub, m);
 }

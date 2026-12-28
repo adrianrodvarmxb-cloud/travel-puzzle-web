@@ -35,6 +35,7 @@ export interface ConditionsView { cancellation: string | null; /** REQ-10915: tr
 export function conditionsView(c: FichaCancellation | null, lang: FichaLang, how: { title: string; steps: string[] }, o: { reembolsoTotal?: boolean } = {}): ConditionsView {
   const resumen = cancellationSummary(c?.hours, lang);
   const cancellation = resumen ? (o.reembolsoTotal ? `${resumen} ${reembolsoTotal("enPlazo", lang)}` : resumen) : (c?.text?.trim() || null);
+  if (c?.tabla) return { cancellation: null, howTitle: how.title, howSteps: clean(how.steps) }; // REQ-12422: se dice una sola vez, junto al precio
   return { cancellation, ...(c?.tiers?.length ? { tiers: { head: encabezadosReembolso(lang), rows: c.tiers } } : {}), ...(c?.excepcion ? { excepcion: c.excepcion } : {}), howTitle: how.title, howSteps: clean(how.steps) };
 }
 

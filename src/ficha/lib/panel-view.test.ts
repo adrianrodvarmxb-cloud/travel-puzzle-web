@@ -93,9 +93,9 @@ describe("Panel de reserva de la ficha única (vista pura)", () => {
     expect(decodeURIComponent(v.advisor!.href)).toContain("código ejemplo-1");
     const ft = view(ficha({ provider: "freetour" }), off);
     expect(ft.advisor!.kind).toBe("asesor");
-    expect(ft.advisor!.cta).toBe("Hablar con un asesor");
+    expect(ft.advisor!.cta).toBe("Escribir por WhatsApp");
     expect(view(ficha(), off, ctx({ milaEnabled: false })).advisor!.kind).toBe("asesor");
-    expect(v.advisor!.title).toBe("Apártalo con un asesor");
+    expect(v.advisor!.title).toBe("Apártalo por WhatsApp");
   });
 
   it("REQ-10921: la guía de propina va al panel solo cuando la ficha la trae y no tiene precio (con reservas encendidas o con el asesor); con precio o sin guía, null", () => {

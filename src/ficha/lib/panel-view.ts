@@ -60,6 +60,8 @@ export interface PanelView {
   plan: PanelPlan;
   price: PriceView | null;
   cancellation: string | null;
+  /** REQ-12422 */
+  tabla?: import("./model").FichaCancellation["tabla"];
   payment: PaymentNoteView | null;
   addToTrip: AddToTripView | null;
   advisor: AdvisorLinkView | null;
@@ -155,7 +157,10 @@ export const precioDesde = (f: Pick<FichaModel, "price" | "options" | "provider"
 // REQ-10851
 export function panelView(f: FichaModel, plan: PanelPlan, c: PanelContext): PanelView {
   const cobroStripe = cobroStripeDe(f); // REQ-11211
-  const lp = f.price ? localPrice(f.price, { visitorCountry: c.visitorCountry, fx: c.fx, lang: f.lang, cobroStripe }) : null;
+  // REQ-11925: con opciones de distinto precio, el grande es el mínimo.
+  const from = new Set((f.options ?? []).flatMap((o) => (o.price ? [o.price.amount] : []))).size > 1;
+  const price = f.price && { ...f.price, from };
+  const lp = price ? localPrice(price, { visitorCountry: c.visitorCountry, fx: c.fx, lang: f.lang, cobroStripe }) : null;
   // REQ-11211: si Stripe cobra en pesos, el texto de pago dice los mismos pesos finales que el precio.
   const enPesos = lp?.charge && lp.charge.currency === "MXN" && f.price && f.price.currency !== "MXN";
   const payPlan = enPesos ? { ...plan, chargeCurrency: plan.chargeCurrency === null ? null : "MXN" } : plan;
@@ -166,10 +171,11 @@ export function panelView(f: FichaModel, plan: PanelPlan, c: PanelContext): Pane
       ? {
           desde: precioDesde(f) ? DESDE[f.lang] ?? DESDE.en : null, // REQ-12351
           text: lp.text, note: lp.note ?? null, // REQ-11148
-          localUrl: c.localCurrency && f.price.amount > 0 ? localPriceUrl(f.price, f.lang, { cobroStripe }) : null, // REQ-10874, REQ-11211
+          localUrl: c.localCurrency && f.price.amount > 0 ? localPriceUrl(price!, f.lang, { cobroStripe }) : null, // REQ-10874, REQ-11211
         }
       : null,
     // REQ-10897: resumen corto de la política real junto al precio: horas resumidas o, si no, el texto real del producto; sin dato, null.
+    ...(f.cancellation?.tabla ? { tabla: f.cancellation.tabla } : {}), // REQ-12422
     cancellation: cancellationTag(f.cancellation?.hours, f.lang) ?? (f.cancellation?.tag?.trim() || null) /* REQ-11331 */ ?? (f.cancellation?.text?.trim() || null), // REQ-10998 (D3): etiqueta corta; la completa va en Condiciones
     payment: ((t) => (t ? { key: plan.paymentNote, text: t } : null))(paymentNoteText(payPlan, payF)), // REQ-11211
     addToTrip: addToTripView(f, plan, c.cartEnabled),

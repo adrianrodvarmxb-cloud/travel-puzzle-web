@@ -79,10 +79,17 @@ function catalogState({ countries, cities, tours }: CatalogInput) {
   // REQ-11687 REQ-11753: o una ficha que se indexa sola; no cuenta para el lastmod de su ciudad.
   const live = tours.filter((t): t is typeof t & { slug: string } => !!t.slug && t.status !== "removed" && (cityOk.has(cityKey(t.countrySlug, t.citySlug)) || !!t.standalone));
   const cityLastmod = new Map<string, string | null>();
+  // REQ-12264: una pasada por los tours, no una por ciudad.
+  const byCity = new Map<string, (typeof live)[number]["contentUpdatedAt"][]>();
+  for (const t of live) {
+    const k = cityKey(t.countrySlug, t.citySlug);
+    const list = byCity.get(k);
+    if (list) list.push(t.contentUpdatedAt); else byCity.set(k, [t.contentUpdatedAt]);
+  }
   for (const c of cities) {
     const k = cityKey(c.countrySlug, c.slug);
     if (!cityOk.has(k)) continue;
-    cityLastmod.set(k, latest([c.guideUpdatedAt, ...live.filter((t) => cityKey(t.countrySlug, t.citySlug) === k).map((t) => t.contentUpdatedAt)]));
+    cityLastmod.set(k, latest([c.guideUpdatedAt, ...(byCity.get(k) ?? [])]));
   }
   return { countryOk, live, cityLastmod, all: latest([...cityLastmod.values()]) };
 }

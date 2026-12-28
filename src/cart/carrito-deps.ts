@@ -102,3 +102,12 @@ export async function carritoMilaDeps(enabled: boolean): Promise<CarritoMilaDeps
     const { repo } = await serverCartRepo();
     return { enabled, repo, sha256, fx: async () => (await import('@/trips/public-load')).loadFx() }; // REQ-11458
 }
+
+/** ¿Tiene algo en «Tu viaje»? Para volver ahí al terminar una reserva. Si falla, no. */
+// REQ-12398
+export async function tieneCarrito(host: string | null, cookie: string | null): Promise<boolean> {
+    if (!cookie) return false;
+    const { getCarrito } = await import('./carrito');
+    const b = (await getCarrito(await carritoDeps(host), cookie).catch(() => null))?.body as { lines?: unknown[] } | null | undefined;
+    return !!b?.lines?.length;
+}

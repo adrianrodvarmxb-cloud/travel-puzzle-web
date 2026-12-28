@@ -63,6 +63,8 @@ export function localeRouting(pathname: string, search: URLSearchParams, enabled
   const qs = search.toString();
   const withQs = (p: string) => (qs ? `${p}?${qs}` : p);
   if (prefix === DEFAULT_LOCALE) return { type: "redirect", status: 301, location: withQs(rest) };
+  // REQ-11929: las guías solo existen en es y en; los demás idiomas van a la inglesa en vez de un 404.
+  if (rest === "/guias" && lang !== DEFAULT_LOCALE && lang !== "en") return { type: "redirect", status: 302, location: withQs("/en/guias") };
   if (!inScope(rest)) return prefix ? { type: "redirect", status: 302, location: withQs(rest) } : { type: "none" };
   return { type: "rewrite", lang, path: rest };
 }

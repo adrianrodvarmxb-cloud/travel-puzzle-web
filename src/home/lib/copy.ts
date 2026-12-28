@@ -80,7 +80,7 @@ const es = {
     ["Elige", "Experiencias seleccionadas, con la voz de quienes ya viajaron."],
     bookings
       ? ["Confirma", "Tu reserva, siempre contigo."]
-      : ["Te lo apartamos", "Un asesor de Travel Puzzle confirma tu lugar por WhatsApp."],
+      : ["Te lo apartamos", "Te confirmamos tu lugar por WhatsApp."],
     ["Vive", "Con nuestros aliados en destino y Mila a un mensaje."],
   ] as [string, string][],
   contEyebrow: "04 — EL MUNDO",
@@ -175,7 +175,7 @@ const en: Copy = {
     ["Choose", "Curated experiences, in the words of those who already traveled."],
     bookings
       ? ["Confirm", "Your booking, always with you."]
-      : ["We hold your spot", "A Travel Puzzle advisor confirms your place on WhatsApp."],
+      : ["We hold your spot", "We confirm your place on WhatsApp."],
     ["Enjoy", "With our partners on the ground and Mila one message away."],
   ],
   contEyebrow: "04 — THE WORLD",
@@ -261,7 +261,7 @@ const pt: Copy = {
   howHeadline: "Três peças, uma grande viagem.",
   howSteps: (bookings) => [
     ["Escolha", "Experiências selecionadas, com a voz de quem já viajou."],
-    bookings ? ["Confirme", "Sua reserva, sempre com você."] : ["Reservamos para você", "Um consultor da Travel Puzzle confirma seu lugar pelo WhatsApp."],
+    bookings ? ["Confirme", "Sua reserva, sempre com você."] : ["Reservamos para você", "Confirmamos seu lugar pelo WhatsApp."],
     ["Viva", "Com nossos parceiros no destino e a Mila a uma mensagem."],
   ],
   contEyebrow: "04 — O MUNDO",
@@ -344,7 +344,7 @@ const fr: Copy = {
   howHeadline: "Trois pièces, un grand voyage.",
   howSteps: (bookings) => [
     ["Choisissez", "Des expériences sélectionnées, racontées par ceux qui ont déjà voyagé."],
-    bookings ? ["Confirmez", "Votre réservation, toujours avec vous."] : ["Nous vous la gardons", "Un conseiller Travel Puzzle confirme votre place sur WhatsApp."],
+    bookings ? ["Confirmez", "Votre réservation, toujours avec vous."] : ["Nous vous la gardons", "Nous confirmons votre place sur WhatsApp."],
     ["Vivez-le", "Avec nos partenaires sur place et Mila à un message."],
   ],
   contEyebrow: "04 — LE MONDE",
@@ -427,7 +427,7 @@ const de: Copy = {
   howHeadline: "Drei Teile, eine großartige Reise.",
   howSteps: (bookings) => [
     ["Auswählen", "Ausgewählte Erlebnisse, erzählt von denen, die schon gereist sind."],
-    bookings ? ["Bestätigen", "Deine Buchung, immer dabei."] : ["Wir reservieren für dich", "Ein Travel-Puzzle-Berater bestätigt deinen Platz per WhatsApp."],
+    bookings ? ["Bestätigen", "Deine Buchung, immer dabei."] : ["Wir reservieren für dich", "Wir bestätigen deinen Platz per WhatsApp."],
     ["Erleben", "Mit unseren Partnern vor Ort und Mila nur eine Nachricht entfernt."],
   ],
   contEyebrow: "04 — DIE WELT",
@@ -510,7 +510,7 @@ const it: Copy = {
   howHeadline: "Tre pezzi, un grande viaggio.",
   howSteps: (bookings) => [
     ["Scegli", "Esperienze selezionate, con la voce di chi ha già viaggiato."],
-    bookings ? ["Conferma", "La tua prenotazione, sempre con te."] : ["Te lo teniamo noi", "Un consulente di Travel Puzzle conferma il tuo posto su WhatsApp."],
+    bookings ? ["Conferma", "La tua prenotazione, sempre con te."] : ["Te lo teniamo noi", "Confermiamo il tuo posto su WhatsApp."],
     ["Vivi", "Con i nostri partner sul posto e Mila a un messaggio di distanza."],
   ],
   contEyebrow: "04 — IL MONDO",

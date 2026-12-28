@@ -13,6 +13,7 @@ import { cancellationSchema } from "@/trips/schemas/trip";
 import { plazoTangol, politicaTangol } from "@/tangol/lib/cancelacion-respaldo"; // REQ-11835
 import { singleCancellation } from "@/ficha/lib/cancellation";
 import { cancellationHours } from "@/tours/lib/practical-info";
+import { corteParaCliente } from "@/reservas-proveedor/lib/plazo-cliente";
 import { pasesOcto } from "@/octo/lib/pases";
 import type { Delivery } from "@/octo/lib/booking-flow";
 import type { EntregaPases } from "@/booking/lib/pases";
@@ -56,7 +57,7 @@ export function politicaVigente(p: { convenio?: TerminosProveedor | null; ficha?
 
 /** Lo mínimo de una fila de ReservaSolicitud que se lee aquí (sin importar de la raíz del dominio). */
 export interface FilaSolicitudProveedor {
-  estado: string; corteAt: string | null; confirmacionProveedor: string | null; createdAt: string;
+  proveedorId: string; estado: string; corteAt: string | null; confirmacionProveedor: string | null; createdAt: string;
   detalle: { fecha?: string; hora?: string | null; puntoEncuentro?: string | null; canceladaPorCliente?: string; reemplazadaPorCambio?: string;
     cambioDeFecha?: { desde: string; desdeHora?: string | null } };
 }
@@ -94,7 +95,7 @@ export function estadoConProveedor(filas: FilaSolicitudProveedor[]) {
   const una = (f: FilaSolicitudProveedor) => ({
     estado: etiqueta(f),
     ...(f.estado === "confirmada" && f.confirmacionProveedor && !f.detalle.canceladaPorCliente && { numeroDelOperador: f.confirmacionProveedor }),
-    ...(ABIERTA.has(f.estado) && f.corteAt && !f.detalle.canceladaPorCliente && !f.detalle.reemplazadaPorCambio && { respondeAMasTardar: horaMexico(f.corteAt) }),
+    ...(ABIERTA.has(f.estado) && f.corteAt && !f.detalle.canceladaPorCliente && !f.detalle.reemplazadaPorCambio && { respondeAMasTardar: horaMexico(corteParaCliente(f)!) }),
     ...(f.estado === "confirmada" && f.detalle.puntoEncuentro && { puntoDeEncuentro: f.detalle.puntoEncuentro }),
   });
   return {

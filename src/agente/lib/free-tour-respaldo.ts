@@ -17,7 +17,8 @@ const conCosto = (c: CityNode) => c.ownTrips.length + c.transportTrips.length > 
 // REQ-11742
 export function lugarSoloFreeTour(tree: CountryNode[], q: string): string | null {
   const nombrados = <T extends { name: string }>(xs: T[]) => xs.filter((x) => nombra(q, x.name));
-  const ciudades = nombrados(tree.flatMap((p) => p.cities));
+  // REQ-12429: «tours en …» nombra el producto; la ciudad de Tours solo cuenta si la consulta dice también su país.
+  const ciudades = tree.flatMap((p) => nombrados(p.cities).filter((c) => fold(c.name) !== "tours" || nombra(q, p.name)));
   if (ciudades.length) return ciudades.some(conCosto) ? null : ciudades[0].name;
   const paises = nombrados(tree);
   return paises.length && !paises.some((p) => p.cities.some(conCosto)) ? paises[0].name : null;

@@ -62,7 +62,7 @@ export type FichaMeeting =
   | { kind: "zone"; lat: number; lng: number; radiusM: number; title: string | null }
   | { kind: "none"; title: string | null };
 
-export interface FichaPrice { amount: number; currency: string; per: "person" | "group" | "total"; /** REQ-12334: cupo cuando el precio es por grupo. */ upTo?: number }
+export interface FichaPrice { amount: number; currency: string; per: "person" | "group" | "total"; /** REQ-11925: hay opciones de otro precio: «Desde». */ from?: boolean; /** REQ-12334: cupo cuando el precio es por grupo. */ upTo?: number }
 
 export interface FichaOption {
   id: string;
@@ -114,6 +114,8 @@ export interface FichaCancellation {
   text: string | null;
   /** REQ-11331: etiqueta corta junto al precio cuando `text` es una nota larga del proveedor; opcional. */
   tag?: string | null;
+  /** REQ-12422: Gran Lujo, línea corta y ventana con fechas y montos (textos ya armados). */
+  tabla?: import("@/proveedores/lib/gran-lujo").VistaTabla;
   /** REQ-10915: los tramos de reembolso del producto, ya en el idioma de la ficha. Opcional. */
   tiers?: { plazo: string; reembolso: string }[];
   /** REQ-12393: excepción del acuerdo, ya en el idioma de la ficha. */

@@ -47,7 +47,7 @@ describe("REQ-11324: precio por persona y total en pesos finales, la misma cifra
     expect(v.final).toBe(false);
     expect(v.lines[0].text).toBe("USD 200");
     expect(v.total).toBe("USD 200");
-    expect(v.note).toBe("Pagadero en pesos al tipo de cambio del día");
+    expect(v.note).toBe("Pagadero en pesos");
     const mxn = tangolQuoteView({ ...q, currency: "MXN" }, null, "es");
     expect(mxn.final).toBe(true);
     expect(mxn.total).toBe("MXN $200");

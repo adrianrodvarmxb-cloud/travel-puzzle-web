@@ -140,9 +140,14 @@ export interface CartCopy {
   quotes: (n: number) => string; toQuote: string; quotePrice: string; cost0: string; fixedGroup: (label: string) => string; priceTbc: string;
   advisorQuotes: string; bookWith: (who: string) => string;
   /** REQ-11737: pantalla del carrito. */
-  edit: string; summary: string; goOn: string; next: string; notInPay: string;
-  /** REQ-11738: gran total y segundo pago, con el operador. */
-  approx: string; firstPay: string; twoPays: string; toUs: string; toOperator: string; secondNote: string; secondPay: string; unpaid: string; pay: string; lastPay: string;
+  edit: string; summary: string;
+  /** REQ-11738: gran total y el pago que cobra el operador. */
+  approx: string; toUs: string; toOperator: string; secondNote: string; lastPay: string;
+  /** REQ-12398: el carrito por pasos. `v` = son viajes de varios días («viajes» en vez de «tours»). */
+  chosen: (n: number, v: boolean) => string; progress: (done: number, n: number, v: boolean, second: boolean) => string; allChosen: string; allBooked: (n: number, v: boolean) => string;
+  /** REQ-12398: la política larga va cerrada en la tarjeta (REQ-060). */ ifCancel: string; seeRules: string;
+  startHere: string; nextOne: string; later: string; confirming: string; booked: string; confirmBy: (day: string) => string; seeBooking: string;
+  tripDays: (n: number) => string; payCount: (n: number, v: boolean) => string; milaHelp: string; visaFor: (countries: string) => string; backToTrip: string;
 }
 
 const COPY: Record<CartLang, CartCopy> = {
@@ -157,8 +162,14 @@ const COPY: Record<CartLang, CartCopy> = {
     quotes: (n) => `${n === 1 ? "1 pieza por cotizar" : `${n} piezas por cotizar`}: Mila te confirma precio y disponibilidad.`,
     toQuote: "Por cotizar", quotePrice: "A cotizar", cost0: "Costo 0", fixedGroup: (l) => `Tarifa fija del grupo: ${l}`, priceTbc: "Precio por confirmar",
     advisorQuotes: "Te lo cotiza Mila, de Travel Puzzle", bookWith: (w) => `Lo reservas con ${w}`,
-    edit: "Editar", summary: "Resumen", goOn: "Continuar", next: "Sigue: tus datos y tu tarjeta", notInPay: "No entra en este pago",
-    approx: "aprox.", firstPay: "Primer pago: a Travel Puzzle", twoPays: "Son dos pagos seguidos", toUs: "A Travel Puzzle", toOperator: "Al operador del tour, en euros", secondNote: "Al terminar el primero se abre el segundo, en la página del operador: se cobra en ese momento y vuelves a escribir tu tarjeta.", secondPay: "Segundo pago, con el operador", unpaid: "Falta pagar", pay: "Pagar", lastPay: "Falta un pago de tu viaje: es al operador del tour, en euros, y se cobra en este momento en su página.",
+    edit: "Editar", summary: "Lo que cuesta tu viaje",
+    approx: "aprox.", toUs: "A Travel Puzzle", toOperator: "Al operador del tour, en euros", secondNote: "El operador cobra en su página, en euros y en ese momento; ahí escribes tu tarjeta.", lastPay: "Falta un pago de tu viaje: es al operador del tour, en euros, y se cobra en este momento en su página.",
+    chosen: (n, v) => `Elegiste ${n} ${v ? "viajes" : "tours"}. Se reservan y pagan uno por uno.`,
+    progress: (d, n, v, s) => `${d === 1 ? "Ya va" : "Ya van"} ${d} de ${n}. ${s ? `Falta el segundo ${v ? "viaje" : "tour"}.` : n - d === 1 ? `Falta 1 ${v ? "viaje" : "tour"}.` : `Faltan ${n - d} ${v ? "viajes" : "tours"}.`}`,
+    allChosen: "Ya elegiste todo. Estamos confirmando tus lugares.", allBooked: (n, v) => `Tus ${n} ${v ? "viajes" : "tours"} están reservados.`,
+    ifCancel: "Si cancelas", seeRules: "Ver todas las reglas",
+    startHere: "Empieza con este", nextOne: "Sigue este", later: "Después sigue este", confirming: "Confirmando tu lugar", booked: "Reservado", confirmBy: (d) => `Te confirmamos a más tardar el ${d}.`, seeBooking: "Ver mi reserva",
+    tripDays: (n) => `Viaje de ${n} días`, payCount: (n, v) => `Son ${n} pagos: uno por cada ${v ? "viaje" : "tour"}.`, milaHelp: "Pedir ayuda a Mila", visaFor: (c) => `Visa y requisitos: ${c}`, backToTrip: "Volver a tu viaje",
   },
   en: {
     eyebrow: "Build your trip", tripTo: (c) => `Your trip to ${c}`, firstPiece: "Your first piece", status: { Confirmada: "Confirmed", Solicitada: "Requested" },
@@ -171,8 +182,14 @@ const COPY: Record<CartLang, CartCopy> = {
     quotes: (n) => `${n === 1 ? "1 piece to be quoted" : `${n} pieces to be quoted`}: Mila will confirm price and availability.`,
     toQuote: "To be quoted", quotePrice: "Quote on request", cost0: "Free", fixedGroup: (l) => `Fixed group rate: ${l}`, priceTbc: "Price to be confirmed",
     advisorQuotes: "Mila from Travel Puzzle will quote it", bookWith: (w) => `You book it with ${w}`,
-    edit: "Edit", summary: "Summary", goOn: "Continue", next: "Next: your details and your card", notInPay: "Not part of this payment",
-    approx: "approx.", firstPay: "First payment: to Travel Puzzle", twoPays: "Two payments, one after the other", toUs: "To Travel Puzzle", toOperator: "To the tour operator, in euros", secondNote: "When the first one is done, the second opens on the operator's page: it is charged right then and you enter your card again.", secondPay: "Second payment, to the operator", unpaid: "Payment pending", pay: "Pay", lastPay: "One payment left for your trip: it goes to the tour operator, in euros, and is charged right now on their page.",
+    edit: "Edit", summary: "What your trip costs",
+    approx: "approx.", toUs: "To Travel Puzzle", toOperator: "To the tour operator, in euros", secondNote: "The operator charges on its own page, in euros and right then; you enter your card there.", lastPay: "One payment left for your trip: it goes to the tour operator, in euros, and is charged right now on their page.",
+    chosen: (n, v) => `You chose ${n} ${v ? "trips" : "tours"}. You book and pay for them one at a time.`,
+    progress: (d, n, v, s) => `${d} of ${n} done. ${s ? `The second ${v ? "trip" : "tour"} is left.` : n - d === 1 ? `1 ${v ? "trip" : "tour"} left.` : `${n - d} ${v ? "trips" : "tours"} left.`}`,
+    allChosen: "You have chosen everything. We are confirming your spots.", allBooked: (n, v) => `Your ${n} ${v ? "trips" : "tours"} are booked.`,
+    ifCancel: "If you cancel", seeRules: "See all the rules",
+    startHere: "Start with this one", nextOne: "This one is next", later: "Then this one", confirming: "Confirming your spot", booked: "Booked", confirmBy: (d) => `We will confirm by ${d}.`, seeBooking: "See my booking",
+    tripDays: (n) => `${n}-day trip`, payCount: (n, v) => `${n} payments: one for each ${v ? "trip" : "tour"}.`, milaHelp: "Ask Mila for help", visaFor: (c) => `Visa and entry requirements: ${c}`, backToTrip: "Back to your trip",
   },
   pt: {
     eyebrow: "Monte sua viagem", tripTo: (c) => `Sua viagem a ${c}`, firstPiece: "Sua primeira peça", status: { Confirmada: "Confirmada", Solicitada: "Solicitada" },
@@ -185,8 +202,14 @@ const COPY: Record<CartLang, CartCopy> = {
     quotes: (n) => `${n === 1 ? "1 peça a orçar" : `${n} peças a orçar`}: a Mila confirma preço e disponibilidade.`,
     toQuote: "A orçar", quotePrice: "Sob orçamento", cost0: "Grátis", fixedGroup: (l) => `Tarifa fixa do grupo: ${l}`, priceTbc: "Preço a confirmar",
     advisorQuotes: "A Mila, da Travel Puzzle, faz o orçamento", bookWith: (w) => `Você reserva com ${w}`,
-    edit: "Editar", summary: "Resumo", goOn: "Continuar", next: "A seguir: seus dados e seu cartão", notInPay: "Não entra neste pagamento",
-    approx: "aprox.", firstPay: "Primeiro pagamento: à Travel Puzzle", twoPays: "São dois pagamentos seguidos", toUs: "À Travel Puzzle", toOperator: "Ao operador do tour, em euros", secondNote: "Ao terminar o primeiro, o segundo abre na página do operador: é cobrado na hora e você digita seu cartão de novo.", secondPay: "Segundo pagamento, com o operador", unpaid: "Falta pagar", pay: "Pagar", lastPay: "Falta um pagamento da sua viagem: é ao operador do tour, em euros, e é cobrado agora na página dele.",
+    edit: "Editar", summary: "Quanto custa sua viagem",
+    approx: "aprox.", toUs: "À Travel Puzzle", toOperator: "Ao operador do tour, em euros", secondNote: "O operador cobra na página dele, em euros e na hora; é lá que você digita seu cartão.", lastPay: "Falta um pagamento da sua viagem: é ao operador do tour, em euros, e é cobrado agora na página dele.",
+    chosen: (n, v) => `Você escolheu ${n} ${v ? "viagens" : "tours"}. A reserva e o pagamento são ${v ? "uma por uma" : "um por um"}.`,
+    progress: (d, n, v, s) => `${d === 1 ? "Já foi" : "Já foram"} ${d} de ${n}. ${s ? `Falta ${v ? "a segunda viagem" : "o segundo tour"}.` : n - d === 1 ? `Falta 1 ${v ? "viagem" : "tour"}.` : `Faltam ${n - d} ${v ? "viagens" : "tours"}.`}`,
+    allChosen: "Você já escolheu tudo. Estamos confirmando seus lugares.", allBooked: (n, v) => v ? `Suas ${n} viagens estão reservadas.` : `Seus ${n} tours estão reservados.`,
+    ifCancel: "Se você cancelar", seeRules: "Ver todas as regras",
+    startHere: "Comece por aqui", nextOne: "Agora é a vez deste", later: "Depois vem este", confirming: "Confirmando seu lugar", booked: "Reservado", confirmBy: (d) => `Confirmamos até ${d}.`, seeBooking: "Ver minha reserva",
+    tripDays: (n) => `Viagem de ${n} dias`, payCount: (n, v) => `São ${n} pagamentos: um para cada ${v ? "viagem" : "tour"}.`, milaHelp: "Pedir ajuda à Mila", visaFor: (c) => `Visto e requisitos: ${c}`, backToTrip: "Voltar à sua viagem",
   },
   fr: {
     eyebrow: "Composez votre voyage", tripTo: (c) => `Votre voyage à ${c}`, firstPiece: "Votre première pièce", status: { Confirmada: "Confirmée", Solicitada: "Demandée" },
@@ -199,8 +222,14 @@ const COPY: Record<CartLang, CartCopy> = {
     quotes: (n) => `${n === 1 ? "1 pièce à chiffrer" : `${n} pièces à chiffrer`} : Mila vous confirme le prix et la disponibilité.`,
     toQuote: "À chiffrer", quotePrice: "Sur devis", cost0: "Gratuit", fixedGroup: (l) => `Tarif fixe du groupe : ${l}`, priceTbc: "Prix à confirmer",
     advisorQuotes: "Mila, de Travel Puzzle, vous fait un devis", bookWith: (w) => `Vous réservez avec ${w}`,
-    edit: "Modifier", summary: "Récapitulatif", goOn: "Continuer", next: "Ensuite : vos coordonnées et votre carte", notInPay: "Hors de ce paiement",
-    approx: "env.", firstPay: "Premier paiement : à Travel Puzzle", twoPays: "Deux paiements à la suite", toUs: "À Travel Puzzle", toOperator: "À l’opérateur de la visite, en euros", secondNote: "Une fois le premier terminé, le second s’ouvre sur la page de l’opérateur : il est débité à ce moment-là et vous saisissez à nouveau votre carte.", secondPay: "Second paiement, à l’opérateur", unpaid: "Reste à payer", pay: "Payer", lastPay: "Il reste un paiement pour votre voyage : il va à l’opérateur de la visite, en euros, et est débité maintenant sur sa page.",
+    edit: "Modifier", summary: "Le prix de votre voyage",
+    approx: "env.", toUs: "À Travel Puzzle", toOperator: "À l’opérateur de la visite, en euros", secondNote: "L’opérateur débite sur sa page, en euros et à ce moment-là ; vous y saisissez votre carte.", lastPay: "Il reste un paiement pour votre voyage : il va à l’opérateur de la visite, en euros, et est débité maintenant sur sa page.",
+    chosen: (n, v) => `Vous avez choisi ${n} ${v ? "voyages" : "visites"}. Vous ${v ? "les réservez et les payez un par un" : "les réservez et les payez une par une"}.`,
+    progress: (d, n, v, s) => `${d} sur ${n}, c’est fait. ${s ? `Il reste ${v ? "le second voyage" : "la seconde visite"}.` : `Il reste ${n - d} ${v ? "voyage" : "visite"}${n - d === 1 ? "" : "s"}.`}`,
+    allChosen: "Vous avez tout choisi. Nous confirmons vos places.", allBooked: (n, v) => `Vos ${n} ${v ? "voyages sont réservés" : "visites sont réservées"}.`,
+    ifCancel: "Si vous annulez", seeRules: "Voir toutes les règles",
+    startHere: "Commencez par ici", nextOne: "Étape suivante", later: "Ensuite", confirming: "Nous confirmons votre place", booked: "Réservé", confirmBy: (d) => `Nous vous confirmons au plus tard le ${d}.`, seeBooking: "Voir ma réservation",
+    tripDays: (n) => `Voyage de ${n} jours`, payCount: (n, v) => `${n} paiements : un par ${v ? "voyage" : "visite"}.`, milaHelp: "Demander de l’aide à Mila", visaFor: (c) => `Visa et conditions d’entrée : ${c}`, backToTrip: "Revenir à votre voyage",
   },
   it: {
     eyebrow: "Componi il tuo viaggio", tripTo: (c) => `Il tuo viaggio a ${c}`, firstPiece: "Il tuo primo pezzo", status: { Confirmada: "Confermata", Solicitada: "Richiesta" },
@@ -213,8 +242,14 @@ const COPY: Record<CartLang, CartCopy> = {
     quotes: (n) => `${n === 1 ? "1 pezzo da quotare" : `${n} pezzi da quotare`}: Mila ti conferma prezzo e disponibilità.`,
     toQuote: "Da quotare", quotePrice: "Su preventivo", cost0: "Gratis", fixedGroup: (l) => `Tariffa fissa del gruppo: ${l}`, priceTbc: "Prezzo da confermare",
     advisorQuotes: "Mila, di Travel Puzzle, ti fa un preventivo", bookWith: (w) => `Lo prenoti con ${w}`,
-    edit: "Modifica", summary: "Riepilogo", goOn: "Continua", next: "Poi: i tuoi dati e la tua carta", notInPay: "Non incluso in questo pagamento",
-    approx: "circa", firstPay: "Primo pagamento: a Travel Puzzle", twoPays: "Due pagamenti di seguito", toUs: "A Travel Puzzle", toOperator: "All’operatore del tour, in euro", secondNote: "Finito il primo, il secondo si apre nella pagina dell’operatore: viene addebitato subito e inserisci di nuovo la carta.", secondPay: "Secondo pagamento, all’operatore", unpaid: "Da pagare", pay: "Paga", lastPay: "Manca un pagamento del tuo viaggio: va all’operatore del tour, in euro, e viene addebitato ora sulla sua pagina.",
+    edit: "Modifica", summary: "Quanto costa il tuo viaggio",
+    approx: "circa", toUs: "A Travel Puzzle", toOperator: "All’operatore del tour, in euro", secondNote: "L’operatore addebita sulla sua pagina, in euro e in quel momento; lì inserisci la carta.", lastPay: "Manca un pagamento del tuo viaggio: va all’operatore del tour, in euro, e viene addebitato ora sulla sua pagina.",
+    chosen: (n, v) => `Hai scelto ${n} ${v ? "viaggi" : "tour"}. Si prenotano e si pagano uno alla volta.`,
+    progress: (d, n, v, s) => `Fatto ${d} di ${n}. ${s ? `Manca il secondo ${v ? "viaggio" : "tour"}.` : n - d === 1 ? `Manca 1 ${v ? "viaggio" : "tour"}.` : `Mancano ${n - d} ${v ? "viaggi" : "tour"}.`}`,
+    allChosen: "Hai già scelto tutto. Stiamo confermando i tuoi posti.", allBooked: (n, v) => `I tuoi ${n} ${v ? "viaggi" : "tour"} sono prenotati.`,
+    ifCancel: "Se cancelli", seeRules: "Vedi tutte le regole",
+    startHere: "Inizia da questo", nextOne: "Ora tocca a questo", later: "Poi viene questo", confirming: "Stiamo confermando il tuo posto", booked: "Prenotato", confirmBy: (d) => `Ti confermiamo entro ${d}.`, seeBooking: "Vedi la mia prenotazione",
+    tripDays: (n) => `Viaggio di ${n} giorni`, payCount: (n, v) => `Sono ${n} pagamenti: uno per ogni ${v ? "viaggio" : "tour"}.`, milaHelp: "Chiedi aiuto a Mila", visaFor: (c) => `Visto e requisiti d’ingresso: ${c}`, backToTrip: "Torna al tuo viaggio",
   },
   de: {
     eyebrow: "Stellen Sie Ihre Reise zusammen", tripTo: (c) => `Ihre Reise nach ${c}`, firstPiece: "Ihr erstes Puzzleteil", status: { Confirmada: "Bestätigt", Solicitada: "Angefragt" },
@@ -227,8 +262,14 @@ const COPY: Record<CartLang, CartCopy> = {
     quotes: (n) => `${n === 1 ? "1 Teil noch anzufragen" : `${n} Teile noch anzufragen`}: Mila bestätigt Preis und Verfügbarkeit.`,
     toQuote: "Preis auf Anfrage", quotePrice: "Auf Anfrage", cost0: "Kostenlos", fixedGroup: (l) => `Festpreis für die Gruppe: ${l}`, priceTbc: "Preis wird bestätigt",
     advisorQuotes: "Mila von Travel Puzzle erstellt ein Angebot", bookWith: (w) => `Sie buchen bei ${w}`,
-    edit: "Bearbeiten", summary: "Übersicht", goOn: "Weiter", next: "Danach: Ihre Daten und Ihre Karte", notInPay: "Nicht Teil dieser Zahlung",
-    approx: "ca.", firstPay: "Erste Zahlung: an Travel Puzzle", twoPays: "Zwei Zahlungen nacheinander", toUs: "An Travel Puzzle", toOperator: "An den Touranbieter, in Euro", secondNote: "Nach der ersten öffnet sich die zweite auf der Seite des Anbieters: Sie wird sofort abgebucht, und Sie geben Ihre Karte erneut ein.", secondPay: "Zweite Zahlung, an den Anbieter", unpaid: "Noch zu zahlen", pay: "Bezahlen", lastPay: "Eine Zahlung für Ihre Reise fehlt noch: Sie geht an den Touranbieter, in Euro, und wird jetzt auf dessen Seite abgebucht.",
+    edit: "Bearbeiten", summary: "Was Ihre Reise kostet",
+    approx: "ca.", toUs: "An Travel Puzzle", toOperator: "An den Touranbieter, in Euro", secondNote: "Der Anbieter bucht auf seiner Seite ab, in Euro und sofort; dort geben Sie Ihre Karte ein.", lastPay: "Eine Zahlung für Ihre Reise fehlt noch: Sie geht an den Touranbieter, in Euro, und wird jetzt auf dessen Seite abgebucht.",
+    chosen: (n, v) => `Sie haben ${n} ${v ? "Reisen" : "Touren"} gewählt. Sie buchen und bezahlen eine nach der anderen.`,
+    progress: (d, n, v, s) => `${d} von ${n} erledigt. ${s ? `Es fehlt noch die zweite ${v ? "Reise" : "Tour"}.` : n - d === 1 ? `Es fehlt noch 1 ${v ? "Reise" : "Tour"}.` : `Es fehlen noch ${n - d} ${v ? "Reisen" : "Touren"}.`}`,
+    allChosen: "Sie haben alles gewählt. Wir bestätigen gerade Ihre Plätze.", allBooked: (n, v) => `Ihre ${n} ${v ? "Reisen" : "Touren"} sind gebucht.`,
+    ifCancel: "Wenn Sie stornieren", seeRules: "Alle Regeln ansehen",
+    startHere: "Hiermit beginnen", nextOne: "Als Nächstes", later: "Danach", confirming: "Wir bestätigen Ihren Platz", booked: "Gebucht", confirmBy: (d) => `Wir bestätigen spätestens am ${d}.`, seeBooking: "Meine Buchung ansehen",
+    tripDays: (n) => `${n}-tägige Reise`, payCount: (n, v) => `${n} Zahlungen: eine pro ${v ? "Reise" : "Tour"}.`, milaHelp: "Mila um Hilfe bitten", visaFor: (c) => `Visum und Einreise: ${c}`, backToTrip: "Zurück zu Ihrer Reise",
   },
 };
 // REQ-11428

@@ -52,8 +52,8 @@ describe("REQ-11427: precio de la tarjeta y del filtro en cada idioma", () => {
   });
 
   it("REQ-11528 REQ-11427: sin tipo de cambio, la nota «pagadero en pesos» va en el idioma", () => {
-    expect(tourPriceLabel(102, "USD", null, "pt", { providerId: "tangol" })!.note).toBe("Pagável em pesos mexicanos ao câmbio do dia.");
-    expect(tourPriceLabel(102, "USD", null, "de", { providerId: "tangol" })!.note).toBe("Zahlbar in mexikanischen Pesos zum Tageskurs.");
+    expect(tourPriceLabel(102, "USD", null, "pt", { providerId: "tangol" })!.note).toBe("Pagável em pesos mexicanos.");
+    expect(tourPriceLabel(102, "USD", null, "de", { providerId: "tangol" })!.note).toBe("Zahlbar in mexikanischen Pesos.");
   });
 
   it("REQ-11528 REQ-11427 REQ-11571: la tarjeta de FREETOUR arma «Da MXN …» sin abreviatura de aproximado", () => {

@@ -42,7 +42,7 @@ export const LEGACY_CANCELACION = {
  *   proveedor, correo de Sergi Matas del 6-11-2026, adjunto «2026 T&C Turismo Asiatico.pdf»).
  * - `ag-fch` Fantástica China: `proveedores/fantastica-china-expediente-2026-11-15.md` §4 y §5 (tarifario p. 122
  *   numeral 18, confirmado por Beibei el 12-11-2026; la política por viaje ya viene en `cancellation` del modelo).
- * - `ag-bbt` Big Bus Tours: `proveedores/big-bus-tours-expediente-2026-11-15.md` §4 (REQ-3425, PO 14-11-2026).
+ * - `cmw1i6ny60000psp7qpewtc21` Big Bus Tours: `proveedores/big-bus-tours-expediente-2026-11-15.md` §4 (REQ-3425, PO 14-11-2026).
  * Sin fila: Exotic Escapes, Destino Colombia, Inca World, Extime (sus expedientes no traen garantía propia; solo T&C).
  */
 export const PROVIDER_GUARANTEES: Readonly<Record<string, readonly ProviderGuaranteeFact[]>> = {
@@ -84,7 +84,7 @@ export const PROVIDER_GUARANTEES: Readonly<Record<string, readonly ProviderGuara
       source: "proveedores/fantastica-china-expediente-2026-11-15.md §5 (REQ-1675)",
     },
   ],
-  "ag-bbt": [
+  cmw1i6ny60000psp7qpewtc21: [ // Big Bus: id real en producción (publicacion.ts); con «ag-bbt» su garantía nunca salía (REQ-11822)
     {
       id: "reembolso",
       text: {

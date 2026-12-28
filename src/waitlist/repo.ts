@@ -53,7 +53,7 @@ export function createWaitlistRepo(db: DbWaitlist) {
 
     /** Fechas con gente esperando u ofertas abiertas que aún no pasan (la ronda las revisa). */
     async openGroups(proveedor: string, desde: string): Promise<{ producto: string; fecha: string; hora: string | null }[]> {
-      return db.all(`SELECT DISTINCT "producto","fecha","hora" FROM "WaitlistEntry" WHERE "proveedor"=? AND "estado" IN ('waiting','offered') AND "fecha">=? ORDER BY "fecha" LIMIT 200`, proveedor, desde);
+      return db.all(`SELECT DISTINCT "producto","fecha","hora" FROM "WaitlistEntry" WHERE "proveedor"=? AND "estado" IN ('waiting','offered') AND "fecha">=? ORDER BY RANDOM() LIMIT 200`, proveedor, desde);
     },
 
     async group(proveedor: string, producto: string, fecha: string, hora: string | null): Promise<EntryRow[]> {

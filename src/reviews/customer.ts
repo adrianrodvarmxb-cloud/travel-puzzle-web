@@ -37,6 +37,8 @@ export interface CustomerReviewDeps {
   tourTitle(tourExternalId: number | null): Promise<string | null>;
   /** Manda el aviso interno (a info@). */
   notify(email: { subject: string; html: string; text: string }): Promise<unknown>;
+  /** REQ-12262: tope de avisos por reserva; la reseña se guarda siempre. */
+  permitirAviso?(ref: string): Promise<boolean>;
 }
 
 export type PageState =
@@ -89,6 +91,7 @@ export async function submitReview(input: ReviewInput, d: CustomerReviewDeps): P
     language: record.language ?? "es",
     tourDate: record.eventDate,
   });
+  if (d.permitirAviso && !(await d.permitirAviso(record.refNumber))) return "saved"; // REQ-12262
   try {
     const exp = d.now.getTime() + LINK_TTL_MS;
     const email = buildReviewAlertEmail({

@@ -21,7 +21,7 @@ import type { AddLocator } from '@/cart/lib/add-request';
 export function FichaPanel({ panel, lang, controls, onAdd, cart, viaje }: { panel: PanelView; lang: FichaLang; controls: BookingControls; onAdd?: (ref: string, quote: boolean) => void; cart?: AddLocator; /** REQ-11723 */ viaje?: ViajeParaAgregar }) {
     const advisor = <AdvisorLink view={panel.advisor} />;
     return (
-        <PricePanel price={panel.price} cancellation={panel.cancellation}>
+        <PricePanel price={panel.price} cancellation={panel.cancellation} tabla={panel.tabla}>
             <BookingControl plan={panel.plan} lang={lang} controls={controls} fallback={advisor} />
             <PaymentNote view={panel.payment} />
             <TipGuideNote view={panel.tipGuide} />{/* REQ-10921 */}
