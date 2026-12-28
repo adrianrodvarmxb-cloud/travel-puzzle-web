@@ -43,12 +43,16 @@ Antes de cada tarea se leen las lecciones de su área; toda corrección agrega s
 ## Catálogo único (REQ-1605, regla del PO)
 - Todo producto publicado de cualquier proveedor sale en el mapa, en /tours, en el buscador y en los filtros, como en GetYourGuide, Civitatis y Viator. Proveedor nuevo = mismo trato; una excepción solo con decisión escrita del PO.
 
+## Con costo primero, también en todo el SEO (REQ-11218, REQ-12200, regla del PO, 23-12-2026)
+- En listas, enlaces, guías, artículos, atracciones, actividades, excursiones, datos estructurados y textos para Google e IA (llms.txt, llms-full.txt) van primero las experiencias con costo y los free tours al final. En código, `conCostoPrimero`. En el blog, 1 free tour de cada 10 entradas. Única excepción: el cliente pide un free tour (REQ-11248).
+
 ## Definiciones del PO: valen para todos los proveedores (REQ-10709, regla del PO, 15-11-2026)
 - Toda definición que dé el PO (taxonomía, etiquetas, nombres, reglas de ficha, cobro, textos) aplica siempre a todos los proveedores, actuales y futuros, aunque la haya dado al revisar uno solo. Se implementa como regla del diccionario o del dominio, no como caso de un proveedor.
 - Si al aplicarla se detecta que un proveedor necesita una excepción, no se decide por cuenta propia: se le comenta al PO con el caso concreto y se espera su respuesta.
 
 ## Candado de publicación por proveedor (REQ-10623, REQ-10625, REQ-10628; construido en REQ-11436…11439)
 - Un proveedor solo se ve, reserva o cobra si tiene alta en `src/proveedores/lib/publicacion.ts` con sus fuentes: para mostrarse, respuesta escrita, permiso de contenido y los datos de Mila (T&C, canales, cancelación, contacto); para reservar y cobrar, además convenio firmado, revisión del abogado y cuenta verificada. Lo que falte solo se salta con una excepción escrita del PO, citada en el registro. Sin alta, el candado lo deja fuera aunque se encienda su bandera o se publiquen sus viajes.
+- Textos (REQ-12399, PO, 25-12-2026): ninguna experiencia nueva se publica sin pasar `revisarViaje` (`src/seo/lib/revision-publicacion.ts`: guía de redacción y errores de escritura; en agencias valen «salidas garantizadas» y el descuento de niños escritos en su tarifario); lo ya publicado sigue visible.
 
 ## Expediente de proveedor (REQ-10717 y REQ-10718, regla del PO, 15-11-2026)
 - Cada proveedor tiene un expediente en el Proyecto de Claude: `proveedores/<slug>-expediente-<fecha>.md`, con las 11 secciones de `proveedores/plantilla-expediente-proveedor.md` (REQ-10690).

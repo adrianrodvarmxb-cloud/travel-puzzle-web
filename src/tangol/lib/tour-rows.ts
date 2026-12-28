@@ -5,6 +5,7 @@ import type { TangolRate, TangolTour } from "./schemas";
 import { availabilityRules, publicPrice, type AvailabilityRules, type RatesSummary } from "./rates";
 import { tourOptionRows, type TourOptionRow } from "./option-rows";
 import { parseTourDetails } from "./details";
+import { textoPoliticaTangol } from "./cancelacion-respaldo"; // REQ-11835
 import { seasonMonths } from "./season";
 import { scrubProviderName } from "./text";
 import { findProviderErrorValue } from "./data-hygiene";
@@ -213,7 +214,7 @@ export function toTangolTourRow(tour: TangolTour, deps: TangolRowDeps): Converte
     lastSeenAt: deps.seenAt,
     // REQ-10511 / REQ-10513: columnas de la 0031 (las escribe el repositorio aparte del UPSERT de Tour).
     excludes: details.excludes,
-    cancellationPolicy: details.cancellationPolicy,
+    cancellationPolicy: textoPoliticaTangol(tour.tourId, details.cancellationPolicy), // REQ-11835
     availabilityRules: availabilityRules(summary),
     guideLanguages: details.languages,
     // REQ-10537 / REQ-10538: columnas de la 0032.

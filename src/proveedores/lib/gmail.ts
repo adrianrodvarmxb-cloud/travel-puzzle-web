@@ -1,3 +1,4 @@
+import { autenticadoComo } from "./clasificar";
 // Puro · REQ-11295: Mila lee en Gmail (travelpuzzlemexico@gmail.com, donde viven adrianrodvar@, claulet@ y comercial@)
 // los hilos con cada proveedor. Aquí solo se arma la consulta, se normaliza la respuesta de `users.threads.get`
 // (format=full) y se deduplica por Message-ID. Sin fetch, sin D1, sin cPanel.
@@ -96,6 +97,8 @@ export function decodificarBase64Url(s: string): Uint8Array {
 
 const charsetDe = (ct?: string) => /charset="?([^";\s]+)"?/i.exec(ct ?? "")?.[1]?.toLowerCase() ?? "utf-8";
 function texto(bytes: Uint8Array, charset: string): string {
+  // REQ-12269: la API de Gmail suele entregar UTF-8 aunque el encabezado diga latin-1 («€» salía «â‚¬»).
+  if (/^(iso-8859|windows-12|us-ascii|latin)/.test(charset)) try { return new TextDecoder("utf-8", { fatal: true }).decode(bytes); } catch { /* no es UTF-8 */ }
   try { return new TextDecoder(charset).decode(bytes); } catch { return new TextDecoder("utf-8").decode(bytes); }
 }
 
@@ -110,6 +113,14 @@ export function direcciones(valor?: string): string[] {
     if (d && !out.includes(d)) out.push(d);
   }
   return out;
+}
+
+// REQ-12255: el remitente es la dirección entre los últimos «<>»; lo que diga el nombre visible no cuenta y dos remitentes, ninguno.
+export function remitente(valor = ""): string {
+  const sinNombre = valor.replace(/"(\\.|[^"\\])*"/g, "");
+  const enAngulos = [...sinNombre.matchAll(/<([^<>]*)>/g)].map((m) => m[1]);
+  const lista = direcciones(enAngulos.length ? enAngulos.map((x) => `<${x}>`).join(",") : sinNombre);
+  return lista.length === 1 ? lista[0] : "";
 }
 
 const DE_HTML = (h: string) => h.replace(/<(style|script)[\s\S]*?<\/\1>/gi, "").replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|div|tr|li|h\d)>/gi, "\n")
@@ -155,7 +166,7 @@ export function normalizarMensaje(m: GmailMensajeApi, hiloId: string, buzon?: st
     else if (mime === "text/html" && html === null) html = t;
   });
   const cuerpo = plano ?? (html !== null ? DE_HTML(html) : "");
-  const de = direcciones(encabezado(hs, "From"))[0] ?? "";
+  const de = remitente(encabezado(hs, "From"));
   const labels = m.labelIds ?? [];
   const encabezados: Record<string, string> = {};
   for (const h of hs) {
@@ -174,7 +185,7 @@ export function normalizarMensaje(m: GmailMensajeApi, hiloId: string, buzon?: st
     references: (encabezado(hs, "References") ?? "").split(/\s+/).map((x) => x.trim()).filter(Boolean),
     de, para: direcciones(encabezado(hs, "To")), cc: direcciones(encabezado(hs, "Cc")), fecha,
     asunto: encabezado(hs, "Subject") ?? "", texto: quitarCitado(cuerpo), adjuntos, encabezados,
-    enviadoPorNosotros: labels.includes("SENT") || INTERNO.test(de) || (!!buzon && de === buzon.toLowerCase()),
+    enviadoPorNosotros: labels.includes("SENT") || ((INTERNO.test(de) || (!!buzon && de === buzon.toLowerCase())) && autenticadoComo(de, encabezados)), // REQ-12255
     borrador: labels.includes("DRAFT"),
   };
 }

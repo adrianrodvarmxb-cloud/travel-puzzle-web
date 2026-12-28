@@ -15,13 +15,13 @@ const DIA = 86_400_000;
  * REQ-11385: qué recordatorio toca. Si ya pasaron varios umbrales sin enviar (reservó a 5 días), sale solo el más cercano
  * y los demás se marcan para no mandarlos tarde. null si no toca ninguno o el viaje ya empezó.
  */
-export function recordatorioDebido(fecha: string, ahora: Date, enviados: readonly number[]): { enviar: number; marcar: number[] } | null {
+export function recordatorioDebido(fecha: string, ahora: Date, enviados: readonly number[]): { enviar: number; dias: number; marcar: number[] } | null {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(fecha ?? "")) return null;
   const dias = (Date.parse(`${fecha}T00:00:00.000Z`) - ahora.getTime()) / DIA;
   if (!(dias > 0)) return null;
   const vencidos = DIAS_RECORDATORIO.filter((d) => dias <= d && !enviados.includes(d));
   if (!vencidos.length) return null;
-  return { enviar: Math.min(...vencidos), marcar: vencidos };
+  return { enviar: Math.min(...vencidos), dias: Math.ceil(dias), marcar: vencidos }; // REQ-11869: `dias` = los que faltan de verdad
 }
 
 export interface DatosRecordatorio {
@@ -33,7 +33,7 @@ export interface DatosRecordatorio {
 
 const T = {
   es: {
-    asunto: (d: number, v: string) => `Tu viaje es en ${d} días · ${v}`, titulo: (d: number) => `Faltan ${d} días para tu viaje`,
+    asunto: (d: number, v: string) => `Tu viaje es en ${d} ${d === 1 ? "día" : "días"} · ${v}`, titulo: (d: number) => (d === 1 ? "Falta 1 día para tu viaje" : `Faltan ${d} días para tu viaje`),
     lead: (n: string) => `Hola${n ? ` ${n}` : ""}, te dejamos lo que conviene tener listo antes de salir.`,
     folio: "Folio", viaje: "Viaje", fecha: "Fecha", hora: "Hora (local)", punto: "Punto de encuentro", numero: "Confirmación del operador", emergencia: "Emergencias en destino (24 h)",
     pasaporte: "Pasaporte: revisa que esté vigente para tus fechas; si el operador nos pidió la copia, respóndenos con ella.",
@@ -42,7 +42,7 @@ const T = {
     dudas: "Si algo cambió o tienes dudas, responde a este correo con tu folio.",
   },
   en: {
-    asunto: (d: number, v: string) => `Your trip is in ${d} days · ${v}`, titulo: (d: number) => `${d} days to go`,
+    asunto: (d: number, v: string) => `Your trip is in ${d} ${d === 1 ? "day" : "days"} · ${v}`, titulo: (d: number) => `${d} ${d === 1 ? "day" : "days"} to go`,
     lead: (n: string) => `Hi${n ? ` ${n}` : ""}, here's what to have ready before you go.`,
     folio: "Reference", viaje: "Trip", fecha: "Date", hora: "Time (local)", punto: "Meeting point", numero: "Operator confirmation", emergencia: "Emergencies at destination (24 h)",
     pasaporte: "Passport: make sure it's valid for your dates; if the operator asked us for a copy, reply with it.",
@@ -52,7 +52,7 @@ const T = {
   },
   // REQ-11539
   pt: {
-    asunto: (d: number, v: string) => `Sua viagem é daqui a ${d} dias · ${v}`, titulo: (d: number) => `Faltam ${d} dias para sua viagem`,
+    asunto: (d: number, v: string) => `Sua viagem é daqui a ${d} ${d === 1 ? "dia" : "dias"} · ${v}`, titulo: (d: number) => (d === 1 ? "Falta 1 dia para sua viagem" : `Faltam ${d} dias para sua viagem`),
     lead: (n: string) => `Olá${n ? ` ${n}` : ""}, aqui está o que é bom ter pronto antes de sair.`,
     folio: "Referência", viaje: "Viagem", fecha: "Data", hora: "Horário (local)", punto: "Ponto de encontro", numero: "Confirmação do operador", emergencia: "Emergências no destino (24 h)",
     pasaporte: "Passaporte: confira se está válido para suas datas; se o operador nos pediu a cópia, responda com ela.",
@@ -61,7 +61,7 @@ const T = {
     dudas: "Se algo mudou ou tiver dúvidas, responda a este e-mail com sua referência.",
   },
   fr: {
-    asunto: (d: number, v: string) => `Votre voyage a lieu dans ${d} jours · ${v}`, titulo: (d: number) => `Plus que ${d} jours avant votre voyage`,
+    asunto: (d: number, v: string) => `Votre voyage a lieu dans ${d} ${d === 1 ? "jour" : "jours"} · ${v}`, titulo: (d: number) => `Plus que ${d} ${d === 1 ? "jour" : "jours"} avant votre voyage`,
     lead: (n: string) => `Bonjour${n ? ` ${n}` : ""}, voici ce qu'il vaut mieux préparer avant de partir.`,
     folio: "Référence", viaje: "Voyage", fecha: "Date", hora: "Heure (locale)", punto: "Point de rendez-vous", numero: "Confirmation de l'opérateur", emergencia: "Urgences sur place (24 h)",
     pasaporte: "Passeport : vérifiez qu'il est valide pour vos dates ; si l'opérateur nous a demandé une copie, répondez avec celle-ci.",
@@ -70,7 +70,7 @@ const T = {
     dudas: "Si quelque chose a changé ou si vous avez des questions, répondez à cet e-mail avec votre référence.",
   },
   de: {
-    asunto: (d: number, v: string) => `Ihre Reise ist in ${d} Tagen · ${v}`, titulo: (d: number) => `Noch ${d} Tage bis zu Ihrer Reise`,
+    asunto: (d: number, v: string) => `Ihre Reise ist in ${d} ${d === 1 ? "Tag" : "Tagen"} · ${v}`, titulo: (d: number) => `Noch ${d} ${d === 1 ? "Tag" : "Tage"} bis zu Ihrer Reise`,
     lead: (n: string) => `Hallo${n ? ` ${n}` : ""}, hier ist, was Sie vor der Abreise bereithalten sollten.`,
     folio: "Referenz", viaje: "Reise", fecha: "Datum", hora: "Uhrzeit (Ortszeit)", punto: "Treffpunkt", numero: "Bestätigung des Veranstalters", emergencia: "Notfälle am Zielort (24 h)",
     pasaporte: "Reisepass: Prüfen Sie, ob er für Ihre Reisedaten gültig ist; wenn der Veranstalter eine Kopie angefordert hat, antworten Sie mit ihr.",
@@ -79,7 +79,7 @@ const T = {
     dudas: "Wenn sich etwas geändert hat oder Sie Fragen haben, antworten Sie auf diese E-Mail mit Ihrer Referenz.",
   },
   it: {
-    asunto: (d: number, v: string) => `Il tuo viaggio è tra ${d} giorni · ${v}`, titulo: (d: number) => `Mancano ${d} giorni al tuo viaggio`,
+    asunto: (d: number, v: string) => `Il tuo viaggio è tra ${d} ${d === 1 ? "giorno" : "giorni"} · ${v}`, titulo: (d: number) => (d === 1 ? "Manca 1 giorno al tuo viaggio" : `Mancano ${d} giorni al tuo viaggio`),
     lead: (n: string) => `Ciao${n ? ` ${n}` : ""}, ecco cosa conviene avere pronto prima di partire.`,
     folio: "Riferimento", viaje: "Viaggio", fecha: "Data", hora: "Orario (locale)", punto: "Punto d'incontro", numero: "Conferma dell'operatore", emergencia: "Emergenze a destinazione (24 h)",
     pasaporte: "Passaporto: verifica che sia valido per le tue date; se l'operatore ci ha chiesto la copia, rispondi allegandola.",

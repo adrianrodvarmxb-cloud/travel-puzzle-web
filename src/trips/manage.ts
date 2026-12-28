@@ -8,6 +8,7 @@ import { slugify, type TripStatus } from "./lib/trip";
 import { tripCode } from "./lib/code";
 import { priceFrom } from "./lib/pricing";
 import { publishChecklist } from "./lib/publish";
+import { revisarViaje } from "@/seo/lib/revision-publicacion";
 import type { TripInput } from "./schemas/trip";
 
 type Base = Omit<TripInput, "code" | "priceFrom">;
@@ -70,7 +71,8 @@ export async function setTripStatus(id: string, status: TripStatus, d: TripsDeps
   const trip = await d.findById(id);
   if (!trip) return { ok: false, error: "No encontramos ese viaje" };
   if (status === "published") {
-    const missing = [...publishChecklist(trip), ...faltaAlta(trip.agencyId)]; // REQ-11437
+    // REQ-12399: los textos solo se exigen al publicar; lo ya publicado se sigue pudiendo guardar.
+    const missing = [...publishChecklist(trip), ...faltaAlta(trip.agencyId), ...revisarViaje(trip)]; // REQ-11437
     if (missing.length) return { ok: false, error: publishError(missing) };
   }
   await d.setStatus(id, status, status === "published");

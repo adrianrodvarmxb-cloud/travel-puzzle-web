@@ -13,6 +13,10 @@ describe("REQ-11140: «Cancelación gratis» solo si el proveedor lo trae", () =
     ];
     expect(freeCancelIds(rows)).toEqual(["a"]);
   });
+  it("REQ-12344: un tour de Tangol que nunca devuelve el 100 % no lleva la etiqueta, aunque la API mande horas", () => {
+    const fila = (id: string, externalId: number, providerId = "tangol") => ({ id, providerId, externalId, availabilityRules: { options: [{ hoursCancelation: 99 }] }, cancellationPolicy: "Términos Generales" });
+    expect(freeCancelIds([fila("crucero", 48009), fila("sin-cancelacion", 48), fila("normal", 1), fila("otro-proveedor", 48009, "freetour")])).toEqual(["normal", "otro-proveedor"]);
+  });
   it("REQ-11140: la tarjeta pinta la etiqueta solo con freeCancel=true, en el idioma de la página", () => {
     expect(experienceCard({ ...base, freeCancel: true }, "es").freeCancel).toBe("Cancelación gratis");
     expect(experienceCard({ ...base, freeCancel: true }, "en").freeCancel).toBe("Free cancellation");

@@ -81,9 +81,9 @@ describe("calendario de Fantástica China 2027/28 (REQ-10945)", () => {
     expect(precio("FCH-R12", "2027-03-22", "v0")).toEqual({ status: "open", adult: 5075 });
     expect(precio("FCH-R12", "2027-09-06", "v0")).toEqual({ status: "open", adult: 5250 });
     expect(precio("FCH-R12", "2027-11-15", "v0")).toEqual({ status: "closed", adult: null });
-    expect(precio("FCH-R25", "2027-09-21", "v0")).toEqual({ status: "open", adult: 3120 });
+    expect(precio("FCH-R25", "2027-09-21", "v0")).toEqual({ status: "open", adult: 3485 });
     expect(precio("FCH-R25", "2027-09-28", "v0")).toEqual({ status: "quote", adult: null });
-    expect(precio("FCH-R25", "2027-10-05", "v0")).toEqual({ status: "open", adult: 3120 });
+    expect(precio("FCH-R25", "2027-10-05", "v0")).toEqual({ status: "open", adult: 3485 });
     expect(precio("FCH-R25", "2028-01-18", "v0")).toEqual({ status: "closed", adult: null });
   });
 
@@ -105,5 +105,28 @@ describe("calendario de Fantástica China 2027/28 (REQ-10945)", () => {
     const texto = readFileSync("imports/calendario/fantasticachina-2027.json", "utf8");
     expect(texto).not.toMatch(/neto|margen|markup|utilidad|comisi/i);
     expect(JSON.stringify(plan)).not.toMatch(/net|neto|margen/i);
+  });
+
+  it("REQ-12403: precios nuevos de seis viajes (PO, 25-12-2026): sube el «desde» y los suplementos de temporada quedan igual", () => {
+    const nuevos: Record<string, [number, number[]]> = {
+      "FCH-R25": [3425, [0, 12, 24, 36, 60]], "FCH-R33": [3810, [0, 12, 24, 96]], "FCH-R34": [3440, [0, 12, 24]],
+      "FCH-R35": [3060, [0, 12, 36]], "FCH-R38": [2310, [0, 12, 36, 48]], "FCH-R40": [5505, [0, 24, 36, 60, 84]],
+    };
+    for (const [ref, [desde, suplementos]] of Object.entries(nuevos)) {
+      expect(bundle.trips.find((t) => t.ref === ref)!.trip.options.map((o) => o.adult), ref).toEqual([desde]);
+      const t = calendario.trips.find((x) => x.ref === ref)!;
+      const vistos = new Set([0, ...t.periods.map((p) => p.prices.v0! - desde)]);
+      expect([...vistos].sort((a, b) => a - b), ref).toEqual(suplementos);
+    }
+    expect(precio("FCH-R38", "2027-09-07", "v0")).toEqual({ status: "open", adult: 2358 });
+  });
+
+  it("REQ-12426: R36 y R37 suben al tope (PO, 26-12-2026) y los suplementos de temporada quedan igual", () => {
+    for (const [ref, desde, suplementos] of [["FCH-R36", 3630, [0, 12, 36, 48]], ["FCH-R37", 3420, [0, 36, 72]]] as const) {
+      expect(bundle.trips.find((t) => t.ref === ref)!.trip.options.map((o) => o.adult), ref).toEqual([desde]);
+      const t = calendario.trips.find((x) => x.ref === ref)!;
+      expect(t.base.v0, ref).toBe(desde);
+      expect([...new Set([0, ...t.periods.map((p) => p.prices.v0! - desde)])].sort((a, b) => a - b), ref).toEqual([...suplementos]);
+    }
   });
 });

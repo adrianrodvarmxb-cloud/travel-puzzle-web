@@ -30,7 +30,7 @@ describe("REQ-10968: garantías por proveedor encendidas (sin Contrato de Adhesi
 
   it("REQ-10968: con la bandera de producción, ningún viaje de agencia menciona PROFECO ni el Contrato de Adhesión", () => {
     const on = providerGuaranteesOn({ FICHA_PROVIDER_GUARANTEES_ENABLED: valor });
-    for (const id of ["ag-tas", "ag-fch", "ag-bbt", "ag-exo", null]) {
+    for (const id of ["ag-tas", "ag-fch", "cmw1i6ny60000psp7qpewtc21", "ag-exo", null]) {
       const textos = guaranteesFor(viaje(id), { providerGuarantees: on }).map((g) => g.text).join(" ");
       expect(textos).not.toMatch(/PROFECO|Adhesi/i);
     }

@@ -24,7 +24,7 @@ export type CardAction =
   | { kind: "deeplink"; label: "Ver opciones"; adapterId: string; url: string }
   /** REQ-121: solicitud a Travel Puzzle (compra el asesor); nunca es pago directo. */
   | { kind: "request"; label: "Pedir a Travel Puzzle"; adapterId: string; url: string }
-  | { kind: "whatsapp"; label: "Te lo cotiza tu asesor por WhatsApp"; url: string }
+  | { kind: "whatsapp"; label: "Te lo cotiza Mila por WhatsApp"; url: string }
   /** REQ-320: experiencia ya cargada en el catálogo (gestor de viajes); enlace a su ficha. */
   | { kind: "catalog"; label: "Ver experiencia"; url: string };
 
@@ -72,7 +72,7 @@ export function chooseAction(type: CartItemType | "etias", probes: AdapterProbe[
   const req = usable.find((p) => p.mode === "request" && p.url);
   if (req) return { kind: "request", label: "Pedir a Travel Puzzle", adapterId: req.adapterId, url: req.url! };
   const number = advisor.whatsapp?.replace(/\D/g, "");
-  if (number) return { kind: "whatsapp", label: "Te lo cotiza tu asesor por WhatsApp", url: whatsappLink(number, quoteMessage(type, ctx)) };
+  if (number) return { kind: "whatsapp", label: "Te lo cotiza Mila por WhatsApp", url: whatsappLink(number, quoteMessage(type, ctx)) };
   return null;
 }
 

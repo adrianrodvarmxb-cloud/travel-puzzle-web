@@ -139,7 +139,7 @@ ${m.html}`;
 // REQ-117 REQ-10794
 export function buildPaidCustomerEmail(i: PayMailInput) {
   const subject = `Travel Puzzle / Recibimos tu pago · ${i.ref}`;
-  const lead = `Gracias, ${i.firstName}. Recibimos tu pago y tu asesor te enviará la confirmación de tu viaje.`;
+  const lead = `Gracias, ${i.firstName}. Recibimos tu pago y te enviaremos la confirmación de tu viaje.`;
   const c = constancia(i); // REQ-3523
   const s = summary(i, !c); // REQ-10794: el operador va en la constancia; sin constancia, en el resumen
   const m = mila(i, "tengo una duda");
@@ -171,6 +171,7 @@ export function buildPaidTeamEmail(i: PayMailInput, adminUrl: string) {
  */
 export const IDIOMAS_RETENCION = ["es", "en", "pt", "fr", "de", "it"] as const;
 export type IdiomaRetencion = (typeof IDIOMAS_RETENCION)[number];
+// REQ-11868: `sinPlazo` no promete un aviso previo que nadie manda.
 const RETENCION: Record<IdiomaRetencion, {
   asunto: string; titulo: string; lead: (n: string, m: string) => string; antes: (f: string) => string; sinPlazo: string;
   folio: string; viaje: string; concepto: string; total: string; monto: string; importante: string; mila: string; slogan: string;
@@ -179,42 +180,42 @@ const RETENCION: Record<IdiomaRetencion, {
     asunto: "Recibimos tu solicitud", titulo: "Tu tarjeta está retenida",
     lead: (n, m) => `Hola ${n}, recibimos tu solicitud y retuvimos ${m} en tu tarjeta. Todavía no se cobra: lo confirmamos con el proveedor y, solo si hay lugar, se hace el cobro.`,
     antes: (f) => `Ya le pedimos tu lugar al operador y te confirmamos antes del ${f}. Si no hay lugar o el operador no confirma, liberamos la retención sin costo para ti.`,
-    sinPlazo: "Si no hay lugar o el proveedor no confirma, el dinero se libera en tu tarjeta sin costo para ti. La retención dura hasta 7 días; te escribiremos antes.",
+    sinPlazo: "Si no hay lugar o el proveedor no confirma, el dinero se libera en tu tarjeta sin costo para ti. La retención dura hasta 7 días.",
     folio: "Folio", viaje: "Viaje", concepto: "Concepto", total: "Pago total", monto: "Monto", importante: "Importante", mila: "quiero saber cómo va mi solicitud", slogan: "Te armamos tu viaje",
   },
   en: {
     asunto: "We received your request", titulo: "Your card is on hold",
     lead: (n, m) => `Hi ${n}, we received your request and placed a hold of ${m} on your card. You haven't been charged: we confirm with the operator and you're only charged if there's space.`,
     antes: (f) => `We've already asked the operator for your spot and will confirm before ${f}. If there's no space or the operator doesn't confirm, we release the hold at no cost to you.`,
-    sinPlazo: "If there's no space or the operator doesn't confirm, the money is released on your card at no cost to you. The hold lasts up to 7 days; we'll write to you before then.",
+    sinPlazo: "If there's no space or the operator doesn't confirm, the money is released on your card at no cost to you. The hold lasts up to 7 days.",
     folio: "Reference", viaje: "Trip", concepto: "Item", total: "Full payment", monto: "Amount", importante: "Important", mila: "I'd like to know how my request is going", slogan: "We build your trip",
   },
   pt: {
     asunto: "Recebemos sua solicitação", titulo: "Seu cartão está com uma retenção",
     lead: (n, m) => `Olá ${n}, recebemos sua solicitação e fizemos uma retenção de ${m} no seu cartão. Ainda não é uma cobrança: confirmamos com o operador e só cobramos se houver vaga.`,
     antes: (f) => `Já pedimos sua vaga ao operador e confirmamos antes de ${f}. Se não houver vaga ou o operador não confirmar, liberamos a retenção sem custo para você.`,
-    sinPlazo: "Se não houver vaga ou o operador não confirmar, o valor é liberado no seu cartão sem custo para você. A retenção dura até 7 dias; escreveremos antes disso.",
+    sinPlazo: "Se não houver vaga ou o operador não confirmar, o valor é liberado no seu cartão sem custo para você. A retenção dura até 7 dias.",
     folio: "Código", viaje: "Viagem", concepto: "Item", total: "Pagamento total", monto: "Valor", importante: "Importante", mila: "quero saber como está minha solicitação", slogan: "Montamos sua viagem",
   },
   fr: {
     asunto: "Nous avons reçu votre demande", titulo: "Un montant est bloqué sur votre carte",
     lead: (n, m) => `Bonjour ${n}, nous avons reçu votre demande et bloqué ${m} sur votre carte. Ce n'est pas encore un débit : nous confirmons auprès de l'opérateur et vous n'êtes débité que s'il y a de la place.`,
     antes: (f) => `Nous avons déjà demandé votre place à l'opérateur et vous confirmons avant le ${f}. S'il n'y a pas de place ou si l'opérateur ne confirme pas, nous libérons le blocage sans frais pour vous.`,
-    sinPlazo: "S'il n'y a pas de place ou si l'opérateur ne confirme pas, le montant est libéré sur votre carte sans frais pour vous. Le blocage dure jusqu'à 7 jours ; nous vous écrirons avant.",
+    sinPlazo: "S'il n'y a pas de place ou si l'opérateur ne confirme pas, le montant est libéré sur votre carte sans frais pour vous. Le blocage dure jusqu'à 7 jours.",
     folio: "Référence", viaje: "Voyage", concepto: "Objet", total: "Paiement total", monto: "Montant", importante: "Important", mila: "je voudrais savoir où en est ma demande", slogan: "Nous construisons votre voyage",
   },
   de: {
     asunto: "Wir haben Ihre Anfrage erhalten", titulo: "Auf Ihrer Karte ist ein Betrag reserviert",
     lead: (n, m) => `Hallo ${n}, wir haben Ihre Anfrage erhalten und ${m} auf Ihrer Karte reserviert. Das ist noch keine Abbuchung: Wir bestätigen mit dem Veranstalter und buchen nur ab, wenn ein Platz frei ist.`,
     antes: (f) => `Wir haben den Veranstalter bereits um Ihren Platz gebeten und bestätigen vor ${f}. Gibt es keinen Platz oder bestätigt der Veranstalter nicht, geben wir die Reservierung kostenlos frei.`,
-    sinPlazo: "Gibt es keinen Platz oder bestätigt der Veranstalter nicht, wird der Betrag auf Ihrer Karte kostenlos freigegeben. Die Reservierung gilt bis zu 7 Tage; wir schreiben Ihnen vorher.",
+    sinPlazo: "Gibt es keinen Platz oder bestätigt der Veranstalter nicht, wird der Betrag auf Ihrer Karte kostenlos freigegeben. Die Reservierung gilt bis zu 7 Tage.",
     folio: "Referenz", viaje: "Reise", concepto: "Posten", total: "Gesamtzahlung", monto: "Betrag", importante: "Wichtig", mila: "ich möchte wissen, wie es um meine Anfrage steht", slogan: "Wir planen Ihre Reise",
   },
   it: {
     asunto: "Abbiamo ricevuto la tua richiesta", titulo: "Un importo è bloccato sulla tua carta",
     lead: (n, m) => `Ciao ${n}, abbiamo ricevuto la tua richiesta e bloccato ${m} sulla tua carta. Non è ancora un addebito: confermiamo con l'operatore e addebitiamo solo se c'è posto.`,
     antes: (f) => `Abbiamo già chiesto il tuo posto all'operatore e ti confermiamo entro ${f}. Se non c'è posto o l'operatore non conferma, sblocchiamo l'importo senza costi per te.`,
-    sinPlazo: "Se non c'è posto o l'operatore non conferma, l'importo viene sbloccato sulla tua carta senza costi per te. Il blocco dura fino a 7 giorni; ti scriveremo prima.",
+    sinPlazo: "Se non c'è posto o l'operatore non conferma, l'importo viene sbloccato sulla tua carta senza costi per te. Il blocco dura fino a 7 giorni.",
     folio: "Codice", viaje: "Viaggio", concepto: "Voce", total: "Pagamento totale", monto: "Importo", importante: "Importante", mila: "vorrei sapere a che punto è la mia richiesta", slogan: "Costruiamo il tuo viaggio",
   },
 };

@@ -1,5 +1,7 @@
 /** Dependencias reales del formulario de contacto (Resend). Las rutas solo arman esto y llaman al dominio. */
 import type { ContactDeps } from "./send";
+import { dentroDelTope } from "@/ops/lib/tope";
+import { cacheKvText } from "@/cache/kv-binding";
 import { ACUSE_CONTACTO_ON } from "./lib/acuse";
 import { RECORDATORIO_CONTACTO_ON, codigoLead } from "./lib/seguimiento";
 
@@ -17,6 +19,8 @@ export async function contactDeps(env: Record<string, string | undefined>, enabl
     acuse: ACUSE_CONTACTO_ON
       ? { whatsapp: env.WHATSAPP_NUMBER, logoUrl: `${(env.SITE_URL ?? "https://travelpuzzle.com.mx").replace(/\/+$/, "")}/brand/logo-tp-oscuro.png` }
       : undefined,
+    // REQ-12262: 2 acuses por correo y 200 en total al día (cada acuse deja además un recordatorio pendiente).
+    permitirAcuse: async (email) => (await dentroDelTope(cacheKvText(), `acuse:${email}`, 2)) && dentroDelTope(cacheKvText(), "acuse:total", 200),
     // REQ-11690: guardar el lead para el único recordatorio, solo con la bandera encendida (OK visual del PO, REQ-11693).
     seguimiento: RECORDATORIO_CONTACTO_ON ? await seguimientoDeps() : undefined,
   };

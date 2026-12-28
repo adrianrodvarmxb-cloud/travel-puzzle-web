@@ -182,7 +182,7 @@ describe("REQ-11385: recordatorios antes del viaje (30, 7 y 2 días)", () => {
     expect(await run("2027-01-15T12:00:00.000Z")).toEqual({ enviados: 0, errores: 0 }); // a 54 días, nada
     expect(await run("2027-02-10T12:00:00.000Z")).toEqual({ enviados: 1, errores: 0 }); // a 28 días: el de 30
     expect(await run("2027-02-10T13:00:00.000Z")).toEqual({ enviados: 0, errores: 0 }); // el cron repetido no duplica
-    expect(enviados[0].subject).toBe("Travel Puzzle / Tu viaje es en 30 días · Rajastán 8 días · Privado · SOL-20261211-ABCD");
+    expect(enviados[0].subject, "REQ-11869").toBe("Travel Puzzle / Tu viaje es en 28 días · Rajastán 8 días · Privado · SOL-20261211-ABCD");
     for (const s of ["Pasaporte:", "Visa y requisitos: Visa electrónica (e-Visa) antes de salir.", "Vuelos:", "Confirmación del operador: EX-4471", "El día del tour (si no encuentras el punto de encuentro o vas tarde)" /* REQ-11191 */, "+962 798 985 070"])
       expect(enviados[0].text, s).toContain(s);
     expect(await run("2027-03-05T12:00:00.000Z")).toEqual({ enviados: 1, errores: 0 }); // a 5 días: el de 7
