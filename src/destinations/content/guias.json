@@ -18109,5 +18109,434 @@
       "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, based on the public sources linked (checked on 27 December 2026) and the site's catalog. Hours and prices change: confirm them before you go."
     },
     "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 27 de diciembre de 2026) y del catálogo del sitio. Horarios y precios cambian: confírmalos antes de ir."
+  },
+  {
+    "pais": "pl",
+    "ciudad": "varsovia",
+    "nombre": "Varsovia",
+    "targetTerm": "que hacer en varsovia",
+    "titulo": "Qué hacer en Varsovia: castillo, museos y sabores",
+    "publishedAt": "2026-12-28",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "enBreve": "En Varsovia conviene dedicar un día al casco antiguo y su castillo, otro a la historia del siglo XX y dejar una tarde para la cocina polaca. El castillo cierra los lunes, según los [museos de Varsovia](https://muzea.waw.pl/en/museums/royal-castle/), y el Museo del Levantamiento cierra los martes, de acuerdo con su [sitio oficial](https://1944.pl/en/article/visit-us,4993.html).",
+    "sections": [
+      {
+        "h2": "¿Qué experiencias elegir en Varsovia?",
+        "answer": "Empieza por un recorrido de comida polaca, una visita a la casa natal de Chopin o una salida en autobús retro por el pasado de la ciudad.",
+        "body": [
+          "Entre las experiencias con costo de la [página de Varsovia](/destinos/pl/varsovia) están el tour de comida polaca, el retro bus por el lado oscuro de la ciudad, el concierto de Chopin en el casco antiguo y la cata de vodka.",
+          "Después revisa los free tours de esa misma página: reservas sin pagar y al terminar entregas al guía la cantidad que te parezca justa. Para ver otras ciudades, consulta la [guía de viaje a Polonia](/destinos/pl)."
+        ]
+      },
+      {
+        "h2": "¿Cuándo abre el castillo de Varsovia?",
+        "answer": "De martes a domingo de 10:00 a 17:00, con los lunes cerrado, según los [museos de Varsovia](https://muzea.waw.pl/en/museums/royal-castle/).",
+        "body": [
+          "Calcula unas dos horas de visita. La ruta completa del castillo cuesta 95 eslotis y la ruta de los museos 60, con precios rebajados en enero de 2027, indica la [ficha oficial](https://muzea.waw.pl/en/museums/royal-castle/).",
+          "El jardín superior permanece cerrado hasta el 1 de abril de 2027, y el 6 de enero el castillo no abre, según la [misma ficha](https://muzea.waw.pl/en/museums/royal-castle/). Los autobuses 116, 178, 180 y 503 paran en Stare Miasto."
+        ]
+      },
+      {
+        "h2": "¿Cómo visitar el Museo del Levantamiento?",
+        "answer": "Abre lunes, miércoles, jueves y viernes de 8:00 a 18:00 y el fin de semana de 10:00 a 18:00, según el [sitio del museo](https://1944.pl/en/article/visit-us,4993.html).",
+        "body": [
+          "La entrada general cuesta 35 eslotis y los jueves no se cobra; las taquillas venden hasta 30 minutos antes del cierre, explica el [propio museo](https://1944.pl/en/article/visit-us,4993.html). Hay audioguía en español.",
+          "Deja esta visita para una mañana tranquila y combínala después con un paseo por el centro."
+        ]
+      },
+      {
+        "h2": "¿Cómo organizar tus días?",
+        "answer": "Agrupa el casco antiguo en un día, los museos de historia en otro y reserva la noche para la música o la mesa.",
+        "body": [
+          "Antes de ir revisa los días de cierre: el castillo descansa los lunes y el [museo del levantamiento](https://1944.pl/en/article/visit-us,4993.html) los martes.",
+          "Si vienes de México, mira la [guía para entrar a Europa](/blog/europa/requisitos-para-entrar-a-europa-2026)."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 28 de diciembre de 2026) y del catálogo del sitio.",
+    "en": {
+      "nombre": "Warsaw",
+      "targetTerm": "things to do in warsaw",
+      "titulo": "Things to do in Warsaw: castle, museums and food",
+      "enBreve": "In Warsaw, give one day to the Old Town and its castle, another to twentieth century history and keep an afternoon for Polish food. The castle is closed on Mondays, according to the [Warsaw museums site](https://muzea.waw.pl/en/museums/royal-castle/), and the Rising Museum is closed on Tuesdays, according to its [official site](https://1944.pl/en/article/visit-us,4993.html).",
+      "sections": [
+        {
+          "h2": "Which experiences should you choose in Warsaw?",
+          "answer": "Start with a Polish food tour, a visit to Chopin's birthplace or a retro bus ride through the city's past.",
+          "body": [
+            "Paid experiences on the [Warsaw page](/destinos/pl/varsovia) include the Polish food tour, the retro bus about the darker side of the city, the Chopin concert in the Old Town and the vodka tasting.",
+            "Then look at the free tours on the same page: you book without paying and at the end you give the guide what you think is fair. For more cities, see the [Poland travel guide](/destinos/pl)."
+          ]
+        },
+        {
+          "h2": "When is the Warsaw castle open?",
+          "answer": "Tuesday to Sunday from 10:00 to 17:00, closed on Mondays, according to the [Warsaw museums site](https://muzea.waw.pl/en/museums/royal-castle/).",
+          "body": [
+            "Allow about two hours. The full castle route costs 95 zloty and the museum route 60, with lower prices in January 2027, says the [official listing](https://muzea.waw.pl/en/museums/royal-castle/).",
+            "The upper garden stays closed until April 1, 2027, and the castle does not open on January 6, according to the [same listing](https://muzea.waw.pl/en/museums/royal-castle/). Buses 116, 178, 180 and 503 stop at Stare Miasto."
+          ]
+        },
+        {
+          "h2": "How do you visit the Warsaw Rising Museum?",
+          "answer": "It opens Monday, Wednesday, Thursday and Friday from 8:00 to 18:00 and at weekends from 10:00 to 18:00, according to the [museum site](https://1944.pl/en/article/visit-us,4993.html).",
+          "body": [
+            "Standard admission is 35 zloty and Thursdays have no charge; tickets are sold until 30 minutes before closing, explains the [museum](https://1944.pl/en/article/visit-us,4993.html). There is an audio guide in Spanish.",
+            "Keep this visit for a calm morning and follow it with a walk through the centre."
+          ]
+        },
+        {
+          "h2": "How should you plan your days?",
+          "answer": "Group the Old Town in one day, history museums in another and save the evening for music or a meal.",
+          "body": [
+            "Check closing days before you go: the castle rests on Mondays and the [Rising Museum](https://1944.pl/en/article/visit-us,4993.html) on Tuesdays.",
+            "Coming from Mexico, read the guide to [entry rules for Europe](/blog/europa/requisitos-para-entrar-a-europa-2026)."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with AI support, using the linked public sources (checked on December 28, 2026) and the site catalogue."
+    }
+  },
+  {
+    "pais": "tz",
+    "ciudad": "arusha",
+    "nombre": "Arusha",
+    "targetTerm": "que hacer en arusha",
+    "titulo": "Qué hacer en Arusha: ciudad, cascadas y safari",
+    "publishedAt": "2026-12-28",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "enBreve": "Arusha sirve como base para combinar un paseo por la ciudad, una caminata a cascadas y uno o varios días de fauna. El parque nacional de Arusha queda a unos 25 kilómetros, según [Wikivoyage](https://en.wikivoyage.org/wiki/Arusha_National_Park). Para la visa en línea se pide pasaporte con seis meses de vigencia, de acuerdo con la [oficina de migración de Tanzania](https://immigration.go.tz/index.php/tips-for-online-visa-service).",
+    "sections": [
+      {
+        "h2": "¿Qué experiencias elegir en Arusha?",
+        "answer": "Combina una visita a la ciudad con una caminata a las cascadas de Napuru y una salida al cráter del Ngorongoro o al parque de Arusha.",
+        "body": [
+          "En la [página de Arusha](/destinos/tz/arusha) hay experiencias con costo como el recorrido a pie por las cascadas de Napuru, la visita guiada por la ciudad, las aguas termales de Kikuletwa y la excursión de un día al Ngorongoro.",
+          "Luego mira los free tours de la misma página: reservas sin pagar y al final das al guía lo que te parezca justo. Si sigues hacia la costa, abre la [guía de Zanzíbar](/destinos/tz/zanzibar)."
+        ]
+      },
+      {
+        "h2": "¿Cómo visitar el parque nacional de Arusha?",
+        "answer": "Se llega en 45 minutos a una hora por carretera, y la puerta de Ngongongare es la más usada, según [Wikivoyage](https://en.wikivoyage.org/wiki/Arusha_National_Park).",
+        "body": [
+          "La cuota para extranjeros ronda los 45 dólares por persona y día, además del guía, indica la [misma página](https://en.wikivoyage.org/wiki/Arusha_National_Park); confirma la tarifa vigente con tu operador antes de pagar.",
+          "Dentro del parque están los lagos Momella y la subida al monte Meru, de 4566 metros, que requiere guardaparques y varios días, explica [Wikivoyage](https://en.wikivoyage.org/wiki/Arusha_National_Park)."
+        ]
+      },
+      {
+        "h2": "¿Cuándo conviene ir?",
+        "answer": "Las temporadas secas van de junio a octubre y de enero a febrero, mientras las lluvias largas caen de marzo a mayo, según [Wikivoyage](https://en.wikivoyage.org/wiki/Arusha_National_Park).",
+        "body": [
+          "Con lluvias los caminos se vuelven lentos, así que deja margen entre una excursión y la siguiente, y lleva una chamarra ligera para las mañanas."
+        ]
+      },
+      {
+        "h2": "¿Qué documentos preparar antes de volar?",
+        "answer": "Un pasaporte con al menos seis meses de vigencia y una hoja libre al pedir la visa, según [migración de Tanzania](https://immigration.go.tz/index.php/tips-for-online-visa-service).",
+        "body": [
+          "La visa en línea se tramita solo en el sitio oficial y las reglas pueden cambiar sin aviso, advierte la [misma oficina](https://immigration.go.tz/index.php/tips-for-online-visa-service).",
+          "Para armar la ruta completa revisa la [guía de viaje a Tanzania](/destinos/tz)."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 28 de diciembre de 2026) y del catálogo del sitio.",
+    "en": {
+      "nombre": "Arusha",
+      "targetTerm": "things to do in arusha",
+      "titulo": "Things to do in Arusha: town, waterfalls and safari",
+      "enBreve": "Arusha works as a base to mix a walk around town, a waterfall hike and one or more wildlife days. Arusha National Park is about 25 kilometres away, according to [Wikivoyage](https://en.wikivoyage.org/wiki/Arusha_National_Park). The online visa asks for a passport valid for six months, according to the [Tanzania immigration office](https://immigration.go.tz/index.php/tips-for-online-visa-service).",
+      "sections": [
+        {
+          "h2": "Which experiences should you choose in Arusha?",
+          "answer": "Mix a town visit with a hike to the Napuru waterfalls and a day in the Ngorongoro crater or Arusha park.",
+          "body": [
+            "The [Arusha page](/destinos/tz/arusha) has paid experiences such as the Napuru waterfalls walk, the guided town visit, the Kikuletwa hot springs and the day trip to Ngorongoro.",
+            "Then see the free tours on the same page: you book without paying and at the end you give the guide what you think is fair. If you head to the coast, open the [Zanzibar guide](/destinos/tz/zanzibar)."
+          ]
+        },
+        {
+          "h2": "How do you visit Arusha National Park?",
+          "answer": "It takes 45 minutes to an hour by road, and Ngongongare is the most used gate, according to [Wikivoyage](https://en.wikivoyage.org/wiki/Arusha_National_Park).",
+          "body": [
+            "The fee for foreigners is around 45 US dollars per person per day, plus a guide, says the [same page](https://en.wikivoyage.org/wiki/Arusha_National_Park); confirm the current rate with your operator before paying.",
+            "Inside the park are the Momella lakes and the climb up Mount Meru, 4566 metres high, which needs a ranger and several days, explains [Wikivoyage](https://en.wikivoyage.org/wiki/Arusha_National_Park)."
+          ]
+        },
+        {
+          "h2": "When is a good time to go?",
+          "answer": "The dry seasons run from June to October and from January to February, while the long rains fall from March to May, according to [Wikivoyage](https://en.wikivoyage.org/wiki/Arusha_National_Park).",
+          "body": [
+            "Rain makes the roads slow, so leave time between one trip and the next, and pack a light jacket for the mornings."
+          ]
+        },
+        {
+          "h2": "Which documents should you prepare before flying?",
+          "answer": "A passport valid for at least six months with one blank page when you apply for the visa, according to [Tanzania immigration](https://immigration.go.tz/index.php/tips-for-online-visa-service).",
+          "body": [
+            "The online visa is processed only on the official site and the rules may change without notice, warns the [same office](https://immigration.go.tz/index.php/tips-for-online-visa-service).",
+            "To build the whole route, see the [Tanzania travel guide](/destinos/tz)."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with AI support, using the linked public sources (checked on December 28, 2026) and the site catalogue."
+    }
+  },
+  {
+    "pais": "al",
+    "ciudad": "tirana",
+    "nombre": "Tirana",
+    "targetTerm": "que hacer en tirana",
+    "titulo": "Qué hacer en Tirana: búnkeres, sabores y montaña",
+    "publishedAt": "2026-12-28",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "enBreve": "Tirana se entiende bien con un recorrido sobre su pasado comunista, una comida local y una escapada a la montaña de Dajti. El museo Bunk'Art 1 abre de miércoles a domingo, según la [ciudad de Tirana](https://tirana.al/en/points-of-interest/museums/bunk-art-1), y Bunk'Art 2 está en pleno centro, de acuerdo con la [agencia de turismo de Albania](https://akt.gov.al/en/attractions/bunker-2/).",
+    "sections": [
+      {
+        "h2": "¿Qué experiencias elegir en Tirana?",
+        "answer": "Elige un recorrido de la dictadura a la libertad, una experiencia de comida y una salida al teleférico de Dajti.",
+        "body": [
+          "En la [página de Tirana](/destinos/al/tirana) están las experiencias con costo: el recorrido de la dictadura a la libertad, el tour comunista, Sabor a Tirana, la vuelta en bicicleta y la excursión al teleférico de Dajti con la cascada de Shengjergj.",
+          "Después revisa los free tours de la misma página: reservas sin pagar y al terminar das al guía lo que te parezca justo. Hay más destinos en la [guía de viaje a Albania](/destinos/al)."
+        ]
+      },
+      {
+        "h2": "¿Cómo visitar Bunk'Art 1?",
+        "answer": "Abre de miércoles a domingo de 09:30 a 16:00, en la calle Fadil Deliu, según la [ficha de la ciudad](https://tirana.al/en/points-of-interest/museums/bunk-art-1).",
+        "body": [
+          "Es un antiguo refugio antinuclear de cinco niveles, a las afueras y cerca de la zona de Linza; sus salas repasan la historia política y militar desde 1939, explica la [agencia de turismo](https://akt.gov.al/en/attractions/bunker-1/).",
+          "Lleva un suéter y zapatos cómodos, porque se camina por pasillos largos bajo tierra."
+        ]
+      },
+      {
+        "h2": "¿Qué diferencia a Bunk'Art 2?",
+        "answer": "Es un museo en un refugio del centro, dedicado a la dictadura, el Ministerio del Interior y la vigilancia, según la [agencia de turismo de Albania](https://akt.gov.al/en/attractions/bunker-2/).",
+        "body": [
+          "Te queda a pie si ya estás recorriendo el centro. Confirma el horario antes de ir, porque la [página oficial](https://akt.gov.al/en/attractions/bunker-2/) no lo publica."
+        ]
+      },
+      {
+        "h2": "¿Cómo organizar tus días?",
+        "answer": "Dedica una jornada al centro y su memoria, la siguiente a Bunk'Art y la montaña, y deja otra para Berat.",
+        "body": [
+          "No planees Bunk'Art 1 en lunes o martes, porque su [horario publicado](https://tirana.al/en/points-of-interest/museums/bunk-art-1) no incluye esos días.",
+          "En la misma página de Tirana encuentras la salida para conocer Berat con sus vinos."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 28 de diciembre de 2026) y del catálogo del sitio.",
+    "en": {
+      "nombre": "Tirana",
+      "targetTerm": "things to do in tirana",
+      "titulo": "Things to do in Tirana: bunkers, food and mountain",
+      "enBreve": "Tirana is easy to read with a tour about its communist past, a local meal and a trip up Mount Dajti. The Bunk'Art 1 museum opens Wednesday to Sunday, according to the [city of Tirana](https://tirana.al/en/points-of-interest/museums/bunk-art-1), and Bunk'Art 2 is right in the centre, according to the [Albanian tourism agency](https://akt.gov.al/en/attractions/bunker-2/).",
+      "sections": [
+        {
+          "h2": "Which experiences should you choose in Tirana?",
+          "answer": "Pick a tour from dictatorship to freedom, a food experience and a trip to the Dajti cable car.",
+          "body": [
+            "The [Tirana page](/destinos/al/tirana) lists the paid experiences: the tour from dictatorship to freedom, the communist tour, Taste of Tirana, the bike ride and the trip to the Dajti cable car and Shengjergj waterfall.",
+            "Then look at the free tours on the same page: you book without paying and at the end you give the guide what you think is fair. More places are in the [Albania travel guide](/destinos/al)."
+          ]
+        },
+        {
+          "h2": "How do you visit Bunk'Art 1?",
+          "answer": "It opens Wednesday to Sunday from 09:30 to 16:00, on Fadil Deliu street, according to the [city listing](https://tirana.al/en/points-of-interest/museums/bunk-art-1).",
+          "body": [
+            "It is a former nuclear shelter with five levels, on the outskirts near the Linza area; its rooms cover political and military history since 1939, explains the [tourism agency](https://akt.gov.al/en/attractions/bunker-1/).",
+            "Bring a sweater and comfortable shoes, because you walk long underground corridors."
+          ]
+        },
+        {
+          "h2": "What makes Bunk'Art 2 different?",
+          "answer": "It is a museum in a shelter in the centre, about the dictatorship, the Interior Ministry and surveillance, according to the [Albanian tourism agency](https://akt.gov.al/en/attractions/bunker-2/).",
+          "body": [
+            "It is walkable if you are already in the centre. Check the hours before going, because the [official page](https://akt.gov.al/en/attractions/bunker-2/) does not list them."
+          ]
+        },
+        {
+          "h2": "How should you plan your days?",
+          "answer": "One day for the centre and its memory, another for Bunk'Art 1 and the mountain, and a free one for a nearby town like Berat.",
+          "body": [
+            "Do not plan Bunk'Art 1 on a Monday or Tuesday, because its [published hours](https://tirana.al/en/points-of-interest/museums/bunk-art-1) do not include those days.",
+            "The same Tirana page has a trip to Berat with its wines."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with AI support, using the linked public sources (checked on December 28, 2026) and the site catalogue."
+    }
+  },
+  {
+    "pais": "de",
+    "ciudad": "munich",
+    "nombre": "Múnich",
+    "targetTerm": "que hacer en munich",
+    "titulo": "Qué hacer en Múnich: centro, palacios e historia",
+    "publishedAt": "2026-12-28",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "enBreve": "En Múnich reparte los días entre Marienplatz, los palacios y una visita sobre la historia del siglo XX. El carillón del ayuntamiento suena a las 11:00 y 12:00, según la [ciudad de Múnich](https://www.muenchen.de/en/sights/munich-glockenspiel), y del aeropuerto al centro el tren S-Bahn tarda unos 40 minutos, de acuerdo con el [aeropuerto](https://www.munich-airport.com/public-transport-260822).",
+    "sections": [
+      {
+        "h2": "¿Qué experiencias elegir en Múnich?",
+        "answer": "Reserva el memorial de Dachau, el recorrido sobre el Tercer Reich y una excursión en tren a Neuschwanstein.",
+        "body": [
+          "En la [página de Múnich](/destinos/de/munich) están las experiencias con costo: el campo de concentración de Dachau, El comienzo y el fin del Tercer Reich, el tren al castillo de Neuschwanstein y Füssen y el recorrido por el Múnich clásico.",
+          "Después mira los free tours de la misma página: reservas sin pagar y al terminar das al guía lo que te parezca justo. Si sigues al norte, abre la [guía de Berlín](/destinos/de/berlin)."
+        ]
+      },
+      {
+        "h2": "¿A qué hora suena el carillón de Marienplatz?",
+        "answer": "Todos los días a las 11:00 y 12:00, y de marzo a octubre también a las 17:00, según [la ciudad](https://www.muenchen.de/en/sights/munich-glockenspiel).",
+        "body": [
+          "Se ve sin pagar desde la plaza, y llegan hasta ella el S-Bahn y las líneas U3 y U6, indica la [misma página](https://www.muenchen.de/en/sights/munich-glockenspiel). Puede haber cambios por mantenimiento."
+        ]
+      },
+      {
+        "h2": "¿Cuándo abren la Residencia y Nymphenburg?",
+        "answer": "La Residencia abre a diario de 10:00 a 17:00 del 25 de octubre al 19 de marzo, según su [página oficial](https://www.residenz-muenchen.de/englisch/tourist/opening.htm).",
+        "body": [
+          "Del 20 de marzo al 24 de octubre abre de 9:00 a 18:00 y cierra el 1 de enero, el martes de carnaval y el 24, 25 y 31 de diciembre, detalla la [Residencia](https://www.residenz-muenchen.de/englisch/tourist/opening.htm).",
+          "El palacio de Nymphenburg abre de 10:00 a 16:00 del 16 de octubre a marzo, y sus pabellones del parque quedan cerrados en ese periodo, explica su [sitio oficial](https://schloss-nymphenburg.de/englisch/tourist/opening.htm)."
+        ]
+      },
+      {
+        "h2": "¿Cómo llegar del aeropuerto al centro?",
+        "answer": "Con las líneas S1 o S8 del S-Bahn, que juntas pasan cada 10 minutos, según el [aeropuerto de Múnich](https://www.munich-airport.com/public-transport-260822).",
+        "body": [
+          "El autobús exprés de Lufthansa tarda 45 minutos hasta la estación central, añade el [mismo sitio](https://www.munich-airport.com/public-transport-260822).",
+          "Para preparar el viaje revisa los [requisitos para entrar a Europa](/blog/europa/requisitos-para-entrar-a-europa-2026) y la [guía de Alemania](/destinos/de)."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 28 de diciembre de 2026) y del catálogo del sitio.",
+    "en": {
+      "nombre": "Munich",
+      "targetTerm": "things to do in munich",
+      "titulo": "Things to do in Munich: centre, palaces and history",
+      "enBreve": "In Munich, split your days between Marienplatz, the palaces and a visit about twentieth century history. The town hall carillon plays at 11:00 and 12:00, according to the [city of Munich](https://www.muenchen.de/en/sights/munich-glockenspiel), and the S-Bahn train from the airport to the centre takes about 40 minutes, according to the [airport](https://www.munich-airport.com/public-transport-260822).",
+      "sections": [
+        {
+          "h2": "Which experiences should you choose in Munich?",
+          "answer": "Book the Dachau memorial, the Third Reich walk and a train trip to Neuschwanstein.",
+          "body": [
+            "The [Munich page](/destinos/de/munich) lists the paid experiences: the Dachau concentration camp, the Rise and Fall of the Third Reich, the train to Neuschwanstein castle and Füssen and the classic Munich walk.",
+            "Then see the free tours on the same page: you book without paying and at the end you give the guide what you think is fair. If you head north, open the [Berlin guide](/destinos/de/berlin)."
+          ]
+        },
+        {
+          "h2": "When does the Marienplatz carillon play?",
+          "answer": "Every day at 11:00 and 12:00, and from March to October also at 17:00, according to [the city](https://www.muenchen.de/en/sights/munich-glockenspiel).",
+          "body": [
+            "You watch it from the square without paying, and the S-Bahn and lines U3 and U6 reach it, says the [same page](https://www.muenchen.de/en/sights/munich-glockenspiel). Maintenance may change the schedule."
+          ]
+        },
+        {
+          "h2": "When are the Residenz and Nymphenburg open?",
+          "answer": "The Residenz opens daily from 10:00 to 17:00 between October 25 and March 19, according to its [official page](https://www.residenz-muenchen.de/englisch/tourist/opening.htm).",
+          "body": [
+            "From March 20 to October 24 it opens 9:00 to 18:00, and it closes on January 1, Shrove Tuesday and December 24, 25 and 31, details the [Residenz](https://www.residenz-muenchen.de/englisch/tourist/opening.htm).",
+            "Nymphenburg Palace opens 10:00 to 16:00 from October 16 to March, and its park pavilions stay closed in that period, explains its [official site](https://schloss-nymphenburg.de/englisch/tourist/opening.htm)."
+          ]
+        },
+        {
+          "h2": "How do you get from the airport to the centre?",
+          "answer": "On S-Bahn lines S1 or S8, which together run every 10 minutes, according to [Munich Airport](https://www.munich-airport.com/public-transport-260822).",
+          "body": [
+            "The Lufthansa express bus takes 45 minutes to the central station, adds the [same site](https://www.munich-airport.com/public-transport-260822).",
+            "To prepare the trip, check the [entry rules for Europe](/blog/europa/requisitos-para-entrar-a-europa-2026) and the [Germany guide](/destinos/de)."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with AI support, using the linked public sources (checked on December 28, 2026) and the site catalogue."
+    }
+  },
+  {
+    "pais": "dk",
+    "ciudad": "copenhague",
+    "nombre": "Copenhague",
+    "targetTerm": "que hacer en copenhague",
+    "titulo": "Qué hacer en Copenhague: en bici, palacio y barrios",
+    "publishedAt": "2026-12-28",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "enBreve": "Copenhague se disfruta en bicicleta o a pie, con una visita al palacio de Rosenborg y una tarde en sus barrios. El palacio cierra los lunes, según [Parkmuseerne](https://www.parkmuseerne.dk/en/museer/rosenborg/), y el metro tarda unos 15 minutos del aeropuerto a la estación Nørreport, de acuerdo con [Visit Copenhagen](https://www.visitcopenhagen.com/copenhagen/planning/transportation/copenhagen-airport-to-city-center-all-your-options).",
+    "sections": [
+      {
+        "h2": "¿Qué experiencias elegir en Copenhague?",
+        "answer": "Combina un recorrido en bicicleta, el palacio de Rosenborg y, si tienes una jornada extra, una escapada a Malmö, en Suecia.",
+        "body": [
+          "En la [página de Copenhague](/destinos/dk/copenhague) están las experiencias con costo: lo más destacado de la ciudad en bicicleta, el paseo de la cerveza, el palacio de Rosenborg con las joyas de la corona, el tour culinario en bicicleta y la salida a Malmö.",
+          "Después revisa los free tours de la misma página: reservas sin pagar y al terminar das al guía lo que te parezca justo. Hay más en la [guía de viaje a Dinamarca](/destinos/dk)."
+        ]
+      },
+      {
+        "h2": "¿Cuándo abre el palacio de Rosenborg?",
+        "answer": "De martes a domingo de 10:00 a 17:00, con los lunes cerrado, según [Parkmuseerne](https://www.parkmuseerne.dk/en/museer/rosenborg/).",
+        "body": [
+          "En verano abre todos los días, y en julio y agosto desde las 9:00, indica la [página del palacio](https://www.parkmuseerne.dk/en/museer/rosenborg/).",
+          "La entrada de adulto cuesta 140 coronas danesas, los menores de 18 no pagan y hay que reservar un horario en línea antes de ir, explica el [mismo sitio](https://www.parkmuseerne.dk/en/museer/rosenborg/)."
+        ]
+      },
+      {
+        "h2": "¿Cómo llegar del aeropuerto al centro?",
+        "answer": "Con la línea M2 del metro, que tarda unos 15 minutos hasta Nørreport, según [Visit Copenhagen](https://www.visitcopenhagen.com/copenhagen/planning/transportation/copenhagen-airport-to-city-center-all-your-options).",
+        "body": [
+          "La estación está en la terminal 3, indica la [guía de transporte](https://www.visitcopenhagen.com/copenhagen/planning/transportation/copenhagen-airport-to-city-center-all-your-options). Revisa la tarifa vigente antes de comprar.",
+          "Desde Nørreport puedes seguir a pie hacia el centro."
+        ]
+      },
+      {
+        "h2": "¿Cómo organizar tus días?",
+        "answer": "Una jornada para el centro y el palacio, otra para los barrios en bicicleta y una tercera para salir de la ciudad.",
+        "body": [
+          "No dejes Rosenborg para un lunes fuera del verano, porque ese día [está cerrado](https://www.parkmuseerne.dk/en/museer/rosenborg/).",
+          "Para preparar el viaje, abre la [guía para entrar a Europa](/blog/europa/requisitos-para-entrar-a-europa-2026)."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 28 de diciembre de 2026) y del catálogo del sitio.",
+    "en": {
+      "nombre": "Copenhagen",
+      "targetTerm": "things to do in copenhagen",
+      "titulo": "Things to do in Copenhagen: bikes, palace and streets",
+      "enBreve": "Copenhagen is best enjoyed by bike or on foot, with a visit to Rosenborg Castle and an afternoon in its neighbourhoods. The castle is closed on Mondays, according to [Parkmuseerne](https://www.parkmuseerne.dk/en/museer/rosenborg/), and the metro takes about 15 minutes from the airport to Nørreport station, according to [Visit Copenhagen](https://www.visitcopenhagen.com/copenhagen/planning/transportation/copenhagen-airport-to-city-center-all-your-options).",
+      "sections": [
+        {
+          "h2": "Which experiences should you choose in Copenhagen?",
+          "answer": "Mix a bike tour, Rosenborg Castle and, with an extra day, a trip to Malmö in Sweden.",
+          "body": [
+            "The [Copenhagen page](/destinos/dk/copenhague) lists the paid experiences: the city highlights by bike, the beer walk, Rosenborg Castle with the crown jewels, the food tour by bike and the trip to Malmö.",
+            "Then look at the free tours on the same page: you book without paying and at the end you give the guide what you think is fair. There is more in the [Denmark travel guide](/destinos/dk)."
+          ]
+        },
+        {
+          "h2": "When is Rosenborg Castle open?",
+          "answer": "Tuesday to Sunday from 10:00 to 17:00, closed on Mondays, according to [Parkmuseerne](https://www.parkmuseerne.dk/en/museer/rosenborg/).",
+          "body": [
+            "In summer it opens every day, and in July and August from 9:00, says the [castle page](https://www.parkmuseerne.dk/en/museer/rosenborg/).",
+            "Adult admission costs 140 Danish kroner, visitors under 18 do not pay and you need to book a time slot online before going, explains the [same site](https://www.parkmuseerne.dk/en/museer/rosenborg/)."
+          ]
+        },
+        {
+          "h2": "How do you get from the airport to the centre?",
+          "answer": "On metro line M2, which takes about 15 minutes to Nørreport, according to [Visit Copenhagen](https://www.visitcopenhagen.com/copenhagen/planning/transportation/copenhagen-airport-to-city-center-all-your-options).",
+          "body": [
+            "The station is at Terminal 3, says the [transport guide](https://www.visitcopenhagen.com/copenhagen/planning/transportation/copenhagen-airport-to-city-center-all-your-options). Check the current fare before you buy.",
+            "From Nørreport you can continue on foot towards the centre."
+          ]
+        },
+        {
+          "h2": "How should you plan your days?",
+          "answer": "One day for the centre and the castle, another for the neighbourhoods by bike and a third to leave the city.",
+          "body": [
+            "Do not leave Rosenborg for a Monday outside summer, because it is [closed that day](https://www.parkmuseerne.dk/en/museer/rosenborg/).",
+            "To prepare the trip, open the [entry guide for Europe](/blog/europa/requisitos-para-entrar-a-europa-2026)."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with AI support, using the linked public sources (checked on December 28, 2026) and the site catalogue."
+    }
   }
 ]
