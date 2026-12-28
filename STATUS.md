@@ -5,6 +5,7 @@
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-11454 | Borrar el staging viejo por la llave: 75,560 → ~8,500 filas leídas por sync (medido en D1) | NUEVO | `src/catalog/guarded-repository.ts` | `src/catalog/guarded-repository-proveedor.test.ts` | EN CURSO (falta verlo en el sync siguiente a publicarse) |
+
 ## 25-12-2026: umbral diario de lecturas de D1 a 10 M (decisión del PO)
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
