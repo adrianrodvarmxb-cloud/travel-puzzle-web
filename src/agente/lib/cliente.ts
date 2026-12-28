@@ -33,8 +33,9 @@ export interface PagoCliente { requestId: string; kind: string; amountCentavos: 
 export type Verificacion = { ok: true; via: "telefono" | "folio_y_correo"; ids: string[] } | { ok: false; pide: "folio_y_correo" };
 
 const digitos = (s: string) => s.replace(/\D/g, "");
-// México: 52 o 521 + 10 dígitos; se comparan los últimos 10.
-export const mismoTelefono = (a: string, b: string) => { const x = digitos(a), y = digitos(b); return x.length >= 10 && y.length >= 10 && x.slice(-10) === y.slice(-10); };
+// REQ-12255: número completo. Solo México se escribe de varias formas (10 dígitos, +52 o +521).
+const internacional = (s: string) => { const d = digitos(s).replace(/^00/, ""); return d.length === 10 ? `52${d}` : d.replace(/^521(\d{10})$/, "52$1"); };
+export const mismoTelefono = (a: string, b: string) => { const x = internacional(a); return x.length >= 11 && x === internacional(b); };
 
 // REQ-11175 (REQ-3357)
 export function verificarTitular(q: { telefono?: string; folio?: string; correo?: string }, solicitudes: SolicitudCliente[]): Verificacion {

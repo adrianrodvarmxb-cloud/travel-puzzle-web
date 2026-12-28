@@ -44,7 +44,7 @@ describe("REQ-10788 política de cookies del dictamen (§A)", () => {
     expect(BANNER_COOKIES.en.verPolitica).toBe("Cookie policy");
     expect(textoBanner("en")).toBe(BANNER_COOKIES.en);
     expect(textoBanner("es")).toBe(BANNER_COOKIES.es);
-    expect(textoBanner("pt")).toBe(BANNER_COOKIES.es);
+    expect(textoBanner("xx")).toBe(BANNER_COOKIES.es);
     expect(textoBanner(undefined)).toBe(BANNER_COOKIES.es);
   });
 

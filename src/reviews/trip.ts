@@ -32,6 +32,8 @@ export interface TripReviewDeps {
   findReviewByRef(refNumber: string): Promise<StoredReview | null>;
   saveReview(data: ReviewDraft): Promise<StoredReview>;
   notify(email: { subject: string; html: string; text: string }): Promise<unknown>;
+  /** REQ-12262: tope de avisos por reserva; la reseña se guarda siempre. */
+  permitirAviso?(ref: string): Promise<boolean>;
   /** Folios de las solicitudes de un viaje. */
   listRefsForTrip(tripId: string): Promise<string[]>;
   /** Reseñas de esos folios (el filtro final de publicadas y con permiso es puro). */
@@ -85,6 +87,7 @@ export async function submitTripReview(
     language: r.language === "en" ? "en" : "es",
     tourDate: r.date,
   });
+  if (d.permitirAviso && !(await d.permitirAviso(r.ref))) return "saved"; // REQ-12262
   try {
     const exp = d.now.getTime() + LINK_TTL_MS;
     await d.notify(buildReviewAlertEmail({

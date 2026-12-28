@@ -4,7 +4,7 @@ import { marcarRecibidos, puntosDeDocumento } from "./lib/checklist";
 import { aplicarEvento } from "./lib/etapas";
 import { BLOQUEADOS, proveedorDeCorreo } from "./lib/identificar";
 import { rutaDocumento } from "./lib/documentos";
-import { tipoEntrante, direccionesRebotadas, autenticacionFallida, respondeA } from "./lib/clasificar";
+import { tipoEntrante, direccionesRebotadas, autenticacionFallida, autenticadoComo, respondeA } from "./lib/clasificar";
 import { abiertas, proponerCierres, textoPropuestaCierre } from "./lib/preguntas"; // REQ-10811
 import { esBoletin, referenciasDe, senalesMasivo } from "./lib/boletin"; // REQ-11421
 import { avisoRespuesta } from "./lib/aviso-respuesta"; // REQ-11421
@@ -68,13 +68,27 @@ async function proveedorDelHilo(c: CorreoEntrante, proveedores: ProveedorFila[],
   return null;
 }
 
+// REQ-12255: un aviso de rebote solo vale si cita un correo ya registrado (su Message-ID en los encabezados, el texto o el
+// original adjunto); si no, cualquiera podría marcar como inválidas las direcciones de un proveedor.
+async function proveedorDelRebote(c: CorreoEntrante, repo: ProveedoresRepo): Promise<string | null> {
+  if (!repo.proveedorDeMensaje || autenticacionFallida(c.encabezados)) return null;
+  const originales = c.adjuntos.filter((a) => /rfc822/i.test(a.tipo)).map((a) => new TextDecoder().decode(a.contenido));
+  const citados = [c.texto, ...originales].flatMap((t) => t.match(/<[^<>\s]+@[^<>\s]+>/g) ?? []);
+  for (const r of [...new Set([...referenciasDe(c.encabezados), ...citados])].slice(0, 20)) {
+    const id = await repo.proveedorDeMensaje(r);
+    if (id) return id;
+  }
+  return null;
+}
+
 export async function procesarEntrante(c: CorreoEntrante, deps: DepsEntrante): Promise<ResultadoEntrante> {
   if (await deps.repo.yaRegistrado(c.messageId)) return { estado: "duplicado" };
   const proveedores = await deps.repo.todos();
   const tipo = tipoEntrante(c);
   // REQ-1565: un rebote marca la dirección como inválida y no cambia la etapa.
   if (tipo === "rebote") {
-    for (const p of proveedores) {
+    const deQuien = await proveedorDelRebote(c, deps.repo); // REQ-12255
+    for (const p of proveedores.filter((x) => x.id === deQuien)) {
       const malas = direccionesRebotadas(c.texto, p.correos);
       if (!malas.length) continue;
       const invalidos = [...new Set([...p.correosInvalidos, ...malas])];
@@ -94,10 +108,12 @@ export async function procesarEntrante(c: CorreoEntrante, deps: DepsEntrante): P
     await deps.reserva({ asunto: c.asunto, texto: c.texto, inReplyTo: respondeA(c.encabezados), references: (enc.references ?? "").split(/\s+/).filter(Boolean) })
       .catch((e) => deps.log?.(`[reserva-proveedor] respuesta por correo: ${(e as Error).message}`));
   }
-  const id = proveedorDeCorreo([c.de, ...c.para, ...c.cc], proveedores) ?? (await proveedorDelHilo(c, proveedores, deps.repo));
+  // REQ-12255: nuestro dominio en el From solo cuenta autenticado. REQ-11295: el lector de Gmail ya lo trae resuelto.
+  const deNosotros = c.deNosotros ?? (INTERNO.test(c.de) && autenticadoComo(c.de, c.encabezados));
+  // REQ-12255: a quién va (To/Cc) solo decide en lo que mandamos nosotros; lo que llega se atribuye por quien lo manda o por su hilo.
+  const id = proveedorDeCorreo(deNosotros ? [c.de, ...c.para, ...c.cc] : [c.de], proveedores) ?? (await proveedorDelHilo(c, proveedores, deps.repo));
   if (!id) return { estado: "sin_proveedor" };
   const p = proveedores.find((x) => x.id === id)!;
-  const deNosotros = c.deNosotros ?? INTERNO.test(c.de); // REQ-11295
   // REQ-11421: un boletín del proveedor (señales de envío masivo y no contesta un hilo nuestro) queda en el historial como
   // «boletin»: sin cambiar etapa ni hilo, sin documentos, sin bitácora, sin tarifas y sin aviso al PO. Va antes de
   // «automatica» porque un boletín con «Precedence: bulk» caía ahí sin nombre propio. Los Message-ID a los que dice responder

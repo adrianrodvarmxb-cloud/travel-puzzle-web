@@ -2,6 +2,7 @@
  * REQ-11095 (auditoría delta 5-12-2026, D07; preventivo de INC-033): decide qué avisar al PO sobre la cuenta de Cloudflare
  * a partir de lo que observó el chequeo horario. Lógica pura: el script de `src/scripts/salud-cuenta.ts` hace el I/O.
  */
+import { PRESUPUESTO_D1 } from "../../perf/lib/presupuesto-d1";
 
 export interface RespuestaApi { ok: boolean; status?: number; codigo?: number }
 export interface ObservacionCuenta {
@@ -19,8 +20,8 @@ export interface ObservacionCuenta {
 export type Causa = "r2" | "d1-tope" | "d1-lecturas" | "sitio" | "kv-uso" | "agente";
 export interface Alerta { causa: Causa; evidencia: string }
 
-/** 70 % del tope diario gratuito de D1 (5,000,000 filas leídas): INC-033 cayó al pasarlo. */
-export const UMBRAL_LECTURAS_D1 = 3_500_000;
+// REQ-12420: el mismo valor del presupuesto diario. Si la cuenta vuelve al plan gratuito (INC-033) avisa «d1-tope».
+export const UMBRAL_LECTURAS_D1 = PRESUPUESTO_D1.filasDelDia;
 
 /** REQ-11121: incluido al mes en Workers Paid (10 M lecturas, 1 M escrituras); se avisa al 50 % (gate C del plan de KV). */
 export const KV_INCLUIDO_MES = { lecturas: 10_000_000, escrituras: 1_000_000 };

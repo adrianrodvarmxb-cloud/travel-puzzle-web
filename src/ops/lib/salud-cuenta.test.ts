@@ -21,12 +21,12 @@ describe("REQ-11095: alerta de plan, R2 y D1 de la cuenta de Cloudflare", () => 
     expect(c.map((x) => x.causa)).toEqual(["d1-tope"]);
   });
 
-  it("REQ-11095: lecturas de D1 del día en o sobre el 70 % del tope gratuito avisan; debajo no", () => {
-    expect(UMBRAL_LECTURAS_D1).toBe(3_500_000);
-    expect(evaluarSaludCuenta({ ...sano, lecturasD1Hoy: 3_499_999 })).toEqual([]);
-    const c = evaluarSaludCuenta({ ...sano, lecturasD1Hoy: 3_500_000 });
+  it("REQ-12420: lecturas de D1 del día en o sobre 10,000,000 avisan; debajo no (mismo valor que el presupuesto diario)", () => {
+    expect(UMBRAL_LECTURAS_D1).toBe(10_000_000);
+    expect(evaluarSaludCuenta({ ...sano, lecturasD1Hoy: 9_999_999 })).toEqual([]);
+    const c = evaluarSaludCuenta({ ...sano, lecturasD1Hoy: 10_000_000 });
     expect(c.map((x) => x.causa)).toEqual(["d1-lecturas"]);
-    expect(c[0].evidencia).toContain("3,500,000");
+    expect(c[0].evidencia).toContain("10,000,000");
   });
 
   it("REQ-11095: lecturas desconocidas (la API de analítica falló) no inventan alerta", () => {
@@ -40,7 +40,7 @@ describe("REQ-11095: alerta de plan, R2 y D1 de la cuenta de Cloudflare", () => 
   });
 
   it("REQ-11095: varias causas a la vez (caída por plan gratuito como INC-033)", () => {
-    const c = evaluarSaludCuenta({ r2: { ok: false, status: 403, codigo: 10042 }, d1: { ok: false, status: 429, codigo: 7500 }, lecturasD1Hoy: 5_000_000, sitio: { status: 503 } });
+    const c = evaluarSaludCuenta({ r2: { ok: false, status: 403, codigo: 10042 }, d1: { ok: false, status: 429, codigo: 7500 }, lecturasD1Hoy: 10_000_000, sitio: { status: 503 } });
     expect(c.map((x) => x.causa)).toEqual(["r2", "d1-tope", "d1-lecturas", "sitio"]);
   });
 
