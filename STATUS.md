@@ -1,5 +1,11 @@
 # STATUS — travel-puzzle-web
 
+## 27-12-2026: la limpieza diaria del sync deja de recorrer toda la tabla
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11454 | Borrar el staging viejo por la llave: 75,560 → ~8,500 filas leídas por sync (medido en D1) | NUEVO | `src/catalog/guarded-repository.ts` | `src/catalog/guarded-repository-proveedor.test.ts` | EN CURSO (falta verlo en el sync siguiente a publicarse) |
+
 ## Al 26-12-2026: excepción de menores en el plazo de reclamo (sin publicar)
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
