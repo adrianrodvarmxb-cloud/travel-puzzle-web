@@ -1,5 +1,15 @@
 # STATUS — travel-puzzle-web
 
+## Al 27-12-2026 (constructora): folios ya publicados que seguían como pendientes
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11983 | Chat puente: fuera de 24 h no se da por entregado | NUEVO (23-12) | `zoefel-mila: src/catalogo/puenteProveedor.js` | `zoefel-mila: tests/catalogo/puente-relevo.test.js` | CUMPLIDO (27-12, en vivo) |
+| REQ-11987 | Aviso a negocio sin plantilla queda en cola | NUEVO (23-12) | `zoefel-mila: src/handle-message.js` | `zoefel-mila: tests/notify/avisos-silenciosos.test.js` | CUMPLIDO (27-12, en vivo) |
+| REQ-11998 | Error tras marcar el mensaje avisa al equipo | NUEVO (23-12) | `zoefel-mila: src/handle-message.js` | `zoefel-mila: tests/notify/avisos-silenciosos.test.js` | CUMPLIDO (27-12, en vivo) |
+| REQ-12000 | Canonical y og:url por idioma en /viajes | NUEVO (23-12) | `src/app/viajes/[destino]/[slug]/page.tsx` | `src/seo/auditoria-23dic.test.ts` | CUMPLIDO (27-12, en vivo) |
+| REQ-12003 | /reservar/{slug} no se indexa | NUEVO (23-12) | `src/app/reservar/[slug]/page.tsx` | `src/seo/auditoria-23dic.test.ts` | CUMPLIDO (27-12, en vivo) |
+
 ## Al 26-12-2026: excepción de menores en el plazo de reclamo (sin publicar)
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
