@@ -3622,3 +3622,4 @@ Vista nueva publicada el 24-12-2026 00:05 UTC, con el Tablero ya privado (solo e
 | REQ-12294 | Tablero visual de un vistazo | PO 23-12 | Proyecto: `control/tablero-2026-12-23/index-nuevo.html` | Capturas 1366 y 390 sin errores de consola; falta OK del PO | EN CURSO |
 | REQ-12295 | Cifras por responsable con meta de 24 h | PO 23-12 | Proyecto: `estructura-agentes/tablero_responsables.py` | `python3 test_tablero_responsables.py` (REQ_12295, en verde 23-12) | EN CURSO |
 | REQ-12296 | Apagado más de 48 h en el Tablero, cada 2 h | PO 23-12 | Proyecto: `estructura-agentes/tablero_responsables.py`, `control/apagado-48h.md` | `python3 test_tablero_responsables.py` (REQ_12296, en verde 23-12) | EN CURSO |
+| REQ-12437 | Precios nuevos de 36 viajes a China | PO, 29-12 «Sí, los 36» | `imports/fantasticachina-2027.json`, `imports/calendario/fantasticachina-2027.json` | `src/trips/lib/calendario-fantastica-china.test.ts` | EN CURSO (falta publicar y verificar) |
