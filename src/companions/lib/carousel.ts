@@ -105,7 +105,7 @@ function matches(rule: CarouselRule, ctx: CarouselContext): boolean {
 
 /** REQ-108: quién cobra, en palabras del cliente. */
 export function chargedByLabel(c: Pick<CarouselCandidate, "action" | "chargedBy">): string {
-  return c.action?.kind === "whatsapp" ? "Te lo cotiza tu asesor de Travel Puzzle" : `Lo reservas con ${c.chargedBy}`;
+  return c.action?.kind === "whatsapp" ? "Te lo cotiza Mila, de Travel Puzzle" : `Lo reservas con ${c.chargedBy}`;
 }
 
 const groupOf = (c: CompanionCategory) => (TOUR_GROUP.has(c) ? "tour" : c);

@@ -86,4 +86,6 @@ jobs:
           [ "$real" = "$esperado" ] || { echo "::error::Las filas en D1 ($real) no coinciden con el ensayo ($esperado)."; exit 1; }
       - name: Prueba de humo en producción
         if: ${{ inputs.escribir && steps.crudo.outputs.on == 'true' }}
-        run: npx tsx src/scripts/smoke.ts https://travelpuzzle.com.mx
+        run: |
+          npx playwright install $([ "$RUNNER_ENVIRONMENT" = "github-hosted" ] && echo --with-deps) chromium
+          npx tsx src/scripts/smoke.ts https://travelpuzzle.com.mx

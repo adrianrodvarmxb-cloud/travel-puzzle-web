@@ -728,8 +728,21 @@
     "durationDays": 1,
     "minNoticeHours": 72,
     "cancellation": {
-     "type": "none",
-     "tiers": []
+     "type": "custom",
+     "tiers": [
+      {
+       "daysBefore": 30,
+       "refundPct": 70
+      },
+      {
+       "daysBefore": 15,
+       "refundPct": 30
+      },
+      {
+       "daysBefore": 0,
+       "refundPct": 0
+      }
+     ]
     },
     "availability": {
      "weekdays": [
@@ -838,8 +851,21 @@
     "durationDays": 1,
     "minNoticeHours": 72,
     "cancellation": {
-     "type": "none",
-     "tiers": []
+     "type": "custom",
+     "tiers": [
+      {
+       "daysBefore": 30,
+       "refundPct": 70
+      },
+      {
+       "daysBefore": 15,
+       "refundPct": 30
+      },
+      {
+       "daysBefore": 0,
+       "refundPct": 0
+      }
+     ]
     },
     "availability": {
      "weekdays": [
@@ -985,8 +1011,21 @@
     "durationDays": 1,
     "minNoticeHours": 72,
     "cancellation": {
-     "type": "none",
-     "tiers": []
+     "type": "custom",
+     "tiers": [
+      {
+       "daysBefore": 30,
+       "refundPct": 70
+      },
+      {
+       "daysBefore": 15,
+       "refundPct": 30
+      },
+      {
+       "daysBefore": 0,
+       "refundPct": 0
+      }
+     ]
     },
     "availability": {
      "weekdays": [
@@ -1116,8 +1155,21 @@
     "durationDays": 1,
     "minNoticeHours": 72,
     "cancellation": {
-     "type": "none",
-     "tiers": []
+     "type": "custom",
+     "tiers": [
+      {
+       "daysBefore": 30,
+       "refundPct": 70
+      },
+      {
+       "daysBefore": 15,
+       "refundPct": 30
+      },
+      {
+       "daysBefore": 0,
+       "refundPct": 0
+      }
+     ]
     },
     "availability": {
      "weekdays": [
@@ -1236,8 +1288,21 @@
     "durationDays": 1,
     "minNoticeHours": 72,
     "cancellation": {
-     "type": "none",
-     "tiers": []
+     "type": "custom",
+     "tiers": [
+      {
+       "daysBefore": 30,
+       "refundPct": 70
+      },
+      {
+       "daysBefore": 15,
+       "refundPct": 30
+      },
+      {
+       "daysBefore": 0,
+       "refundPct": 0
+      }
+     ]
     },
     "availability": {
      "weekdays": [
@@ -1378,8 +1443,21 @@
     "durationDays": 1,
     "minNoticeHours": 72,
     "cancellation": {
-     "type": "none",
-     "tiers": []
+     "type": "custom",
+     "tiers": [
+      {
+       "daysBefore": 30,
+       "refundPct": 70
+      },
+      {
+       "daysBefore": 15,
+       "refundPct": 30
+      },
+      {
+       "daysBefore": 0,
+       "refundPct": 0
+      }
+     ]
     },
     "availability": {
      "weekdays": [
@@ -1545,8 +1623,21 @@
     "durationDays": 1,
     "minNoticeHours": 72,
     "cancellation": {
-     "type": "none",
-     "tiers": []
+     "type": "custom",
+     "tiers": [
+      {
+       "daysBefore": 30,
+       "refundPct": 70
+      },
+      {
+       "daysBefore": 15,
+       "refundPct": 30
+      },
+      {
+       "daysBefore": 0,
+       "refundPct": 0
+      }
+     ]
     },
     "availability": {
      "weekdays": [
@@ -1714,8 +1805,21 @@
     "durationDays": 1,
     "minNoticeHours": 72,
     "cancellation": {
-     "type": "none",
-     "tiers": []
+     "type": "custom",
+     "tiers": [
+      {
+       "daysBefore": 30,
+       "refundPct": 70
+      },
+      {
+       "daysBefore": 15,
+       "refundPct": 30
+      },
+      {
+       "daysBefore": 0,
+       "refundPct": 0
+      }
+     ]
     },
     "availability": {
      "weekdays": [

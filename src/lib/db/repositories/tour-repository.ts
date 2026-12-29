@@ -6,7 +6,8 @@ import { loadCatalog } from '@/catalog/snapshot';
 import { queryCatalog, splitDestination, type CatalogEntry } from '@/catalog/lib/query';
 import { rankedTourIds } from '@/search/ranked';
 import { isSearchV2 } from '@/search/lib/fts-query';
-import { fuzzySearch, isSearchFuzzy } from '@/search/fuzzy';
+import { resolverBusqueda, isSearchFuzzy } from '@/search/fuzzy';
+import { palabrasConocidas } from '@/search/palabras';
 import { loadDbAliases, type D1Read } from '@/search/db-aliases';
 import { Prisma } from '@prisma/client';
 import { durationRangeWhere, type DurationRange } from '@/tours/lib/duration';
@@ -138,7 +139,7 @@ export async function getToursFromCatalog(
     const fuzzyOn = isSearchFuzzy(process.env.SEARCH_FUZZY_ENABLED);
     // REQ-354: alias de destino_alias (S5) si la tabla existe; si no, [] y solo los curados
     const dbAliases = fuzzyOn ? await loadDbAliases(() => getD1() as unknown as D1Read) : undefined;
-    search = fuzzySearch(entries, search, fuzzyOn, dbAliases)?.text ?? search;
+    search = (await resolverBusqueda(entries, search, fuzzyOn, dbAliases, () => palabrasConocidas(language)))?.text ?? search; // REQ-11825
     const split = splitDestination(entries, search);
     ranked = split ? (split.rest ? await rankedTourIds(language, split.rest, split.name) : null) : await rankedTourIds(language, search);
   } else {
@@ -173,6 +174,7 @@ export async function getToursFromCatalog(
   return {
     data,
     pagination: { total, count: data.length, currentPage: page, perPage: limit, totalPages, links: buildPaginationLinks(baseUrl, pagination, page, totalPages) },
+    ...(search !== pagination.searchValue && search && { busqueda: search }), // REQ-11825: los viajes se filtran con el mismo texto
     ...(formatCounts && { facets: { formato: formatCounts, tema: temaCounts ?? {}, atrib: atribCounts ?? {} } }),
   };
 }

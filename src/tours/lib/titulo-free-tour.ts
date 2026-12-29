@@ -18,6 +18,8 @@ const FREE: RegExp[] = [
 /** La palabra suelta que quede («recorrido medieval gratuito»). */
 const LEFTOVER = /\s*(?<![\p{L}])(?:gratuit[oa]s?|gratuite?s?|gratis|kostenlose?[nrs]?)(?![\p{L}])/giu;
 
+const MASCULINO_FR: Record<string, string> = { "privée": "privé", exclusive: "exclusif" };
+
 // REQ-11573
 export function tituloSinGratuito(title: string): string {
   if (!title || !/gratu|gratis|kostenlos/i.test(title)) return title;
@@ -29,6 +31,10 @@ export function tituloSinGratuito(title: string): string {
       return foot ? `${base} ${foot}` : base;
     });
   }
+  // REQ-12247: «Free tour y auténtica» -> «Free tour auténtico».
+  out = out
+    .replace(/\b(free tour) (?:y|e|et) (aut[eé]ntic|autêntic|exclusiv|privad|privat)[ao](?![\p{L}])/giu, "$1 $2o")
+    .replace(/\b(free tour) et (authentique|privée|exclusive)(?![\p{L}])/giu, (_m, t: string, adj: string) => `${t} ${MASCULINO_FR[adj.toLowerCase()] ?? adj}`);
   out = out.replace(LEFTOVER, "");
   return out
     .replace(/\b(free tour)(?:\s*[:\-–—,]?\s*free tour)+/gi, "$1")

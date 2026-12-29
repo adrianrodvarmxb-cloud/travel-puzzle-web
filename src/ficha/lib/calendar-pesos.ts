@@ -28,6 +28,15 @@ const NOTE_GRUPO: Record<string, string> = {
   fr: "Prix par groupe pour chaque date, prix final en pesos mexicains. La date est confirmée à la réservation.",
   it: "Prezzo per gruppo per ogni data, prezzo finale in pesos messicani. La data si conferma alla prenotazione.",
 };
+/** REQ-12351: cuando las opciones cuestan distinto, el precio del día es el de la más barata. */
+const NOTE_DESDE: Record<string, string> = {
+  es: "Precio más bajo por adulto de cada fecha, en pesos finales; cambia según la opción. La fecha se confirma al apartar.",
+  en: "Lowest price per adult for each date, final price in Mexican pesos; it changes with the option. The date is confirmed when you book.",
+  pt: "Preço mais baixo por adulto em cada data, preço final em pesos mexicanos; muda conforme a opção. A data se confirma na reserva.",
+  de: "Niedrigster Preis pro Erwachsenen für jedes Datum, Endpreis in mexikanischen Pesos; er ändert sich je nach Option. Das Datum wird bei der Buchung bestätigt.",
+  fr: "Prix le plus bas par adulte pour chaque date, prix final en pesos mexicains ; il change selon l'option. La date est confirmée à la réservation.",
+  it: "Prezzo più basso per adulto per ogni data, prezzo finale in pesos messicani; cambia in base all'opzione. La data si conferma alla prenotazione.",
+};
 
 const miles = (n: number): string => {
   const fixed = Number.isInteger(n) ? String(n) : (Math.round(n * 100) / 100).toFixed(2);
@@ -45,7 +54,8 @@ export function precioProveedorCorto(amount: number, currency: string): string {
 
 /** El calendario de la ficha: pesos finales grandes y la moneda del proveedor chica abajo. */
 // REQ-11458
-export function calendarViewFinal(cal: ProviderCalendar, fx: FxRates | null, lang: string): CalendarViewModel {
+export function calendarViewFinal(cal: ProviderCalendar, fx: FxRates | null, lang: string, variosPrecios = false): CalendarViewModel {
+  const notas = variosPrecios ? NOTE_DESDE : NOTE;
   const base = calendarView(cal, lang);
   const cur = cal.currency;
   if (!cur || cur === "MXN" || pesosFinales(1, cur, fx) === null) return base;
@@ -53,7 +63,7 @@ export function calendarViewFinal(cal: ProviderCalendar, fx: FxRates | null, lan
   return {
     ...base,
     currency: "MXN",
-    copy: { ...base.copy, note: (cal.porGrupo ? NOTE_GRUPO : NOTE)[lang] ?? (cal.porGrupo ? NOTE_GRUPO : NOTE).en },
+    copy: { ...base.copy, note: (cal.porGrupo ? NOTE_GRUPO : notas)[lang] ?? (cal.porGrupo ? NOTE_GRUPO : notas).en },
     months: base.months.map((m) => ({
       ...m,
       cells: m.cells.map((c) => {

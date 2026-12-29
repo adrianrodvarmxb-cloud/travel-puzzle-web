@@ -3,6 +3,7 @@
  * Única excepción: el precio verde «Free tour» de las tarjetas (tours.free). EN «Free Puzzle» (REQ-1103, reemplaza «Free tour»).
  * No reemplaza el título real del tour (FREETOUR C4) ni la colección «La Primera Pieza». Puro.
  */
+import { ROUTES } from "./routes";
 import { PRIMERA_PIEZA_LABEL } from "@/tours/lib/menu";
 import { FREE_PUZZLE_LABEL } from "@/tours/lib/pieza-libre";
 
@@ -12,10 +13,10 @@ const PIEZA_LIBRE = "Pieza libre";
 export const freeSectionTitle = (): string => `${PIEZA_LIBRE} (${PRIMERA_PIEZA_LABEL})`;
 
 /** Intro de la ciudad. */
-export function cityFreeIntro(city: string, free: number, tours: number): string {
-  // REQ-11015: sin conteos en 0.
-  const parts = [free > 0 ? `${free} en ${PIEZA_LIBRE}` : "", tours > 0 ? `${tours} ${tours === 1 ? "tour" : "tours"}` : ""].filter(Boolean);
-  return `${parts.join(" y ")} con guías locales en ${city}.`;
+export function cityFreeIntro(city: string, free: number, tours: number, conGuia = true): string {
+  // REQ-11015: sin conteos en 0. REQ-12200: primero lo que tiene costo.
+  const parts = [tours > 0 ? `${tours} ${tours === 1 ? "tour" : "tours"}${conGuia ? "" : " y experiencias"}` : "", free > 0 ? `${free} en ${PIEZA_LIBRE}` : ""].filter(Boolean);
+  return `${parts.join(conGuia ? " y " : ", y ")}${conGuia ? " con guías locales" : ""} en ${city}.`; // REQ-416: «con guías locales» solo si todo lo tiene
 }
 
 /** Título de respaldo (asunto y calendario de los correos) cuando no se encontró el tour. */
@@ -41,3 +42,6 @@ export function cityFreeExplainer(city: string): { title: string; body: string[]
     ],
   };
 }
+
+// REQ-11958: enlace al hub de free tours; solo en español, su único idioma.
+export const enlaceFreeTours = (lang: string) => (lang === "es" ? { href: ROUTES.primeraPieza, label: "Cómo funciona un free tour" } : null);

@@ -47,7 +47,7 @@ describe("REQ-11403: «reembolso total de lo que pagaste, en pesos» en plazo si
     expect(readFileSync("src/ficha/lib/page-views.ts", "utf8")).toMatch(/conditionsView\([^;]*\{ reembolsoTotal: cobroStripeDe\(f\) \}\)/);
   });
   it("REQ-11403: garantía de Big Bus en la ficha: total, en pesos, al regresar el pago el operador", () => {
-    const bb = PROVIDER_GUARANTEES["ag-bbt"].find((g) => g.id === "reembolso")!;
+    const bb = PROVIDER_GUARANTEES["cmw1i6ny60000psp7qpewtc21"].find((g) => g.id === "reembolso")!;
     expect(bb.text.es).toMatch(TOTAL);
     expect(bb.text.en).toMatch(TOTAL_EN);
     expect(bb.text.es).not.toMatch(/igual que el operador nos lo devuelve/);

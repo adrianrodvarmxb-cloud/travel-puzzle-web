@@ -6,7 +6,7 @@ import { z } from "zod";
 import type { FichaModel } from "../lib/model";
 
 const term = z.object({ slug: z.string().min(1), label: z.string().min(1) });
-const price = z.object({ amount: z.number().finite().nonnegative(), currency: z.string().length(3), per: z.enum(["person", "group", "total"]) });
+const price = z.object({ amount: z.number().finite().nonnegative(), currency: z.string().length(3), per: z.enum(["person", "group", "total"]), upTo: z.number().int().positive().optional() });
 const lat = z.number().min(-90).max(90);
 const lng = z.number().min(-180).max(180);
 
@@ -32,6 +32,7 @@ export const fichaSchema = z.object({
     season: z.string().nullable(),
     difficulty: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]).nullable(),
     ages: z.object({ childFrom: z.number().int().nonnegative(), childTo: z.number().int().nonnegative(), infantFrom: z.number().int().nonnegative().optional(), infantTo: z.number().int().nonnegative().optional() /* REQ-10646 */ }).nullable(),
+    allowedAge: z.object({ min: z.number().int().positive().nullable(), max: z.number().int().positive().nullable() }).nullable().optional(), // REQ-11775
     minPax: z.number().int().positive().nullable().optional(), // REQ-10898
   }),
   brief: z.string().nullable(),
@@ -69,7 +70,10 @@ export const fichaSchema = z.object({
   whatToBring: z.array(z.string().min(1)),
   visa: z.array(z.string().min(1)).optional(), // REQ-10907
   requirements: z.array(z.string().min(1)),
-  cancellation: z.object({ hours: z.number().positive().nullable(), text: z.string().nullable(), tag: z.string().nullable().optional() /* REQ-11331 */, tiers: z.array(z.object({ plazo: z.string().min(1), reembolso: z.string().min(1) })).optional() /* REQ-10915 */ }).nullable(),
+  cancellation: z.object({ hours: z.number().positive().nullable(), text: z.string().nullable(), tag: z.string().nullable().optional() /* REQ-11331 */, excepcion: z.string().optional() /* REQ-12393 */, tiers: z.array(z.object({ plazo: z.string().min(1), reembolso: z.string().min(1) })).optional() /* REQ-10915 */,
+    // REQ-12422: Gran Lujo. Sin esto, la validación quitaba la tabla y «Ver fechas y montos» no salía en el sitio.
+    tabla: z.object({ gratis: z.string(), despues: z.string(), ver: z.string(), titulo: z.string(), sub: z.string().nullable(), cuando: z.string(), maximo: z.string(), filas: z.array(z.object({ plazo: z.string(), monto: z.string().nullable(), pct: z.string().nullable() })), pie: z.string(), cerrar: z.string() }).optional(),
+  }).nullable(),
   notes: z.array(z.string().min(1)),
   endPoint: z.object({ text: z.string().min(1), lat: z.number().nullable(), lng: z.number().nullable() }).nullable().optional(), // REQ-10901
   operator: z.string().nullable(),

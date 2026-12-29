@@ -45,13 +45,13 @@ export function robotsTxt({ sitemapUrl }: { sitemapUrl?: string }): string {
 // REQ-973: «## Blog» con las entradas publicadas más recientes (solo si hay).
 // REQ-11282: «## English» con las páginas en inglés que el sitio ya indexa (solo si hay).
 // REQ-11611: «## Sobre Travel Puzzle» con las preguntas de marca de /nosotros (qué es, que no es un juego, registro, contacto).
-export function llmsTxt({ siteUrl, destinations, pages = [], blog = [], english = [], marca = [], regions = [] }: { siteUrl: string; destinations: { name: string; url: string }[]; pages?: { name: string; url: string }[]; blog?: { name: string; url: string }[]; english?: { name: string; url: string }[]; marca?: { q: string; a: string }[]; regions?: { name: string; url: string }[] }): string {
+export function llmsTxt({ siteUrl, destinations, pages = [], blog = [], english = [], marca = [], regions = [], secciones = [], pilares = [] }: { siteUrl: string; destinations: { name: string; url: string }[]; pages?: { name: string; url: string }[]; blog?: { name: string; url: string }[]; english?: { name: string; url: string }[]; marca?: { q: string; a: string }[]; regions?: { name: string; url: string }[]; /** REQ-11918 */ secciones?: { name: string; url: string }[]; /** REQ-11918 */ pilares?: { name: string; url: string }[] }): string {
   const site = siteUrl.replace(/\/+$/, "");
   return [
     "# Travel Puzzle",
     "",
     // REQ-11218: con costo primero (hallazgo de la revisión SEO del 17-12-2026, frente #1122).
-    "> Agencia de viajes mexicana para quien quiere viajar sin armar todo por su cuenta: compara tours, circuitos, traslados y free tours en todo el mundo con el precio en pesos a la vista, y un asesor en español ayuda por WhatsApp a unir las piezas del viaje.",
+    "> Agencia de viajes mexicana para quien quiere viajar sin armar todo por su cuenta: compara tours, circuitos, traslados y free tours en todo el mundo con el precio en pesos a la vista, y Mila, asistente con IA, ayuda por WhatsApp a unir las piezas del viaje.",
     "",
     ...(marca.length ? ["## Sobre Travel Puzzle", "", ...marca.map((m) => `- ${m.q} ${m.a}`), ""] : []),
     "## Secciones",
@@ -62,13 +62,15 @@ export function llmsTxt({ siteUrl, destinations, pages = [], blog = [], english 
     // REQ-11218: los free tours van después de lo con costo; REQ-11250: con la explicación definida.
     `- [${PRIMERA_PIEZA_LABEL}](${site}${ROUTES.primeraPieza}): colección de free tours; reservas sin pagar y al final le das al guía lo que consideres justo.`,
     // REQ-11162: catálogo completo para asistentes de IA.
-    `- [Catálogo completo](${site}/llms-full.txt): todas las experiencias por país y ciudad, con tipo, duración, precio «Desde» y el enlace a su ficha.`,
+    ...secciones.map((s) => `- [${s.name}](${s.url})`), // REQ-11918
+    `- [Catálogo completo](${site}/llms-full.txt): todas las experiencias por país y ciudad, con tipo, duración, precio «Desde» y el enlace a su ficha, y las páginas de cada atracción y actividad.`,
     `- [Mapa del sitio](${site}/sitemap.xml): todas las páginas, con su fecha de actualización.`, // REQ-11754
     "",
     ...(regions.length ? ["## Regiones", "", ...regions.map((r) => `- [${r.name}](${r.url})`), ""] : []), // REQ-11754
     ...(destinations.length ? ["## Destinos", "", ...destinations.map((d) => `- [${d.name}](${d.url})`), ""] : []),
     // REQ-276: páginas institucionales y blog encendidos.
     ...(pages.length ? ["## Páginas", "", ...pages.map((p) => `- [${p.name}](${p.url})`), ""] : []),
+    ...(pilares.length ? ["## Guías para planear", "", ...pilares.map((p) => `- [${p.name}](${p.url})`), ""] : []), // REQ-11918
     ...(blog.length ? ["## Blog", "", ...blog.map((p) => `- [${p.name}](${p.url})`), ""] : []),
     ...(english.length ? ["## English", "", ...english.map((p) => `- [${p.name}](${p.url})`), ""] : []),
   ].join("\n");

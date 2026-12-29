@@ -85,7 +85,7 @@ describe("partidos de Tangol", () => {
     expect(r.tour.options[0].description).toContain("Popular");
     expect(r.translations[0]).toMatchObject({ language: "es", title: "Boca Juniors vs River Plate", url: "/destinos/ar/buenos-aires" });
     expect(r.translations[0].brief).toBe("Liga Profesional · La Bombonera · 14 de diciembre de 2026, 17:00 h");
-    expect(r.translations[0].description).toContain("Un asesor de Travel Puzzle confirma");
+    expect(r.translations[0].description).toContain("Te confirmamos la ubicación");
   });
 
   it("REQ-11172: se descarta (y se oculta) lo pasado, inactivo, sin lugares, sin moneda o sin ciudad", () => {
