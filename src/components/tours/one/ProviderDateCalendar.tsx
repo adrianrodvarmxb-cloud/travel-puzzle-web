@@ -80,7 +80,7 @@ export function ProviderDateCalendar({ view, selectHref, selected = null, onSele
                                     {/* REQ-11458: la moneda del proveedor bajo los pesos finales; REQ-11599: a 11 px. */}
                                     {c.price && c.sub && <span data-precio-proveedor className={`mt-0.5 block text-[11px] leading-none ${elegido ? 'text-white/80' : 'text-muted-foreground/80'}`}>{c.sub}</span>}
                                     {/* REQ-10863 (G3): se ofrece sin precio publicado; se dice, no se inventa. */}
-                                    {!c.price && c.quote && <span className="mt-1 block text-[11px] leading-tight text-muted-foreground">{view.copy.quote}</span>}
+                                    {!c.price && c.quote && <span className="mt-1 block hyphens-auto break-words px-px text-[11px] leading-tight tracking-tighter text-muted-foreground">{view.copy.quote}</span>}
                                     {/* REQ-11228: puntito ligero en los días con recargo o adicional especial. */}
                                     {c.special && <span data-especial aria-hidden="true" className={`mt-0.5 block h-1.5 w-1.5 rounded-full ${elegido ? 'bg-white' : 'bg-[#EAF54F]'}`} />}
                                 </>

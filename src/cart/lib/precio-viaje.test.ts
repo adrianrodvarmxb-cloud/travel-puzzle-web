@@ -23,6 +23,9 @@ describe("REQ-11723: precio de un viaje de agencia en el carrito", () => {
   it("REQ-11723: los adicionales con precio exacto suman (por persona y por grupo) y salen en el nombre", () => {
     expect(precioViaje(viaje, { ...p, addonIds: ["guia", "acro", "acro"] }, now)).toEqual({ ok: true, amount: 3 * 1000 + 3 * 60 + 100, detalle: " · Regular + Acrobatics + Guía" });
   });
+  it("REQ-11962: con precio por grupo privado el monto no se multiplica por las personas", () => {
+    expect(precioViaje({ ...viaje, priceNote: "Precio público por grupo privado en EUR." }, p, now)).toMatchObject({ amount: 1000 });
+  });
   it("REQ-11723: usa la opción elegida y el precio de esa fecha (temporada)", () => {
     expect(precioViaje(viaje, { ...p, date: "2027-07-10", optionId: "lujo" }, now)).toEqual({ ok: true, amount: 3 * 1700, detalle: " · Gran lujo" });
   });
