@@ -60,6 +60,7 @@ export function calendarViewFinal(cal: ProviderCalendar, fx: FxRates | null, lan
   const cur = cal.currency;
   if (!cur || cur === "MXN" || pesosFinales(1, cur, fx) === null) return base;
   const desde = new Map(cal.months.flatMap((m) => m.days).map((d) => [d.date, d.from] as const));
+  if (![...desde.values()].some((v) => v !== null && v > 0)) return base; // REQ-11963: sin precios, la nota no promete ninguno
   return {
     ...base,
     currency: "MXN",
