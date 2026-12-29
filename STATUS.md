@@ -3577,3 +3577,12 @@ Solo el tour de prueba 6782 (`CONVERSACION_SOLO_PRUEBA`) hasta la prueba de Mpik
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-11009 | Sync legado oculto y cliente FREETOUR con un solo reintento | NUEVO | `src/lib/db/sync/tour-sync.ts`, `src/lib/api/freetour-client.ts` | `tour-sync.test.ts`, `freetour-client.test.ts` | CUMPLIDO |
+## Tablero de Travel por responsable (23-12-2026)
+
+Vista nueva publicada el 24-12-2026 00:05 UTC, con el Tablero ya privado (solo el PO). Falta que el PO la confirme en pantalla. El código vive en el Proyecto (`estructura-agentes/`), no en este repo.
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-12294 | Tablero visual de un vistazo | PO 23-12 | Proyecto: `control/tablero-2026-12-23/index-nuevo.html` | Capturas 1366 y 390 sin errores de consola; falta OK del PO | EN CURSO |
+| REQ-12295 | Cifras por responsable con meta de 24 h | PO 23-12 | Proyecto: `estructura-agentes/tablero_responsables.py` | `python3 test_tablero_responsables.py` (REQ_12295, en verde 23-12) | EN CURSO |
+| REQ-12296 | Apagado más de 48 h en el Tablero, cada 2 h | PO 23-12 | Proyecto: `estructura-agentes/tablero_responsables.py`, `control/apagado-48h.md` | `python3 test_tablero_responsables.py` (REQ_12296, en verde 23-12) | EN CURSO |
