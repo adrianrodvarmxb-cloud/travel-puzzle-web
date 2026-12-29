@@ -217,3 +217,34 @@ describe("REQ-11695: cambio de tarifa con el mismo margen, por precio nombrado",
     expect(w.enviados).toEqual([]);
   });
 });
+
+describe("REQ-10535: el aviso se liga solo al viaje por el código o nombre del proveedor", () => {
+  const texto = (quien: string) => `${quien}: a partir del 1 de abril de 2027 el adulto sube de 1,000 a 1,080 USD.`;
+  const viajes = [
+    { tripId: "t7", codigos: ["TO7"], titulo: "Triángulo de Oro clásico", opciones: ["o1"] },
+    { tripId: "t70", codigos: ["TO70"], titulo: "Rajastán completo", opciones: ["o1", "o2"] },
+    { tripId: "tv", codigos: ["VT"], titulo: "Torre Eiffel", opciones: ["o1"] },
+    { tripId: "td", codigos: ["5D"], titulo: "Sena de noche", opciones: ["o1"] },
+  ];
+  const conViajes = () => { const w = mundo(); w.anexo.length = 0; w.deps.viajesDelProveedor = async () => viajes; return w; };
+
+  it("REQ-10535: con el código deja puesto el viaje y, si solo tiene una opción, la opción", async () => {
+    const w = conViajes();
+    const a = await revisarTarifa(exotic, msg(texto("TO7")), w.deps);
+    expect(a).toMatchObject({ tripId: "t7", optionId: "o1", estado: "por_confirmar" });
+    expect(w.avisos[0]).toMatchObject({ tripId: "t7", optionId: "o1" });
+  });
+
+  it("REQ-10535: con el nombre original liga el viaje y deja la opción al PO si hay varias", async () => {
+    const a = await revisarTarifa(exotic, msg(texto("rajastan completo")), conViajes().deps);
+    expect(a).toMatchObject({ tripId: "t70" });
+    expect(a?.optionId ?? null).toBeNull();
+  });
+
+  it("REQ-10535: sin liga clara (dos viajes, código solo de letras o parecido) elige el PO", async () => {
+    for (const quien of ["TO7 y TO70", "VT", "TO7-B", "crucero 5D", "Circuito nuevo"]) {
+      const a = await revisarTarifa(exotic, msg(texto(quien)), conViajes().deps);
+      expect(a?.tripId ?? null, quien).toBeNull();
+    }
+  });
+});

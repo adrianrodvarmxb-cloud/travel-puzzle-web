@@ -82,6 +82,17 @@ export function renglonDelAviso(texto: string, anexo: RenglonAnexo[]): RenglonAn
   return hits.length === 1 ? hits[0] : null;
 }
 
+export interface ViajeDelProveedor { tripId: string; codigos: string[]; titulo: string; opciones: string[] }
+
+// REQ-10535: el viaje que nombra el aviso, por código (si trae letras y números) o, si no, por su nombre. Solo si es uno.
+export function viajeDelAviso(texto: string, viajes: ViajeDelProveedor[]): ViajeDelProveedor | null {
+  const t = limpio(texto);
+  const nombra = (c: string) => c.length >= 3 && /\d/.test(c) && /[a-z]/i.test(c) && new RegExp(`(?<![a-z0-9-])${limpio(c).replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![a-z0-9]|-[a-z0-9])`).test(t);
+  let hits = viajes.filter((v) => v.codigos.some(nombra));
+  if (!hits.length) hits = viajes.filter((v) => v.titulo.trim().length >= 10 && t.includes(limpio(v.titulo)));
+  return hits.length === 1 ? hits[0] : null;
+}
+
 // REQ-1672, REQ-1581: precio nuevo en la página con el markup existente; si el neto baja, baja (programa: nunca bajo el publicado del operador).
 export function precioNuevo(neto: number, kind: MarkupKind, rates: MarkupRates, publicado?: number | null): number {
   return sellPrice(neto, { kind, published: publicado ?? null }, rates);

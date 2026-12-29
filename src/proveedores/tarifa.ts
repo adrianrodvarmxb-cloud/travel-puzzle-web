@@ -3,7 +3,7 @@
 import { armarCorreo, type Correo } from "./lib/correo";
 import { asuntoRespuesta } from "./lib/borrador";
 import { quitarCitado } from "./lib/gmail";
-import { codigoAviso, correoEnterados, correoPideFecha, estadoInicial, leerCambio, leerFecha, pareceCambioTarifa, precioNuevo, puedeConfirmar, renglonDelAviso, textoAvisoPO, yaRige, type Moneda } from "./lib/tarifas";
+import { codigoAviso, correoEnterados, correoPideFecha, estadoInicial, leerCambio, leerFecha, pareceCambioTarifa, precioNuevo, puedeConfirmar, renglonDelAviso, textoAvisoPO, viajeDelAviso, yaRige, type Moneda, type ViajeDelProveedor } from "./lib/tarifas";
 import { aplicarPlan, correoEnteradosDetalle, correoPideConcepto, leerConceptos, lineaConcepto, planPrecios, type CambioConcepto, type CambioPrecio, type ViajePrecios } from "./lib/tarifas";
 import type { MarkupRates } from "../trips/lib/markup";
 import type { ProveedorFila } from "./repository";
@@ -23,6 +23,8 @@ export interface DepsTarifa {
   rates: MarkupRates | null;
   /** REQ-11695: precios públicos del viaje (opciones, extras y temporadas) y su guardado. */
   viaje?: (tripId: string) => Promise<ViajePrecios | null>;
+  /** REQ-10535: viajes del proveedor con sus códigos, para ligar solo el aviso. */
+  viajesDelProveedor?: (proveedorId: string) => Promise<ViajeDelProveedor[]>;
   guardarViaje?: (tripId: string, v: ViajePrecios) => Promise<void>;
   precioOpcion: (tripId: string, optionId: string) => Promise<PrecioViaje | null>;
   guardarPrecio: (tripId: string, optionId: string, adult: number) => Promise<void>;
@@ -110,10 +112,22 @@ async function avisoPorConcepto(p: ProveedorFila, m: MensajeProveedor, c: Return
   const a = await deps.repo.crearAviso({ id: deps.nuevoId(), proveedorId: p.id, mensajeId: m.messageId, asunto: m.asunto, texto: m.texto, tarifaId: null,
     netoAntes: c.netoAntes ?? null, netoNuevo: c.netoNuevo ?? leido.conceptos[0]?.netoNuevo ?? null, moneda: c.moneda ?? null, desde: c.desde ?? null, estado,
     conceptos: conConcepto ? JSON.stringify(leido.conceptos) : null, pidioConcepto: montoSinConcepto ? ahora : null, createdAt: ahora }, ahora);
+  await ligarSolo(p, m, a, deps);
   if (montoSinConcepto) await pedirFecha(p, m, deps, correoPideConcepto(p.idioma, p.contacto || undefined, !c.desde));
   else if (estado === "falta_fecha") await pedirFecha(p, m, deps);
   await notificar(p, a, deps);
   return a;
+}
+
+// REQ-10535: si el aviso nombra un solo viaje, lo deja puesto (el PO lo puede cambiar); si falla, lo elige él.
+async function ligarSolo(p: ProveedorFila, m: MensajeProveedor, a: Aviso, deps: DepsTarifa) {
+  try {
+    const v = viajeDelAviso(`${m.asunto}\n${m.texto}`, (await deps.viajesDelProveedor?.(p.id)) ?? []);
+    if (!v) return;
+    const liga = { tripId: v.tripId, optionId: v.opciones.length === 1 ? v.opciones[0] : null };
+    await deps.repo.guardarAviso(a.id, liga, deps.hoy);
+    Object.assign(a, liga);
+  } catch (e) { deps.log?.(`[tarifas] no se ligó el viaje: ${(e as Error).message}`); }
 }
 
 export type Resultado = { ok: true; estado: "confirmado" | "aplicado" } | { ok: false; motivo: string };
