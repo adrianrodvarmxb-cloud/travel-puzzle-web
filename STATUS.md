@@ -1,10 +1,9 @@
 # STATUS — travel-puzzle-web
 
-## 29-12-2026 (constructora): el aviso de tarifa se liga solo a su viaje
+## 29-12-2026 (constructora): la fecha de una imagen no es vigencia de tarifa
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
-| REQ-10535 | El aviso que nombra el código o el nombre del proveedor queda ligado al viaje; sin liga clara elige el PO | Frente 3 | `src/proveedores/lib/tarifas.ts`, `src/proveedores/tarifa.ts`, `src/proveedores/deps.ts` | `src/proveedores/tarifa.test.ts` | CUMPLIDO en código; sin publicar |
 | REQ-12441 | La fecha en el nombre de una imagen no cuenta como vigencia; T-44 descartado | NUEVO (29-12) | `src/proveedores/lib/tarifas.ts` | `src/proveedores/lib/tarifas.test.ts` | CUMPLIDO en código; sin publicar |
 ## 29-12-2026: reserva de prueba de Extime que queda confirmada (Palisis #232969)
 
@@ -87,7 +86,6 @@ REQ-11962 a 12003, todos PENDIENTE. Informes en el Proyecto: `auditorias/accesib
 | REQ-11982 | P3 · Nombres de día sin mes y «Entrar» como enlace con botón dentro (dos Tab) | NUEVO | — | — | PENDIENTE |
 | REQ-11983 | P1 · Chat puente: el texto libre al proveedor se da por entregado si la API no lanza error. Meta lo acepta y lo descarta después fuera de 24 h (131047; lo documenta… | NUEVO | — | — | PENDIENTE |
 | REQ-11984 | P2 · La fila pasa a «offered» antes de avisar. Si el correo falla solo queda logAviso; a las 2 h vence y no vuelve a la fila. El cron responde success:true | NUEVO | src/waitlist/round.ts, src/waitlist/deps.ts, cron booking-emails | src/waitlist/round.test.ts | CUMPLIDO (29-12-2026: publicado en #1909 (48f3ad2) con humo verde; 3 pruebas REQ-11984 verdes en la corrida de las 14:38) |
-| REQ-11984 | P2 · La fila pasa a «offered» antes de avisar. Si el correo falla solo queda logAviso; a las 2 h vence y no vuelve a la fila. El cron responde success:true | NUEVO | src/waitlist/round.ts, src/waitlist/deps.ts, cron booking-emails | src/waitlist/round.test.ts | EN CURSO (probado; falta publicar) |
 | REQ-11983 | P1 · Chat puente: el texto libre al proveedor se da por entregado si la API no lanza error. Meta lo acepta y lo descarta después fuera de 24 h (131047; lo documenta… | NUEVO | — | — | CUMPLIDO (23-12, en zoefel-mila, ver requisitos) |
 | REQ-11984 | P2 · La fila pasa a «offered» antes de avisar. Si el correo falla solo queda logAviso; a las 2 h vence y no vuelve a la fila. El cron responde success:true | NUEVO | — | — | PENDIENTE |
 | REQ-11985 | P2 · El error de cancelByToken se traga y redirige a ?hecho=1 | NUEVO | — | — | PENDIENTE |

@@ -24,7 +24,7 @@ import { createExpedientes } from "./expediente"; // REQ-11296
 import { expedientesR2 } from "./expediente-r2"; // REQ-11296
 import { createRecordatoriosRepo } from "./recordatorio-repo"; // REQ-11286
 import type { DepsTarifa } from "./tarifa";
-import type { ViajePrecios, ViajeDelProveedor } from "./lib/tarifas"; // REQ-11695, REQ-10535
+import type { ViajePrecios } from "./lib/tarifas"; // REQ-11695
 import type { MarkupRates } from "../trips/lib/markup";
 import { priceFrom } from "../trips/lib/pricing";
 
@@ -102,11 +102,6 @@ export function leerRates(raw?: string): MarkupRates | null {
 type OpcionGuardada = { id: string; adult: number | null };
 
 // REQ-1672, REQ-1580: dependencias reales del cambio de tarifa.
-// REQ-10535: ids de las opciones; el JSON llega como texto en una consulta directa.
-function opcionesDe(json: unknown): string[] {
-  try { const v = typeof json === "string" ? JSON.parse(json) : json; return Array.isArray(v) ? v.map((o: { id: string }) => o.id) : []; } catch { return []; }
-}
-
 export function tarifaDeps(env: Record<string, string | undefined>, hoy = new Date().toISOString()): DepsTarifa & { proveedor: (id: string) => Promise<import("./repository").ProveedorFila | null> } {
   const base = proveedoresDeps(env);
   const prisma = getPrisma();
@@ -130,18 +125,6 @@ export function tarifaDeps(env: Record<string, string | undefined>, hoy = new Da
       if (!t) return null;
       const disp = (t.availability ?? {}) as { seasons?: ViajePrecios["seasons"] };
       return { titulo: t.titleEs, moneda: t.currency, options: (t.options ?? []) as unknown as ViajePrecios["options"], extras: (t.extras ?? []) as unknown as ViajePrecios["extras"], seasons: Array.isArray(disp.seasons) ? disp.seasons : [] };
-    },
-    // REQ-10535: códigos del proveedor (ProviderRecord) y de Travel Puzzle de los viajes de su agencia.
-    async viajesDelProveedor(proveedorId) {
-      const filas = await prisma.$queryRawUnsafe<{ id: string; code: string | null; titleEs: string; options: string | null; ref: string | null }[]>(
-        `SELECT t."id", t."code", t."titleEs", t."options", r."externalId" AS "ref" FROM "Proveedor" p JOIN "Trip" t ON t."agencyId"=p."agencyId" LEFT JOIN "ProviderRecord" r ON r."experienceKind"='trip' AND r."experienceId"=t."id" WHERE p."id"=?`, proveedorId);
-      const viajes = new Map<string, ViajeDelProveedor>();
-      for (const f of filas) {
-        const v = viajes.get(f.id) ?? { tripId: f.id, titulo: f.titleEs, codigos: f.code ? [f.code] : [], opciones: opcionesDe(f.options) };
-        if (f.ref && !v.codigos.includes(f.ref)) v.codigos.push(f.ref);
-        viajes.set(f.id, v);
-      }
-      return [...viajes.values()];
     },
     async guardarViaje(tripId, v) {
       const t = await prisma.trip.findUnique({ where: { id: tripId }, select: { availability: true } });
