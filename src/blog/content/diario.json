@@ -34593,5 +34593,785 @@
         }
       ]
     }
+  },
+  {
+    "slug": "visitas-guiadas-en-lima",
+    "pillar": "peru",
+    "targetTerm": "visitas guiadas en lima",
+    "title": "¿Qué visitas guiadas hacer en Lima y cuánto cuestan?",
+    "seoTitle": "Visitas guiadas en Lima: centro histórico, Larco y más",
+    "summary": "Recorridos con costo por el centro histórico, el Museo Larco y la comida peruana, con horarios y entradas de los sitios.",
+    "draft": false,
+    "publishedAt": "2026-12-29",
+    "author": "claudia",
+    "categoria": "viajes",
+    "origen": "agente-diario",
+    "mix": "pago",
+    "tema": {
+      "tipo": "calendario",
+      "clusterId": "PE-05",
+      "fuentes": []
+    },
+    "enBreve": "En Lima puedes recorrer con guía el centro histórico, el Museo Larco o la cocina peruana. Los [recorridos del catálogo](/destinos/pe/lima) con costo parten desde MXN $531 (€25) por 2 h a pie. Antes de elegir, revisa el idioma del guía, qué entradas incluye y el horario de cada sitio.",
+    "entrada": "Llegas a Lima con poco tiempo y no sabes qué recorrido elegir. Aquí comparas opciones, precios, horarios y entradas. Es parte de [Perú y Machu Picchu](/blog/peru); cuando tengas fechas, mira los [viajes a Perú](/destinos/pe).",
+    "sections": [
+      {
+        "h2": "¿Qué visitas guiadas con costo hay en Lima?",
+        "answer": "En la [página de Lima](/destinos/pe/lima) hay recorridos por el centro histórico, el Museo Larco y la comida peruana.",
+        "list": [
+          "[City tour virreinal](/destinos/pe/lima/city-tour-virreinal-de-lima-iwp-pe-t01-001): medio día, desde MXN $1,332 (65 USD), con Plaza Mayor, Catedral y San Francisco.",
+          "[Balcones y secretos](/destinos/pe/lima/descubre-lima-balcones-y-secretos-tour): 2 h a pie, desde MXN $531 (€25), con degustación de chocolate y pisco.",
+          "[Visita al Museo Larco](/destinos/pe/lima/visita-al-museo-larco): 4 h 15 min, desde MXN $850 (€40), con entrada y recojo; la ficha indica guía en inglés.",
+          "[Tour gastronómico](/destinos/pe/lima/tour-gastronomico-en-lima-iwp-pe-t01-002): medio día, desde MXN $2,807 (137 USD), con transporte y degustaciones."
+        ]
+      },
+      {
+        "h2": "¿Qué se ve en el centro histórico?",
+        "answer": "La UNESCO destaca el convento de San Francisco como el más grande de su tipo en esta parte del mundo, según su [ficha del centro histórico](https://whc.unesco.org/es/list/500).",
+        "body": [
+          "El centro histórico de Lima está en la lista del Patrimonio Mundial desde 1988, según la [UNESCO](https://whc.unesco.org/es/list/500).",
+          "La Plaza Mayor, la Catedral y el Palacio de Gobierno quedan juntos, así que se recorren a pie en la misma visita."
+        ]
+      },
+      {
+        "h2": "¿Cómo es la visita a San Francisco y sus catacumbas?",
+        "answer": "Se visitan el convento, con su arte virreinal, y las catacumbas bajo la iglesia, según el [portal de museos de Perú](https://museos.cultura.pe/museos/museo-convento-de-san-francisco).",
+        "body": [
+          "El horario publicado varía: el [portal de museos](https://museos.cultura.pe/museos/museo-convento-de-san-francisco) indica de 9:00 a 20:15 todos los días y la [página de contacto del museo](https://museoconventosanfranciscoycatacumbas.com.pe/contacto/), de 9:00 a 18:00. Confírmalo antes de ir."
+        ]
+      },
+      {
+        "h2": "¿Vale la pena el Museo Larco?",
+        "answer": "Sí, si te interesan las culturas anteriores a los incas; abre todos los días de 9:00 a 19:00, según su [sitio oficial](https://www.museolarco.org/en/visit/).",
+        "body": [
+          "La entrada general cuesta 50 soles y la de estudiantes, 25, según las [tarifas del museo](https://www.museolarco.org/en/visit/).",
+          "El 31 de diciembre y el 1 de enero cierra antes, a las 18:00, según el [mismo sitio](https://www.museolarco.org/en/visit/)."
+        ]
+      },
+      {
+        "h2": "¿Qué ver en Miraflores además del centro?",
+        "answer": "La Huaca Pucllana, un sitio arqueológico dentro de Miraflores que se visita con guía, según el [portal de museos de Perú](https://museos.cultura.pe/museos/museo-de-sitio-pucllana).",
+        "body": [
+          "De día abre de miércoles a lunes, de 9:00 a 17:00, y la entrada general cuesta 15 soles, según el [portal de museos](https://museos.cultura.pe/museos/museo-de-sitio-pucllana).",
+          "Si tu viaje sigue a la sierra, revisa las [excursiones de un día desde Cusco](/blog/peru/excursiones-de-un-dia-desde-cusco)."
+        ]
+      }
+    ],
+    "datos": [
+      {
+        "text": "El centro histórico de Lima está en la lista del Patrimonio Mundial de la UNESCO desde 1988.",
+        "source": {
+          "label": "UNESCO, Centro histórico de Lima",
+          "url": "https://whc.unesco.org/es/list/500"
+        },
+        "checkedAt": "2026-12-29"
+      },
+      {
+        "text": "La entrada general al Museo Larco cuesta 50 soles y abre de 9:00 a 19:00.",
+        "source": {
+          "label": "Museo Larco, visita",
+          "url": "https://www.museolarco.org/en/visit/"
+        },
+        "checkedAt": "2026-12-29"
+      },
+      {
+        "text": "De día, la Huaca Pucllana de Miraflores abre de miércoles a lunes, de 9:00 a 17:00.",
+        "source": {
+          "label": "Museos del Perú, Huaca Pucllana",
+          "url": "https://museos.cultura.pe/museos/museo-de-sitio-pucllana"
+        },
+        "checkedAt": "2026-12-29"
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 29 de diciembre de 2026) y del catálogo del sitio. Duraciones y precios de los recorridos salen de sus fichas.",
+    "visual": {
+      "kind": "tabla",
+      "caption": "Recorridos con costo en el catálogo. Fuente: fichas de Travel Puzzle, consultadas el 29 de diciembre de 2026.",
+      "head": [
+        "Recorrido",
+        "Duración",
+        "Desde"
+      ],
+      "rows": [
+        [
+          "Balcones y secretos",
+          "2 h",
+          "MXN $531"
+        ],
+        [
+          "Museo Larco",
+          "4 h 15 min",
+          "MXN $850"
+        ],
+        [
+          "City tour virreinal",
+          "Medio día",
+          "MXN $1,332"
+        ],
+        [
+          "Tour gastronómico",
+          "Medio día",
+          "MXN $2,807"
+        ]
+      ],
+      "source": {
+        "label": "Catálogo de Travel Puzzle, Lima",
+        "url": "https://travelpuzzle.com.mx/destinos/pe/lima"
+      }
+    },
+    "cta": {
+      "kind": "comercial",
+      "label": "Ver viajes a Perú"
+    },
+    "cover": {
+      "src": "/blog/img/visitas-guiadas-en-lima/portada-plaza-mayor",
+      "alt": "La Catedral de Lima y gente cruzando la Plaza Mayor",
+      "credit": "Foto: Mateo Smith / Unsplash",
+      "license": {
+        "name": "Unsplash License",
+        "url": "https://unsplash.com/license"
+      },
+      "origen": {
+        "banco": "unsplash",
+        "id": "5A0DuNU6cVo",
+        "pagina": "https://unsplash.com/photos/cathedral-of-lima-in-peru-plaza-5A0DuNU6cVo",
+        "autor": "Mateo Smith",
+        "descarga": "https://images.unsplash.com/photo-1791833093825-c7bdb5650425"
+      }
+    },
+    "imagenes": [
+      {
+        "formato": "dos",
+        "despues": 1,
+        "pie": "Balcones y torres del centro histórico.",
+        "fotos": [
+          {
+            "src": "/blog/img/visitas-guiadas-en-lima/balcones-palacio",
+            "alt": "Fachada de piedra con balcones de madera del Palacio Arzobispal",
+            "credit": "Foto: A. L. Brown / Unsplash",
+            "license": {
+              "name": "Unsplash License",
+              "url": "https://unsplash.com/license"
+            },
+            "origen": {
+              "banco": "unsplash",
+              "id": "OXmlkpPqBa8",
+              "pagina": "https://unsplash.com/photos/ornate-stone-facade-with-wooden-doors-and-balconies-OXmlkpPqBa8",
+              "autor": "A. L. Brown",
+              "descarga": "https://images.unsplash.com/photo-1759642789008-4e1524221422"
+            }
+          },
+          {
+            "src": "/blog/img/visitas-guiadas-en-lima/torre-iglesia",
+            "alt": "Torre de una iglesia de Lima entre árboles y fachadas al atardecer",
+            "credit": "Foto: Mateo Smith / Unsplash",
+            "license": {
+              "name": "Unsplash License",
+              "url": "https://unsplash.com/license"
+            },
+            "origen": {
+              "banco": "unsplash",
+              "id": "JtF-7rHCj9o",
+              "pagina": "https://unsplash.com/photos/ornate-church-tower-in-late-afternoon-sun-JtF-7rHCj9o",
+              "autor": "Mateo Smith",
+              "descarga": "https://images.unsplash.com/photo-1791833093821-bfdea69bc820"
+            }
+          }
+        ]
+      },
+      {
+        "formato": "ancho",
+        "despues": 3,
+        "pie": "Huaca Pucllana, en Miraflores.",
+        "fotos": [
+          {
+            "src": "/blog/img/visitas-guiadas-en-lima/huaca-pucllana",
+            "alt": "Muros escalonados de adobe de la Huaca Pucllana",
+            "credit": "Foto: SnapSaga / Unsplash",
+            "license": {
+              "name": "Unsplash License",
+              "url": "https://unsplash.com/license"
+            },
+            "origen": {
+              "banco": "unsplash",
+              "id": "QRiRnISHafA",
+              "pagina": "https://unsplash.com/photos/QRiRnISHafA",
+              "autor": "SnapSaga",
+              "descarga": "https://images.unsplash.com/photo-1771258938427-d96882cfac28"
+            }
+          }
+        ]
+      }
+    ],
+    "en": {
+      "targetTerm": "guided tours in lima",
+      "title": "Which guided tours should you take in Lima and what do they cost?",
+      "seoTitle": "Guided tours in Lima: historic centre, Larco and more",
+      "summary": "Paid tours of the historic centre, the Larco Museum and Peruvian food, with opening hours and tickets for the sites.",
+      "enBreve": "In Lima you can take a guided tour of the historic centre, the Larco Museum or Peruvian cuisine. Paid [tours in the catalogue](/destinos/pe/lima) start from MXN $531 (€25) for 2 h on foot. Before choosing, check the guide's language, which tickets are included and the opening hours of each site.",
+      "entrada": "You arrive in Lima with little time and are not sure which tour to pick. Here you can compare options, prices, hours and tickets. It is part of [Peru and Machu Picchu](/blog/peru); once you have dates, see the [trips to Peru](/destinos/pe).",
+      "sections": [
+        {
+          "h2": "Which paid guided tours are there in Lima?",
+          "answer": "The [Lima page](/destinos/pe/lima) has tours of the historic centre, the Larco Museum and Peruvian food.",
+          "list": [
+            "[Colonial city tour](/destinos/pe/lima/city-tour-virreinal-de-lima-iwp-pe-t01-001): half a day, from MXN $1,332 (65 USD), with Plaza Mayor, the Cathedral and San Francisco.",
+            "[Balconies and secrets](/destinos/pe/lima/descubre-lima-balcones-y-secretos-tour): 2 h on foot, from MXN $531 (€25), with chocolate and pisco tasting.",
+            "[Larco Museum visit](/destinos/pe/lima/visita-al-museo-larco): 4 h 15 min, from MXN $850 (€40), with ticket and pick-up; the listing states an English-speaking guide.",
+            "[Food tour](/destinos/pe/lima/tour-gastronomico-en-lima-iwp-pe-t01-002): half a day, from MXN $2,807 (137 USD), with transport and tastings."
+          ]
+        },
+        {
+          "h2": "What do you see in the historic centre?",
+          "answer": "UNESCO highlights the convent of San Francisco as the largest of its kind in this part of the world, according to its [historic centre entry](https://whc.unesco.org/es/list/500).",
+          "body": [
+            "The historic centre of Lima has been on the World Heritage List since 1988, according to [UNESCO](https://whc.unesco.org/es/list/500).",
+            "Plaza Mayor, the Cathedral and the Government Palace stand together, so you can walk them in one visit."
+          ]
+        },
+        {
+          "h2": "What is the visit to San Francisco and its catacombs like?",
+          "answer": "You see the convent, with its colonial art, and the catacombs under the church, according to [Peru's museum portal](https://museos.cultura.pe/museos/museo-convento-de-san-francisco).",
+          "body": [
+            "Published hours differ: the [museum portal](https://museos.cultura.pe/museos/museo-convento-de-san-francisco) says 9:00 to 20:15 every day and the [museum's contact page](https://museoconventosanfranciscoycatacumbas.com.pe/contacto/) says 9:00 to 18:00. Check before you go."
+          ]
+        },
+        {
+          "h2": "Is the Larco Museum worth it?",
+          "answer": "Yes, if you like the cultures that came before the Incas; it opens daily from 9:00 to 19:00, according to its [official site](https://www.museolarco.org/en/visit/).",
+          "body": [
+            "General admission is 50 soles and student admission is 25, according to the [museum rates](https://www.museolarco.org/en/visit/).",
+            "On 31 December and 1 January it closes earlier, at 18:00, according to the [same site](https://www.museolarco.org/en/visit/)."
+          ]
+        },
+        {
+          "h2": "What can you see in Miraflores besides the centre?",
+          "answer": "Huaca Pucllana, an archaeological site inside Miraflores that offers guided visits, according to [Peru's museum portal](https://museos.cultura.pe/museos/museo-de-sitio-pucllana).",
+          "body": [
+            "By day it opens Wednesday to Monday, 9:00 to 17:00, and general admission is 15 soles, according to the [museum portal](https://museos.cultura.pe/museos/museo-de-sitio-pucllana).",
+            "If your trip goes on to the highlands, see the [day trips from Cusco](/blog/peru/excursiones-de-un-dia-desde-cusco)."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with the help of AI, from the linked public sources (checked on 29 December 2026) and the site catalogue. Tour durations and prices come from their listings.",
+      "visual": {
+        "caption": "Paid tours in the catalogue. Source: Travel Puzzle listings, checked on 29 December 2026.",
+        "head": [
+          "Tour",
+          "Duration",
+          "From"
+        ],
+        "rows": [
+          [
+            "Balconies and secrets",
+            "2 h",
+            "MXN $531"
+          ],
+          [
+            "Larco Museum",
+            "4 h 15 min",
+            "MXN $850"
+          ],
+          [
+            "Colonial city tour",
+            "Half a day",
+            "MXN $1,332"
+          ],
+          [
+            "Food tour",
+            "Half a day",
+            "MXN $2,807"
+          ]
+        ]
+      },
+      "cta": {
+        "label": "See trips to Peru"
+      },
+      "cover": {
+        "alt": "Lima Cathedral and people crossing Plaza Mayor"
+      },
+      "imagenes": [
+        {
+          "pie": "Balconies and towers of the historic centre.",
+          "alts": [
+            "Stone façade with wooden balconies at the Archbishop's Palace",
+            "Church tower in Lima framed by trees and façades in late afternoon"
+          ]
+        },
+        {
+          "pie": "Huaca Pucllana, in Miraflores.",
+          "alts": [
+            "Stepped adobe walls of Huaca Pucllana"
+          ]
+        }
+      ],
+      "datos": [
+        {
+          "text": "The historic centre of Lima has been on the UNESCO World Heritage List since 1988."
+        },
+        {
+          "text": "General admission to the Larco Museum is 50 soles and it opens from 9:00 to 19:00."
+        },
+        {
+          "text": "By day, Huaca Pucllana in Miraflores opens Wednesday to Monday, 9:00 to 17:00."
+        }
+      ]
+    },
+    "pt": {
+      "targetTerm": "passeios guiados em lima",
+      "title": "Que passeios guiados fazer em Lima e quanto custam?",
+      "seoTitle": "Passeios guiados em Lima: centro histórico e Larco",
+      "summary": "Roteiros pagos pelo centro histórico, o Museu Larco e a comida peruana, com horários e ingressos dos locais.",
+      "enBreve": "Em Lima você pode percorrer com guia o centro histórico, o Museu Larco ou a cozinha peruana. Os [roteiros do catálogo](/destinos/pe/lima) pagos partem de MXN $531 (€25) por 2 h a pé. Antes de escolher, confira o idioma do guia, quais ingressos estão incluídos e o horário de cada local.",
+      "entrada": "Você chega a Lima com pouco tempo e não sabe qual passeio escolher. Aqui compara opções, preços, horários e ingressos. Faz parte de [Peru e Machu Picchu](/blog/peru); quando tiver as datas, veja as [viagens ao Peru](/destinos/pe).",
+      "sections": [
+        {
+          "h2": "Quais passeios guiados pagos existem em Lima?",
+          "answer": "Na [página de Lima](/destinos/pe/lima) há roteiros pelo centro histórico, o Museu Larco e a comida peruana.",
+          "list": [
+            "[City tour colonial](/destinos/pe/lima/city-tour-virreinal-de-lima-iwp-pe-t01-001): meio dia, a partir de MXN $1,332 (65 USD), com Plaza Mayor, Catedral e São Francisco.",
+            "[Varandas e segredos](/destinos/pe/lima/descubre-lima-balcones-y-secretos-tour): 2 h a pé, a partir de MXN $531 (€25), com degustação de chocolate e pisco.",
+            "[Visita ao Museu Larco](/destinos/pe/lima/visita-al-museo-larco): 4 h 15 min, a partir de MXN $850 (€40), com ingresso e traslado; a ficha indica guia em inglês.",
+            "[Tour gastronômico](/destinos/pe/lima/tour-gastronomico-en-lima-iwp-pe-t01-002): meio dia, a partir de MXN $2,807 (137 USD), com transporte e degustações."
+          ]
+        },
+        {
+          "h2": "O que se vê no centro histórico?",
+          "answer": "A UNESCO destaca o convento de São Francisco como o maior do seu tipo nesta parte do mundo, segundo a [ficha do centro histórico](https://whc.unesco.org/es/list/500).",
+          "body": [
+            "O centro histórico de Lima está na lista do Patrimônio Mundial desde 1988, segundo a [UNESCO](https://whc.unesco.org/es/list/500).",
+            "A Plaza Mayor, a Catedral e o Palácio do Governo ficam juntos, então dá para percorrê-los a pé na mesma visita."
+          ]
+        },
+        {
+          "h2": "Como é a visita a São Francisco e às catacumbas?",
+          "answer": "Visitam-se o convento, com sua arte colonial, e as catacumbas sob a igreja, segundo o [portal de museus do Peru](https://museos.cultura.pe/museos/museo-convento-de-san-francisco).",
+          "body": [
+            "Os horários publicados variam: o [portal de museus](https://museos.cultura.pe/museos/museo-convento-de-san-francisco) indica das 9:00 às 20:15 todos os dias e a [página de contato do museu](https://museoconventosanfranciscoycatacumbas.com.pe/contacto/), das 9:00 às 18:00. Confirme antes de ir."
+          ]
+        },
+        {
+          "h2": "Vale a pena o Museu Larco?",
+          "answer": "Sim, se você se interessa pelas culturas anteriores aos incas; abre todos os dias das 9:00 às 19:00, segundo o [site oficial](https://www.museolarco.org/en/visit/).",
+          "body": [
+            "A entrada inteira custa 50 soles e a de estudante, 25, segundo as [tarifas do museu](https://www.museolarco.org/en/visit/).",
+            "Em 31 de dezembro e 1º de janeiro fecha mais cedo, às 18:00, segundo o [mesmo site](https://www.museolarco.org/en/visit/)."
+          ]
+        },
+        {
+          "h2": "O que ver em Miraflores além do centro?",
+          "answer": "A Huaca Pucllana, um sítio arqueológico dentro de Miraflores com visita guiada, segundo o [portal de museus do Peru](https://museos.cultura.pe/museos/museo-de-sitio-pucllana).",
+          "body": [
+            "De dia abre de quarta a segunda, das 9:00 às 17:00, e a entrada inteira custa 15 soles, segundo o [portal de museus](https://museos.cultura.pe/museos/museo-de-sitio-pucllana).",
+            "Se a viagem segue para a serra, veja os [passeios de um dia saindo de Cusco](/blog/peru/excursiones-de-un-dia-desde-cusco)."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Redigido pela equipe editorial da Travel Puzzle com apoio de IA, a partir das fontes públicas indicadas (consultadas em 29 de dezembro de 2026) e do catálogo do site. Durações e preços dos roteiros vêm das fichas.",
+      "visual": {
+        "caption": "Roteiros pagos no catálogo. Fonte: fichas da Travel Puzzle, consultadas em 29 de dezembro de 2026.",
+        "head": [
+          "Roteiro",
+          "Duração",
+          "A partir de"
+        ],
+        "rows": [
+          [
+            "Varandas e segredos",
+            "2 h",
+            "MXN $531"
+          ],
+          [
+            "Museu Larco",
+            "4 h 15 min",
+            "MXN $850"
+          ],
+          [
+            "City tour colonial",
+            "Meio dia",
+            "MXN $1,332"
+          ],
+          [
+            "Tour gastronômico",
+            "Meio dia",
+            "MXN $2,807"
+          ]
+        ]
+      },
+      "cta": {
+        "label": "Ver viagens ao Peru"
+      },
+      "cover": {
+        "alt": "A Catedral de Lima e pessoas atravessando a Plaza Mayor"
+      },
+      "imagenes": [
+        {
+          "pie": "Varandas e torres do centro histórico.",
+          "alts": [
+            "Fachada de pedra com varandas de madeira do Palácio Arcebispal",
+            "Torre de igreja em Lima entre árvores e fachadas ao entardecer"
+          ]
+        },
+        {
+          "pie": "Huaca Pucllana, em Miraflores.",
+          "alts": [
+            "Muros escalonados de adobe da Huaca Pucllana"
+          ]
+        }
+      ],
+      "datos": [
+        {
+          "text": "O centro histórico de Lima está na lista do Patrimônio Mundial da UNESCO desde 1988."
+        },
+        {
+          "text": "A entrada inteira no Museu Larco custa 50 soles e ele abre das 9:00 às 19:00."
+        },
+        {
+          "text": "De dia, a Huaca Pucllana, em Miraflores, abre de quarta a segunda, das 9:00 às 17:00."
+        }
+      ]
+    },
+    "fr": {
+      "targetTerm": "visites guidées à lima",
+      "title": "Quelles visites guidées faire à Lima et à quel prix ?",
+      "seoTitle": "Visites guidées à Lima : centre historique et Larco",
+      "summary": "Parcours payants dans le centre historique, au musée Larco et autour de la cuisine péruvienne, avec horaires et billets.",
+      "enBreve": "À Lima, on peut découvrir avec un guide le centre historique, le musée Larco ou la cuisine péruvienne. Les [parcours du catalogue](/destinos/pe/lima) payants débutent à MXN $531 (€25) pour 2 h à pied. Avant de choisir, vérifiez la langue du guide, les billets inclus et les horaires de chaque lieu.",
+      "entrada": "Vous arrivez à Lima avec peu de temps et ne savez pas quelle visite choisir. Comparez ici les options, les prix, les horaires et les billets. Cet article fait partie de [Pérou et Machu Picchu](/blog/peru) ; avec vos dates, voyez les [voyages au Pérou](/destinos/pe).",
+      "sections": [
+        {
+          "h2": "Quelles visites guidées payantes à Lima ?",
+          "answer": "La [page de Lima](/destinos/pe/lima) propose des parcours dans le centre historique, au musée Larco et autour de la cuisine péruvienne.",
+          "list": [
+            "[Tour colonial de la ville](/destinos/pe/lima/city-tour-virreinal-de-lima-iwp-pe-t01-001) : une demi-journée, à partir de MXN $1,332 (65 USD), avec la Plaza Mayor, la cathédrale et Saint-François.",
+            "[Balcons et secrets](/destinos/pe/lima/descubre-lima-balcones-y-secretos-tour) : 2 h à pied, à partir de MXN $531 (€25), avec dégustation de chocolat et de pisco.",
+            "[Visite du musée Larco](/destinos/pe/lima/visita-al-museo-larco) : 4 h 15 min, à partir de MXN $850 (€40), avec billet et prise en charge ; la fiche indique un guide anglophone.",
+            "[Tour gastronomique](/destinos/pe/lima/tour-gastronomico-en-lima-iwp-pe-t01-002) : une demi-journée, à partir de MXN $2,807 (137 USD), avec transport et dégustations."
+          ]
+        },
+        {
+          "h2": "Que voit-on dans le centre historique ?",
+          "answer": "L'UNESCO présente le couvent Saint-François comme le plus grand de son genre dans cette partie du monde, selon sa [fiche du centre historique](https://whc.unesco.org/es/list/500).",
+          "body": [
+            "Le centre historique de Lima est inscrit au patrimoine mondial depuis 1988, selon l'[UNESCO](https://whc.unesco.org/es/list/500).",
+            "La Plaza Mayor, la cathédrale et le palais du gouvernement sont voisins : on les parcourt à pied en une seule visite."
+          ]
+        },
+        {
+          "h2": "Comment se passe la visite de Saint-François et des catacombes ?",
+          "answer": "On visite le couvent, avec son art colonial, et les catacombes sous l'église, selon le [portail des musées du Pérou](https://museos.cultura.pe/museos/museo-convento-de-san-francisco).",
+          "body": [
+            "Les horaires publiés diffèrent : le [portail des musées](https://museos.cultura.pe/museos/museo-convento-de-san-francisco) indique de 9:00 à 20:15 tous les jours et la [page contact du musée](https://museoconventosanfranciscoycatacumbas.com.pe/contacto/), de 9:00 à 18:00. Vérifiez avant d'y aller."
+          ]
+        },
+        {
+          "h2": "Le musée Larco vaut-il la visite ?",
+          "answer": "Oui, si les cultures antérieures aux Incas vous intéressent ; il ouvre tous les jours de 9:00 à 19:00, selon son [site officiel](https://www.museolarco.org/en/visit/).",
+          "body": [
+            "L'entrée plein tarif coûte 50 soles et le tarif étudiant 25, selon les [tarifs du musée](https://www.museolarco.org/en/visit/).",
+            "Les 31 décembre et 1er janvier, il ferme plus tôt, à 18:00, selon le [même site](https://www.museolarco.org/en/visit/)."
+          ]
+        },
+        {
+          "h2": "Que voir à Miraflores en plus du centre ?",
+          "answer": "La Huaca Pucllana, un site archéologique dans Miraflores avec visite guidée, selon le [portail des musées du Pérou](https://museos.cultura.pe/museos/museo-de-sitio-pucllana).",
+          "body": [
+            "De jour, il ouvre du mercredi au lundi, de 9:00 à 17:00, et l'entrée plein tarif coûte 15 soles, selon le [portail des musées](https://museos.cultura.pe/museos/museo-de-sitio-pucllana).",
+            "Si votre voyage continue dans les Andes, voyez les [excursions d'une journée depuis Cusco](/blog/peru/excursiones-de-un-dia-desde-cusco)."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Rédigé par l'équipe éditoriale de Travel Puzzle avec l'aide de l'IA, à partir des sources publiques en lien (consultées le 29 décembre 2026) et du catalogue du site. Les durées et les prix viennent des fiches.",
+      "visual": {
+        "caption": "Parcours payants du catalogue. Source : fiches Travel Puzzle, consultées le 29 décembre 2026.",
+        "head": [
+          "Parcours",
+          "Durée",
+          "À partir de"
+        ],
+        "rows": [
+          [
+            "Balcons et secrets",
+            "2 h",
+            "MXN $531"
+          ],
+          [
+            "Musée Larco",
+            "4 h 15 min",
+            "MXN $850"
+          ],
+          [
+            "Tour colonial de la ville",
+            "Demi-journée",
+            "MXN $1,332"
+          ],
+          [
+            "Tour gastronomique",
+            "Demi-journée",
+            "MXN $2,807"
+          ]
+        ]
+      },
+      "cta": {
+        "label": "Voir les voyages au Pérou"
+      },
+      "cover": {
+        "alt": "La cathédrale de Lima et des passants sur la Plaza Mayor"
+      },
+      "imagenes": [
+        {
+          "pie": "Balcons et tours du centre historique.",
+          "alts": [
+            "Façade en pierre aux balcons de bois du palais archiépiscopal",
+            "Clocher d'une église de Lima entre arbres et façades en fin de journée"
+          ]
+        },
+        {
+          "pie": "La Huaca Pucllana, à Miraflores.",
+          "alts": [
+            "Murs d'adobe en gradins de la Huaca Pucllana"
+          ]
+        }
+      ],
+      "datos": [
+        {
+          "text": "Le centre historique de Lima est inscrit au patrimoine mondial de l'UNESCO depuis 1988."
+        },
+        {
+          "text": "L'entrée plein tarif du musée Larco coûte 50 soles et il ouvre de 9:00 à 19:00."
+        },
+        {
+          "text": "De jour, la Huaca Pucllana de Miraflores ouvre du mercredi au lundi, de 9:00 à 17:00."
+        }
+      ]
+    },
+    "de": {
+      "targetTerm": "führungen in lima",
+      "title": "Welche Führungen lohnen sich in Lima und was kosten sie?",
+      "seoTitle": "Führungen in Lima: Altstadt, Larco-Museum und mehr",
+      "summary": "Kostenpflichtige Touren durch die Altstadt, ins Larco-Museum und zur peruanischen Küche, mit Öffnungszeiten und Eintritt.",
+      "enBreve": "In Lima können Sie mit Guide die Altstadt, das Larco-Museum oder die peruanische Küche entdecken. Kostenpflichtige [Touren im Katalog](/destinos/pe/lima) beginnen ab MXN $531 (€25) für 2 h zu Fuß. Prüfen Sie vor der Wahl die Sprache des Guides, die enthaltenen Eintritte und die Öffnungszeiten jedes Ortes.",
+      "entrada": "Sie haben in Lima wenig Zeit und wissen nicht, welche Tour passt. Hier vergleichen Sie Optionen, Preise, Zeiten und Eintritte. Der Text gehört zu [Peru und Machu Picchu](/blog/peru); wenn die Daten feststehen, sehen Sie die [Reisen nach Peru](/destinos/pe).",
+      "sections": [
+        {
+          "h2": "Welche kostenpflichtigen Führungen gibt es in Lima?",
+          "answer": "Auf der [Lima-Seite](/destinos/pe/lima) finden Sie Touren durch die Altstadt, ins Larco-Museum und zur peruanischen Küche.",
+          "list": [
+            "[Koloniale Stadtrundfahrt](/destinos/pe/lima/city-tour-virreinal-de-lima-iwp-pe-t01-001): halber Tag, ab MXN $1,332 (65 USD), mit Plaza Mayor, Kathedrale und San Francisco.",
+            "[Balkone und Geheimnisse](/destinos/pe/lima/descubre-lima-balcones-y-secretos-tour): 2 h zu Fuß, ab MXN $531 (€25), mit Schokoladen- und Pisco-Verkostung.",
+            "[Besuch im Larco-Museum](/destinos/pe/lima/visita-al-museo-larco): 4 h 15 min, ab MXN $850 (€40), mit Eintritt und Abholung; laut Angebot mit englischsprachigem Guide.",
+            "[Kulinarische Tour](/destinos/pe/lima/tour-gastronomico-en-lima-iwp-pe-t01-002): halber Tag, ab MXN $2,807 (137 USD), mit Transport und Verkostungen."
+          ]
+        },
+        {
+          "h2": "Was sieht man in der Altstadt?",
+          "answer": "Die UNESCO nennt das Kloster San Francisco das größte seiner Art in diesem Teil der Welt, so der [Eintrag zur Altstadt](https://whc.unesco.org/es/list/500).",
+          "body": [
+            "Die Altstadt von Lima steht laut [UNESCO](https://whc.unesco.org/es/list/500) seit 1988 auf der Welterbeliste.",
+            "Plaza Mayor, Kathedrale und Regierungspalast liegen beieinander, sodass man sie bei einem Rundgang zu Fuß sieht."
+          ]
+        },
+        {
+          "h2": "Wie ist der Besuch in San Francisco und den Katakomben?",
+          "answer": "Man besichtigt das Kloster mit kolonialer Kunst und die Katakomben unter der Kirche, so das [Museumsportal Perus](https://museos.cultura.pe/museos/museo-convento-de-san-francisco).",
+          "body": [
+            "Die veröffentlichten Zeiten weichen ab: Das [Museumsportal](https://museos.cultura.pe/museos/museo-convento-de-san-francisco) nennt täglich 9:00 bis 20:15, die [Kontaktseite des Museums](https://museoconventosanfranciscoycatacumbas.com.pe/contacto/) 9:00 bis 18:00. Prüfen Sie das vorab."
+          ]
+        },
+        {
+          "h2": "Lohnt sich das Larco-Museum?",
+          "answer": "Ja, wenn Sie die Kulturen vor den Inka interessieren; es öffnet täglich von 9:00 bis 19:00, so die [offizielle Website](https://www.museolarco.org/en/visit/).",
+          "body": [
+            "Der Eintritt kostet 50 Soles, für Studierende 25, laut [Museumspreisen](https://www.museolarco.org/en/visit/).",
+            "Am 31. Dezember und 1. Januar schließt es früher, um 18:00, laut [derselben Website](https://www.museolarco.org/en/visit/)."
+          ]
+        },
+        {
+          "h2": "Was gibt es in Miraflores außer dem Zentrum?",
+          "answer": "Die Huaca Pucllana, eine archäologische Stätte in Miraflores mit Führungen, so das [Museumsportal Perus](https://museos.cultura.pe/museos/museo-de-sitio-pucllana).",
+          "body": [
+            "Tagsüber ist sie Mittwoch bis Montag von 9:00 bis 17:00 geöffnet, der Eintritt kostet 15 Soles, so das [Museumsportal](https://museos.cultura.pe/museos/museo-de-sitio-pucllana).",
+            "Geht die Reise weiter in die Anden, sehen Sie die [Tagesausflüge ab Cusco](/blog/peru/excursiones-de-un-dia-desde-cusco)."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Verfasst vom Redaktionsteam von Travel Puzzle mit Unterstützung von KI, anhand der verlinkten öffentlichen Quellen (abgerufen am 29. Dezember 2026) und des Website-Katalogs. Dauer und Preise der Touren stammen aus den Angeboten.",
+      "visual": {
+        "caption": "Kostenpflichtige Touren im Katalog. Quelle: Angebote von Travel Puzzle, abgerufen am 29. Dezember 2026.",
+        "head": [
+          "Tour",
+          "Dauer",
+          "Ab"
+        ],
+        "rows": [
+          [
+            "Balkone und Geheimnisse",
+            "2 h",
+            "MXN $531"
+          ],
+          [
+            "Larco-Museum",
+            "4 h 15 min",
+            "MXN $850"
+          ],
+          [
+            "Koloniale Stadtrundfahrt",
+            "Halber Tag",
+            "MXN $1,332"
+          ],
+          [
+            "Kulinarische Tour",
+            "Halber Tag",
+            "MXN $2,807"
+          ]
+        ]
+      },
+      "cta": {
+        "label": "Reisen nach Peru ansehen"
+      },
+      "cover": {
+        "alt": "Die Kathedrale von Lima und Menschen auf der Plaza Mayor"
+      },
+      "imagenes": [
+        {
+          "pie": "Balkone und Türme der Altstadt.",
+          "alts": [
+            "Steinfassade mit Holzbalkonen am Erzbischofspalast",
+            "Kirchturm in Lima zwischen Bäumen und Fassaden am späten Nachmittag"
+          ]
+        },
+        {
+          "pie": "Huaca Pucllana in Miraflores.",
+          "alts": [
+            "Gestufte Lehmziegelmauern der Huaca Pucllana"
+          ]
+        }
+      ],
+      "datos": [
+        {
+          "text": "Die Altstadt von Lima steht seit 1988 auf der Welterbeliste der UNESCO."
+        },
+        {
+          "text": "Der Eintritt ins Larco-Museum kostet 50 Soles; geöffnet ist von 9:00 bis 19:00."
+        },
+        {
+          "text": "Tagsüber ist die Huaca Pucllana in Miraflores Mittwoch bis Montag von 9:00 bis 17:00 offen."
+        }
+      ]
+    },
+    "it": {
+      "targetTerm": "visite guidate a lima",
+      "title": "Quali visite guidate fare a Lima e quanto costano?",
+      "seoTitle": "Visite guidate a Lima: centro storico e Museo Larco",
+      "summary": "Itinerari a pagamento nel centro storico, al Museo Larco e nella cucina peruviana, con orari e biglietti dei luoghi.",
+      "enBreve": "A Lima puoi visitare con una guida il centro storico, il Museo Larco o scoprire la cucina peruviana. Gli [itinerari del catalogo](/destinos/pe/lima) a pagamento partono da MXN $531 (€25) per 2 h a piedi. Prima di scegliere, controlla la lingua della guida, i biglietti inclusi e gli orari di ogni luogo.",
+      "entrada": "Arrivi a Lima con poco tempo e non sai quale visita scegliere. Qui confronti opzioni, prezzi, orari e biglietti. Fa parte di [Perù e Machu Picchu](/blog/peru); quando hai le date, guarda i [viaggi in Perù](/destinos/pe).",
+      "sections": [
+        {
+          "h2": "Quali visite guidate a pagamento ci sono a Lima?",
+          "answer": "Nella [pagina di Lima](/destinos/pe/lima) ci sono itinerari nel centro storico, al Museo Larco e nella cucina peruviana.",
+          "list": [
+            "[City tour coloniale](/destinos/pe/lima/city-tour-virreinal-de-lima-iwp-pe-t01-001): mezza giornata, da MXN $1,332 (65 USD), con Plaza Mayor, Cattedrale e San Francesco.",
+            "[Balconi e segreti](/destinos/pe/lima/descubre-lima-balcones-y-secretos-tour): 2 h a piedi, da MXN $531 (€25), con degustazione di cioccolato e pisco.",
+            "[Visita al Museo Larco](/destinos/pe/lima/visita-al-museo-larco): 4 h 15 min, da MXN $850 (€40), con biglietto e trasferimento; la scheda indica guida in inglese.",
+            "[Tour gastronomico](/destinos/pe/lima/tour-gastronomico-en-lima-iwp-pe-t01-002): mezza giornata, da MXN $2,807 (137 USD), con trasporto e degustazioni."
+          ]
+        },
+        {
+          "h2": "Cosa si vede nel centro storico?",
+          "answer": "L'UNESCO indica il convento di San Francesco come il più grande del suo genere in questa parte del mondo, secondo la [scheda del centro storico](https://whc.unesco.org/es/list/500).",
+          "body": [
+            "Il centro storico di Lima è nella lista del Patrimonio Mondiale dal 1988, secondo l'[UNESCO](https://whc.unesco.org/es/list/500).",
+            "Plaza Mayor, Cattedrale e Palazzo del Governo sono vicini, quindi si percorrono a piedi nella stessa visita."
+          ]
+        },
+        {
+          "h2": "Com'è la visita a San Francesco e alle catacombe?",
+          "answer": "Si visitano il convento, con la sua arte coloniale, e le catacombe sotto la chiesa, secondo il [portale dei musei del Perù](https://museos.cultura.pe/museos/museo-convento-de-san-francisco).",
+          "body": [
+            "Gli orari pubblicati differiscono: il [portale dei musei](https://museos.cultura.pe/museos/museo-convento-de-san-francisco) indica dalle 9:00 alle 20:15 tutti i giorni e la [pagina contatti del museo](https://museoconventosanfranciscoycatacumbas.com.pe/contacto/), dalle 9:00 alle 18:00. Verifica prima di andare."
+          ]
+        },
+        {
+          "h2": "Vale la pena il Museo Larco?",
+          "answer": "Sì, se ti interessano le culture precedenti agli Inca; apre tutti i giorni dalle 9:00 alle 19:00, secondo il [sito ufficiale](https://www.museolarco.org/en/visit/).",
+          "body": [
+            "Il biglietto intero costa 50 soles e quello studenti 25, secondo le [tariffe del museo](https://www.museolarco.org/en/visit/).",
+            "Il 31 dicembre e il 1° gennaio chiude prima, alle 18:00, secondo lo [stesso sito](https://www.museolarco.org/en/visit/)."
+          ]
+        },
+        {
+          "h2": "Cosa vedere a Miraflores oltre al centro?",
+          "answer": "La Huaca Pucllana, un sito archeologico a Miraflores con visita guidata, secondo il [portale dei musei del Perù](https://museos.cultura.pe/museos/museo-de-sitio-pucllana).",
+          "body": [
+            "Di giorno apre da mercoledì a lunedì, dalle 9:00 alle 17:00, e il biglietto intero costa 15 soles, secondo il [portale dei musei](https://museos.cultura.pe/museos/museo-de-sitio-pucllana).",
+            "Se il viaggio prosegue sulle Ande, guarda le [escursioni di un giorno da Cusco](/blog/peru/excursiones-de-un-dia-desde-cusco)."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Scritto dalla redazione di Travel Puzzle con il supporto dell'IA, a partire dalle fonti pubbliche collegate (consultate il 29 dicembre 2026) e dal catalogo del sito. Durate e prezzi degli itinerari vengono dalle schede.",
+      "visual": {
+        "caption": "Itinerari a pagamento nel catalogo. Fonte: schede di Travel Puzzle, consultate il 29 dicembre 2026.",
+        "head": [
+          "Itinerario",
+          "Durata",
+          "Da"
+        ],
+        "rows": [
+          [
+            "Balconi e segreti",
+            "2 h",
+            "MXN $531"
+          ],
+          [
+            "Museo Larco",
+            "4 h 15 min",
+            "MXN $850"
+          ],
+          [
+            "City tour coloniale",
+            "Mezza giornata",
+            "MXN $1,332"
+          ],
+          [
+            "Tour gastronomico",
+            "Mezza giornata",
+            "MXN $2,807"
+          ]
+        ]
+      },
+      "cta": {
+        "label": "Vedi i viaggi in Perù"
+      },
+      "cover": {
+        "alt": "La Cattedrale di Lima e persone che attraversano Plaza Mayor"
+      },
+      "imagenes": [
+        {
+          "pie": "Balconi e torri del centro storico.",
+          "alts": [
+            "Facciata in pietra con balconi di legno del Palazzo Arcivescovile",
+            "Campanile di una chiesa di Lima tra alberi e facciate nel tardo pomeriggio"
+          ]
+        },
+        {
+          "pie": "La Huaca Pucllana, a Miraflores.",
+          "alts": [
+            "Muri di mattoni crudi a gradoni della Huaca Pucllana"
+          ]
+        }
+      ],
+      "datos": [
+        {
+          "text": "Il centro storico di Lima è nella lista del Patrimonio Mondiale dell'UNESCO dal 1988."
+        },
+        {
+          "text": "Il biglietto intero del Museo Larco costa 50 soles e il museo apre dalle 9:00 alle 19:00."
+        },
+        {
+          "text": "Di giorno la Huaca Pucllana di Miraflores apre da mercoledì a lunedì, dalle 9:00 alle 17:00."
+        }
+      ]
+    }
   }
 ]
