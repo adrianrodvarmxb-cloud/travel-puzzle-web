@@ -33,18 +33,18 @@ describe("REQ-10726 corrección puntual de campos de viajes", () => {
 });
 
 describe("REQ-11106 cambio del «desde» de un viaje ya publicado (R2 de Fantástica China a USD 1,548)", () => {
-  const opts = [{ id: "v0", name: "Tour regular", mode: "group", adult: 1548, child: null, infant: null, childAgeMin: 3, childAgeMax: 11 }];
+  const opts = [{ id: "v0", name: "Tour regular", mode: "group", adult: 1600, child: null, infant: null, childAgeMin: 3, childAgeMax: 11 }];
   it("REQ-11106: «options» se escribe como JSON y arrastra «priceFrom» (el mínimo de las opciones), sin tocar nada más", () => {
     const r = buildFieldPatchSql([{ ref: "FCH-R2", trip: { options: opts, titleEs: "No se toca" } }], "FCH", ["options"], "ag-fch");
     expect(r.ids).toEqual(["fch-fch-r2"]);
-    expect(r.sql[0]).toBe(`UPDATE "Trip" SET "options"='${JSON.stringify(opts)}',"priceFrom"=1548,${EDITADO} WHERE "id"='fch-fch-r2' AND "agencyId"='ag-fch';`);
+    expect(r.sql[0]).toBe(`UPDATE "Trip" SET "options"='${JSON.stringify(opts)}',"priceFrom"=1600,${EDITADO} WHERE "id"='fch-fch-r2' AND "agencyId"='ag-fch';`);
     expect(r.sql[0]).not.toMatch(/titleEs|status|availability/);
   });
   it("REQ-11106: rechaza opciones sin precio de adulto", () => {
     expect(() => buildFieldPatchSql([{ ref: "X", trip: { options: [{ id: "v0", adult: null }] } }], "FCH", ["options"], "ag-fch")).toThrow(/sin precio/);
     expect(() => buildFieldPatchSql([{ ref: "X", trip: { options: "nada" } }], "FCH", ["options"], "ag-fch")).toThrow(/sin precio/);
   });
-  it("REQ-11106: el filtro de referencias deja solo las pedidas y falla si una no existe en el archivo", () => {
+  it("REQ-11106 (REQ-12437: hoy 1,600): el filtro de referencias deja solo las pedidas y falla si una no existe en el archivo", () => {
     const b = JSON.parse(readFileSync("imports/fantasticachina-2027.json", "utf8")) as { agency: { id: string; initials: string }; trips: { ref: string; trip: Record<string, unknown> }[] };
     expect(filterRefs(b.trips, "").length).toBe(51);
     const solo = filterRefs(b.trips, " FCH-R2 ");
@@ -52,8 +52,8 @@ describe("REQ-11106 cambio del «desde» de un viaje ya publicado (R2 de Fantás
     expect(() => filterRefs(b.trips, "FCH-R2,FCH-NO")).toThrow(/FCH-NO/);
     const r = buildFieldPatchSql(solo, b.agency.initials, ["options"], b.agency.id);
     expect(r.sql).toHaveLength(1);
-    expect(r.sql[0]).toContain(`"priceFrom"=1548,${EDITADO} WHERE "id"='fch-fch-r2' AND "agencyId"='ag-fch';`);
-    expect(r.sql[0]).toContain(`"adult":1548`);
+    expect(r.sql[0]).toContain(`"priceFrom"=1600,${EDITADO} WHERE "id"='fch-fch-r2' AND "agencyId"='ag-fch';`);
+    expect(r.sql[0]).toContain(`"adult":1600`);
   });
 
   it("REQ-11170: «extras» se escribe como JSON y no toca «priceFrom»", () => {
