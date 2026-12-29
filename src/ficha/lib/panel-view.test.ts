@@ -152,12 +152,14 @@ describe("REQ-12351: «Desde» cuando el precio de la ficha es el más bajo", ()
   const op = (id: string, amount: number) => ({ id, name: id, price: { amount, currency: "USD", per: "person" as const }, transferIncluded: null, startTime: null });
   const con = (provider: string, montos: number[], lang: FichaModel["lang"] = "es") => {
     const v = view(ficha({ provider, lang, price: { amount: 199, currency: "USD", per: "person" }, options: montos.map((m, k) => op(`o${k}`, m)) }), off);
-    return [v.price!.desde, mobileBarView(v, lang)?.desde];
+    const m = mobileBarView(v, lang);
+    // Lo que se lee: el prefijo (si hay) más el texto del precio, en el panel y en la barra.
+    return [[v.price!.desde, v.price!.text], [m?.desde, m?.priceText]].map((x) => x.filter(Boolean).join(" ").match(/\b(Desde|Ab) /g)?.length ?? 0);
   };
   it("REQ-12351: opciones con precios distintos dicen «Desde» en el panel y la barra; con uno solo, no; Tangol siempre", () => {
-    expect(con("agencia", [404, 199])).toEqual(["Desde", "Desde"]);
-    expect(con("agencia", [404, 199], "de")).toEqual(["Ab", "Ab"]);
-    expect(con("agencia", [199, 199])).toEqual([null, null]);
-    expect(con("tangol", [])[0]).toBe("Desde");
+    expect(con("agencia", [404, 199])).toEqual([1, 1]);
+    expect(con("agencia", [404, 199], "de")).toEqual([1, 1]);
+    expect(con("agencia", [199, 199])).toEqual([0, 0]);
+    expect(con("tangol", [])).toEqual([1, 1]);
   });
 });
