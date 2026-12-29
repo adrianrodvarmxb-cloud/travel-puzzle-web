@@ -18538,5 +18538,438 @@
       ],
       "comoLoSabemos": "Written by the Travel Puzzle editorial team with AI support, using the linked public sources (checked on December 28, 2026) and the site catalogue."
     }
+  },
+  {
+    "pais": "pl",
+    "ciudad": "cracovia",
+    "nombre": "Cracovia",
+    "targetTerm": "que hacer en cracovia",
+    "titulo": "Qué hacer en Cracovia: Wawel, casco viejo y sal",
+    "publishedAt": "2026-12-29",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "enBreve": "En Cracovia conviene dedicar un día al casco viejo y a la colina de Wawel, otro al barrio de Kazimierz y uno más a la mina de sal de Wieliczka. El centro histórico es Patrimonio Mundial, según el [portal del gobierno polaco](https://www.gov.pl/web/cohesionconf2025-en/krakow-must-see2), y a la mina se llega en tren suburbano, indica su [sitio oficial](https://www.wieliczka-saltmine.com/visiting/tourist-route/visitor-s-guide/how-to-get-to-the-mine).",
+    "sections": [
+      {
+        "h2": "¿Qué experiencias elegir en Cracovia?",
+        "answer": "Combina una visita a la catedral y la colina de Wawel con un curso de comida polaca y vodka, y deja un día para una excursión.",
+        "body": [
+          "En la [página de Cracovia](/destinos/pl/cracovia) están las experiencias con costo: el recorrido por la catedral y la colina de Wawel, el curso de comida polaca y vodka, las visitas a castillos medievales y los recorridos nocturnos por bares.",
+          "Después revisa los free tours de la misma página: reservas sin pagar y al terminar das al guía lo que te parezca justo. Hay más ideas en la [guía de viaje a Polonia](/destinos/pl) y en la de [Varsovia](/destinos/pl/varsovia)."
+        ]
+      },
+      {
+        "h2": "¿Cómo se visita el castillo de Wawel?",
+        "answer": "Con boleto en línea, a la venta hasta 60 días antes, o en taquilla el mismo día si quedan lugares, según las [preguntas frecuentes de Wawel](https://wawel.krakow.pl/en/common-questions).",
+        "body": [
+          "Calcula unas 2 horas para los pisos 1 y 2 del castillo y de 4 a 5 horas si quieres ver casi todas las exposiciones, recomienda el [mismo sitio](https://wawel.krakow.pl/en/common-questions).",
+          "Los lunes algunas exposiciones tienen entrada libre: el boleto se recoge en taquilla ese día, sin reserva previa, y puede agotarse, explica la [página oficial](https://wawel.krakow.pl/en/common-questions). Ahí no aceptan euros, pero sí tarjeta."
+        ]
+      },
+      {
+        "h2": "¿Cómo ir a la mina de sal de Wieliczka?",
+        "answer": "En el tren suburbano desde la estación Kraków Główny hasta Wieliczka Rynek Kopalnia, con unos minutos a pie, según la [mina de Wieliczka](https://www.wieliczka-saltmine.com/visiting/tourist-route/visitor-s-guide/how-to-get-to-the-mine).",
+        "body": [
+          "También sirve el autobús 304, con un boleto que cubra las zonas I y II. La mina está a unos 10 kilómetros al sureste del centro, detalla la [guía para llegar](https://www.wieliczka-saltmine.com/visiting/tourist-route/visitor-s-guide/how-to-get-to-the-mine).",
+          "Aparta media jornada como mínimo y lleva zapatos cómodos."
+        ]
+      },
+      {
+        "h2": "¿Cómo organizar tus días?",
+        "answer": "Un día para el centro y Wawel, otro para Kazimierz y uno para la mina.",
+        "body": [
+          "La zona protegida reúne el casco viejo, la colina de Wawel y los barrios de Kazimierz y Stradom, indica el [portal del gobierno polaco](https://www.gov.pl/web/cohesionconf2025-en/krakow-must-see2), así que puedes recorrerla a pie.",
+          "En la basílica de Santa María un trompetista toca desde lo alto cada hora, cuenta la [misma fuente](https://www.gov.pl/web/cohesionconf2025-en/krakow-must-see2). Antes de viajar, revisa la [guía para entrar a Europa](/blog/europa/requisitos-para-entrar-a-europa-2026)."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 29 de diciembre de 2026) y del catálogo del sitio.",
+    "en": {
+      "nombre": "Kraków",
+      "targetTerm": "things to do in krakow",
+      "titulo": "Things to do in Kraków: Wawel, old town and salt",
+      "enBreve": "Give one day to the old town and Wawel Hill, another to the Kazimierz district and one more to the Wieliczka Salt Mine. The historic centre is a World Heritage site, according to the [Polish government portal](https://www.gov.pl/web/cohesionconf2025-en/krakow-must-see2), and you can reach the mine by suburban train, says its [official site](https://www.wieliczka-saltmine.com/visiting/tourist-route/visitor-s-guide/how-to-get-to-the-mine).",
+      "sections": [
+        {
+          "h2": "Which experiences should you choose in Kraków?",
+          "answer": "Mix a visit to Wawel Cathedral and hill with a Polish food and vodka course, and keep one day for an excursion.",
+          "body": [
+            "The [Kraków page](/destinos/pl/cracovia) lists the paid experiences: the Wawel Cathedral and hill tour, the Polish food and vodka course, the medieval castle visits and the night-time bar crawls.",
+            "Then look at the free tours on the same page: you book without paying and at the end you give the guide what you think is fair. There are more ideas in the [Poland travel guide](/destinos/pl) and the [Warsaw page](/destinos/pl/varsovia)."
+          ]
+        },
+        {
+          "h2": "How do you visit Wawel Castle?",
+          "answer": "With an online ticket, sold up to 60 days ahead, or at the ticket office on the day if places are left, according to the [Wawel common questions](https://wawel.krakow.pl/en/common-questions).",
+          "body": [
+            "Allow about 2 hours for floors 1 and 2 of the castle and 4 to 5 hours to see most exhibitions, the [same site](https://wawel.krakow.pl/en/common-questions) advises.",
+            "On Mondays some exhibitions are open without charge: you pick up the ticket at the office that day, with no advance booking, and they can run out, explains the [official page](https://wawel.krakow.pl/en/common-questions). Euros are not accepted there, but cards are."
+          ]
+        },
+        {
+          "h2": "How do you get to the Wieliczka Salt Mine?",
+          "answer": "By suburban train from Kraków Główny station to Wieliczka Rynek Kopalnia, then a few minutes on foot, according to the [Wieliczka mine](https://www.wieliczka-saltmine.com/visiting/tourist-route/visitor-s-guide/how-to-get-to-the-mine).",
+          "body": [
+            "Bus 304 also works, with a ticket covering zones I and II. The mine is about 10 kilometres south-east of the centre, says the [directions page](https://www.wieliczka-saltmine.com/visiting/tourist-route/visitor-s-guide/how-to-get-to-the-mine).",
+            "Set aside at least half a day and wear comfortable shoes."
+          ]
+        },
+        {
+          "h2": "How should you plan your days?",
+          "answer": "One day for the centre and Wawel, one for Kazimierz and one for the mine.",
+          "body": [
+            "The protected area brings together the old town, Wawel Hill and the Kazimierz and Stradom districts, says the [Polish government portal](https://www.gov.pl/web/cohesionconf2025-en/krakow-must-see2), so you can explore it on foot.",
+            "A trumpeter plays from St Mary's Basilica every hour, according to the [same source](https://www.gov.pl/web/cohesionconf2025-en/krakow-must-see2). Before you travel, check the [guide to entering Europe](/blog/europa/requisitos-para-entrar-a-europa-2026)."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, using the public sources linked (checked on 29 December 2026) and the site catalogue."
+    }
+  },
+  {
+    "pais": "it",
+    "ciudad": "venecia",
+    "nombre": "Venecia",
+    "targetTerm": "que hacer en venecia",
+    "titulo": "Qué hacer en Venecia: San Marcos, palacio e islas",
+    "publishedAt": "2026-12-29",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "enBreve": "En Venecia conviene empezar temprano por San Marcos y el Palacio Ducal, caminar sin prisa y dejar otra jornada para las islas de Murano y Burano. El palacio abre todos los días, según su [sitio oficial](https://palazzoducale.visitmuve.it/en/pianifica-la-tua-visita/opening-times), y en 2027 habrá fechas con cuota de acceso para visitas de un día, informa [Visit Venice](https://visit.venice.it/plan-your-trip/venice-entry-fee).",
+    "sections": [
+      {
+        "h2": "¿Qué experiencias elegir en Venecia?",
+        "answer": "Combina un recorrido por la plaza de San Marcos y el centro histórico con una salida en barco a las islas.",
+        "body": [
+          "En la [página de Venecia](/destinos/it/venecia) están las experiencias con costo: el recorrido por San Marcos, la visita a Murano y Burano, la caminata de tres horas por sus lugares emblemáticos y la clase de cocina.",
+          "Después revisa los free tours de la misma página: reservas sin pagar y al terminar das al guía lo que te parezca justo. Hay más en la [guía de viaje a Italia](/destinos/it) y en la de [Florencia](/destinos/it/florencia)."
+        ]
+      },
+      {
+        "h2": "¿Cuándo abre el Palacio Ducal?",
+        "answer": "De noviembre a marzo de 9:00 a 18:00 y de abril a octubre hasta las 19:00, según los [horarios del Palacio Ducal](https://palazzoducale.visitmuve.it/en/pianifica-la-tua-visita/opening-times).",
+        "body": [
+          "El último ingreso es una hora antes del cierre. El equipaje cuyas tres medidas sumen más de 1 metro no puede entrar, advierte la [misma página](https://palazzoducale.visitmuve.it/en/pianifica-la-tua-visita/opening-times).",
+          "Si es tu primera visita, llega por la mañana y deja la tarde para perderte entre canales."
+        ]
+      },
+      {
+        "h2": "¿Cómo entrar a la basílica de San Marcos?",
+        "answer": "Para rezar o asistir a misa se entra sin pagar por la Porta dei Fiori, al norte, de 7:30 a 19:30, según la [basílica de San Marcos](https://www.basilicasanmarco.it/en/liturgical-services/).",
+        "body": [
+          "Esa entrada es para el culto. La visita turística va por otro acceso y con boleto, así que revisa el horario antes de ir.",
+          "De lunes a sábado hay misa a las 8:00, 10:00 y 18:45, indica la [página de celebraciones](https://www.basilicasanmarco.it/en/liturgical-services/)."
+        ]
+      },
+      {
+        "h2": "¿Hay que pagar para entrar a Venecia?",
+        "answer": "Solo en ciertas fechas. En 2027 son 72 días entre el 26 de marzo y el 15 de agosto, de 8:30 a 16:30, según [Visit Venice](https://visit.venice.it/plan-your-trip/venice-entry-fee).",
+        "body": [
+          "La cuota llega hasta 10 euros y las tarifas de 2027 siguen por definirse. Quien duerme en un alojamiento registrado y los menores de 14 años quedan exentos, aunque algunos exentos deben registrarse, explica la [misma guía](https://visit.venice.it/plan-your-trip/venice-entry-fee).",
+          "El registro y el pago se hacen en el portal oficial cda.ve.it, señala la [guía de la cuota](https://visit.venice.it/plan-your-trip/venice-entry-fee). Antes de viajar, revisa también la [guía para entrar a Europa](/blog/europa/requisitos-para-entrar-a-europa-2026)."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 29 de diciembre de 2026) y del catálogo del sitio.",
+    "en": {
+      "nombre": "Venice",
+      "targetTerm": "things to do in venice",
+      "titulo": "Things to do in Venice: St Mark's, palace, islands",
+      "enBreve": "Start early at St Mark's and the Doge's Palace, walk without rushing and keep another day for the islands of Murano and Burano. The palace opens every day, according to its [official site](https://palazzoducale.visitmuve.it/en/pianifica-la-tua-visita/opening-times), and in 2027 there will be dates with an access fee for day visitors, reports [Visit Venice](https://visit.venice.it/plan-your-trip/venice-entry-fee).",
+      "sections": [
+        {
+          "h2": "Which experiences should you choose in Venice?",
+          "answer": "Mix a walk through St Mark's Square and the historic centre with a boat trip to the islands.",
+          "body": [
+            "The [Venice page](/destinos/it/venecia) lists the paid experiences: the St Mark's tour, the visit to Murano and Burano, the three-hour walk past the landmarks and the cooking class.",
+            "Then look at the free tours on the same page: you book without paying and at the end you give the guide what you think is fair. There is more in the [Italy travel guide](/destinos/it) and the [Florence page](/destinos/it/florencia)."
+          ]
+        },
+        {
+          "h2": "When is the Doge's Palace open?",
+          "answer": "From November to March from 9:00 to 18:00 and from April to October until 19:00, according to the [Doge’s Palace opening times](https://palazzoducale.visitmuve.it/en/pianifica-la-tua-visita/opening-times).",
+          "body": [
+            "Last admission is one hour before closing. Luggage whose three measurements add up to more than 1 metre is not allowed in, the [same page](https://palazzoducale.visitmuve.it/en/pianifica-la-tua-visita/opening-times) warns.",
+            "On a first visit, arrive in the morning and leave the afternoon to wander along the canals."
+          ]
+        },
+        {
+          "h2": "How do you get into St Mark's Basilica?",
+          "answer": "To pray or attend Mass you enter without paying through the Porta dei Fiori, on the north side, from 7:30 to 19:30, according to [St Mark’s Basilica](https://www.basilicasanmarco.it/en/liturgical-services/).",
+          "body": [
+            "That entrance is for worship. The sightseeing visit uses a different access and needs a ticket, so check the times before you go.",
+            "From Monday to Saturday Mass is held at 8:00, 10:00 and 18:45, says the [services page](https://www.basilicasanmarco.it/en/liturgical-services/)."
+          ]
+        },
+        {
+          "h2": "Do you have to pay to enter Venice?",
+          "answer": "Only on certain dates. In 2027 there are 72 days between 26 March and 15 August, from 8:30 to 16:30, according to [Visit Venice](https://visit.venice.it/plan-your-trip/venice-entry-fee).",
+          "body": [
+            "The fee goes up to 10 euros and the 2027 rates are still to be set. Guests staying in registered accommodation and children under 14 are exempt, although some exempt visitors must register, explains the [same guide](https://visit.venice.it/plan-your-trip/venice-entry-fee).",
+            "Registration and payment are made on the official portal cda.ve.it, says the [fee guide](https://visit.venice.it/plan-your-trip/venice-entry-fee). Before you travel, also check the [guide to entering Europe](/blog/europa/requisitos-para-entrar-a-europa-2026)."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, using the public sources linked (checked on 29 December 2026) and the site catalogue."
+    }
+  },
+  {
+    "pais": "pa",
+    "ciudad": "ciudad-de-panama",
+    "nombre": "Ciudad de Panamá",
+    "targetTerm": "que hacer en ciudad de panama",
+    "titulo": "Qué hacer en Ciudad de Panamá: canal y Casco Viejo",
+    "publishedAt": "2026-12-29",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "enBreve": "En Ciudad de Panamá conviene repartir el viaje entre el Canal, el Casco Viejo y una excursión fuera de la ciudad. El centro de visitantes de Miraflores abre todos los días, según [Visit Canal de Panamá](https://visitcanaldepanama.com/es/miraflores/), y el metro llega al aeropuerto de Tocumen, como explica la [ficha de la estación](https://en.wikipedia.org/wiki/Aeropuerto_metro_station).",
+    "sections": [
+      {
+        "h2": "¿Qué experiencias elegir en Ciudad de Panamá?",
+        "answer": "Combina un recorrido por la ciudad y el Casco Viejo con una salida a una comunidad emberá o a las islas de San Blas.",
+        "body": [
+          "En la [página de Ciudad de Panamá](/destinos/pa/ciudad-de-panama) están las experiencias con costo: el recorrido por la ciudad, la visita al pueblo emberá, la excursión a San Blas y el paseo nocturno por el Casco Viejo.",
+          "Después revisa los free tours de la misma página: reservas sin pagar y al terminar das al guía lo que te parezca justo. Hay más en la [guía de viaje a Panamá](/destinos/pa)."
+        ]
+      },
+      {
+        "h2": "¿Cuándo visitar las esclusas de Miraflores?",
+        "answer": "Cualquier día de 8:00 a 18:00; la taquilla cierra a las 17:00, según [Visit Canal de Panamá](https://visitcanaldepanama.com/es/miraflores/).",
+        "body": [
+          "La visita dura cerca de hora y media y el boleto incluye una película IMAX. Los boletos también se venden en línea, indica la [página de Miraflores](https://visitcanaldepanama.com/es/miraflores/).",
+          "El paso de los barcos puede variar según la programación del día, avisa el [mismo sitio](https://visitcanaldepanama.com/es/miraflores/), así que ve con margen."
+        ]
+      },
+      {
+        "h2": "¿Cómo ir del aeropuerto al centro en metro?",
+        "answer": "Toma el ramal desde la estación Aeropuerto y cambia de tren en Corredor Sur, según la [ficha de la estación](https://en.wikipedia.org/wiki/Aeropuerto_metro_station).",
+        "body": [
+          "Para el Casco Viejo, cambia en San Miguelito y baja en 5 de Mayo, recomienda la [guía del metro al aeropuerto](https://panamacascoviejo.com/tocumen-airport-metro/).",
+          "El servicio opera de 5:00 a 23:00 entre semana, los sábados hasta las 22:00 y los domingos de 7:00 a 22:00; se puede pagar con tarjeta bancaria Visa o Mastercard y se admite equipaje de hasta 100 por 75 por 65 centímetros, detalla la [misma guía](https://panamacascoviejo.com/tocumen-airport-metro/)."
+        ]
+      },
+      {
+        "h2": "¿Cómo organizar tus días?",
+        "answer": "Una jornada para el Canal, otra para el Casco Viejo y una más para salir de la ciudad.",
+        "body": [
+          "Deja el Casco Viejo para la tarde, camina sus plazas y quédate a cenar.",
+          "Las excursiones a San Blas y a las comunidades emberá ocupan buena parte del día: no las programes junto con un vuelo de regreso."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 29 de diciembre de 2026) y del catálogo del sitio.",
+    "en": {
+      "nombre": "Panama City",
+      "targetTerm": "things to do in panama city",
+      "titulo": "Things to do in Panama City: canal and Casco Viejo",
+      "enBreve": "Split your trip between the Canal, Casco Viejo and one excursion out of town. The Miraflores visitor centre opens every day, according to [Visit Canal de Panamá](https://visitcanaldepanama.com/es/miraflores/), and the metro reaches Tocumen airport, as the [station article](https://en.wikipedia.org/wiki/Aeropuerto_metro_station) explains. Keep one full day for the excursion and leave Casco Viejo for a relaxed afternoon.",
+      "sections": [
+        {
+          "h2": "Which experiences should you choose in Panama City?",
+          "answer": "Mix a city and Casco Viejo tour with a trip to an Emberá community or the San Blas islands.",
+          "body": [
+            "The [Panama City page](/destinos/pa/ciudad-de-panama) lists the paid experiences: the city tour, the visit to the Emberá people, the San Blas excursion and the evening walk through Casco Viejo.",
+            "Then look at the free tours on the same page: you book without paying and at the end you give the guide what you think is fair. There is more in the [Panama travel guide](/destinos/pa)."
+          ]
+        },
+        {
+          "h2": "When can you visit the Miraflores locks?",
+          "answer": "Any day from 8:00 to 18:00; the ticket office closes at 17:00, according to [Visit Canal de Panamá](https://visitcanaldepanama.com/es/miraflores/).",
+          "body": [
+            "The visit lasts about an hour and a half and the ticket includes an IMAX film. Tickets are also sold online, says the [Miraflores page](https://visitcanaldepanama.com/es/miraflores/).",
+            "Ship transits may vary with the day's schedule, the [same site](https://visitcanaldepanama.com/es/miraflores/) notes, so leave some spare time."
+          ]
+        },
+        {
+          "h2": "How do you get from the airport to town by metro?",
+          "answer": "Take the branch line from Aeropuerto station and change trains at Corredor Sur, according to the [station article](https://en.wikipedia.org/wiki/Aeropuerto_metro_station).",
+          "body": [
+            "For Casco Viejo, change at San Miguelito and get off at 5 de Mayo, advises the [airport metro guide](https://panamacascoviejo.com/tocumen-airport-metro/).",
+            "Trains run from 5:00 to 23:00 on weekdays, until 22:00 on Saturdays and from 7:00 to 22:00 on Sundays; you can pay with a Visa or Mastercard bank card and luggage up to 100 by 75 by 65 centimetres is allowed, the [same guide](https://panamacascoviejo.com/tocumen-airport-metro/) says."
+          ]
+        },
+        {
+          "h2": "How should you plan your days?",
+          "answer": "One day for the Canal, one for Casco Viejo and one out of the city.",
+          "body": [
+            "Leave Casco Viejo for the afternoon, stroll its squares and stay for dinner.",
+            "Trips to San Blas and to Emberá communities take up much of the day, so do not book them next to your flight home."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, using the public sources linked (checked on 29 December 2026) and the site catalogue."
+    }
+  },
+  {
+    "pais": "uz",
+    "ciudad": "tashkent",
+    "nombre": "Tashkent",
+    "targetTerm": "que hacer en tashkent",
+    "titulo": "Qué hacer en Tashkent: metro, bazar y montañas",
+    "publishedAt": "2026-12-29",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "enBreve": "En Tashkent conviene dedicar un día al metro, al bazar Chorsu y al centro, y otro a las montañas de Chimgan y Charvak. El metro tiene cuatro líneas, según su [ficha enciclopédica](https://en.wikipedia.org/wiki/Tashkent_Metro), y los mexicanos entran sin visa hasta 30 días, según [Advantour](https://www.advantour.com/uzbekistan/visa/mexico.htm).",
+    "sections": [
+      {
+        "h2": "¿Qué experiencias elegir en Tashkent?",
+        "answer": "Empieza con un recorrido por la ciudad y reserva otra jornada para la montaña o una excursión.",
+        "body": [
+          "En la [página de Tashkent](/destinos/uz/tashkent) están las experiencias con costo: el recorrido a pie por la ciudad, el paseo en coche, la salida a Amirsoy, Chimgan y Charvak y la excursión a Ferganá.",
+          "Después revisa los free tours de la misma página: reservas sin pagar y al terminar das al guía lo que te parezca justo. Hay más en la [guía de viaje a Uzbekistán](/destinos/uz) y en la de [Samarcanda](/destinos/uz/samarcanda)."
+        ]
+      },
+      {
+        "h2": "¿Cómo usar el metro de Tashkent?",
+        "answer": "Se paga con tarjeta ATTO, tarjeta bancaria, código QR en el teléfono o boleto de papel de taquilla, según la [guía del metro de Advantour](https://www.advantour.com/es/uzbekistan/tashkent/metro.htm).",
+        "body": [
+          "Funciona en general de 5:00 a 24:00 y el transbordo entre líneas no cuesta extra, explica la [misma guía](https://www.advantour.com/es/uzbekistan/tashkent/metro.htm). En las entradas hay arcos de seguridad y revisión de bolsas.",
+          "Vale la pena mirar las estaciones: desde 2018 se permite tomar fotos en ellas, de acuerdo con la [historia del metro](https://en.wikipedia.org/wiki/Tashkent_Metro)."
+        ]
+      },
+      {
+        "h2": "¿Cómo llegar al bazar Chorsu?",
+        "answer": "En metro, hasta la estación Chorsu de la línea Oʻzbekiston, según la [ficha de la estación](https://en.wikipedia.org/wiki/Chorsu_(Tashkent_Metro)).",
+        "body": [
+          "Es una buena parada para probar la comida local y comprar especias o fruta seca.",
+          "Combínala con un recorrido por la ciudad vieja el mismo día."
+        ]
+      },
+      {
+        "h2": "¿Qué necesitan los mexicanos para entrar?",
+        "answer": "No se pide visa para estancias de hasta 30 días, según [Advantour](https://www.advantour.com/uzbekistan/visa/mexico.htm).",
+        "body": [
+          "Esa página tiene fecha de 2023, así que confirma la regla antes de comprar tu vuelo. México no tiene embajada de Uzbekistán en su territorio; la concurrente está en Washington, indica la [misma fuente](https://www.advantour.com/uzbekistan/visa/mexico.htm).",
+          "Antes de viajar, revisa de nuevo las condiciones de entrada en la [ficha para mexicanos](https://www.advantour.com/uzbekistan/visa/mexico.htm)."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 29 de diciembre de 2026) y del catálogo del sitio.",
+    "en": {
+      "nombre": "Tashkent",
+      "targetTerm": "things to do in tashkent",
+      "titulo": "Things to do in Tashkent: metro, bazaar, mountains",
+      "enBreve": "Give one day to the metro, Chorsu bazaar and the centre, and another to the Chimgan and Charvak mountains. The metro has four lines, according to its [encyclopedia entry](https://en.wikipedia.org/wiki/Tashkent_Metro), and Mexicans can enter without a visa for up to 30 days, according to [Advantour](https://www.advantour.com/uzbekistan/visa/mexico.htm).",
+      "sections": [
+        {
+          "h2": "Which experiences should you choose in Tashkent?",
+          "answer": "Start with a city tour and keep another day for the mountains or an excursion.",
+          "body": [
+            "The [Tashkent page](/destinos/uz/tashkent) lists the paid experiences: the city walking tour, the drive around town, the trip to Amirsoy, Chimgan and Charvak and the Fergana day trip.",
+            "Then look at the free tours on the same page: you book without paying and at the end you give the guide what you think is fair. There is more in the [Uzbekistan travel guide](/destinos/uz) and the [Samarkand page](/destinos/uz/samarcanda)."
+          ]
+        },
+        {
+          "h2": "How do you use the Tashkent metro?",
+          "answer": "You pay with an ATTO card, a bank card, a QR code on your phone or a paper ticket from the station office, according to the [Advantour metro guide](https://www.advantour.com/es/uzbekistan/tashkent/metro.htm).",
+          "body": [
+            "It generally runs from 5:00 to 24:00 and changing lines costs nothing extra, explains the [same guide](https://www.advantour.com/es/uzbekistan/tashkent/metro.htm). There are security arches and bag checks at the entrances.",
+            "The stations are worth a look: photography in them has been allowed since 2018, according to the [metro history](https://en.wikipedia.org/wiki/Tashkent_Metro)."
+          ]
+        },
+        {
+          "h2": "How do you get to Chorsu bazaar?",
+          "answer": "By metro to Chorsu station on the Oʻzbekiston line, according to the [station entry](https://en.wikipedia.org/wiki/Chorsu_(Tashkent_Metro)).",
+          "body": [
+            "It is a good stop to try local food and buy spices or dried fruit.",
+            "Pair it with a walk through the old city on the same day."
+          ]
+        },
+        {
+          "h2": "What do Mexicans need to enter?",
+          "answer": "No visa is needed for stays of up to 30 days, according to [Advantour](https://www.advantour.com/uzbekistan/visa/mexico.htm).",
+          "body": [
+            "That page is dated 2023, so confirm the rule before buying your flight. Uzbekistan has no embassy in Mexico; the accredited one is in Washington, says the [same source](https://www.advantour.com/uzbekistan/visa/mexico.htm).",
+            "Before you travel, check the entry conditions again on the [page for Mexicans](https://www.advantour.com/uzbekistan/visa/mexico.htm)."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, using the public sources linked (checked on 29 December 2026) and the site catalogue."
+    }
+  },
+  {
+    "pais": "vn",
+    "ciudad": "ho-chi-minh",
+    "nombre": "Ho Chi Minh",
+    "targetTerm": "que hacer en ho chi minh",
+    "titulo": "Qué hacer en Ho Chi Minh: moto, comida y Cu Chi",
+    "publishedAt": "2026-12-29",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "enBreve": "En Ho Chi Minh, la antigua Saigón, conviene dedicar un día a los museos y palacios del centro, una tarde a la comida callejera y otra jornada a los túneles de Cu Chi. El Museo de los Vestigios de la Guerra abre a diario, según [Vietnam Airlines](https://www.vietnamairlines.com/en/useful-information/travel-guide/museum-in-ho-chi-minh), y los mexicanos necesitan visa electrónica, indica [Vietnam Tourism](https://www.vietnamtourism.com/es/visa/mexico).",
+    "sections": [
+      {
+        "h2": "¿Qué experiencias elegir en Ho Chi Minh?",
+        "answer": "Combina un recorrido en scooter o de comida callejera con una excursión de medio día a los túneles de Cu Chi.",
+        "body": [
+          "En la [página de Ho Chi Minh](/destinos/vn/ho-chi-minh) están las experiencias con costo: la ciudad en scooter, el paseo de comida callejera, el barrio chino, el mercado en bicicleta con clase de cocina y los túneles de Cu Chi.",
+          "Después revisa los free tours de la misma página: reservas sin pagar y al terminar das al guía lo que te parezca justo. Hay más en la [guía de viaje a Vietnam](/destinos/vn) y en la de [Hoi An](/destinos/vn/hoi-an)."
+        ]
+      },
+      {
+        "h2": "¿Cuándo abre el Museo de los Vestigios de la Guerra?",
+        "answer": "Todos los días de 7:30 a 17:30, y la taquilla cierra a las 17:00, según la [guía de museos de Vietnam Airlines](https://www.vietnamairlines.com/en/useful-information/travel-guide/museum-in-ho-chi-minh).",
+        "body": [
+          "La entrada cuesta 40,000 dongs y está en el número 28 de la calle Vo Van Tan, indica la [misma guía](https://www.vietnamairlines.com/en/useful-information/travel-guide/museum-in-ho-chi-minh).",
+          "Es una visita intensa, con imágenes duras de la guerra; si viajas con niños, decídelo antes."
+        ]
+      },
+      {
+        "h2": "¿Cómo visitar el Palacio de la Independencia?",
+        "answer": "Ve por la mañana: [Vietnam Tourism](https://www.vietnamtourism.com/en/independence-palace-in-ho-chi-minh-city-tickets-opening-hours-and-what-to-see) señala horario de 8:00 a 15:30, con taquilla hasta las 14:00.",
+        "body": [
+          "El boleto de adulto cuesta 65,000 dongs y en la puerta conviene llevar efectivo en moneda local, porque el pago con tarjeta no es confiable, explica la [misma fuente](https://www.vietnamtourism.com/en/independence-palace-in-ho-chi-minh-city-tickets-opening-hours-and-what-to-see).",
+          "Otras guías publican un horario más amplio, así que confirma antes de ir en la [página del palacio](https://www.vietnamtourism.com/en/independence-palace-in-ho-chi-minh-city-tickets-opening-hours-and-what-to-see)."
+        ]
+      },
+      {
+        "h2": "¿Qué visa necesitan los mexicanos?",
+        "answer": "Visa electrónica, que se tramita en línea en unos 3 días hábiles, según [Vietnam Tourism](https://www.vietnamtourism.com/es/visa/mexico).",
+        "body": [
+          "Vale hasta 90 días y cuesta 25 dólares con una entrada o 50 con entradas múltiples; el portal es evisa.gov.vn, indica la [ficha para mexicanos](https://www.vietnamtourism.com/es/visa/mexico). Revisa las condiciones vigentes en el portal antes de pagar tu vuelo."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 29 de diciembre de 2026) y del catálogo del sitio.",
+    "en": {
+      "nombre": "Ho Chi Minh City",
+      "targetTerm": "things to do in ho chi minh city",
+      "titulo": "Things to do in Ho Chi Minh City: food and Cu Chi",
+      "enBreve": "In Ho Chi Minh City, formerly Saigon, give one day to the museums and palaces in the centre, an evening to street food and another day to the Cu Chi tunnels. The War Remnants Museum opens daily, according to [Vietnam Airlines](https://www.vietnamairlines.com/en/useful-information/travel-guide/museum-in-ho-chi-minh), and Mexicans need an e-visa, says [Vietnam Tourism](https://www.vietnamtourism.com/es/visa/mexico).",
+      "sections": [
+        {
+          "h2": "Which experiences should you choose in Ho Chi Minh City?",
+          "answer": "Mix a scooter or street food tour with a half-day trip to the Cu Chi tunnels.",
+          "body": [
+            "The [Ho Chi Minh City page](/destinos/vn/ho-chi-minh) lists the paid experiences: the city by scooter, the street food walk, Chinatown, the market by bike with a cooking class and the Cu Chi tunnels.",
+            "Then look at the free tours on the same page: you book without paying and at the end you give the guide what you think is fair. There is more in the [Vietnam travel guide](/destinos/vn) and the [Hoi An page](/destinos/vn/hoi-an)."
+          ]
+        },
+        {
+          "h2": "When is the War Remnants Museum open?",
+          "answer": "Every day from 7:30 to 17:30, with the ticket counter closing at 17:00, according to the [Vietnam Airlines museum guide](https://www.vietnamairlines.com/en/useful-information/travel-guide/museum-in-ho-chi-minh).",
+          "body": [
+            "Entry costs 40,000 dong and the address is 28 Vo Van Tan Street, says the [same guide](https://www.vietnamairlines.com/en/useful-information/travel-guide/museum-in-ho-chi-minh).",
+            "It is an intense visit, with harsh images of the war; if you travel with children, decide beforehand."
+          ]
+        },
+        {
+          "h2": "How do you visit the Independence Palace?",
+          "answer": "Go in the morning: [Vietnam Tourism](https://www.vietnamtourism.com/en/independence-palace-in-ho-chi-minh-city-tickets-opening-hours-and-what-to-see) gives opening hours of 8:00 to 15:30, with tickets sold until 14:00.",
+          "body": [
+            "An adult ticket costs 65,000 dong and you should carry local cash at the gate, because card payment is unreliable, explains the [same source](https://www.vietnamtourism.com/en/independence-palace-in-ho-chi-minh-city-tickets-opening-hours-and-what-to-see).",
+            "Other guides publish longer hours, so check the [palace page](https://www.vietnamtourism.com/en/independence-palace-in-ho-chi-minh-city-tickets-opening-hours-and-what-to-see) before you go."
+          ]
+        },
+        {
+          "h2": "What visa do Mexicans need?",
+          "answer": "An e-visa, processed online in about 3 working days, according to [Vietnam Tourism](https://www.vietnamtourism.com/es/visa/mexico).",
+          "body": [
+            "It is valid for up to 90 days and costs 25 dollars for a single entry or 50 for multiple entries; the portal is evisa.gov.vn, says the [page for Mexicans](https://www.vietnamtourism.com/es/visa/mexico). Check the current conditions on the portal before paying for your flight."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, using the public sources linked (checked on 29 December 2026) and the site catalogue."
+    }
   }
 ]
