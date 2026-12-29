@@ -5,6 +5,7 @@
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-10535 | El aviso que nombra el código o el nombre del proveedor queda ligado al viaje; sin liga clara elige el PO | Frente 3 | `src/proveedores/lib/tarifas.ts`, `src/proveedores/tarifa.ts`, `src/proveedores/deps.ts` | `src/proveedores/tarifa.test.ts` | CUMPLIDO en código; sin publicar |
+| REQ-12441 | La fecha en el nombre de una imagen no cuenta como vigencia; T-44 descartado | NUEVO (29-12) | `src/proveedores/lib/tarifas.ts` | `src/proveedores/lib/tarifas.test.ts` | CUMPLIDO en código; sin publicar |
 
 ## 27-12-2026: la limpieza diaria del sync deja de recorrer toda la tabla
 
