@@ -7,7 +7,7 @@ describe("REQ-11234: RESUMEN_DESTINOS con los números del PO antes de «|»", (
     expect(leerDestinos("5215550000001,5215550000002|5215536490320")).toEqual({ po: ["5215550000001", "5215550000002"], todos: ["5215550000001", "5215550000002", "5215536490320"] });
   });
   it("REQ-11234: sin «|» se comporta como hasta hoy (el PO es el primero)", () => {
-    expect(leerDestinos("5215548538822,5215536490320,5215550000002")).toEqual({ po: ["5215548538822"], todos: ["5215548538822", "5215536490320", "5215550000002"] });
+    expect(leerDestinos("5215550000003,5215536490320,5215550000002")).toEqual({ po: ["5215550000003"], todos: ["5215550000003", "5215536490320", "5215550000002"] });
   });
   it("REQ-11234: espacios, «+» y repetidos no estorban; vacío = nadie", () => {
     expect(leerDestinos(" +52 1 555 000 0001 | 5215550000001 ,5215536490320 ")).toEqual({ po: ["5215550000001"], todos: ["5215550000001", "5215536490320"] });
@@ -27,5 +27,16 @@ describe("REQ-11234: Claudia recibe todos los avisos (17-12-2026)", () => {
     expect(y).toContain("RESUMEN_DESTINOS: ${{ secrets.RESUMEN_DESTINOS }}");
     const claudia = "5215550000002";
     expect(leerDestinos(`5215550000001,${claudia}|`).po).toContain(claudia);
+  });
+});
+
+import { readdirSync } from "node:fs";
+describe("REQ-11019: sin teléfonos personales en las pruebas de proveedores", () => {
+  it("REQ-11019: todo celular 521… es ficticio (555) o el WhatsApp público de Travel Puzzle", () => {
+    const reales = readdirSync("src/proveedores", { recursive: true, encoding: "utf8" })
+      .filter((f) => f.endsWith(".test.ts"))
+      .flatMap((f) => readFileSync(`src/proveedores/${f}`, "utf8").match(/521\d{10}/g) ?? [])
+      .filter((n) => !n.startsWith("521555") && n !== "5215536490320");
+    expect(reales).toEqual([]);
   });
 });

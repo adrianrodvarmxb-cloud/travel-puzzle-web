@@ -427,6 +427,7 @@ model Trip {
 
   @@index([status, kind])
   @@index([agencyId])
+  @@index([updatedAt]) // REQ-11454
 }
 
 // Solicitudes de cotización de los viajes (punto 17, ola 2, gate M). status: new | contacted | quoted | closed.

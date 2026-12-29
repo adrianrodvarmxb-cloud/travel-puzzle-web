@@ -18,12 +18,12 @@ import type { TangolDetailsModel } from "./tangol-details";
 
 /** Etiqueta de cada paso en los 6 idiomas de la página (REQ-10635). */
 export const FLOW_STEP_LABELS: Record<FichaLang, Record<FlowStep, string>> = {
-  es: { "date-time": "Fecha y horario", people: "Personas", details: "Tus datos", payment: "Pago", confirmation: "Confirmación", "my-booking": "Mi reserva", advisor: "Habla con un asesor" },
-  en: { "date-time": "Date and time", people: "People", details: "Your details", payment: "Payment", confirmation: "Confirmation", "my-booking": "My booking", advisor: "Talk to an advisor" },
-  pt: { "date-time": "Data e horário", people: "Pessoas", details: "Seus dados", payment: "Pagamento", confirmation: "Confirmação", "my-booking": "Minha reserva", advisor: "Fale com um assessor" },
-  fr: { "date-time": "Date et horaire", people: "Personnes", details: "Vos coordonnées", payment: "Paiement", confirmation: "Confirmation", "my-booking": "Ma réservation", advisor: "Parler à un conseiller" },
-  de: { "date-time": "Datum und Uhrzeit", people: "Personen", details: "Ihre Daten", payment: "Zahlung", confirmation: "Bestätigung", "my-booking": "Meine Buchung", advisor: "Mit einem Berater sprechen" },
-  it: { "date-time": "Data e orario", people: "Persone", details: "I tuoi dati", payment: "Pagamento", confirmation: "Conferma", "my-booking": "La mia prenotazione", advisor: "Parla con un consulente" },
+  es: { "date-time": "Fecha y horario", people: "Personas", details: "Tus datos", payment: "Pago", confirmation: "Confirmación", "my-booking": "Mi reserva", advisor: "Escríbenos por WhatsApp" },
+  en: { "date-time": "Date and time", people: "People", details: "Your details", payment: "Payment", confirmation: "Confirmation", "my-booking": "My booking", advisor: "Message us on WhatsApp" },
+  pt: { "date-time": "Data e horário", people: "Pessoas", details: "Seus dados", payment: "Pagamento", confirmation: "Confirmação", "my-booking": "Minha reserva", advisor: "Escreva para nós no WhatsApp" },
+  fr: { "date-time": "Date et horaire", people: "Personnes", details: "Vos coordonnées", payment: "Paiement", confirmation: "Confirmation", "my-booking": "Ma réservation", advisor: "Écrivez-nous sur WhatsApp" },
+  de: { "date-time": "Datum und Uhrzeit", people: "Personen", details: "Ihre Daten", payment: "Zahlung", confirmation: "Bestätigung", "my-booking": "Meine Buchung", advisor: "Schreiben Sie uns auf WhatsApp" },
+  it: { "date-time": "Data e orario", people: "Persone", details: "I tuoi dati", payment: "Pagamento", confirmation: "Conferma", "my-booking": "La mia prenotazione", advisor: "Scrivici su WhatsApp" },
 };
 
 export type FlowStepState = "done" | "current" | "todo";

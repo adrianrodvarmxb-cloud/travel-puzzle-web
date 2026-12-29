@@ -1,15 +1,17 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import Link from '@/components/i18n/LocalizedLink';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/lib/language-context';
 import { useLocalizedHref } from '@/components/i18n/useLocalizedHref';
 import { homeCopy } from '@/home/lib/copy';
+import { ESCENAS, VER } from '@/home/lib/escenas';
 import { destinationHref, nameIn, type DestinationCard } from '@/home/lib/destinations';
 import { heroFocusStyle, type HeroSlide } from '@/home/lib/hero';
 import { partirTitular } from '@/home/lib/titular';
 import { PlatformTextLogo } from '@/components/layout/PlatformTextLogo';
+import { ClearSearch, SearchIcon, SearchSuggestList, SuggestBackdrop, useSearchSuggest } from '@/components/search/SearchSuggest';
 import { HeroVideo } from './HeroVideo';
 import { heroSlidesToMount, imgLoading, transformedSrc, transformedSrcSet } from '@/perf/lib/image';
 
@@ -21,38 +23,47 @@ const FALLBACK: HeroSlide = { image: '/home/hero/venecia.webp', focus: '66% 50%'
 const SHOW_HERO_EYEBROW = false;
 // REQ-11772: la portada va centrada como la de wtm.com; la tarjeta «En pantalla» y sus puntos quedan ocultos (reversible).
 const SHOW_HERO_CITY_CARD = false;
+// REQ-11785: «que sean solo los videos» (PO, 22-12-2026): las fotos de destinos quedan ocultas (reversible).
+const SHOW_HERO_PHOTOS = false;
+// REQ-11806: en lugar de la fila fija de ciudades va el lugar que se ve en el video (reversible).
+const SHOW_QUICK_CITIES = false;
 
-export function HeroSearch({ slides, quickCities }: { slides: HeroSlide[]; quickCities: DestinationCard[] }) {
+export function HeroSearch({ slides, quickCities, sceneHrefs, suggest = false }: { slides: HeroSlide[]; quickCities: DestinationCard[]; sceneHrefs: string[]; /** REQ-11820: las mismas sugerencias que /tours (SEARCH_SUGGEST_ENABLED). */ suggest?: boolean }) {
   const { language } = useLanguage();
   const localize = useLocalizedHref();
   const c = homeCopy(language);
   const titular = partirTitular(c.heroHeadline); // REQ-11604
   const router = useRouter();
   const [q, setQ] = useState('');
+  const pick = (item: { href: string }) => router.push(item.href);
+  const s = useSearchSuggest(q, language, suggest, pick);
   const [i, setI] = useState(0);
+  const [escena, setEscena] = useState(0); // REQ-11806
+  const hold = useRef(false); // con el puntero o el foco encima no cambia de destino antes del clic
+  const onScene = useCallback((i: number) => { if (!hold.current) setEscena(i); }, []);
   const [want, setWant] = useState(0); // REQ-1564: la foto siguiente se pide al llegar su turno
-  const [videoOn, setVideoOn] = useState(false); // REQ-11772: con el video a la vista no se piden más fotos
   const list = slides.length ? slides : [FALLBACK];
   const n = i % list.length;
   const current = list[n];
   const city = nameIn(current.names, language);
 
   useEffect(() => {
-    if (list.length < 2 || videoOn) return;
+    if (!SHOW_HERO_PHOTOS || list.length < 2) return;
     const id = setInterval(() => setWant((x) => (x + 1) % list.length), 6000);
     return () => clearInterval(id);
-  }, [list.length, videoOn]);
+  }, [list.length]);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
+    s.close();
     const v = q.trim();
     router.push(localize(v ? `/tours?search=${encodeURIComponent(v)}` : '/tours')); // REQ-655
   };
 
   return (
-    <section className="relative -mt-16 flex min-h-[640px] items-center overflow-hidden bg-[#0A1330] md:-mt-20 md:min-h-[max(720px,92svh)]">{/* REQ-11772: el menú va encima */}
+    <section className={`relative -mt-16 flex min-h-[640px] items-center ${s.open ? 'z-10' : 'overflow-hidden'} bg-[#0A1330] md:-mt-20 md:min-h-[max(720px,92svh)]`}>{/* REQ-11772: el menú va encima */}
       {/* REQ-1564: solo se monta la foto visible y la que se pide; cambia cuando la nueva ya cargó (sin hueco). */}
-      {heroSlidesToMount(list.length, n, want).map((k) => {
+      {SHOW_HERO_PHOTOS && heroSlidesToMount(list.length, n, want).map((k) => {
         const s = list[k];
         return (
           // Foto vertical solo en celular cuando la ciudad tiene una (PO, 17-12-2026: Santorini).
@@ -73,10 +84,14 @@ export function HeroSearch({ slides, quickCities }: { slides: HeroSlide[]; quick
         );
       })}
       {/* En celular la foto ocupa la franja de arriba (55 %), con menos zoom y su motivo a la vista; el texto y la tarjeta van sobre azul (PO, 17-12-2026). */}
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,19,48,0.15)_0%,rgba(10,19,48,0.25)_30%,rgba(10,19,48,0.75)_50%,#0A1330_55%,#0A1330_100%)] md:hidden" />
-      <div className="absolute inset-0 hidden bg-[linear-gradient(180deg,rgba(10,19,48,0.25)_0%,rgba(10,19,48,0.6)_55%,#0A1330_100%)] md:block" />
+      {SHOW_HERO_PHOTOS && (
+        <>
+          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,19,48,0.15)_0%,rgba(10,19,48,0.25)_30%,rgba(10,19,48,0.75)_50%,#0A1330_55%,#0A1330_100%)] md:hidden" />
+          <div className="absolute inset-0 hidden bg-[linear-gradient(180deg,rgba(10,19,48,0.25)_0%,rgba(10,19,48,0.6)_55%,#0A1330_100%)] md:block" />
+        </>
+      )}
 
-      <HeroVideo onPlaying={() => setVideoOn(true)} pauseLabel={c.heroPause} playLabel={c.heroPlay} />
+      <HeroVideo onScene={onScene} pauseLabel={c.heroPause} playLabel={c.heroPlay} />
 
       <div className="relative mx-auto w-full max-w-[1280px] px-4 pb-20 pt-24 text-center md:px-8 md:pt-28">
         <div className="min-w-0">
@@ -92,17 +107,31 @@ export function HeroSearch({ slides, quickCities }: { slides: HeroSlide[]; quick
             {titular.ligera && <span className="font-extralight">{titular.ligera}</span>}<span className="font-semibold">{titular.fuerte}</span>
           </h1>
           <p className="font-slogan mb-7 mt-2 text-3xl text-[#EAF54F] md:text-4xl">{c.heroSlogan}</p>
-          <form onSubmit={submit} role="search" className="mx-auto flex max-w-2xl flex-col gap-2 rounded-2xl border border-white/20 bg-white/10 p-2 backdrop-blur-xl sm:flex-row">
+          <SuggestBackdrop open={s.open} />
+          <form onSubmit={submit} role="search" className="relative z-30 mx-auto flex max-w-2xl gap-2 rounded-2xl border border-white/20 bg-white/10 p-2 backdrop-blur-xl">
             <label htmlFor="home-search" className="sr-only">{c.searchPlaceholder}</label>
-            <div className="relative flex min-w-0 flex-1 items-center gap-3 rounded-xl bg-white px-4 text-left">
-              <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#304A9F" strokeWidth="2"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-              <input id="home-search" value={q} onChange={(e) => setQ(e.target.value)} placeholder={c.searchPlaceholder} className="peer min-w-0 flex-1 bg-transparent py-4 text-base text-[#0A1330] outline-none placeholder:text-transparent sm:placeholder:text-gray-500" />
+            <div className="relative flex min-w-0 flex-1 items-center gap-3 rounded-xl bg-white pl-4 text-left">
+              <SearchIcon className="text-[#304A9F] max-sm:hidden" />
+              <input id="home-search" value={s.value} onChange={(e) => { s.onInput(); setQ(e.target.value); }} {...s.inputProps} placeholder={c.searchPlaceholder} className="peer min-w-0 flex-1 bg-transparent py-4 text-base text-[#0A1330] outline-none placeholder:text-transparent sm:placeholder:text-gray-500" />
               {/* REQ-173: en celular, frase corta para que no se corte; solo CSS, mismo HTML en servidor y navegador (INC-001). */}
-              <span aria-hidden="true" data-testid="home-search-short" className="pointer-events-none absolute left-[48px] hidden text-base text-gray-500 peer-placeholder-shown:block sm:peer-placeholder-shown:hidden">{c.searchPlaceholderShort}</span>
+              <span aria-hidden="true" data-testid="home-search-short" className="pointer-events-none absolute left-4 hidden text-base text-gray-500 peer-placeholder-shown:block sm:peer-placeholder-shown:hidden">{c.searchPlaceholderShort}</span>
+              <ClearSearch q={q} language={language} onClear={() => setQ('')} />
             </div>
-            <button type="submit" className="rounded-xl bg-[#C12909] px-7 py-4 font-semibold text-white transition-opacity hover:opacity-90">{c.searchCta}</button>
+            {/* REQ-11820 (UX-89): en celular, la lupa junto al campo; así las sugerencias no la tapan. */}
+            <button type="submit" className="flex min-w-14 items-center justify-center rounded-xl bg-[#C12909] px-4 py-4 font-semibold text-white transition-opacity hover:opacity-90 sm:px-7">
+              <SearchIcon className="sm:hidden" /><span className="max-sm:sr-only">{c.searchCta}</span>
+            </button>
+            {suggest && <SearchSuggestList state={s} language={language} onPick={pick} />}
           </form>
-          {quickCities.length > 0 && (
+          {/* REQ-11806: el lugar que se ve en el video, con su enlace. */}
+          <div className="mt-4 flex justify-center">
+            <Link href={sceneHrefs[escena]} prefetch={false} onPointerEnter={() => { hold.current = true; }} onPointerLeave={() => { hold.current = false; }} onFocus={() => { hold.current = true; }} onBlur={() => { hold.current = false; }} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-white/60 bg-[#0A1330]/60 px-4 py-2 text-sm font-semibold text-white transition hover:border-[#008DFF] active:scale-95">
+              <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#EAF54F" strokeWidth="2"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11Z" /><circle cx="12" cy="10" r="2.5" /></svg>
+              {VER[language] ?? VER.en} {ESCENAS[escena].lugar[language] ?? ESCENAS[escena].lugar.en}
+              <span aria-hidden="true">→</span>
+            </Link>
+          </div>
+          {SHOW_QUICK_CITIES && quickCities.length > 0 && (
             <div className="-mx-4 mt-4 flex gap-2 overflow-x-auto px-4 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:justify-center sm:overflow-visible sm:px-0 [&::-webkit-scrollbar]:hidden">
               {quickCities.map((d) => (
                 <Link key={d.cityId} href={destinationHref(d)} className="shrink-0 whitespace-nowrap rounded-full border border-white/25 px-3.5 py-2 text-sm text-[#DCE4F5] transition-colors hover:border-[#008DFF] hover:text-white">

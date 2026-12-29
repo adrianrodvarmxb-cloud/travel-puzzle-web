@@ -5,6 +5,7 @@
  * categoría». El comando vuelve por el puente de Mila (zoefel-mila REQ-106) a /api/proveedores/borradores/aprobar.
  */
 import type { TipoNuevo } from "@/taxonomy/lib/tipo-nuevo";
+import type { DepsAvisoTipoNuevo } from "@/taxonomy/aviso-tipo-nuevo";
 
 export interface CategoriaMapeo { id: string; nombre: string }
 export interface OpcionTipo { titulo: string; comando: string }
@@ -55,4 +56,14 @@ export function codigosConDecisiones(codigos: Readonly<Record<string, number>>, 
 export function sqlPreguntados(tipos: readonly TipoNuevo[], ahora: string): string {
   const q = (s: string) => `'${s.replace(/'/g, "''")}'`;
   return tipos.map((t) => `INSERT OR IGNORE INTO "TaxonomiaPar" ("proveedor","clave","categoriaId","nueva","decididoAt") VALUES (${q(t.proveedor)},${q(t.clave.toUpperCase())},NULL,0,${q(ahora)});\n`).join("");
+}
+
+// REQ-12225 (PO 23-12-2026): el tipo se clasifica con la taxonomía y los referentes; no se le pregunta (ni botones ni correo
+// con pregunta). El correo queda como constancia.
+export function sinPreguntar(d: DepsAvisoTipoNuevo): DepsAvisoTipoNuevo {
+  const correo = d.correo;
+  return {
+    ...d, whatsapp: undefined, opciones: undefined,
+    correo: correo && ((c) => correo({ ...c, texto: c.texto.replace(/^Qué hace falta:.*$/m, "No tienes que contestar: se clasifica con la taxonomía y los referentes.") })),
+  };
 }

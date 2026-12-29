@@ -47,11 +47,17 @@ export interface StaleOptions {
   swr?: boolean;
 }
 
+/** REQ-12264: un valor con «&» o «=» no puede hacerse pasar por otra llave. */
+const esc = (s: string) => s.replace(/[%&=]/g, (c) => `%${c.charCodeAt(0).toString(16)}`);
+
 export function cacheKey(prefix: string, parts: Record<string, unknown>): string {
   const clean = Object.keys(parts).sort().filter((k) => parts[k] !== undefined && parts[k] !== null && parts[k] !== "")
-    .map((k) => `${k}=${typeof parts[k] === "object" ? JSON.stringify(parts[k]) : String(parts[k])}`);
+    .map((k) => `${esc(k)}=${esc(typeof parts[k] === "object" ? JSON.stringify(parts[k]) : String(parts[k]))}`);
   return `${prefix}?${clean.join("&")}`;
 }
+
+/** REQ-12264: tope de las familias sin tope propio (fichas, listados…). */
+export const L1_DEFAULT = 200;
 
 export function createSharedCache(deps: {
   l2: L2Store; now?: () => number; onError?: (where: string, err: unknown) => void;
@@ -82,9 +88,9 @@ export function createSharedCache(deps: {
   function l1set(key: string, entry: { at: number; value: unknown }) {
     l1.set(key, { ...entry, used: ++tick });
     const family = familyOf(key);
-    const limit = l1Limits[family];
-    if (!limit || limit < 1) return;
+    const limit = l1Limits[family] ?? L1_DEFAULT; // REQ-12264: ninguna familia crece sin tope
     const siblings = [...l1.entries()].filter(([k]) => familyOf(k) === family).sort((a, b) => a[1].used - b[1].used);
+    // REQ-12264
     for (let i = 0; i < siblings.length - limit; i++) { l1.delete(siblings[i][0]); log('l1-evicted', siblings[i][0]); }
   }
   /** REQ-10994: lectura de L1 que marca la llave como usada (para el LRU del tope). */

@@ -1,3 +1,5 @@
+import { conversacionPermitida } from "@/agente/lib/conversacion";
+import { MILA_CORREO } from "@/notifications/lib/remitente-mila";
 import { fallbackTourTitle } from "@/destinations/lib/pieza-libre-copy";
 import { tripUrl } from "@/cart/lib/links";
 import { buildStatusEmail, type StatusKind } from "@/notifications/lib/status-emails";
@@ -184,12 +186,14 @@ export async function sendBookingConfirmation(
       paidPolicy: groupPrice(record) > 0 ? (({ cancel, noShow }) => ({ cancel, noShow }))(paidPolicy({ fullPrice: groupPrice(record), payNow: record.price, isPartiallyPaid: record.price > 0 && record.price < groupPrice(record), currency: "EUR" }, deps.lang)) : null,
       contact: deps.contact,
       variant: opts.variant,
+      conversacion: conversacionPermitida(record.refNumber), // REQ-12278
       // REQ-182
       tripUrl: tripUrl({ site, token: record.manageToken, enabled: deps.armaTuViaje === true, status: record.status }),
       crossSell,
     });
     const attachments = !opts.variant || opts.variant === "confirmation" ? calendarAttachment("REQUEST", record, tour, site, deps.calendar) : [];
-    await deps.send({ to: record.email, ...email, ...(attachments.length && { attachments }) });
+    // REQ-12277: contestar este correo llega a comercial@ y de ahí a la conversación con el guía.
+    await deps.send({ to: record.email, ...email, ...(attachments.length && { attachments }), ...(conversacionPermitida(record.refNumber) && { replyTo: MILA_CORREO }) });
     return "sent";
   } catch (error) {
     console.error(`[correo] no se envió la confirmación de ${record.refNumber}:`, (error as Error).message);

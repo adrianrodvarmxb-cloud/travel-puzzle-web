@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { availabilityPath, cancelOutcome, commitOutcome, parseAvailability, pickComponent, startOutcome } from "./booking-flow";
+import { availabilityPath, cancelarPrueba, cancelOutcome, commitOutcome, parseAvailability, pickComponent, startOutcome } from "./booking-flow";
 import { parseTourcmsXml } from "./xml";
 
 const AVAIL = `<response><error>OK</error><available_components>
@@ -44,5 +44,13 @@ describe("flujo de reserva TourCMS", () => {
     expect(cancelOutcome(parseTourcmsXml(`<response><error>OK</error></response>`))).toEqual({ kind: "cancelled", already: false });
     expect(cancelOutcome(parseTourcmsXml(`<response><error>PREVIOUSLY CANCELLED</error></response>`))).toEqual({ kind: "cancelled", already: true });
     expect(cancelOutcome(parseTourcmsXml(`<response><error>CANCELLATION DATE EXCEEDED</error></response>`)).kind).toBe("error");
+  });
+});
+
+describe("prueba en el canal 3930", () => {
+  it("REQ-12435: se cancela por omisión; solo una confirmada se puede dejar", () => {
+    expect(cancelarPrueba("confirmed", false)).toBe(true);
+    expect(cancelarPrueba("confirmed", true)).toBe(false);
+    expect(cancelarPrueba("provisional", true)).toBe(true);
   });
 });

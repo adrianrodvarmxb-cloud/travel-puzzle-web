@@ -18,6 +18,9 @@ describe('REQ-3498: qué peticiones usan la caché del Worker', () => {
     expect(workerCacheKey(req('https://travelpuzzle.com.mx/tours', {}, 'HEAD'))).toBeNull();
     for (const h of ['rsc', 'next-router-prefetch', 'next-router-state-tree', 'next-action']) expect(workerCacheKey(req('https://travelpuzzle.com.mx/tours', { [h]: '1' })), h).toBeNull();
   });
+  it('REQ-12234: un encabezado interno puesto por el visitante no escribe en la caché', () => {
+    for (const h of ['x-middleware-prefetch', 'x-middleware-subrequest', 'x-nextjs-data', 'x-matched-path', 'x-now-route-matches', 'next-resume', 'x-next-resume-state-length']) expect(workerCacheKey(req('https://travelpuzzle.com.mx/tours', { [h]: '1' })), h).toBeNull();
+  });
   it('REQ-3498: estáticos y recursos con hash no pasan por esta caché', () => {
     expect(workerCacheKey(req('https://travelpuzzle.com.mx/_next/static/chunks/a.js'))).toBeNull();
     expect(workerCacheKey(req('https://travelpuzzle.com.mx/cdn-cgi/image/width=640/x.jpg'))).toBeNull();

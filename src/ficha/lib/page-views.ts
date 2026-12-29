@@ -7,6 +7,7 @@
  * (INC-001). Qué bloque sale lo decide `blocksFor` (REQ-10780); aquí solo se arma lo que cada bloque pinta.
  * Un bloque cuya vista queda en null igual recibe sus props: el componente ya devuelve vacío sin «N/D».
  */
+import { encabezadoIncluye } from "./promesas"; // REQ-11975
 import { OPERATOR_AT_END } from "./operator"; // REQ-11189
 import { bookingSteps } from "@/trips/lib/booking-steps";
 import type { TransferCardView } from "@/trips/lib/transfer-card";
@@ -173,12 +174,12 @@ export function fichaViews(i: Omit<PageViewsInput, "visitorCountry" | "fx"> & { 
     galeria: { layout: galleryLayout(f.gallery), title: f.title },
     titulo: { view: titleView({ title: f.title, rating: f.rating, provider: f.provider, lang }) },
     taxonomia: { chips: taxonomyChips(f.taxonomy, f.provider) },
-    "datos-clave": { rows: keyFactsRows(f.facts, lang, { cancellationHours: f.cancellation?.hours ?? null }) }, // REQ-11065 (pedido de ficha M1)
+    "datos-clave": { rows: keyFactsRows(f.facts, lang, { cancellationHours: f.cancellation?.hours ?? null, cancellationTiers: f.cancellation?.tiers ? f.cancellation.text : null /* REQ-12344 */ }) }, // REQ-11065 (pedido de ficha M1)
     "en-breve": enBreveView(briefText({ brief: f.brief, provider: f.provider, operator: f.operator }), lang), // REQ-11070 (pedido de ficha C2)
     destacado: { items: highlightItems(f.highlights), heading: contentHeading("destacado", lang) },
     descripcion: { html: descriptionHtml(f.descriptionHtml, f.provider), heading: contentHeading("descripcion", lang) },
     itinerario: { days: itineraryDays(f.itinerary, lang), heading: contentHeading("itinerario", lang) },
-    incluye: { view: includesView(f.includes, f.excludes), headings: { incluye: practicalText("incluye", lang), noIncluye: practicalText("noIncluye", lang) } },
+    incluye: { view: includesView(f.includes, f.excludes), headings: { incluye: encabezadoIncluye(f.provider === FREETOUR_PROVIDER && f.price === null, lang, practicalText("incluye", lang)) /* REQ-11975 */, noIncluye: practicalText("noIncluye", lang) } },
     "punto-de-encuentro": {
       view: meetingView(f.meeting, f.meetingText ?? null), // REQ-11071 (pedido de ficha C3)
       pickup: pickupLine(f.hotelPickup, lang), // REQ-10908
@@ -199,7 +200,7 @@ export function fichaViews(i: Omit<PageViewsInput, "visitorCountry" | "fx"> & { 
       text: { heading: conditionsText("condiciones", lang), cancellation: conditionsText("cancelacion", lang) },
     },
     // REQ-11073 (pedido de ficha F1): con la cancelación ya en Condiciones, su nota no se repite aquí.
-    "informacion-importante": { view: importantInfoView(f.notes, OPERATOR_AT_END ? null : f.operator /* REQ-11189: va al pie */, lang, { cancellationShown: conditions.cancellation !== null }), heading: conditionsText("informacion", lang) },
+    "informacion-importante": { view: importantInfoView(f.notes, OPERATOR_AT_END ? null : f.operator /* REQ-11189: va al pie */, lang, { cancellationShown: !!f.cancellation?.tabla /* REQ-12422 */ || conditions.cancellation !== null }), heading: conditionsText("informacion", lang) },
     preguntas: { view: faqBlockView(f) },
     mila: { view: milaBlockView(f, i.whatsapp, i.prefill) },
     resenas: { view: reviewsBlockView(f, i.reviews.items, i.reviews.total), language: lang },

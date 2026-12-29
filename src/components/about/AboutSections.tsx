@@ -73,7 +73,7 @@ export function AboutSections({ sections, stats, counts }: { sections: AboutSect
               <section key={s.id} id={s.id} className="mx-auto max-w-5xl scroll-mt-24 px-4 py-12">
                 <SectionHeading eyebrow={eyebrow} title={s.title} />
                 <ul className="mx-auto grid max-w-2xl grid-cols-1 gap-6 sm:grid-cols-2">
-                  {s.members.map((m) => <li key={m.name}><TeamMemberCard name={m.name} role={m.role} photo={m.photo} /></li>)}
+                  {s.members.map((m) => <li key={m.name}><TeamMemberCard {...m} /></li>)}
                 </ul>
               </section>
             );

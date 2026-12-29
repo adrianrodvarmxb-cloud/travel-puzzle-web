@@ -50,7 +50,7 @@ export async function GET(request: Request) {
         // REQ-11204: FREETOUR en «Más planes» solo después del tour y con consentimiento guardado; REQ-11203: baja en un clic.
         marketing: marketingDepsFromEnv(process.env as Record<string, string | undefined>),
         send: (email: { to: string; subject: string; html: string; text: string; headers?: Record<string, string> }) =>
-            sendEmail({ apiKey: process.env.RESEND_API_KEY ?? '', fetch }, { ...email, from: process.env.EMAIL_FROM ?? '', replyTo: process.env.EMAIL_REPLY_TO }),
+            sendEmail({ apiKey: process.env.RESEND_API_KEY ?? '', fetch }, { replyTo: process.env.EMAIL_REPLY_TO, ...email, from: process.env.EMAIL_FROM ?? '' }),
     };
     const summary = await runAutoEmails({
         now: new Date(),
@@ -97,5 +97,7 @@ export async function GET(request: Request) {
             .catch((e) => ({ error: (e as Error).message }))
         : null;
     if (listaEspera) console.log('[lista de espera]', JSON.stringify(listaEspera));
-    return NextResponse.json({ success: true, ...summary, viajes, ...(vigilancia ? { vigilancia } : {}), ...(listaEspera ? { listaEspera } : {}) });
+    // REQ-11984: una ronda con errores no se reporta como éxito.
+    const esperaOk = !listaEspera || !('error' in listaEspera || listaEspera.errores);
+    return NextResponse.json({ success: esperaOk, ...summary, viajes, ...(vigilancia ? { vigilancia } : {}), ...(listaEspera ? { listaEspera } : {}) });
 }

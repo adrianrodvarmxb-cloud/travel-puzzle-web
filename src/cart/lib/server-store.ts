@@ -22,6 +22,7 @@ export const fichaDeLinea = z.object({
   path: z.string().regex(/^\/(?:tours|viajes)(?:\/[a-z0-9-]+){1,2}$/).max(240),
   image: z.string().regex(/^(?:https:\/\/|\/(?!\/))\S+$/).max(600).optional().catch(undefined),
   operator: z.string().min(1).max(120).optional().catch(undefined),
+  dias: z.number().int().min(2).max(120).optional().catch(undefined), // REQ-12398: solo viajes de varios días
 });
 export type FichaDeLinea = z.infer<typeof fichaDeLinea>;
 

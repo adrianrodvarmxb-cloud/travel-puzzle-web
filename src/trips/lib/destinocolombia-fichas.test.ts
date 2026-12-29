@@ -1,5 +1,6 @@
 // REQ-11331: fichas de Destino Colombia alineadas con lo que definió el proveedor (PO, 12-12-2026: «Sí, corregir y publicar»).
 //   npx vitest run src/trips/lib/destinocolombia-fichas.test.ts
+import { EDITADO } from "./editado";
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
 import { policyLines, policyNote, policySummary, policyText, type CancellationPolicy } from "./cancel-policy";
@@ -92,7 +93,7 @@ describe("REQ-11331: corrección puntual de los campos nuevos", () => {
   it("REQ-11331: minNoticeHours, cancellation y excludes están en la lista cerrada y se escriben (JSON los dos últimos)", () => {
     expect(PATCHABLE_FIELDS).toEqual(expect.arrayContaining(["minNoticeHours", "cancellation", "excludes"]));
     const r = buildFieldPatchSql([{ ref: "PC-016", trip: { minNoticeHours: 72, cancellation: conNota, excludes: ["Propinas"] } }], "DCO", ["minNoticeHours", "cancellation", "excludes"], "ag-dco");
-    expect(r.sql[0]).toBe(`UPDATE "Trip" SET "minNoticeHours"=72,"cancellation"='${JSON.stringify(conNota)}',"excludes"='["Propinas"]' WHERE "id"='dco-pc-016' AND "agencyId"='ag-dco';`);
+    expect(r.sql[0]).toBe(`UPDATE "Trip" SET "minNoticeHours"=72,"cancellation"='${JSON.stringify(conNota)}',"excludes"='["Propinas"]',${EDITADO} WHERE "id"='dco-pc-016' AND "agencyId"='ag-dco';`);
   });
   it("REQ-11331: rechaza formas inválidas antes de escribir", () => {
     expect(() => buildFieldPatchSql([{ ref: "X", trip: { minNoticeHours: "72" } }], "DCO", ["minNoticeHours"], "ag-dco")).toThrow(/minNoticeHours/);

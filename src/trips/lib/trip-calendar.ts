@@ -18,6 +18,8 @@ export interface TripCalendarInput {
   currency: string | null;
   /** Aviso mínimo del viaje en horas (`Trip.minNoticeHours`). */
   minNoticeHours?: number | null;
+  /** REQ-11962 */
+  porGrupo?: boolean;
 }
 
 /** El calendario del viaje vive tras su bandera; apagada, la ficha queda como hoy. Solo "true" enciende. */
@@ -42,6 +44,7 @@ export function tripCalendar(trip: TripCalendarInput, opts: { today: string; mon
   const motivo = (date: string) => (date < primero ? ("notice" as const) : closedReason(date, trip.availability));
   return {
     ...cal,
+    ...(trip.porGrupo ? { porGrupo: true as const } : {}), // REQ-11962
     months: cal.months.map((m) => ({
       ...m,
       days: m.days.map((d) => {

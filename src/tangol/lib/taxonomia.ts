@@ -54,6 +54,12 @@ export const CODIGOS_TANGOL: Readonly<Record<string, number>> = {
   "CRUCERO|CRUCERO": 9_000_034,
 };
 
+// REQ-12225 (PO 23-12-2026): pares nuevos que van a una categoría que ya existe, según los referentes; no se le preguntan.
+const EQUIVALENTES_TANGOL: Readonly<Record<string, number>> = {
+  "EXCURSION|TANGO TOURS": 9_000_029,
+  "SHOW|CENA FIN DE AÑO": 9_000_028,
+};
+
 export interface TourConTipo {
   typeCode?: string | null;
   subTypeCode?: string | null;
@@ -72,5 +78,5 @@ export function categoriaIdDeTangol(
   tour: TourConTipo,
   codigos: Readonly<Record<string, number>> = CODIGOS_TANGOL,
 ): number {
-  return codigos[claveTangol(tour)] ?? CATEGORIA_TANGOL_SIN_TIPO;
+  return codigos[claveTangol(tour)] ?? EQUIVALENTES_TANGOL[claveTangol(tour)] ?? CATEGORIA_TANGOL_SIN_TIPO;
 }

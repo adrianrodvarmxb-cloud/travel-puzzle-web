@@ -29,6 +29,7 @@ import { agencyTripsFromImport, type AgencyTripPlace } from "../tangol/lib/catal
 import { DEFAULT_RATES_CURRENCY, runTangolSyncStep } from "../tangol/sync";
 import { formatTourCountCheck, formatTourCountDetail } from "../tangol/lib/tour-count";
 import { formatCurrencyReport } from "../tangol/lib/currency-report";
+import { sinPreguntar } from "../proveedores/lib/decision-tipo";
 import { avisarTipoNuevo, MAX_DECISIONES_WA, avisoTipoNuevoDeps } from "../taxonomy/aviso-tipo-nuevo";
 import { sendEmail } from "../notifications/resend";
 import { avisarPO, canalesAvisoPODesdeEntorno } from "../notifications/aviso-po";
@@ -182,7 +183,7 @@ function agencyTrips(): AgencyTripPlace[] {
   for (const e of report.errores) console.log(`Error contenido: ${e.donde} — ${e.error}`);
   // REQ-10730 (regla REQ-10698): tipos nuevos que no encajan en la taxonomía: siempre en el resumen; correo y WhatsApp al PO tras AVISO_TIPO_NUEVO_ENABLED (REQ-10731).
   for (const t of report.tiposNuevos) console.log(`::warning::Tipo nuevo de Tangol sin mapear: ${t.clave} · ${t.tours} tour(s) (p. ej. ${t.ejemplos.join("; ")})`);
-  const aviso = await avisarTipoNuevo(report.tiposNuevos, avisoTipoNuevoDeps(process.env, { fetch, sendEmail, log: console.log }));
+  const aviso = await avisarTipoNuevo(report.tiposNuevos, sinPreguntar(avisoTipoNuevoDeps(process.env, { fetch, sendEmail, log: console.log })));
   if (aviso.tipos > 0) console.log(`Aviso al PO: canales ${aviso.canales.join(", ") || "ninguno"}${aviso.omitidos.length ? ` · omitidos: ${aviso.omitidos.join(", ")}` : ""}${aviso.errores.length ? ` · errores: ${aviso.errores.join(" | ")}` : ""}`);
 
   // REQ-10876 / REQ-10877 (plan de actualización diaria, D1): al cerrar la corrida («finish»), tope del 80 % y presencia

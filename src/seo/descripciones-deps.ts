@@ -23,7 +23,7 @@ export async function descripcionesDeps(env: Record<string, string | undefined>)
     ahora: () => new Date().toISOString(),
     // REQ-11454: la tabla existe desde la 0050; se confirma una vez al día, no en cada corrida (198 filas × 725).
     tablaExiste: () => cached(cacheKey("tablaDescripciones", { v: 1 }), { ttlSec: 86400, staleSec: 0 }, async () => Number((await todas(SQL_TABLA_EXISTE))[0]?.n ?? 0) > 0),
-    // REQ-11454: lote cada 3 horas (caché del centro de datos) y, en cada corrida, descarte por llave de los ya hechos.
+    // REQ-11454: lote cada 3 horas (en KV) y, en cada corrida, descarte por llave de los ya hechos.
     async pendientes(limit) {
       const lista = await cached(cacheKey("descripcionesPendientes", { v: 2 }), { ttlSec: 3 * 3600, staleSec: 0 },
         async () => (await todas(SQL_PENDIENTES, LOTE_PENDIENTES)).map((r) => String(r.id)));

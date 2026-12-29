@@ -1,3 +1,5 @@
+import { requireAdmin } from '@/trips/deps';
+import { redirect } from 'next/navigation';
 import { getPrisma } from '@/lib/prisma';
 import { createBorradoresRepo } from '@/proveedores/borrador-repo';
 import { dbDePrisma } from '@/proveedores/repository';
@@ -10,6 +12,7 @@ const hora = (iso: string) => new Intl.DateTimeFormat('es-MX', { timeZone: 'Amer
 
 /** REQ-10693: bandeja de borradores programados a proveedores. Nada sale sin pasar por aquí; el PO cancela, edita o manda ya. */
 export default async function BorradoresPage() {
+    if (!(await requireAdmin())) redirect('/admin/entrar?callbackUrl=/admin/borradores'); // REQ-12231
     const env = process.env as Record<string, string | undefined>;
     if (!proveedoresEncendido(env)) return <p className="text-[#A9B6D6]">Proveedores de Mila está apagado (PROVEEDORES_MILA_ON).</p>;
     if (!borradoresEncendido(env)) return <p className="text-[#A9B6D6]">La bandeja de borradores está apagada (PROVEEDORES_BORRADORES_ON): Mila no manda ningún correo a proveedores.</p>;

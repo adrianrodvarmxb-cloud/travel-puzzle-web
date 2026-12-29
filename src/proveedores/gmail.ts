@@ -134,6 +134,13 @@ export async function leerGmail(deps: DepsGmail): Promise<ReporteGmail> {
     } catch (e) { r.errores.push(`${p.id}: ${(e as Error).message}`); }
   }
 
+  // REQ-12254: lo recibido en los últimos 2 días se lee en cada corrida, además del turno de la rotación (un contacto
+  // nuevo o un proveedor sin turno esperaba horas). Lo que no es de un proveedor se descarta en el paso 3, como siempre.
+  try {
+    const l = await getJson<{ messages?: { threadId?: string }[] }>(deps.fetch, token, `${API}/messages?maxResults=${TOPES.recibidos}&q=${encodeURIComponent("newer_than:2d -in:sent -category:promotions -category:social")}`);
+    for (const { threadId } of l.messages ?? []) if (threadId && !hilos.includes(threadId)) hilos.push(threadId);
+  } catch (e) { r.errores.push(`recibidos: ${(e as Error).message}`); }
+
   // 2. Mensajes de esos hilos (format=full), sin los ya registrados, del más viejo al más nuevo (tope por corrida).
   let mensajes: MensajeGmail[] = [];
   for (const id of hilos) {
@@ -143,21 +150,27 @@ export async function leerGmail(deps: DepsGmail): Promise<ReporteGmail> {
     } catch (e) { r.errores.push(`hilo ${id}: ${(e as Error).message}`); }
   }
   const ids = [...new Set(mensajes.map((m) => m.messageId))];
-  mensajes = nuevos(mensajes.sort((a, b) => a.fecha.localeCompare(b.fecha)), ids.length ? await deps.sitio.registrados(ids) : []);
-  mensajes = mensajes.slice(0, TOPES.mensajes);
+  const ya: string[] = [];
+  for (let i = 0; i < ids.length; i += 500) ya.push(...await deps.sitio.registrados(ids.slice(i, i + 500))); // tope de la ruta
+  mensajes = nuevos(mensajes.sort((a, b) => a.fecha.localeCompare(b.fecha)), ya);
   r.nuevos = mensajes.length;
 
   // 3. Solo lo de un proveedor conocido; sus documentos se bajan aquí y el sitio los sube a cPanel.
+  let enviadosAlSitio = 0;
   for (const m of mensajes) {
+    if (enviadosAlSitio >= TOPES.mensajes) break; // REQ-12254: el tope cuenta lo que va al sitio, no lo ajeno
     try {
       const pid = proveedorDeCorreo([m.de, ...m.para, ...m.cc], plan);
-      if (!pid) continue;
+      // REQ-11840: un contacto nuevo que contesta un hilo ya registrado también va al sitio, que sabe de quién es.
+      const refs = [m.inReplyTo, ...m.references].filter((x): x is string => !!x).slice(-10);
+      if (!pid && (m.enviadoPorNosotros || !refs.length || !(await deps.sitio.registrados(refs)).length)) continue;
       const adjuntos: MensajeGmailEntrante["adjuntos"] = [];
-      for (const a of adjuntosABajar(m, pid)) {
+      for (const a of adjuntosABajar(m, pid ?? "nuevo-contacto")) {
         try {
           adjuntos.push({ nombre: a.nombre, tipo: a.mime, base64: a.datos ?? await bajarAdjunto(deps.fetch, token, m.gmailId, a.attachmentId!) });
         } catch (e) { r.errores.push(`adjunto ${a.nombre}: ${(e as Error).message}`); }
       }
+      enviadosAlSitio++;
       const res = await deps.sitio.registrar({
         messageId: m.messageId, fecha: m.fecha, de: m.de, para: m.para, cc: m.cc, asunto: m.asunto, texto: m.texto,
         encabezados: m.encabezados, enviadoPorNosotros: m.enviadoPorNosotros, adjuntos,

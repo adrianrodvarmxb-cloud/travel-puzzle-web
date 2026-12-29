@@ -74,7 +74,7 @@ describe("REQ-11295 normalización de users.threads.get (format=full)", () => {
   });
 
   it("REQ-11295: lo que manda el buzón de Gmail (etiqueta SENT o su propia dirección) cuenta como nuestro", () => {
-    const m = mensaje({ id: "g9", messageId: "<z@mail.gmail.com>", de: "Travel Puzzle <buzon@gmail.com>", para: PROVEEDOR_CORREO, fechaMs: T, texto: "Hola" });
+    const m = mensaje({ id: "g9", messageId: "<z@mail.gmail.com>", de: "Travel Puzzle <buzon@gmail.com>", para: PROVEEDOR_CORREO, fechaMs: T, texto: "Hola", auth: ["mx.google.com; dkim=pass header.i=@gmail.com"] /* REQ-12255 */ });
     expect(mensajesDeHilo(hilo("h9", [m]), "buzon@gmail.com")[0].enviadoPorNosotros).toBe(true);
     expect(mensajesDeHilo(hilo("h9", [m]))[0].enviadoPorNosotros).toBe(false);
   });

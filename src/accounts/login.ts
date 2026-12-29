@@ -18,6 +18,8 @@ export interface LoginDeps {
   /** Marca la cuenta como actualizada (agota los enlaces ya enviados). */
   touchUser(id: string): Promise<void>;
   send(email: { to: string; subject: string; html: string; text: string }): Promise<unknown>;
+  /** REQ-12262: tope de enlaces por destinatario y por día. */
+  permitir?(email: string): Promise<boolean>;
 }
 
 const fp = (u: AccountUser | null) => accountFingerprint(u ? u.updatedAt.toISOString() : null);
@@ -26,6 +28,7 @@ const fp = (u: AccountUser | null) => accountFingerprint(u ? u.updatedAt.toISOSt
 export async function requestLoginLink(rawEmail: string, d: LoginDeps, returnTo?: string): Promise<"sent"> {
   if (!d.accountsEnabled) return "sent";
   const email = normEmail(rawEmail);
+  if (d.permitir && !(await d.permitir(email))) return "sent"; // REQ-12262
   try {
     const exp = d.now.getTime() + LOGIN_LINK_TTL_MS;
     const sig = await signLoginLink(d.secret, email, await fp(await d.findUser(email)), exp);

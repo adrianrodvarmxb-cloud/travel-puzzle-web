@@ -22,6 +22,22 @@ describe("REQ-11005: tope de POST por IP", () => {
   it("REQ-11767: la plática con Mila también tiene tope por IP", async () => {
     expect((await limitPost(post("/api/reserva/mila"), limiter(false)))?.status).toBe(429);
   });
+  it("REQ-11742: el conector tiene tope por IP, más alto porque ChatGPT y Claude llegan por pocas IP, y sin rutas internas en la respuesta", async () => {
+    vi.useFakeTimers();
+    try {
+      const llaves = new Set<string>();
+      for (let s = 0; s < 120; s++) {
+        vi.setSystemTime(1_800_000_000_000 + s * 1000);
+        const l = limiter(true);
+        expect(await limitPost(post("/api/mcp"), l)).toBeNull();
+        llaves.add(l.limit.mock.calls[0][0].key);
+      }
+      expect(llaves.size).toBe(12); // 12 contadores de 10 por minuto = 120 por minuto
+    } finally { vi.useRealTimers(); }
+    const no = await limitPost(post("/api/mcp"), limiter(false));
+    expect(no?.status).toBe(429);
+    expect(JSON.stringify(await no!.json())).not.toContain("admin");
+  });
   it("REQ-11005: dentro del tope, en lectura, en otra ruta, en llamadas internas o con el contador caído, sigue", async () => {
     expect(await limitPost(post("/api/contacto"), limiter(true))).toBeNull();
     expect(await limitPost(post("/api/contacto", {}, "GET"), limiter(false))).toBeNull();

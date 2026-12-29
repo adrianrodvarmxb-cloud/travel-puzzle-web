@@ -7,12 +7,12 @@ import type { Post } from "./schema";
 import type { Author } from "../content/authors";
 import { pillarBySlug } from "./pillars";
 import { imageUrl, imageVariants } from "./images";
-import { postPath, pillarPath, pillarsWithPosts } from "./registry";
+import { postPath, pillarPath, pillarsWithPosts, postsDelPilar } from "./registry";
 import { ORG_ID } from "@/seo/lib/pages-jsonld";
 import { personId } from "@/seo/lib/entidad";
 import type { UrlEntry } from "@/seo/lib/sitemaps";
 import { localizedUrl } from "@/i18n/lib/alternates";
-import { blogLabels, blogLangs, postLangs, type BlogLang } from "./i18n";
+import { blogLabels, blogLangs, pilarLangs, postLangs, type BlogLang } from "./i18n";
 
 const base = (u: string) => u.replace(/\/+$/, "");
 
@@ -69,7 +69,7 @@ export function blogSitemapUrls(posts: Post[], siteUrl: string): UrlEntry[] {
   const last = (xs: Post[]) => xs.map((p) => p.updatedAt ?? p.publishedAt).sort().at(-1) ?? null;
   return [
     { loc: `${site}/blog`, lastmod: last(pub) },
-    ...pillarsWithPosts(pub).map((pl) => ({ loc: `${site}${pillarPath(pl.slug)}`, lastmod: last(pub.filter((p) => p.pillar === pl.slug)) })),
+    ...pillarsWithPosts(pub).map((pl) => ({ loc: `${site}${pillarPath(pl.slug)}`, lastmod: last(postsDelPilar(pl.slug, pub)) })),
     ...pub.map((p) => ({ loc: `${site}${postPath(p)}`, lastmod: p.updatedAt ?? p.publishedAt })),
   ];
 }
@@ -84,7 +84,7 @@ export function blogSitemapLangs(posts: Post[]): Record<string, BlogLang[]> {
   if (!pub.length) return {};
   return Object.fromEntries([
     ["/blog", blogLangs(pub)],
-    ...pillarsWithPosts(pub).map((pl) => [pillarPath(pl.slug), blogLangs(pub.filter((p) => p.pillar === pl.slug))]),
+    ...pillarsWithPosts(pub).map((pl) => [pillarPath(pl.slug), pilarLangs(postsDelPilar(pl.slug, pub))]),
     ...pub.map((p) => [postPath(p), postLangs(p)]),
   ]);
 }
@@ -100,8 +100,8 @@ export function blogIndexNowUrls(p: Post, siteUrl: string): string[] {
   return [`${site}${postPath(p)}`, `${site}/blog`, `${site}${pillarPath(p.pillar)}`, ...otros];
 }
 
-// REQ-973: las 20 entradas publicadas más recientes para llms.txt.
-export const LLMS_BLOG_MAX = 20;
+// REQ-973 REQ-11918: entradas publicadas para llms.txt, de la más reciente a la más vieja (el tope de 20 dejaba fuera la mitad).
+export const LLMS_BLOG_MAX = 200;
 export function blogLlmsEntries(posts: Post[], siteUrl: string): { name: string; url: string }[] {
   const site = base(siteUrl);
   return live(posts).slice(0, LLMS_BLOG_MAX).map((p) => ({ name: p.title, url: `${site}${postPath(p)}` }));

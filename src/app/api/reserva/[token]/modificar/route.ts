@@ -11,6 +11,8 @@ import { createFreetourApi } from '@/freetour/api';
 import { resolveFreetourConfig } from '@/freetour/lib/hosts';
 import type { EditEvent } from '@/booking/lib/edit-plan';
 import { getPrisma } from '@/lib/prisma';
+import { dentroDelTope } from '@/ops/lib/tope';
+import { cacheKvText } from '@/cache/kv-binding';
 import { freetourPromoFlags } from '@/freetour/lib/promo-policy';
 
 export const dynamic = 'force-dynamic';
@@ -29,6 +31,8 @@ export async function POST(request: Request, { params }: { params: Promise<{ tok
     const { token } = await params;
     const parsed = zEdit.safeParse(await request.json().catch(() => null));
     if (!parsed.success) return NextResponse.json({ result: 'invalid' }, { status: 400 });
+    // REQ-12262: cada cambio llama al operador y manda un correo.
+    if (!(await dentroDelTope(cacheKvText(), `modificar:${token}`, 8))) return NextResponse.json({ result: 'not_allowed' }, { status: 429 });
     const deps = manageDeps();
     const freetour = createFreetourApi({ config: resolveFreetourConfig(process.env), fetch });
     const env = process.env as Record<string, string | undefined>;

@@ -55,9 +55,10 @@ describe("REQ-11454: tarjetas de viajes propios con una sola lectura de D1 para 
   });
   // REQ-11454 (20-12-2026, run 50587607436): la copia por centro de datos se rearmaba 2,114 veces al día (3 páginas, 2.7 M
   // filas). Pasa a KV con candado y rearmado en segundo plano (4.6 MB: dato pesado del gate A de REQ-11002); misma frescura.
-  it("REQ-11454: el memo real va sin idioma, con la frescura de los listados (5 min), en KV con candado y swr", () => {
+  it("REQ-11454: el memo real va sin idioma, en KV con candado y swr, y mira cada 5 min si hubo ediciones", () => {
     const src = readFileSync("src/trips/card-sources-cache.ts", "utf8");
-    expect(src).toMatch(/cacheKey\("tripCardSources", \{ own: [^}]*\}\), POLICY\.toursList, load, \{ swr: true \}\)/);
+    expect(src).toMatch(/cacheKey\("tripCardSources", \{ own: [^}]*, sello, [^}]*\}\), HORA, load, \{ swr: true \}\)/);
+    expect(src).toMatch(/cacheKey\("tripSello", [^)]*\), POLICY\.toursList, ultimaEdicion\)/);
     expect(src).not.toMatch(/lang/);
     expect(POLICY.toursList.ttlSec).toBe(300);
     expect(KV_FAMILIES).toContain("tripCardSources");

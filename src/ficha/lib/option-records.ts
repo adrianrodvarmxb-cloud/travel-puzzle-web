@@ -4,7 +4,9 @@
  * (la tabla no tiene neto ni comisión, REQ-1543). Sin filas, o con una opción sin fila, la opción queda como hoy
  * (precio null, traslado null): nunca se inventa. Puro.
  */
+import { horaSalida } from "@/tangol/lib/hora"; // REQ-12392
 import type { FichaOption, FichaPrice } from "./model";
+import { nombresDeOpciones } from "./promesas"; // REQ-11971
 
 export interface TourOptionRecord {
   code: string;
@@ -30,7 +32,7 @@ export function tourOptionRecord(raw: unknown): TourOptionRecord | null {
   return {
     code,
     description: str(r.description),
-    startTime: str(r.startTime),
+    startTime: horaSalida(str(r.startTime)),
     currency: str(r.currency)?.toUpperCase() ?? null,
     rackAdult: num(r.rackAdult),
     transferIncluded: t === true || t === 1 ? true : t === false || t === 0 ? false : null,
@@ -60,5 +62,5 @@ export function optionsWithRecords(options: readonly FichaOption[], records: rea
     seen.add(rec.code);
     out.push({ id: rec.code, name: rec.startTime ? `${title} · ${rec.startTime}` : title, price: priceOf(rec), transferIncluded: typeof rec.transferIncluded === "boolean" ? rec.transferIncluded : null, startTime: rec.startTime });
   }
-  return out;
+  return nombresDeOpciones(out, new Map(records.map((r) => [r.code, r.description]))); // REQ-11971
 }

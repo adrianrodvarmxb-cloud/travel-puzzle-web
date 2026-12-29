@@ -118,7 +118,7 @@ export function transformFTTourToUITour(ftTour: TourAPI, language: string): Tour
     description: ftTour.description[language as SupportedLanguage] || '',
     destination: ftTour.meetingPoint.title,
     provider: ftTour.providerTitle,
-    providerPhone: ftTour.providerPhone,
+    providerPhone: null, // REQ-12263
     price: ftTour.price.value,
     currency: ftTour.price.currency,
     images: ftTour.images?.map(img => img.URL) || [],

@@ -99,6 +99,26 @@ const MOTIVOS: Record<string, { why: Record<NonNullable<DayAvailability["why"]>,
 /** «2027-04-01» → «1 abr 2027», sin Intl. */
 const fecha = (d: string, meses: string[]) => `${Number(d.slice(8, 10))} ${meses[Number(d.slice(5, 7)) - 1]?.slice(0, 3)} ${d.slice(0, 4)}`;
 
+// REQ-11962
+const NOTA_GRUPO: Record<string, string> = {
+  es: "Precio por grupo de cada fecha. La fecha se confirma al apartar.",
+  en: "Price per group for each date. The date is confirmed when you book.",
+  pt: "Preço por grupo em cada data. A data se confirma na reserva.",
+  de: "Preis pro Gruppe für jedes Datum. Das Datum wird bei der Buchung bestätigt.",
+  fr: "Prix par groupe pour chaque date. La date est confirmée à la réservation.",
+  it: "Prezzo per gruppo per ogni data. La data si conferma alla prenotazione.",
+};
+
+// REQ-11963, UX-72: calendario sin ningún precio no promete «precio por adulto».
+const NOTA_COTIZAR: Record<string, string> = {
+  es: "Elige tu fecha. Confirmamos el precio antes de cualquier cobro.",
+  en: "Pick your date. We confirm the price before any charge.",
+  pt: "Escolha a data. Confirmamos o preço antes de qualquer cobrança.",
+  de: "Wählen Sie Ihr Datum. Wir bestätigen den Preis vor jeder Zahlung.",
+  fr: "Choisissez votre date. Nous confirmons le prix avant tout paiement.",
+  it: "Scegli la data. Confermiamo il prezzo prima di ogni addebito.",
+};
+
 // REQ-3469
 export function calendarCopy(lang: string): CalendarCopy {
   const l = MESES[lang] ? lang : "en";
@@ -145,6 +165,10 @@ export function calendarView(cal: ProviderCalendar, lang: string): CalendarViewM
   const { validFrom: a, validTo: b, noticeHours: h } = cal.terms ?? {};
   const vigencia = a && b ? textos.rango(fecha(a, copy.months), fecha(b, copy.months)) : a ? textos.desde(fecha(a, copy.months)) : b ? textos.hasta(fecha(b, copy.months)) : null;
   const terms = [vigencia, h ? textos.aviso(h >= 48 && h % 24 === 0 ? `${h / 24} ${textos.dias}` : `${h} h`) : null].filter(Boolean).join(" · ");
+
+  const abiertos = cal.months.flatMap((m) => m.days).filter((d) => d.bookable);
+  const soloCotizar = abiertos.length > 0 && abiertos.every((d) => d.quote);
+  const l = MESES[lang] ? lang : "en";
   return {
     ...(terms ? { terms } : {}),
     months: cal.months.map((m) => {
@@ -160,6 +184,6 @@ export function calendarView(cal: ProviderCalendar, lang: string): CalendarViewM
     weekdays: copy.weekdays,
     currency: cal.currency,
     start: cal.start,
-    copy: { title: copy.title, note: copy.note, closed: copy.closed, prev: copy.prev, next: copy.next, quote: copy.quote },
+    copy: { title: copy.title, note: soloCotizar ? NOTA_COTIZAR[l] : cal.porGrupo ? NOTA_GRUPO[l] : copy.note, closed: copy.closed, prev: copy.prev, next: copy.next, quote: copy.quote },
   };
 }

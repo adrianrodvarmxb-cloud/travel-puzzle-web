@@ -15,7 +15,7 @@ const nombre = (p: Pregunta) => p.es.trim().replace(/[.:;]$/, "");
 const sinSaludos = (l: string): string => { const x = l.replace(SALUDO, "").trim(); return x === l ? x : sinSaludos(x); };
 
 // REQ-11839: saludos y cortesías no dicen nada («Espero estés bien», «Gracias por su correo»).
-const CORTESIA = /^(esper(o|amos)\b|i hope\b|hope (you|this)\b|(muchas )?gracias (por|a)\b|thank(s| you) (for|so)\b|mi nombre es\b|my name is\b|feliz\b|classification:)/i;
+const CORTESIA = /^(esper(o|amos)\b|i hope\b|hope (you|this)\b|(muchas )?gracias (por|a)\b|thank(s| you) (for|so)\b|mi nombre es\b|my name is\b|feliz\b|classification:|¿?c[oó]mo (est[aá]|te va)|how are you)/i;
 const PIDE = /\?|\b(me gustar[ií]a|nos gustar[ií]a|podr[ií]a[sn]?|favor de|por favor|necesitamos|requerimos|could you|can you|please|we need|we would like)\b/i;
 
 // Las líneas cortadas de un correo se unen por párrafo; luego se parte en frases.
@@ -27,6 +27,12 @@ export function resumenUnaLinea(texto: string): string {
   const todas = frases(texto);
   const util = todas.find((f) => !CORTESIA.test(f)) ?? todas[0];
   return util ? corta(util) : "(sin texto; revisa el correo)";
+}
+
+// REQ-12201: para el resumen diario vale más lo que pide que su primera frase.
+export function loQuePide(texto: string): string {
+  const pide = frases(texto).find((f) => PIDE.test(f) && !CORTESIA.test(f));
+  return pide ? corta(pide) : resumenUnaLinea(texto);
 }
 
 // REQ-11421, REQ-11839: el aviso al PO.

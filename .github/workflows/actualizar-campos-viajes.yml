@@ -1,5 +1,5 @@
 # REQ-10726: corrección puntual de campos de viajes ya cargados, a partir de un archivo de imports/.
-# Solo escribe los campos de la lista cerrada de src/trips/lib/field-patch.ts (hoy: minPax, importantInfo, options y extras; REQ-11170;
+# Solo escribe los campos de la lista cerrada de src/trips/lib/field-patch.ts (hoy: minPax, priceNote, importantInfo, options y extras; REQ-11170;
 # y minNoticeHours, cancellation y excludes; REQ-11331).
 # REQ-11106: «options» recalcula «priceFrom» (el «desde»); con «refs» solo toca esos viajes (p. ej. FCH-R2).
 # No toca estado, código, slug, fotos, taxonomía ni dificultad. Solo se dispara a mano.
@@ -14,7 +14,7 @@ on:
         description: "Archivo en imports/ (p. ej. fantasticachina-2027.json)"
         required: true
       campos:
-        description: "Campos, separados por coma (minPax,importantInfo,options,extras,minNoticeHours,cancellation,excludes)"
+        description: "Campos, separados por coma (minPax,priceNote,importantInfo,options,extras,minNoticeHours,cancellation,excludes)"
         required: true
         default: "minPax,importantInfo"
       refs:
@@ -57,7 +57,7 @@ jobs:
       - name: Respaldo de las filas (solo lectura)
         run: |
           set -euo pipefail
-          npx wrangler d1 execute travel-puzzle --remote --json --command "SELECT \"id\", \"code\", \"status\", \"minPax\", \"importantInfo\", \"options\", \"extras\", \"priceFrom\", \"minNoticeHours\", \"cancellation\", \"excludes\", \"updatedAt\" FROM \"Trip\" WHERE \"agencyId\" = '$AGENCIA'" > salida/antes.json
+          npx wrangler d1 execute travel-puzzle --remote --json --command "SELECT \"id\", \"code\", \"status\", \"minPax\", \"priceNote\", \"importantInfo\", \"options\", \"extras\", \"priceFrom\", \"minNoticeHours\", \"cancellation\", \"excludes\", \"updatedAt\" FROM \"Trip\" WHERE \"agencyId\" = '$AGENCIA'" > salida/antes.json
           n=$(jq '[.[0].results[].id] | length' salida/antes.json)
           jq -r '.[0].results[].id' salida/antes.json | sort > salida/ids-base.txt
           faltan=$(sort salida/ids.txt | comm -23 - salida/ids-base.txt | wc -l)
@@ -68,7 +68,7 @@ jobs:
         run: |
           set -euo pipefail
           npx wrangler d1 execute travel-puzzle --remote --file salida/patch.sql > salida/escritura.log 2>&1 || { tail -20 salida/escritura.log; exit 1; }
-          npx wrangler d1 execute travel-puzzle --remote --json --command "SELECT \"id\", \"status\", \"minPax\", \"importantInfo\", \"options\", \"extras\", \"priceFrom\", \"minNoticeHours\", \"cancellation\", \"excludes\" FROM \"Trip\" WHERE \"agencyId\" = '$AGENCIA'" > salida/despues.json
+          npx wrangler d1 execute travel-puzzle --remote --json --command "SELECT \"id\", \"status\", \"minPax\", \"priceNote\", \"importantInfo\", \"options\", \"extras\", \"priceFrom\", \"minNoticeHours\", \"cancellation\", \"excludes\" FROM \"Trip\" WHERE \"agencyId\" = '$AGENCIA'" > salida/despues.json
           antes=$(jq -c '[.[0].results[] | {id, status}] | sort_by(.id)' salida/antes.json)
           despues=$(jq -c '[.[0].results[] | {id, status}] | sort_by(.id)' salida/despues.json)
           [ "$antes" = "$despues" ] || { echo "::error::Cambió el estado o el número de viajes"; exit 1; }
@@ -83,7 +83,7 @@ jobs:
             const desde=(o)=>{const p=o.map(x=>x.adult).filter(x=>typeof x==='number'&&x>0);return p.length?Math.min(...p):null;};
             const id=(r)=>(b.agency.initials+'-'+r).toLowerCase().replace(/[^a-z0-9]+/g,'-');
             let mal=0;
-            for(const t of viajes){const f=d.find(x=>x.id===id(t.ref)); for(const c of campos){ if(!f||!igual(c,f[c],t.trip[c])) mal++; } if(f&&campos.includes('options')&&f.priceFrom!==desde(t.trip.options)) mal++;}
+            for(const t of viajes){const f=d.find(x=>x.id===(t.id||id(t.ref))); for(const c of campos){ if(!f||!igual(c,f[c],t.trip[c])) mal++; } if(f&&campos.includes('options')&&f.priceFrom!==desde(t.trip.options)) mal++;}
             console.log('Viajes verificados:',viajes.length,'· diferencias:',mal);
             if(mal) process.exit(1);
           "

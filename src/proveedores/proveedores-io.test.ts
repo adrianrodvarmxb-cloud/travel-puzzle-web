@@ -77,7 +77,8 @@ describe("REQ-1297: el primer correo de Adri llega con copia a Mila", () => {
   it("REQ-1297: al registrarse su correo, el proveedor pasa a «contactado» y Mila sigue el hilo", async () => {
     const m = memoria([base({ id: "tangol", dominios: ["tangol.com"] })]);
     const r = await procesarEntrante({ messageId: "<adri@x>", fecha: "2026-11-09T16:00:00Z", de: "adrianrodvar@travelpuzzle.com.mx",
-      para: ["agencias@tangol.com"], cc: ["comercial@travelpuzzle.com.mx"], asunto: "Travel Puzzle · Les presento a Mila", texto: "", adjuntos: [] },
+      para: ["agencias@tangol.com"], cc: ["comercial@travelpuzzle.com.mx"], asunto: "Travel Puzzle · Les presento a Mila", texto: "", adjuntos: [],
+      encabezados: { "Authentication-Results": "mx.cloudflare.net; dmarc=pass header.from=travelpuzzle.com.mx" } }, // REQ-12255
       { repo: m.repo, subir: async () => {} });
     expect(r).toEqual({ estado: "nuestro" });
     expect(m.lista[0]).toMatchObject({ etapa: "contactado", ultimoNuestro: "2026-11-09T16:00:00Z", hiloId: "<adri@x>" });
@@ -104,7 +105,8 @@ describe("REQ-1565: respuestas automáticas y rebotes", () => {
   it("REQ-1565: un rebote marca la dirección inválida, no cambia la etapa y Mila ya no le escribe", async () => {
     const m = memoria([base({ id: "inca", correos: ["vieja@incaworld.com", "centralincaworldtravel@gmail.com"], ...enviado })]);
     const r = await procesarEntrante({ messageId: "<b@x>", fecha: "2026-11-09T11:00:00Z", de: "mailer-daemon@googlemail.com", para: ["comercial@travelpuzzle.com.mx"], cc: [],
-      asunto: "Delivery Status Notification (Failure)", texto: "Address not found: vieja@incaworld.com", adjuntos: [] }, { repo: m.repo, subir: async () => {} });
+      asunto: "Delivery Status Notification (Failure)", texto: "Address not found: vieja@incaworld.com", adjuntos: [], encabezados: { "In-Reply-To": "<h@x>" } }, // REQ-12255: el rebote cita nuestro correo
+      { repo: { ...m.repo, proveedorDeMensaje: async (id: string) => (id === "<h@x>" ? "inca" : null) }, subir: async () => {} });
     expect(r).toEqual({ estado: "rebote", proveedorId: "inca", correos: ["vieja@incaworld.com"] });
     expect(m.lista[0]).toMatchObject({ etapa: "contactado", correosInvalidos: ["vieja@incaworld.com"] });
     const enviados: Correo[] = [];
@@ -167,10 +169,10 @@ describe("REQ-1568: envío del resumen", () => {
   it("REQ-1568: lo manda a cada número de la lista y anota los que fallan sin detener a los demás", async () => {
     const m = memoria([base({ id: "a", nombre: "Tangol", correos: ["x@tangol.com"] })]);
     const llegaron: string[] = [];
-    const r = await mandarResumen({ repo: m.repo, hoy: "2026-11-09T15:00:00Z", destinos: ["5215548538822", "falla", "5215550000002"],
+    const r = await mandarResumen({ repo: m.repo, hoy: "2026-11-09T15:00:00Z", destinos: ["5215550000001", "falla", "5215550000002"],
       avisar: async (n, t) => { if (n === "falla") throw new Error("403"); llegaron.push(n); expect(t).toContain("Esperan tu primer correo: 1"); } });
     expect(r).toEqual({ enviados: 2, errores: ["falla: 403"] });
-    expect(llegaron).toEqual(["5215548538822", "5215550000002"]);
+    expect(llegaron).toEqual(["5215550000001", "5215550000002"]);
   });
 });
 

@@ -42,11 +42,11 @@ export async function POST(request: Request) {
     const parsed = Cuerpo.safeParse(await request.json().catch(() => null));
     if (!parsed.success) return NextResponse.json({ error: 'Datos inválidos' }, { status: 400 });
     const c = parsed.data;
-    const { repo, subir, avisarPO } = proveedoresDeps(env);
+    const { repo, subir, avisarPO, traducir } = proveedoresDeps(env);
     const lectura = createGmailLecturaRepo(dbDePrisma(getPrisma() as never));
     if (c.accion === 'plan') return NextResponse.json({ success: true, proveedores: await planGmail({ repo, lectura, hoy: c.hoy }) });
     if (c.accion === 'registrados') return NextResponse.json({ success: true, ids: await lectura.idsRegistrados(c.ids) });
     const hoy = new Date().toISOString();
-    const resultado = await registrarGmail(c.mensaje, { repo, subir, log: console.log, tarifa: (p, msg) => revisarTarifa(p, msg, tarifaDeps(env, hoy)), avisarPO }); // REQ-1672, REQ-10811
+    const resultado = await registrarGmail(c.mensaje, { repo, subir, traducir /* REQ-12268 */, log: console.log, tarifa: (p, msg) => revisarTarifa(p, msg, tarifaDeps(env, hoy)), avisarPO }); // REQ-1672, REQ-10811
     return NextResponse.json({ success: true, resultado });
 }

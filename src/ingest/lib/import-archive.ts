@@ -9,6 +9,10 @@ import { sha256Hex } from "./raw-hash";
 import { sourceKey } from "./raw-keys";
 import { idFor } from "@/trips/lib/bulk-import";
 import { declaredOf, originalOf } from "./originals";
+import bigbus from "@/octo/data/bigbus-ciudades.json";
+
+/** Código del viaje de Big Bus por ref de ciudad (NYC → BBT-US-M01-001). */
+const CODIGO_BIGBUS = new Map(Object.entries(bigbus._codigos).map(([codigo, ref]) => [ref, codigo]));
 
 /** Agency.id del archivo de carga → proveedor (mapeo de taxonomía y prefijo de R2). */
 export const AGENCY_PROVIDER: Record<string, string> = {
@@ -76,6 +80,9 @@ export function recordSql(rows: ProviderRecordRow[], doc?: SourceDocument | null
   }
   for (const r of rows) {
     out.push(`INSERT INTO "ProviderRecord" (${COLS.map((c) => `"${c}"`).join(",")}) VALUES (${COLS.map((c) => q(r[c])).join(",")}) ON CONFLICT("provider","externalId","rawHash") DO UPDATE SET "lastSeenAt"=excluded."lastSeenAt","runId"=excluded."runId";`);
+    // REQ-10576: los viajes de Big Bus se crearon con id al azar, no con `idFor`: se ligan por su código, que sí es estable.
+    const codigo = r.provider === "bigbus" ? CODIGO_BIGBUS.get(r.externalId) : undefined;
+    if (codigo) out.push(`UPDATE "ProviderRecord" SET "experienceId"=(SELECT "id" FROM "Trip" WHERE "code"=${q(codigo)}) WHERE "provider"='bigbus' AND "externalId"=${q(r.externalId)} AND EXISTS (SELECT 1 FROM "Trip" WHERE "code"=${q(codigo)});`);
   }
   return out;
 }

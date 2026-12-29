@@ -46,4 +46,11 @@ describe("REQ-10746: una sola migración por corrida, a mano y con punto de regr
     expect(regreso).not.toMatch(/inputs\.archivo/);
     expect(wf).toMatch(/concurrency: \{ group: datos-produccion/);
   });
+
+  it("REQ-10746: el tope alcanza para el humo (14–17 min): si corta el job, el regreso automático no corre", () => {
+    for (const f of ["migracion-una", "respaldo-crudo"]) {
+      const job = readFileSync(`.github/workflows/${f}.yml`, "utf8").match(/\n {4}timeout-minutes: (\d+)/);
+      expect(Number(job?.[1]), f).toBeGreaterThanOrEqual(40);
+    }
+  });
 });
