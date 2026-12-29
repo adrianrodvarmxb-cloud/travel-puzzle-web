@@ -169,7 +169,7 @@ export function panelView(f: FichaModel, plan: PanelPlan, c: PanelContext): Pane
     plan,
     price: f.price && lp
       ? {
-          desde: precioDesde(f) ? DESDE[f.lang] ?? DESDE.en : null, // REQ-12351
+          desde: precioDesde(f) && !from ? DESDE[f.lang] ?? DESDE.en : null, // REQ-12351; con `from`, localPrice ya lo trae en el texto
           text: lp.text, note: lp.note ?? null, // REQ-11148
           ...(f.priceFor ? { condicion: f.priceFor } : {}), // REQ-11967, REQ-11968
           localUrl: c.localCurrency && f.price.amount > 0 ? localPriceUrl(price!, f.lang, { cobroStripe }) : null, // REQ-10874, REQ-11211

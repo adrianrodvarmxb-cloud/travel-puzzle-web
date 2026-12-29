@@ -163,3 +163,13 @@ describe("REQ-10925: controles registrados para la ficha", () => {
     expect(r(createElement(FichaMobileAdd, { panel: apagado, cart }))).toBe("");
   });
 });
+
+describe("REQ-11967: la condición del precio no se junta con «Desde»", () => {
+  it("REQ-11967: con condición, el panel la dice arriba y no antepone «Desde»; sin ella, sí", () => {
+    const price = { text: "MXN $1,000", desde: "Desde" };
+    const con = r(createElement(PricePanel, { price: { ...price, condicion: "Precio más bajo, en grupo de 4 personas:" }, cancellation: null }));
+    expect(con).toContain("Precio más bajo, en grupo de 4 personas:");
+    expect(con).not.toContain("Desde ");
+    expect(r(createElement(PricePanel, { price, cancellation: null }))).toContain("Desde MXN $1,000");
+  });
+});
