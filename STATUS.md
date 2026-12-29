@@ -3564,3 +3564,9 @@ Solo el tour de prueba 6782 (`CONVERSACION_SOLO_PRUEBA`) hasta la prueba de Mpik
 | REQ-12436 | Precios nuevos de los 12 viajes de India (Exotic) | PO, 29-12 «ok ok publica asi» | `imports/exoticescapes-2027.json`, `imports/calendario/exoticescapes-2027.json` | `src/trips/lib/calendario-exotic.test.ts` | EN CURSO (falta publicar) |
 | REQ-12334 | Cobrar una sola vez el precio de grupo | NUEVO | (sin código) | (sin test) | PENDIENTE |
 | REQ-12346 | El aviso de blog y guías no dice «sin fusionar» si el PR ya se fusionó | NUEVO (24-12) | `guias-ciudad.yml`, `blog-diario.yml` | `src/destinations/workflow-guias.test.ts` | CUMPLIDO |
+
+## Sync legado apagado (23-12-2026)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11009 | Sync legado oculto y cliente FREETOUR con un solo reintento | NUEVO | `src/lib/db/sync/tour-sync.ts`, `src/lib/api/freetour-client.ts` | `tour-sync.test.ts`, `freetour-client.test.ts` | CUMPLIDO |
