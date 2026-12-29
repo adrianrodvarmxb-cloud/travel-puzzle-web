@@ -3,10 +3,11 @@
 //   EXTIME_TOURCMS_ENABLED=true TOURCMS_AGENT_ID=<id> TOURCMS_API_KEY=<clave> EXTIME_TOURCMS_CHANNEL_ID=3930 \
 //     npx tsx src/scripts/tourcms-prueba.ts [tourId=107] [fecha=YYYY-MM-DD] [rate=r1]
 // Hace: límite de llamadas → productos del canal → Show Tour → disponibilidad → reserva temporal → confirma → cancela por API.
+// REQ-12435: con DEJAR_CONFIRMADA=true la reserva confirmada NO se cancela.
 // Solo corre contra el canal 3930 (pruebas): con otro canal se niega, para no reservar en la cuenta real de Extime.
 import { createTourcmsApi } from "../tourcms/api";
 import { TOURCMS_TEST_CHANNEL_ID, tourcmsConfig } from "../tourcms/lib/config";
-import { pickComponent } from "../tourcms/lib/booking-flow";
+import { cancelarPrueba, pickComponent } from "../tourcms/lib/booking-flow";
 import { textoPases } from "../booking/lib/pases";
 
 // REQ-11187: 2 personas por omisión para ver un código por pasajero
@@ -40,6 +41,7 @@ async function main() {
   const show = await api.showBooking(start.bookingId);
   console.log("6b. Show Booking (pases):", JSON.stringify(show, null, 1));
   console.log("6c. Texto para el cliente:\n" + textoPases(show.pases).join("\n"));
+  if (!cancelarPrueba(commit.kind, process.env.DEJAR_CONFIRMADA === "true")) return console.log(`7. SIN CANCELAR (REQ-12435): reserva ${start.bookingId} queda confirmada en el canal ${config.channelId}, fecha ${date}`);
   console.log("7. Cancelación por API:", await api.cancelBooking(start.bookingId, "Prueba de integración Travel Puzzle"));
 }
 
