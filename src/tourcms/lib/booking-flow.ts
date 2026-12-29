@@ -127,3 +127,8 @@ export function cancelOutcome(response: XmlNode): CancelOutcome {
   if (error === "PREVIOUSLY CANCELLED") return { kind: "cancelled", already: true };
   return { kind: "error", error: error || "Sin código de error" };
 }
+
+// REQ-12435: la prueba del canal 3930 cancela siempre, salvo que se pida dejar confirmada (Palisis revisa el voucher).
+export function cancelarPrueba(kind: CommitOutcome["kind"], dejarConfirmada: boolean): boolean {
+  return !(dejarConfirmada && kind === "confirmed");
+}
