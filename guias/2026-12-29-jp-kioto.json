@@ -1,0 +1,87 @@
+{
+  "pais": "jp",
+  "ciudad": "kioto",
+  "nombre": "Kioto",
+  "targetTerm": "que hacer en kioto",
+  "titulo": "Qué hacer en Kioto: santuarios, templos y barrios",
+  "publishedAt": "2026-12-29",
+  "author": "editorial",
+  "origen": "agente-diario",
+  "enBreve": "En Kioto conviene ver Fushimi Inari temprano, dedicar una tarde a Kiyomizudera y sus calles, y dejar otra jornada para Arashiyama. El santuario de Fushimi Inari está siempre abierto y sin cobro, según [Japan Guide](https://www.japan-guide.com/e/e3915.html), y se llega en tren desde la estación de Kioto.",
+  "sections": [
+    {
+      "h2": "¿Qué experiencias elegir en Kioto?",
+      "answer": "Combina un recorrido por el mercado de Nishiki, una caminata por Arashiyama y la visita a Fushimi Inari.",
+      "body": [
+        "En la [página de Kioto](/destinos/jp/kioto) están las experiencias con costo: el mercado de Nishiki y sus rincones, la audioguía de Fushimi Inari, la caminata por Arashiyama y la excursión privada de día completo.",
+        "Después revisa los free tours de la misma página: reservas sin pagar y al terminar das al guía lo que te parezca justo. Hay más en la [guía de viaje a Japón](/destinos/jp) y en la de [Tokio](/destinos/jp/tokio)."
+      ]
+    },
+    {
+      "h2": "¿Cómo visitar Fushimi Inari?",
+      "answer": "Toma la línea JR Nara hasta la estación Inari, la segunda desde Kioto, a 5 minutos por 150 yenes, según [Japan Guide](https://www.japan-guide.com/e/e3915.html).",
+      "body": [
+        "El santuario no cierra ningún día y la entrada es libre, indica la [misma ficha](https://www.japan-guide.com/e/e3915.html).",
+        "Llega a primera hora para caminar con menos gente entre los arcos."
+      ]
+    },
+    {
+      "h2": "¿Cuándo abre Kiyomizudera?",
+      "answer": "De 6:00 a 18:00, y hasta las 18:30 en julio y agosto, según [Japan Guide](https://www.japan-guide.com/e/e3901.html).",
+      "body": [
+        "La entrada cuesta 500 yenes y no cierra ningún día, señala la [ficha del templo](https://www.japan-guide.com/e/e3901.html).",
+        "Desde la estación de Kioto, el autobús 206 te deja en Gojo-zaka, a 10 minutos a pie, explica el [sitio del templo](https://kiyomizudera.or.jp/en/location)."
+      ]
+    },
+    {
+      "h2": "¿Cómo moverse por la ciudad?",
+      "answer": "Con trenes y autobuses, pagando con una tarjeta recargable.",
+      "body": [
+        "En el centro el autobús tiene tarifa fija de 230 yenes y la tarjeta Icoca funciona en casi todos los trenes y autobuses, según la [guía de transporte](https://www.japan-guide.com/e/e2363.html).",
+        "Si harás varios trayectos, revisa el pase de un día de 1,100 yenes para metro y la mayoría de autobuses que describe la [misma guía](https://www.japan-guide.com/e/e2363.html)."
+      ]
+    }
+  ],
+  "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 29 de diciembre de 2026) y del catálogo del sitio.",
+  "en": {
+    "nombre": "Kyoto",
+    "targetTerm": "things to do in kyoto",
+    "titulo": "Things to do in Kyoto: shrines, temples and streets",
+    "enBreve": "See Fushimi Inari early, give an afternoon to Kiyomizudera and its streets, and keep another day for Arashiyama. The Fushimi Inari shrine is always open and has no entry charge, according to [Japan Guide](https://www.japan-guide.com/e/e3915.html), and you reach it by train from Kyoto Station.",
+    "sections": [
+      {
+        "h2": "Which experiences should you choose in Kyoto?",
+        "answer": "Mix a walk through Nishiki market, a walk in Arashiyama and a visit to Fushimi Inari.",
+        "body": [
+          "The [Kyoto page](/destinos/jp/kioto) lists the paid experiences: Nishiki market and its hidden corners, the Fushimi Inari audio guide, the Arashiyama walk and the private full-day excursion.",
+          "Then look at the free tours on the same page: you book without paying and at the end you give the guide what you think is fair. There is more in the [Japan travel guide](/destinos/jp) and the [Tokyo page](/destinos/jp/tokio)."
+        ]
+      },
+      {
+        "h2": "How do you visit Fushimi Inari?",
+        "answer": "Take the JR Nara Line to Inari Station, the second one from Kyoto, 5 minutes for 150 yen, according to [Japan Guide](https://www.japan-guide.com/e/e3915.html).",
+        "body": [
+          "The shrine has no closing days and entry is open to all without a ticket, says the [same page](https://www.japan-guide.com/e/e3915.html).",
+          "Arrive first thing to walk among the gates with fewer people."
+        ]
+      },
+      {
+        "h2": "When is Kiyomizudera open?",
+        "answer": "From 6:00 to 18:00, and until 18:30 in July and August, according to [Japan Guide](https://www.japan-guide.com/e/e3901.html).",
+        "body": [
+          "Admission costs 500 yen and there are no closing days, says the [temple page](https://www.japan-guide.com/e/e3901.html).",
+          "From Kyoto Station, bus 206 drops you at Gojo-zaka, 10 minutes on foot, explains the [temple website](https://kiyomizudera.or.jp/en/location)."
+        ]
+      },
+      {
+        "h2": "How do you get around the city?",
+        "answer": "By train and bus, paying with a rechargeable card.",
+        "body": [
+          "In the centre the bus has a flat fare of 230 yen and the Icoca card works on almost all trains and buses, according to the [transport guide](https://www.japan-guide.com/e/e2363.html).",
+          "If you plan several rides, look at the one-day pass of 1,100 yen for the subway and most buses described in the [same guide](https://www.japan-guide.com/e/e2363.html)."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, using the public sources linked (checked on 29 December 2026) and the site catalogue."
+  }
+}

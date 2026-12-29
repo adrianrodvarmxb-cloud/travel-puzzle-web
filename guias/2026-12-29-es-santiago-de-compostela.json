@@ -1,0 +1,87 @@
+{
+  "pais": "es",
+  "ciudad": "santiago-de-compostela",
+  "nombre": "Santiago de Compostela",
+  "targetTerm": "que hacer en santiago de compostela",
+  "titulo": "Qué hacer en Santiago de Compostela: catedral y Galicia",
+  "publishedAt": "2026-12-29",
+  "author": "editorial",
+  "origen": "agente-diario",
+  "enBreve": "En Santiago de Compostela conviene dedicar una jornada a la catedral y al casco antiguo, y otra a las Rías Baixas o a la Costa da Morte. La catedral se visita sin pagar de 7:00 a 21:00, según [CaminoWays](https://caminoways.com/the-cathedral-de-santiago-visiting-hours), y su museo tiene boleto aparte.",
+  "sections": [
+    {
+      "h2": "¿Qué experiencias elegir en Santiago de Compostela?",
+      "answer": "Combina la visita a la catedral y el Pórtico de la Gloria con una excursión por la costa gallega.",
+      "body": [
+        "En la [página de Santiago de Compostela](/destinos/es/santiago-de-compostela) están las experiencias con costo: la visita a la catedral y el Pórtico de la Gloria, las Rías Baixas con barco y bodega y la ruta a Finisterre, Muxía y la Costa da Morte.",
+        "Después revisa los free tours de la misma página: reservas sin pagar y al terminar das al guía lo que te parezca justo. Hay más en la [guía de viaje a España](/destinos/es)."
+      ]
+    },
+    {
+      "h2": "¿Cuándo se puede entrar a la catedral?",
+      "answer": "Todos los días de 7:00 a 21:00 y sin boleto, según [CaminoWays](https://caminoways.com/the-cathedral-de-santiago-visiting-hours).",
+      "body": [
+        "El museo, las cubiertas y el Pórtico de la Gloria requieren boleto, y no se permiten mochilas grandes, indica la [misma guía](https://caminoways.com/the-cathedral-de-santiago-visiting-hours).",
+        "Si vienes caminando, deja el equipaje en tu alojamiento antes de la visita."
+      ]
+    },
+    {
+      "h2": "¿Qué horario tiene el museo de la catedral?",
+      "answer": "De lunes a domingo, de 10:00 a 20:00, según el [sitio de la catedral](https://catedraldesantiago.es/en/?p=18095).",
+      "body": [
+        "Hay taquilla en la entrada del Obradoiro y en la del Pazo de Xelmírez, señala la [página oficial](https://catedraldesantiago.es/en/?p=18095).",
+        "Algunas zonas pueden estar cerradas por restauración: revisa el [estado en el sitio oficial](https://catedraldesantiago.es/en/?p=18095) antes de comprar."
+      ]
+    },
+    {
+      "h2": "¿Cómo organizar tus días?",
+      "answer": "Un día para la ciudad y uno o dos para salir a la costa.",
+      "body": [
+        "Recorre el casco antiguo a pie por la mañana y prueba la cocina gallega por la tarde.",
+        "Las excursiones a la costa ocupan casi todo el día. Antes de viajar, revisa la [guía para entrar a Europa](/blog/europa/requisitos-para-entrar-a-europa-2026)."
+      ]
+    }
+  ],
+  "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 29 de diciembre de 2026) y del catálogo del sitio.",
+  "en": {
+    "nombre": "Santiago de Compostela",
+    "targetTerm": "things to do in santiago de compostela",
+    "titulo": "Things to do in Santiago de Compostela and Galicia",
+    "enBreve": "Give one day to the cathedral and the old town, and another to the Rías Baixas or the Costa da Morte. You can visit the cathedral without paying from 7:00 to 21:00, according to [CaminoWays](https://caminoways.com/the-cathedral-de-santiago-visiting-hours), and its museum has a separate ticket.",
+    "sections": [
+      {
+        "h2": "Which experiences should you choose in Santiago de Compostela?",
+        "answer": "Mix a visit to the cathedral and the Portico of Glory with an excursion along the Galician coast.",
+        "body": [
+          "The [Santiago de Compostela page](/destinos/es/santiago-de-compostela) lists the paid experiences: the cathedral and Portico of Glory visit, the Rías Baixas with boat and winery and the route to Finisterre, Muxía and the Costa da Morte.",
+          "Then look at the free tours on the same page: you book without paying and at the end you give the guide what you think is fair. There is more in the [Spain travel guide](/destinos/es)."
+        ]
+      },
+      {
+        "h2": "When can you enter the cathedral?",
+        "answer": "Every day from 7:00 to 21:00 without a ticket, according to [CaminoWays](https://caminoways.com/the-cathedral-de-santiago-visiting-hours).",
+        "body": [
+          "The museum, the rooftops and the Portico of Glory need a ticket, and large backpacks are not allowed, says the [same guide](https://caminoways.com/the-cathedral-de-santiago-visiting-hours).",
+          "If you arrive on foot, leave your luggage at your lodging before the visit."
+        ]
+      },
+      {
+        "h2": "When is the cathedral museum open?",
+        "answer": "Monday to Sunday, from 10:00 to 20:00, according to the [cathedral website](https://catedraldesantiago.es/en/?p=18095).",
+        "body": [
+          "There are ticket offices at the Obradoiro entrance and at the Pazo de Xelmírez entrance, says the [official page](https://catedraldesantiago.es/en/?p=18095).",
+          "Some areas may be closed for restoration: check the [status on the official site](https://catedraldesantiago.es/en/?p=18095) before buying."
+        ]
+      },
+      {
+        "h2": "How should you plan your days?",
+        "answer": "One day for the city and one or two for the coast.",
+        "body": [
+          "Walk the old town in the morning, stop in its squares without hurry and try Galician food in the afternoon.",
+          "Coast excursions take most of the day, so plan a quiet evening afterwards. Before you travel, check the [guide to entering Europe](/blog/europa/requisitos-para-entrar-a-europa-2026)."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, using the public sources linked (checked on 29 December 2026) and the site catalogue."
+  }
+}
