@@ -1,5 +1,11 @@
 # STATUS — travel-puzzle-web
 
+## 29-12-2026: reserva de prueba de Extime que queda confirmada (Palisis #232969)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-12435 | La prueba del canal 3930 puede dejar la reserva confirmada, sin cancelar | NUEVO, cita REQ-11174 | `src/tourcms/lib/booking-flow.ts`, `src/scripts/tourcms-prueba.ts`, `.github/workflows/tourcms-prueba.yml` | `src/tourcms/lib/booking-flow.test.ts` | CUMPLIDO en código |
+
 ## 27-12-2026: la limpieza diaria del sync deja de recorrer toda la tabla
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |

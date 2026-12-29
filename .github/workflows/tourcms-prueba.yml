@@ -22,6 +22,10 @@ on:
       fecha:
         description: Fecha YYYY-MM-DD (vacío = dentro de 30 días)
         required: false
+      dejar_confirmada:
+        description: Dejar la reserva confirmada, sin cancelar (REQ-12435)
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -43,6 +47,7 @@ jobs:
           EXTIME_TOURCMS_CHANNEL_ID: "3930"
           TOUR: ${{ inputs.tour_id || '107' }}
           FECHA: ${{ inputs.fecha }}
+          DEJAR_CONFIRMADA: ${{ inputs.dejar_confirmada }}
         run: |
           if [ -z "$TOURCMS_API_KEY" ]; then echo "Falta el secreto TOURCMS_API_KEY en GitHub Actions"; exit 1; fi
           npx tsx src/scripts/tourcms-prueba.ts "$TOUR" $FECHA
