@@ -70,7 +70,7 @@ export interface DepsGmail {
 }
 
 export type ReporteGmail = { estado: "sin_credencial" }
-  | { estado: "leido"; consultas: number; hilos: number; nuevos: number; registrados: number; historicos: number; documentos: number; errores: string[] };
+  | { estado: "leido"; consultas: number; hilos: number; nuevos: number; registrados: number; historicos: number; documentos: number; noGuardados: number; errores: string[] };
 
 // REQ-11295: access token con el refresh token (POST oauth2.googleapis.com/token, grant_type=refresh_token).
 export async function tokenDeAcceso(c: GmailCredencial, f: typeof fetch): Promise<string> {
@@ -117,7 +117,7 @@ async function conEnvioSinRegistrar(deps: DepsGmail, token: string, plan: Consul
 // Sin la credencial no hace nada (log «gmail sin credencial»). Un hilo o mensaje que falla no detiene a los demás.
 export async function leerGmail(deps: DepsGmail): Promise<ReporteGmail> {
   if (!deps.credencial) { deps.log?.("[proveedores] gmail sin credencial"); return { estado: "sin_credencial" }; }
-  const r = { estado: "leido" as const, consultas: 0, hilos: 0, nuevos: 0, registrados: 0, historicos: 0, documentos: 0, errores: [] as string[] };
+  const r = { estado: "leido" as const, consultas: 0, hilos: 0, nuevos: 0, registrados: 0, historicos: 0, documentos: 0, noGuardados: 0, errores: [] as string[] };
   const token = await tokenDeAcceso(deps.credencial, deps.fetch);
   const buzon = await getJson<{ emailAddress?: string }>(deps.fetch, token, `${API}/profile`).then((p) => p.emailAddress, () => undefined);
   const rotado = rotarPlan(await deps.sitio.plan(deps.hoy), deps.hoy); // REQ-11638
@@ -178,7 +178,7 @@ export async function leerGmail(deps: DepsGmail): Promise<ReporteGmail> {
       if (res.estado === "duplicado" || res.estado === "sin_proveedor") continue;
       r.registrados++;
       if (res.estado === "registrado") { r.documentos += res.documentos; if (res.historico) r.historicos++; }
-    } catch (e) { r.errores.push(`${m.messageId}: ${(e as Error).message}`); }
+    } catch (e) { r.noGuardados++; r.errores.push(`${m.messageId}: ${(e as Error).message}`); }
   }
   deps.log?.(`[proveedores] gmail: ${r.hilos} hilos, ${r.nuevos} nuevos, ${r.registrados} registrados, ${r.documentos} documentos, ${r.errores.length} errores`);
   return r;
