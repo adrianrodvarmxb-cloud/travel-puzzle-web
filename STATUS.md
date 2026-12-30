@@ -12,7 +12,7 @@
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
-| REQ-10914 | El calendario dice vigencia, aviso mínimo y por qué un día no sale | RETRO (Anexo 3.2) | `src/trips/lib/{day-price,trip-calendar}.ts`, `src/tours/lib/calendar-view.ts`, `ProviderDateCalendar.tsx` | `src/trips/lib/trip-calendar.test.ts` | EN CURSO (falta OK visual) |
+| REQ-10914 | El calendario dice vigencia, aviso mínimo y por qué un día no sale | RETRO (Anexo 3.2) | `src/trips/lib/{day-price,trip-calendar}.ts`, `src/tours/lib/calendar-view.ts`, `ProviderDateCalendar.tsx` | `src/trips/lib/trip-calendar.test.ts` | CUMPLIDO (30-12-2026: en producción con OK visual de Adri, PR #1772 y #1841; suite 9517/9517) |
 | REQ-11921 | Vigencias del calendario, tanda 2 | NUEVO (cita REQ-3454) | `imports/calendario/{destinocolombia,incaworld,turismoasiatico}-2027.json` | `src/trips/lib/calendario-vigencias.test.ts` | CUMPLIDO (D1 20/20; runs 51251360299, 51303763209, 51306798773) |
 ## 29-12-2026 (constructora): la fecha de una imagen no es vigencia de tarifa
 
@@ -130,7 +130,7 @@ REQ-11962 a 12003, todos PENDIENTE. Informes en el Proyecto: `auditorias/accesib
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
-| REQ-11962 | P1 · El precio es por grupo y la ficha dice «por persona» | NUEVO | src/trips/lib/pricing.ts, carrito y ficha | src/trips/lib/unidad-precio.test.ts, src/cart/lib/precio-viaje.test.ts | EN CURSO (falta OK visual) |
+| REQ-11962 | P1 · El precio es por grupo y la ficha dice «por persona» | NUEVO | src/trips/lib/pricing.ts, carrito y ficha | src/trips/lib/unidad-precio.test.ts, src/cart/lib/precio-viaje.test.ts | CUMPLIDO (30-12-2026: en producción con OK visual de Adri, PR #1772 y #1841; suite 9517/9517) |
 | REQ-11963 | P1 · Precio publicado con la compra vencida | NUEVO | src/trips/lib/compra-vencida.ts | src/trips/lib/compra-vencida.test.ts | EN CURSO (falta alerta de vigencia y confirmar tarifa con Destino Colombia) |
 | REQ-11964 | P2 · Promete vuelos domésticos en un viaje de una sola ciudad | NUEVO | src/ficha/lib/promesas.ts, adaptadores de ficha | src/ficha/lib/promesas.test.ts | CUMPLIDO (23-12: PR 1791 publicado y visto en producción; OK visual de Adri) |
 | REQ-12284 | en /reservar hay un h1 y un enlace directo a «personas» o «datos» sin fecha lleva a elegir fecha, no al aviso «ya no se ofrece» | auditoría premium 23-12 | src/app/reservar/[slug]/page.tsx | src/ops/lib/ux-23dic-premium.test.ts | EN CURSO (falta publicar) |
@@ -141,8 +141,8 @@ REQ-11962 a 12003, todos PENDIENTE. Informes en el Proyecto: `auditorias/accesib
 | REQ-11964 | P2 · Promete vuelos domésticos en un viaje de una sola ciudad | NUEVO | src/ficha/lib/promesas.ts, adaptadores de ficha | src/ficha/lib/promesas.test.ts | EN CURSO |
 | REQ-11965 | P2 · Tres versiones de la cancelación | NUEVO | src/ficha/lib/promesas.ts, adaptadores de ficha | src/ficha/lib/promesas.test.ts | EN CURSO |
 | REQ-11966 | P2 · «No reembolsable» junto a una tabla de cargos por cancelar | NUEVO | — | — | BLOQUEADO |
-| REQ-11967 | P2 · El precio grande es el del grupo más numeroso y no dice «desde» ni para cuántos | NUEVO | src/trips/lib/condicion-desde.ts, panel de ficha | src/trips/lib/condicion-desde.test.ts | EN CURSO (falta OK visual) |
-| REQ-11968 | P2 · El precio grande es de verano 2027, más barato que cualquier fecha de este invierno | NUEVO | src/trips/lib/condicion-desde.ts, panel de ficha | src/trips/lib/condicion-desde.test.ts | EN CURSO (falta OK visual) |
+| REQ-11967 | P2 · El precio grande es el del grupo más numeroso y no dice «desde» ni para cuántos | NUEVO | src/trips/lib/condicion-desde.ts, panel de ficha | src/trips/lib/condicion-desde.test.ts | CUMPLIDO (30-12-2026: en producción con OK visual de Adri, PR #1772 y #1841; suite 9517/9517) |
+| REQ-11968 | P2 · El precio grande es de verano 2027, más barato que cualquier fecha de este invierno | NUEVO | src/trips/lib/condicion-desde.ts, panel de ficha | src/trips/lib/condicion-desde.test.ts | CUMPLIDO (30-12-2026: en producción con OK visual de Adri, PR #1772 y #1841; suite 9517/9517) |
 | REQ-11969 | P2 · Anuncia guía en español y lo incluido es guía en portugués | NUEVO | src/ficha/lib/promesas.ts, adaptadores de ficha | src/ficha/lib/promesas.test.ts | EN CURSO |
 | REQ-11970 | P2 · No recoge en el hotel y da dos horarios distintos | NUEVO | src/ficha/lib/promesas.ts, adaptadores de ficha | src/ficha/lib/promesas.test.ts | BLOQUEADO |
 | REQ-11971 | P2 · Dos opciones con el mismo nombre y hora y precios distintos | NUEVO | src/ficha/lib/promesas.ts, adaptadores de ficha | src/ficha/lib/promesas.test.ts | CUMPLIDO (23-12: PR 1791 publicado y visto en producción; OK visual de Adri) |
@@ -157,13 +157,12 @@ REQ-11962 a 12003, todos PENDIENTE. Informes en el Proyecto: `auditorias/accesib
 | REQ-11980 | P3 · Sin <main> (1.3.1) | NUEVO | — | — | PENDIENTE |
 | REQ-11981 | P3 · Video del logotipo en bucle sin pausa (2.2.2) | NUEVO | — | — | PENDIENTE |
 | REQ-11982 | P3 · Nombres de día sin mes y «Entrar» como enlace con botón dentro (dos Tab) | NUEVO | — | — | PENDIENTE |
-| REQ-11983 | P1 · Chat puente: el texto libre al proveedor se da por entregado si la API no lanza error. Meta lo acepta y lo descarta después fuera de 24 h (131047; lo documenta… | NUEVO | — | — | PENDIENTE |
 | REQ-11984 | P2 · La fila pasa a «offered» antes de avisar. Si el correo falla solo queda logAviso; a las 2 h vence y no vuelve a la fila. El cron responde success:true | NUEVO | src/waitlist/round.ts, src/waitlist/deps.ts, cron booking-emails | src/waitlist/round.test.ts | CUMPLIDO (29-12-2026: publicado en #1909 (48f3ad2) con humo verde; 3 pruebas REQ-11984 verdes en la corrida de las 14:38) |
 | REQ-11983 | P1 · Chat puente: el texto libre al proveedor se da por entregado si la API no lanza error. Meta lo acepta y lo descarta después fuera de 24 h (131047; lo documenta… | NUEVO | — | — | CUMPLIDO (23-12, en zoefel-mila, ver requisitos) |
-| REQ-11984 | P2 · La fila pasa a «offered» antes de avisar. Si el correo falla solo queda logAviso; a las 2 h vence y no vuelve a la fila. El cron responde success:true | NUEVO | — | — | PENDIENTE |
 | REQ-11985 | P2 · El error de cancelByToken se traga y redirige a ?hecho=1 | NUEVO | — | — | PENDIENTE |
 | REQ-11986 | P2 · Falla el envío del enlace de acceso y se responde «sent» | NUEVO | `accounts/login.ts`, `api/cuenta/enlace`, `AccountSignIn.tsx` | `accounts/login.test.ts` | EN CURSO (23-12: código y prueba en verde; falta publicar y ver en producción. En la cuenta de cliente el fallo de envío ya se dice; en la contraseña del equipo no se puede sin revelar quién es administrador, así que la pantalla pide volver a intentarlo) |
 | REQ-11987 | P2 · Negocio cliente sin la plantilla aviso_equipo aprobada: el aviso al equipo sale como texto libre y se registra delivered:true aunque Meta lo descarte | NUEVO | — | — | PENDIENTE |
+| REQ-11986 | P2 · Falla el envío del enlace de acceso y se responde «sent» | NUEVO | — | — | PENDIENTE |
 | REQ-11988 | P3 · «Enviar ya» responde ok:true aunque salida.errores traiga el fallo | NUEVO | — | — | PENDIENTE |
 | REQ-11989 | P3 · No se revisa res.ok | NUEVO | `lib/pedir.ts`, `RequestStatusControl.tsx`, `TranslationEditor.tsx` | `lib/pedir.test.ts` | EN CURSO (23-12: código y prueba en verde; falta publicar y ver en producción) |
 | REQ-11990 | P3 · Un 500 o fallo de red se muestra como enlace no válido | NUEVO | `ModerateButtons.tsx` | `lib/pedir.test.ts` | EN CURSO (23-12: código y prueba en verde; falta publicar y ver en producción) |
@@ -186,6 +185,9 @@ REQ-11962 a 12003, todos PENDIENTE. Informes en el Proyecto: `auditorias/accesib
 | REQ-12002 | P3 · Sin metadata ni noindex; un id inexistente responde 200 | NUEVO | `app/events/[id]/page.tsx` | `components/tours/paginacion-enlaces.test.ts` | EN CURSO (23-12: código y prueba en verde; falta publicar y ver en producción) |
 | REQ-12302 | Nivel de confort por opción de hotel (tras `TAXONOMY_CIRCUIT_EXTRA_ENABLED="false"`) | NUEVO | `ficha/lib/confort.ts` · `ficha/lib/practical-view.ts` · `components/trips/TripDetailView.tsx` | `ficha/lib/confort.test.ts` | EN CURSO (23-12: código y prueba en verde; apagado; falta OK visual) |
 | REQ-12003 | P3 · Sin meta noindex; solo robots | NUEVO | — | — | PENDIENTE |
+| REQ-11999 | P3 · openGraph.url: "/" se hereda | NUEVO | — | — | PENDIENTE |
+| REQ-12001 | P3 · Paginación con <button> | NUEVO | — | — | PENDIENTE |
+| REQ-12002 | P3 · Sin metadata ni noindex; un id inexistente responde 200 | NUEVO | — | — | PENDIENTE |
 
 ## Al 23-12-2026: revisión integral (solo foliado)
 
@@ -2524,7 +2526,6 @@ Fase «Antes de código»: solo documentos. Ningún REQ tiene código ni test to
 | REQ-423 | Duración en días: 1–5 · 6–9 · 10–14 · 15+ (reemplaza 1–5 / 6–14 / 15+). Límites con test. | `src/taxonomy/lib/circuits.ts` (propuesto) | — | PENDIENTE |
 | REQ-424 | Tras bandera: confort (Básico · Esencial · Confort · Premium…; absorbe la faceta de presupuesto; Genki queda como línea de Japón), tipo de… | `src/taxonomy/lib/publish.ts` (propuesto) | — | EN CURSO (conciliación 11-12-2026: 8 tests verdes; falta: el criterio con la bandera apagada se cumple (`TAXONOMY_CIRCUIT_EXTRA_ENABLED` en "false", prueba REQ-1303), pero faltan pruebas con el folio de que «presupuesto» no existe como faceta y de que «Luna de miel» no se publica sin inventario.) |
 | REQ-425 | Migración de los campos nuevos de Trip (dificultad, confort, tipo de guía, perfil, accesibilidad sí/no): es candado; muéstrame el script y… | `migrations/0018_trip_facetas.sql` (propuesto) | — | PENDIENTE (candado) |
-| REQ-426 | Se mantienen los 6 continentes de continents.ts para agrupar /destinos, sin continente en la URL. Tras bandera, sin dato: región, atracción… | `destinations/lib/hub-groups.ts` (propuesto) | — | PENDIENTE |
 | REQ-427 | Gate pendiente: ¿México va como bloque propio en Destinos? Propón cómo quedaría y yo decido. | `destinations/lib/hub-groups.ts` (propuesto) | — | PENDIENTE (gate G-T2) |
 | REQ-428 | Mapeo formato → CartItem.tipo en lib/… Los circuitos y los viajes a la medida no entran al carrito (se cotizan). | `src/taxonomy/lib/cart-type.ts` (propuesto) | — | PENDIENTE |
 | REQ-429 | La regla «la primera tarjeta es un tour de pago o de día» usa tp_formato ∈ {caminata, tour, excursion-dia, experiencia-unica}. | `companions/lib/carousel.ts` (propuesto) | — | PENDIENTE |
@@ -3063,8 +3064,6 @@ Registro de los 23 puntos (corrida Opus 19-11 8:38). Textos literales en el Proy
 | REQ-10795 | Punto 11 (CÓDIGO): Terminación y plazo de reclamación (art. 90 LFPC): suspensión o cancelación de cuenta solo por incumplimiento,… | NUEVO | `src/legal/lib/terminos.ts` | `src/legal/lib/terminos-dictamen.test.ts` | CUMPLIDO en código (19-11-2026; `src/legal/lib/terminos-dictamen.test.ts` 3/3) |
 | REQ-10796 | Punto 12 (CÓDIGO): Cláusula de no-show lista (§G) en /terminos y en fichas de tours con costo. | NUEVO | `src/legal/lib/terminos.ts`, `src/legal/lib/no-show.ts`, `src/ficha/lib/guarantees.ts`, `src/components/ficha/blocks/GarantiasBlock.tsx` | `src/legal/lib/terminos-dictamen.test.ts`, `src/components/ficha/blocks/completa-otras-garantias.test.ts` | CUMPLIDO (25-11-2026: /terminos desde el 19-11, `terminos-dictamen.test.ts`; fichas de tours con costo cobrados por Travel Puzzle en el bloque 21 de la plantilla única, `src/legal/lib/no-show.ts` + `noShowFor`, `completa-otras-garantias.test.ts`; free tour, circuitos, boletos, traslados y terceros no la llevan) |
 | REQ-10797 | Punto 13 (TAREA-PO): Publicar el contrato Profeco: PDF íntegro descargable en /terminos y en el flujo de compra de circuitos (arts.… | NUEVO | public/legal/contrato-adhesion-profeco-6635-2023.pdf | src/legal/lib/credenciales.test.ts | EN CURSO (PDF localizado 11-12; se publica con REQ-11242) |
-| REQ-10798 | Punto 14 (CÓDIGO): Cl. 1.3 aceptada con blindaje: «Opera en destino: Tangol Tours» en ficha, confirmación y voucher, más datos de… | NUEVO | — | — | PENDIENTE |
-| REQ-10799 | Punto 15 (DEFINICIÓN): Cl. 7.1 contrapropuesta acotada y 7.3 aceptada: reservas desde fichas del catálogo de Tangol van por su API; n… | NUEVO | — | — | PENDIENTE |
 | REQ-10800 | Punto 16 (TAREA-PO): Anexo 4 con visto bueno condicionado: ningún cambio de cuenta sin validación por llamada o videollamada; llama… | NUEVO | — | — | PENDIENTE |
 | REQ-10801 | Punto 17 (DEFINICIÓN): Integrado en cl. 1.3 y 2.2: Tangol figura como operador efectivo en toda documentación al viajero. | NUEVO | — | — | PENDIENTE |
 | REQ-10802 | Punto 18 (CÓDIGO): Sin traducción certificada: leyenda §J al inicio y al pie de cada versión en/pt/fr/de/it de T&C, Privacidad y… | NUEVO | src/legal/lib/traducciones/, src/legal/traduccion.ts, src/components/legal/AvisoTraduccion.tsx, src/app/{terminos,privacidad,cookies}/page.tsx, src/i18n/lib/path.ts | src/legal/lib/traducciones/traducciones.test.ts, meta.test.ts, src/i18n/lib/path.test.ts | CUMPLIDO |
@@ -3730,7 +3729,6 @@ Solo el tour de prueba 6782 (`CONVERSACION_SOLO_PRUEBA`) hasta la prueba de Mpik
 | REQ-12436 | Precios nuevos de los 12 viajes de India (Exotic) | PO, 29-12 «ok ok publica asi» | `imports/exoticescapes-2027.json`, `imports/calendario/exoticescapes-2027.json` | `src/trips/lib/calendario-exotic.test.ts` | CUMPLIDO |
 | REQ-12442 | Precios TO7 780 y MUJ8 930; ocultos INS8, AMR3, MUM3 | NUEVO | imports/exoticescapes-2027.json, imports/calendario/exoticescapes-2027.json | calendario-exotic.test.ts | CUMPLIDO |
 | REQ-12437 | Precios nuevos de 36 viajes a China | PO, 29-12 «Sí, los 36» | `imports/fantasticachina-2027.json`, `imports/calendario/fantasticachina-2027.json` | `src/trips/lib/calendario-fantastica-china.test.ts` | CUMPLIDO (29-12-2026: corrida «Actualizar campos de viajes» 52612428026, 36 verificados y 0 diferencias; calendario 52612798287, 0 filas por cambiar; fichas en vivo de FCH-R3 y FCH-R4 con el precio nuevo) |
-| REQ-12334 | Cobrar una sola vez el precio de grupo | NUEVO | (sin código) | (sin test) | PENDIENTE |
 | REQ-12346 | El aviso de blog y guías no dice «sin fusionar» si el PR ya se fusionó | NUEVO (24-12) | `guias-ciudad.yml`, `blog-diario.yml` | `src/destinations/workflow-guias.test.ts` | CUMPLIDO |
 
 ## Sync legado apagado (23-12-2026)
