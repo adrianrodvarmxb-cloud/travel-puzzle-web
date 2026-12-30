@@ -78,6 +78,7 @@ export function tourToInput(t: TourRowForTaxonomy): ClassifyInput {
   const price = t.priceValue === null ? null : Number(t.priceValue);
   return {
     proveedor: t.providerId || "freetour", // REQ-3502
+    id: t.id, // REQ-11812
     categoriaId: t.categoryId,
     precio: Number.isFinite(price) ? price : null,
     durationMinutes: t.durationMinutes,

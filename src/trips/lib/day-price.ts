@@ -53,12 +53,18 @@ export function departsOn(date: string, av: DayAvailability): boolean {
   return days.length === 0 || days.includes(weekday(date));
 }
 
+export type ClosedReason = "validity" | "closed" | "weekday";
+
+// REQ-10914: por qué no se ofrece una fecha; null = se ofrece.
+export function closedReason(date: string, av: DayAvailability): ClosedReason | null {
+  if (!inRange(date, av.validFrom ?? null, av.validTo ?? null)) return "validity"; // G4
+  if (av.closedDates.includes(date)) return "closed";
+  return departsOn(date, av) ? null : "weekday";
+}
+
 // REQ-3454: ¿se ofrece la fecha? (vigencia, cierre y día de salida).
 export function isOffered(date: string, av: DayAvailability): boolean {
-  if (!validDate(date)) return false;
-  if (!inRange(date, av.validFrom ?? null, av.validTo ?? null)) return false; // G4
-  if (av.closedDates.includes(date)) return false;
-  return departsOn(date, av);
+  return validDate(date) && closedReason(date, av) === null;
 }
 
 // REQ-3454, REQ-3456: suma de temporada + recargos obligatorios del día para una opción (G2).

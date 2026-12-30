@@ -1,5 +1,13 @@
 # STATUS — travel-puzzle-web
 
+## Al 23-12-2026 (paquete D, tarifas y calendario)
+- REQ-11695 y REQ-11703: CUMPLIDO (en producción, pruebas verdes en la sesión).
+- REQ-11921: vigencia 2027 de 20 viajes escrita y verificada en D1 (runs 51251360299, 51303763209, 51306798773). 39 viajes sin vigencia publicada: preguntar a Inca World y Turismo Asiático.
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-10914 | El calendario dice vigencia, aviso mínimo y por qué un día no sale | RETRO (Anexo 3.2) | `src/trips/lib/{day-price,trip-calendar}.ts`, `src/tours/lib/calendar-view.ts`, `ProviderDateCalendar.tsx` | `src/trips/lib/trip-calendar.test.ts` | EN CURSO (falta OK visual) |
+| REQ-11921 | Vigencias del calendario, tanda 2 | NUEVO (cita REQ-3454) | `imports/calendario/{destinocolombia,incaworld,turismoasiatico}-2027.json` | `src/trips/lib/calendario-vigencias.test.ts` | CUMPLIDO (D1 20/20; runs 51251360299, 51303763209, 51306798773) |
 ## 29-12-2026 (constructora): la fecha de una imagen no es vigencia de tarifa
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
@@ -24,6 +32,15 @@
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-12420 | La alerta de lecturas de D1 sale desde 10 M filas al día (antes 3.5 M) | NUEVO | `src/perf/lib/presupuesto-d1.ts`, `src/ops/lib/salud-cuenta.ts` | `src/perf/lib/presupuesto-d1.test.ts`, `src/ops/lib/salud-cuenta.test.ts` | CUMPLIDO en código (sin publicar) |
+## Al 27-12-2026 (constructora): folios ya publicados que seguían como pendientes
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11983 | Chat puente: fuera de 24 h no se da por entregado | NUEVO (23-12) | `zoefel-mila: src/catalogo/puenteProveedor.js` | `zoefel-mila: tests/catalogo/puente-relevo.test.js` | CUMPLIDO (27-12, en vivo) |
+| REQ-11987 | Aviso a negocio sin plantilla queda en cola | NUEVO (23-12) | `zoefel-mila: src/handle-message.js` | `zoefel-mila: tests/notify/avisos-silenciosos.test.js` | CUMPLIDO (27-12, en vivo) |
+| REQ-11998 | Error tras marcar el mensaje avisa al equipo | NUEVO (23-12) | `zoefel-mila: src/handle-message.js` | `zoefel-mila: tests/notify/avisos-silenciosos.test.js` | CUMPLIDO (27-12, en vivo) |
+| REQ-12000 | Canonical y og:url por idioma en /viajes | NUEVO (23-12) | `src/app/viajes/[destino]/[slug]/page.tsx` | `src/seo/auditoria-23dic.test.ts` | CUMPLIDO (27-12, en vivo) |
+| REQ-12003 | /reservar/{slug} no se indexa | NUEVO (23-12) | `src/app/reservar/[slug]/page.tsx` | `src/seo/auditoria-23dic.test.ts` | CUMPLIDO (27-12, en vivo) |
 
 ## Al 26-12-2026: excepción de menores en el plazo de reclamo (sin publicar)
 
@@ -36,7 +53,8 @@
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-12421 | Tabla de cancelación de Gran Lujo en un solo lugar | NUEVO | src/proveedores/lib/gran-lujo.ts | gran-lujo.test.ts | CUMPLIDO: en vivo, 9 fichas comprobadas a 390/1366 (26-12); gran-lujo.test.ts 13/13 |
-| REQ-12422 | Ficha, voucher y Mila con la misma tabla | NUEVO | src/components/ficha/TablaCancelacion.tsx, src/ficha/, src/trips/lib/cancel-policy.ts | gran-lujo.test.ts | EN CURSO: ficha comprobada en vivo (26-12); faltan voucher y Mila con una reserva real |
+| REQ-12422 | Ficha, voucher y Mila con la misma tabla | NUEVO | src/components/ficha/TablaCancelacion.tsx, src/ficha/, src/trips/lib/cancel-policy.ts | gran-lujo.test.ts | EN CURSO: ficha comprobada en vivo (26-12); comprobante en pt, fr, de, it corregido (`gran-lujo.test.ts`, sin publicar); faltan voucher y Mila con una reserva real |
+| REQ-12422 | Ficha, voucher y Mila con la misma tabla | NUEVO | src/components/ficha/TablaCancelacion.tsx, src/ficha/, src/trips/lib/cancel-policy.ts, src/ficha/lib/agent-view.ts | gran-lujo.test.ts | EN CURSO: ficha comprobada en vivo (26-12); faltan voucher y Mila con una reserva real 26-12 (constructora 20:38): la ficha que lee Mila (`ver_viaje`) no traía la cancelación de Gran Lujo ni la de viajes sin plazo en horas; ahora lleva la tabla completa o el texto de la ficha (`agent-view.ts`), sin publicar. |
 | REQ-12423 | Carrito, texto legal y comprobante de Gran Lujo; no comprar no reembolsable | NUEVO | src/cart/, src/components/cart/AutorizarViaje.tsx, src/reservas-proveedor/ | gran-lujo.test.ts, solicitud.test.ts | EN CURSO: encendido; falta comprobar carrito y comprobante con una compra |
 | REQ-11906 | Ningún precio menciona el 3 % de tipo de cambio | NUEVO | `src/ficha/lib/local-price.ts`, `src/ficha/lib/mobile-bar.ts`, `src/fx/lib/moneda-visitante.ts`, `src/components/precio/MonedaVisitante.tsx`, `src/trips/lib/money.ts`, `src/booking/lib/tangol-money.ts`, `src/tours/lib/price-label.ts` | `src/ficha/lib/precio-doble-visitante.test.ts`, `src/fx/lib/moneda-visitante.test.ts` | EN CURSO: falta verlo en vivo |
 | REQ-12404 | Términos: el importe en pesos es el precio final | NUEVO | `src/legal/lib/terminos.ts`, `src/legal/lib/traducciones/{en,pt,fr,de,it}.ts` | `src/legal/lib/terminos-precio-pesos.test.ts` | EN CURSO: falta verlo en vivo |
@@ -62,6 +80,13 @@ Pendiente del PO: confirmar o corregir la decisión del coordinador (25-12): «s
 ## Al 23-12-2026: auditorías de accesibilidad, promesas de ficha, SEO de código y código engañoso (solo foliado)
 
 REQ-11962 a 12003, todos PENDIENTE. Informes en el Proyecto: `auditorias/accesibilidad-y-promesas-2026-12-23/` y `auditorias/seo-codigo-y-deshonesto-2026-12-23/`. No se cambió código.
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|----|----|----|----|----|----|
+| REQ-12274 | /tours sin salto h1 → h3 (corrige REQ-11601) | revisión semanal | ToursPageClient.tsx | a11y-ola1.test.ts | EN CURSO (falta publicar) |
+| REQ-12270 | Mes del calendario sin «De» | auditoría 22-12 | calendarios de la ficha | ux-22dic-menores.test.ts | EN CURSO (falta OK visual) |
+| REQ-12271 | Error con botón de WhatsApp | auditoría 22-12 | app/error.tsx | ux-22dic-menores.test.ts | EN CURSO (falta OK visual) |
+| REQ-12272 | Enlaces legales de 24 px o más | auditoría 22-12 | SiteFooter.tsx | ux-22dic-menores.test.ts | EN CURSO (falta OK visual) |
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
@@ -135,6 +160,9 @@ REQ-11945 a 11951, todos PENDIENTE. AUDITA: 8,426 pruebas REQ en verde; 202 CUMP
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |----|----|----|----|----|----|
+| REQ-12432 | «Habla hispana» en «Incluye» cuenta como guía en español | hallazgo, corrige REQ-11969 | src/ficha/lib/promesas.ts | src/ficha/lib/promesas.test.ts | EN CURSO (falta OK del PO y verlo en producción) |
+| REQ-11932 | Títulos de inicio, traslados y blog en pt, fr, de e it | auditoría UX/UI 23-12 | src/i18n/lib/copy.ts, src/app/blog/page.tsx | src/i18n/lib/paginas-idiomas.test.ts | EN CURSO (falta OK visual) |
+| REQ-11931 | Contacto, Asesores y Nosotros en pt, fr, de e it | auditoría UX/UI 23-12 | src/contact/lib/copy.ts, src/advisors/lib/copy.ts, src/about/lib/content.ts | src/i18n/lib/paginas-idiomas.test.ts | EN CURSO (falta OK visual) |
 | REQ-11925 | Precio «Desde» con opciones de distinto precio; «Incluye» aclara el traslado | auditoría UX/UI 23-12 | src/ficha/lib/panel-view.ts, local-price.ts, src/ficha/adapters/tangol.ts | src/ficha/lib/precio-desde.test.ts | EN CURSO (falta OK visual) |
 | REQ-11933 | html lang = idioma pintado | auditoría UX/UI 23-12 | src/i18n/lib/locales.ts | src/i18n/lib/guias-idioma.test.ts | EN CURSO (falta OK visual) |
 | REQ-11929 | Guías en pt/fr/de/it va a /en/guias, sin 404 | auditoría UX/UI 23-12 | src/i18n/lib/path.ts | src/i18n/lib/guias-idioma.test.ts | EN CURSO (falta OK visual) |
@@ -144,6 +172,8 @@ REQ-11945 a 11951, todos PENDIENTE. AUDITA: 8,426 pruebas REQ en verde; 202 CUMP
 | REQ-11935 | Menú cierra con Escape y nombre traducido | auditoría UX/UI 23-12 | `Navbar.tsx`, `src/lib/translations/` | `navbar-menu.test.ts` | EN CURSO (falta OK visual) |
 ## Al 22-12-2026 (constructora 08:38 CDMX)
 - REQ-11278: acciones de GitHub al día (grupo de Dependabot #1189, fijadas a SHA); dos pruebas dejaban fija la versión v4 y ahora aceptan cualquier versión fijada. Suite 8745/8745 y tsc 0.
+| REQ-11942 | /guias con buscador y países plegados | auditoría UX/UI 23-12 | GuiasList.tsx, guias-filtro.ts | guias-filtro.test.ts | EN CURSO (falta OK visual) |
+| REQ-11943 | En celular Reservar dice el paso y el siguiente | auditoría UX/UI 23-12 | FlowStepper.tsx | FlowStepper.test.ts | EN CURSO (falta OK visual) |
 
 ## Al 20-12-2026 (frente #1560: el cliente del formulario inicia el WhatsApp con Mila)
 - Plan `docs/plan-cliente-inicia-whatsapp-2026-12-20.md`, firmado por el PO el 20-12-2026 05:05 UTC. Código listo en el PR del frente: acuse de Mila desde comercial@ (cambia al fusionar, por eso espera el OK visual del PO), tabla `ContactoSeguimiento` (migración 0055, sin aplicar), recordatorio único a las 48 h y `POST /api/agente/contacto-inicio`, apagados con `RECORDATORIO_CONTACTO_ON = false`. Mila: zoefel-mila REQ-112. Al encender (REQ-11693): aplicar la migración 0055 primero. REQ-11697 (plan `docs/plan-mila-contesta-correos-2026-12-20.md`, firmado 20-12-2026 19:04 UTC): Mila contesta sola el correo del cliente, apagado con `CORREO_CLIENTE_ON` (sitio) y `CORREO_CLIENTE_ON` (zoefel-mila). Adri eligió publicar todo junto.
@@ -3633,3 +3663,16 @@ Vista nueva publicada el 24-12-2026 00:05 UTC, con el Tablero ya privado (solo e
 | REQ-12294 | Tablero visual de un vistazo | PO 23-12 | Proyecto: `control/tablero-2026-12-23/index-nuevo.html` | Capturas 1366 y 390 sin errores de consola; falta OK del PO | EN CURSO |
 | REQ-12295 | Cifras por responsable con meta de 24 h | PO 23-12 | Proyecto: `estructura-agentes/tablero_responsables.py` | `python3 test_tablero_responsables.py` (REQ_12295, en verde 23-12) | EN CURSO |
 | REQ-12296 | Apagado más de 48 h en el Tablero, cada 2 h | PO 23-12 | Proyecto: `estructura-agentes/tablero_responsables.py`, `control/apagado-48h.md` | `python3 test_tablero_responsables.py` (REQ_12296, en verde 23-12) | EN CURSO |
+## 22-12-2026: clasificación firmada de la lista de dudas (REQ-11812)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11812 | 121 recorridos y viajes toman el formato que firmó el PO | NUEVO (PO 22-12) | `taxonomy/data/clasificacion-firmada.json`, `taxonomy/lib/clasificacion-firmada.ts`, `taxonomy/lib/format.ts` | `taxonomy/lib/clasificacion-firmada.test.ts` | EN CURSO (falta OK visual y publicar) |
+| REQ-11866 | Precio mal cargado de Tangol (Sian Ka'an) no se publica | NUEVO | `src/tangol/lib/tour-rows.ts` | `src/tangol/lib/tour-rows.test.ts` | EN CURSO |
+
+## Auditoría de requisitos, 23-12-2026 (petición del PO)
+
+NO CUMPLIDO: estos folios están marcados CUMPLIDO en docs/requisitos.md, pero no tienen prueba verde ni evidencia declarada. Ninguno es de tipo CÓDIGO.
+
+- Definiciones, tareas y datos (66): REQ-1653, REQ-1312, REQ-1675, REQ-1667, REQ-1668, REQ-3429, REQ-1545, REQ-1546, REQ-1554, REQ-1556, REQ-1559, REQ-1601, REQ-3425, REQ-3440, REQ-10574, REQ-10580, REQ-10581, REQ-10582, REQ-10586, REQ-10588, REQ-10589, REQ-10590, REQ-10591, REQ-10592, REQ-10593, REQ-10596, REQ-10600, REQ-10602, REQ-10605, REQ-10606, REQ-10607, REQ-10608, REQ-10610, REQ-10611, REQ-10612, REQ-10613, REQ-10615, REQ-10616, REQ-10617, REQ-10618, REQ-10619, REQ-10626, REQ-10627, REQ-10633, REQ-10645, REQ-3541, REQ-10654, REQ-10657, REQ-10661, REQ-10673, REQ-10674, REQ-10689, REQ-10698, REQ-10707, REQ-10743, REQ-10759, REQ-10764, REQ-10765, REQ-10797, REQ-10888, REQ-10886, REQ-10955, REQ-10983, REQ-11117, REQ-11138, REQ-3403
+- Filas viejas sin tipo (13): REQ-044, REQ-047, REQ-060, REQ-054, REQ-061, REQ-063, REQ-343, REQ-362, REQ-364, REQ-366, REQ-855, REQ-1050, REQ-10961

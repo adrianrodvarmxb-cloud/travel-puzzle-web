@@ -36,7 +36,7 @@ export const normKey = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "")
 export type TourCandidate = RankCandidate & { source: "tour"; id: string; externalId: number; providerId: string };
 
 /** REQ-10515: entrada del clasificador de excursiones y del formato, con el proveedor de la fila. */
-export interface RankRowInput { providerId: string; categoryId: number; price: number; durationMinutes: number | null; titles: string[] }
+export interface RankRowInput { id?: string; providerId: string; categoryId: number; price: number; durationMinutes: number | null; titles: string[] }
 
 /**
  * REQ-10515: formato de la candidata. Con la taxonomía, el suyo (ya clasificado con el mapeo del proveedor). Sin ella,
@@ -66,9 +66,9 @@ export function parseTourRankRows(
     const t = r.data;
     const titles = [t.titleEs, t.titleEn].filter((x): x is string => !!x);
     if (titlesMentionBrand(titles)) { branded++; continue; } // REQ-219 (REQ-454)
-    const taxed = opts.taxonomy?.({ providerId: t.providerId, categoryId: t.categoryId, price: t.price, durationMinutes: t.durationMinutes, title: titles.join(" | ") }); // REQ-10515: con el proveedor
+    const taxed = opts.taxonomy?.({ id: t.id, providerId: t.providerId, categoryId: t.categoryId, price: t.price, durationMinutes: t.durationMinutes, title: titles.join(" | ") }); // REQ-10515: con el proveedor
     if (taxed && !isPublishable(taxed.formato)) { untaxed++; continue; }
-    const input: RankRowInput = { providerId: t.providerId, categoryId: t.categoryId, price: t.price, durationMinutes: t.durationMinutes, titles };
+    const input: RankRowInput = { id: t.id, providerId: t.providerId, categoryId: t.categoryId, price: t.price, durationMinutes: t.durationMinutes, titles };
     const format = rankFormat(input, taxed);
     // REQ-10515: sin regla propia, FREETOUR sigue con REQ-451 (gate C11); otro proveedor es excursión si su formato lo dice.
     const dayTrip = opts.isDayTrip ? opts.isDayTrip(input) : input.providerId === DEFAULT_RANK_PROVIDER ? isDayTripTour(input) : format === "excursion-dia";
