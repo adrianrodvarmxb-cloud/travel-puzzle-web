@@ -36,15 +36,15 @@ export default async function CancelMyBookingPage({ params, searchParams }: { pa
     const volver = <Link href="/mi-cuenta/reservas" className="mt-6 inline-block text-sm text-[#008DFF] underline">Volver a Mis reservas</Link>;
     let body: React.ReactNode;
     if (resultado) {
-        body = <><p className="mt-4 text-[#D5DCEE]">{resultado}</p>{sp.resultado !== 'ok' && sp.resultado !== 'duplicate' && sp.resultado !== 'review' && <a href={milaHref(wa, ref, 'ayuda')} target="_blank" rel="noopener noreferrer" className={`${BTN} mt-4 bg-[#008DFF] text-white`}>Escribirle a Mila</a>}</>;
+        body = <><p className="mt-4 text-[#D5DCEE]">{resultado}</p>{sp.resultado !== 'ok' && sp.resultado !== 'duplicate' && sp.resultado !== 'review' && <a href={milaHref(wa, ref, 'ayuda')} target="_blank" rel="noopener noreferrer" className={`${BTN} mt-4 bg-tp-cta text-white`}>Escribirle a Mila</a>}</>;
     } else if (preview!.action === 'advisor') {
-        body = <><p className="mt-4 text-[#D5DCEE]">{preview!.reason}</p><a href={milaHref(wa, ref, 'ayuda')} target="_blank" rel="noopener noreferrer" className={`${BTN} mt-4 bg-[#008DFF] text-white`}>Escribirle a Mila</a></>;
+        body = <><p className="mt-4 text-[#D5DCEE]">{preview!.reason}</p><a href={milaHref(wa, ref, 'ayuda')} target="_blank" rel="noopener noreferrer" className={`${BTN} mt-4 bg-tp-cta text-white`}>Escribirle a Mila</a></>;
     } else if (sp.paso !== 'confirmar') {
         body = (
             <>
                 <p className="mt-4 text-[#D5DCEE]">¿Y si mejor cambias la fecha? Mila te ayuda a buscar otro día para la misma experiencia, sin perder tu lugar.</p>
                 <div className="mt-5 flex flex-wrap gap-3">
-                    <a href={milaHref(wa, ref, 'fecha')} target="_blank" rel="noopener noreferrer" className={`${BTN} bg-[#008DFF] text-white`}>Cambiar la fecha con Mila</a>
+                    <a href={milaHref(wa, ref, 'fecha')} target="_blank" rel="noopener noreferrer" className={`${BTN} bg-tp-cta text-white`}>Cambiar la fecha con Mila</a>
                     <Link href={`/mi-cuenta/reservas/${encodeURIComponent(ref)}/cancelar?paso=confirmar`} className={`${BTN} border border-white/20 text-[#D5DCEE]`}>No, quiero cancelar</Link>
                 </div>
             </>

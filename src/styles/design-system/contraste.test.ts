@@ -23,11 +23,11 @@ const tsx = (dir: string): string[] => readdirSync(join(root, dir)).flatMap((f) 
 });
 
 describe("REQ-10641: contraste AA de botones y menú", () => {
-  it("REQ-10641: el azul de los botones (y su hover) con texto blanco pasa 4.5:1", () => {
-    expect(ratio("#ffffff", token("tp-cta-blue"))).toBeGreaterThanOrEqual(4.5);
-    expect(ratio("#ffffff", token("tp-cta-blue-hover"))).toBeGreaterThanOrEqual(4.5);
-    expect(read("app/globals.css")).toMatch(/--color-tp-cta:\s*var\(--tp-cta-blue\)/);
-    expect(read("app/globals.css")).toMatch(/--color-tp-cta-hover:\s*var\(--tp-cta-blue-hover\)/);
+  it("REQ-10641: el color del botón principal (y su hover) con texto blanco pasa 4.5:1", () => {
+    expect(ratio("#ffffff", token("tp-cta"))).toBeGreaterThanOrEqual(4.5);
+    expect(ratio("#ffffff", token("tp-cta-hover"))).toBeGreaterThanOrEqual(4.5);
+    expect(read("app/globals.css")).toMatch(/--color-tp-cta:\s*var\(--tp-cta\)/);
+    expect(read("app/globals.css")).toMatch(/--color-tp-cta-hover:\s*var\(--tp-cta-hover\)/);
   });
   it("REQ-10641: ningún componente pinta texto sobre el azul #008DFF sólido ni usa los hovers claros", () => {
     // Solo cuenta el azul sólido en una clase que también lleva texto blanco (la franja decorativa del correo no lleva texto).
