@@ -34,28 +34,28 @@ describe("calendario de Exotic Escapes 2027/28 (REQ-10867)", () => {
     expect(plan.cambios).toHaveLength(14); // DIW26 (borrador, salida pasada) no va
   });
 
-  it("REQ-10867: Triángulo de Oro (jueves): 830 en abril, 939 en octubre, 981 en Navidad, nada antes de abril de 2027 (G4)", () => {
-    expect(precio("TO7", "2027-04-01", "a-ad")).toEqual({ status: "open", adult: 830 });
-    expect(precio("TO7", "2027-10-07", "a-ad")).toEqual({ status: "open", adult: 939 });
-    expect(precio("TO7", "2027-10-07", "b-pc")).toEqual({ status: "open", adult: 1155 });
-    expect(precio("TO7", "2027-12-23", "a-ad")).toEqual({ status: "open", adult: 981 });
-    expect(precio("TO7", "2027-12-23", "b-pc")).toEqual({ status: "open", adult: 1203 });
-    expect(precio("TO7", "2028-01-06", "a-ad")).toEqual({ status: "open", adult: 939 });
+  it("REQ-10867: Triángulo de Oro (jueves): 780 en abril, 882 en octubre, 922 en Navidad, nada antes de abril de 2027 (G4)", () => {
+    expect(precio("TO7", "2027-04-01", "a-ad")).toEqual({ status: "open", adult: 780 });
+    expect(precio("TO7", "2027-10-07", "a-ad")).toEqual({ status: "open", adult: 882 });
+    expect(precio("TO7", "2027-10-07", "b-pc")).toEqual({ status: "open", adult: 1098 });
+    expect(precio("TO7", "2027-12-23", "a-ad")).toEqual({ status: "open", adult: 922 });
+    expect(precio("TO7", "2027-12-23", "b-pc")).toEqual({ status: "open", adult: 1144 });
+    expect(precio("TO7", "2028-01-06", "a-ad")).toEqual({ status: "open", adult: 882 });
     expect(precio("TO7", "2026-12-03", "a-ad")).toEqual({ status: "closed", adult: null });
     expect(precio("TO7", "2027-04-02", "a-ad")).toEqual({ status: "closed", adult: null }); // viernes
   });
 
   // REQ-11305: tarifario corregido de Exotic (11 dic 2026): jueves + 19 sábados exactos; el 30 sep 2027 ya es temporada alta.
   it("REQ-11305: Triángulo de Oro: 30 sep 2027 en temporada alta, sábados solo los del tarifario y 1 ene 2028 con precio de Navidad", () => {
-    expect(precio("TO7", "2027-09-30", "a-ad")).toEqual({ status: "open", adult: 939 });
-    expect(precio("TO7", "2027-09-23", "a-ad")).toEqual({ status: "open", adult: 830 });
+    expect(precio("TO7", "2027-09-30", "a-ad")).toEqual({ status: "open", adult: 882 });
+    expect(precio("TO7", "2027-09-23", "a-ad")).toEqual({ status: "open", adult: 780 });
     expect(precio("TO7", "2027-12-18", "a-ad")).toEqual({ status: "closed", adult: null });
-    expect(precio("TO7", "2028-01-01", "a-ad")).toEqual({ status: "open", adult: 981 });
+    expect(precio("TO7", "2028-01-01", "a-ad")).toEqual({ status: "open", adult: 922 });
     expect(precio("TO7", "2028-01-08", "a-ad")).toEqual({ status: "closed", adult: null });
-    expect(precio("TO7", "2027-04-17", "a-ad")).toEqual({ status: "open", adult: 830 });
+    expect(precio("TO7", "2027-04-17", "a-ad")).toEqual({ status: "open", adult: 780 });
     expect(precio("TO7", "2027-04-10", "a-ad")).toEqual({ status: "closed", adult: null });
-    expect(precio("TO7", "2027-10-09", "b-pc")).toEqual({ status: "open", adult: 1155 });
-    expect(precio("TO7", "2028-03-30", "a-ad")).toEqual({ status: "open", adult: 939 });
+    expect(precio("TO7", "2027-10-09", "b-pc")).toEqual({ status: "open", adult: 1098 });
+    expect(precio("TO7", "2028-03-30", "a-ad")).toEqual({ status: "open", adult: 882 });
   });
 
   it("REQ-11305: Información importante de TO7 lista los 19 sábados y el suplemento individual de Navidad", () => {
@@ -77,9 +77,9 @@ describe("calendario de Exotic Escapes 2027/28 (REQ-10867)", () => {
   });
 
   it("REQ-10867: La India entre mujeres sale solo en sus lunes anunciados", () => {
-    expect(precio("MUJ8", "2027-04-05", "a")).toEqual({ status: "open", adult: 1000 });
+    expect(precio("MUJ8", "2027-04-05", "a")).toEqual({ status: "open", adult: 930 });
     expect(precio("MUJ8", "2027-04-12", "a")).toEqual({ status: "closed", adult: null });
-    expect(precio("MUJ8", "2027-10-04", "b-ben")).toEqual({ status: "open", adult: 1977 });
+    expect(precio("MUJ8", "2027-10-04", "b-ben")).toEqual({ status: "open", adult: 1901 });
     expect(av("MUJ8").closedDates).toHaveLength(27); // lunes sin salida entre el 5 abr 2027 y el 20 mar 2028
   });
 
@@ -98,8 +98,8 @@ describe("calendario de Exotic Escapes 2027/28 (REQ-10867)", () => {
   });
 
   // REQ-12436 (PO, 29-12-2026): precios nuevos de India. Sube la base de cada temporada; los suplementos de categoría y comidas no cambian.
-  it("REQ-12436: precio base aprobado de los 12 viajes de India, con los mismos suplementos", () => {
-    const aprobado = { TO7: 830, TOB9: 1250, NOR9: 1495, RAJ10: 1330, RCE12: 1360, RJB12: 1965, RKB12: 1910, INS8: 825, MUJ8: 1000, HOLI27: 1050, AMR3: 405, MUM3: 385 };
+  it("REQ-12436, REQ-12442: precio base aprobado de los 12 viajes de India, con los mismos suplementos", () => {
+    const aprobado = { TO7: 780, TOB9: 1250, NOR9: 1495, RAJ10: 1330, RCE12: 1360, RJB12: 1965, RKB12: 1910, INS8: 825, MUJ8: 930, HOLI27: 1050, AMR3: 405, MUM3: 385 };
     for (const [ref, base] of Object.entries(aprobado)) expect(Object.values(calendario.trips.find((t) => t.ref === ref)!.base)[0], ref).toBe(base);
     const to7 = calendario.trips.find((t) => t.ref === "TO7")!.base;
     expect([to7["a-pc"] - to7["a-ad"], to7["b-ad"] - to7["a-ad"], to7["b-pc"] - to7["a-ad"]]).toEqual([144, 36, 186]);
@@ -125,5 +125,9 @@ describe("calendario de Exotic Escapes 2027/28 (REQ-10867)", () => {
       expect(keysOf(JSON.parse(texto)).filter((k) => SENSITIVE.test(k)), f).toEqual([]);
       expect(texto, f).not.toMatch(/\bnet[oa]s?\b|margen|comisi/i);
     }
+  });
+
+  it("REQ-12442: INS8, AMR3 y MUM3 quedan ocultos (borrador) hasta renegociar el neto con Exotic", () => {
+    expect(bundle.trips.filter((t) => ["INS8", "AMR3", "MUM3"].includes((t as { ref?: string }).ref!)).map((t) => t.status)).toEqual(["draft", "draft", "draft"]);
   });
 });
