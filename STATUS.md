@@ -3784,3 +3784,4 @@ NO CUMPLIDO: estos folios están marcados CUMPLIDO en docs/requisitos.md, pero n
 | REQ-11959 | 395 recorridos y 40 viajes toman el formato aprobado; «N noches» no pone Noche y espectáculos | NUEVO (PO 23-12) | `taxonomy/data/revision-catalogo.json`, `taxonomy/lib/revision-catalogo.ts`, `format.ts`, `themes.ts`, `formato-firmado.ts`, `dictionary.json` | `taxonomy/lib/revision-catalogo.test.ts` | CUMPLIDO en código, sin publicar. Falta: OK del PO, humo y verificación en producción |
 
 Depende de #1739 (REQ-11812).
+| REQ-12266 | Big Bus: catálogo sin fallos callados y cancelación que se puede terminar si falla la base (apagado hoy) | NUEVO (auditoría 22-12, puntos 3 a 5) | `src/octo/catalog-sync.ts`, `src/octo/purchase.ts`, `src/app/api/cron/bigbus-sync/route.ts` | `src/octo/bigbus.honestidad.test.ts`, `src/octo/purchase.test.ts` | CUMPLIDO |
