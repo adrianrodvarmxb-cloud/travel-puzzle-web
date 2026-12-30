@@ -26,6 +26,12 @@ describe("REQ-11365: volver a ver el voucher desde Mi cuenta", () => {
     expect(v!.html).toContain("QR-1");
     expect(v!.html).toContain("https://x/t1.pdf");
   });
+  it("REQ-11622: el boleto de Mi cuenta nombra al operador, como el del correo", () => {
+    const delivery = JSON.stringify({ items: [{ kind: "ticket", qr: "QR-1", pdfUrl: "https://x/t1.pdf" }] });
+    const v = accountVoucher({ request, booking: { provider: "bigbus-octo", status: "CONFIRMED", supplierReference: "B", delivery }, centavos: 1, marca: { ...marca, operador: "Big Bus Tours" } });
+    expect(v!.html).toContain("Servicio operado en destino por");
+    expect(v!.html).toContain("Big Bus Tours");
+  });
   it("REQ-11365: sin confirmar, sin cobro o con delivery roto no hay voucher", () => {
     expect(accountVoucher({ request, booking: { provider: "tangol", status: "PENDING_REVIEW", supplierReference: null, delivery: null }, centavos: 1, marca })).toBeNull();
     expect(accountVoucher({ request, booking: { provider: "tangol", status: "CONFIRMED", supplierReference: "OX1", delivery: null }, centavos: null, marca })).toBeNull();
