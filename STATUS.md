@@ -210,8 +210,8 @@ REQ-11945 a 11951, todos PENDIENTE. AUDITA: 8,426 pruebas REQ en verde; 202 CUMP
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |----|----|----|----|----|----|
-| REQ-12431 | La ficha de un viaje sale entera en el idioma de la visita | hallazgo de REQ-11729 | src/ficha/adapters/trip.ts, src/ficha/lib/trip-input.ts, src/ficha/lib/notas-idioma.ts | src/ficha/lib/ficha-idiomas.test.ts | EN CURSO (falta verlo en producción) |
-| REQ-12432 | «Habla hispana» en «Incluye» cuenta como guía en español | hallazgo, corrige REQ-11969 | src/ficha/lib/promesas.ts | src/ficha/lib/promesas.test.ts | EN CURSO (falta OK del PO y verlo en producción) |
+| REQ-12431 | La ficha de un viaje sale entera en el idioma de la visita | hallazgo de REQ-11729 | src/ficha/adapters/trip.ts, src/ficha/lib/trip-input.ts, src/ficha/lib/notas-idioma.ts | src/ficha/lib/ficha-idiomas.test.ts | CUMPLIDO: 30-12-2026, PR 1902 en producción; 175 de 175 páginas (35 viajes × 5 idiomas) muestran el aviso traducido y ninguna en español |
+| REQ-12432 | «Habla hispana» en «Incluye» cuenta como guía en español | hallazgo, corrige REQ-11969 | src/ficha/lib/promesas.ts | src/ficha/lib/promesas.test.ts | CUMPLIDO: 30-12-2026, PR 1903 (en el paquete 1929) en producción; las 36 fichas de China revisadas dicen guía en español |
 | REQ-11932 | Títulos de inicio, traslados y blog en pt, fr, de e it | auditoría UX/UI 23-12 | src/i18n/lib/copy.ts, src/app/blog/page.tsx | src/i18n/lib/paginas-idiomas.test.ts | EN CURSO (falta OK visual) |
 | REQ-11931 | Contacto, Asesores y Nosotros en pt, fr, de e it | auditoría UX/UI 23-12 | src/contact/lib/copy.ts, src/advisors/lib/copy.ts, src/about/lib/content.ts | src/i18n/lib/paginas-idiomas.test.ts | EN CURSO (falta OK visual) |
 | REQ-11925 | Precio «Desde» con opciones de distinto precio; «Incluye» aclara el traslado | auditoría UX/UI 23-12 | src/ficha/lib/panel-view.ts, local-price.ts, src/ficha/adapters/tangol.ts | src/ficha/lib/precio-desde.test.ts | EN CURSO (falta OK visual) |
@@ -3743,7 +3743,7 @@ Vista nueva publicada el 24-12-2026 00:05 UTC, con el Tablero ya privado (solo e
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
-| REQ-11812 | 121 recorridos y viajes toman el formato que firmó el PO | NUEVO (PO 22-12) | `taxonomy/data/clasificacion-firmada.json`, `taxonomy/lib/clasificacion-firmada.ts`, `taxonomy/lib/format.ts` | `taxonomy/lib/clasificacion-firmada.test.ts` | EN CURSO (falta OK visual y publicar) |
+| REQ-11812 | 121 recorridos y viajes toman el formato que firmó el PO | NUEVO (PO 22-12) | `taxonomy/data/clasificacion-firmada.json`, `taxonomy/lib/clasificacion-firmada.ts`, `taxonomy/lib/format.ts` | `taxonomy/lib/clasificacion-firmada.test.ts` | CUMPLIDO (30-12-2026, publicado) |
 | REQ-11866 | Precio mal cargado de Tangol (Sian Ka'an) no se publica | NUEVO | `src/tangol/lib/tour-rows.ts` | `src/tangol/lib/tour-rows.test.ts` | EN CURSO |
 
 ## Auditoría de requisitos, 23-12-2026 (petición del PO)
