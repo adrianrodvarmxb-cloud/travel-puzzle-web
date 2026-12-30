@@ -6,9 +6,11 @@ const ref = "6782-20261104175548-748";
 const msg = (id: number, isOwn = 0, message = "Hola") => ({ id, isOwn, userName: "Guía", message, createdAt: id });
 
 describe("REQ-12275: avisos del guía", () => {
-  it("REQ-12275: mientras sea solo prueba, únicamente reservas del tour 6782", () => {
+  it("REQ-12448: abierta a cualquier reserva; con el candado de prueba, solo el tour 6782", () => {
     expect(conversacionPermitida(ref)).toBe(true);
-    expect(conversacionPermitida("14346-20261104175548-748")).toBe(false);
+    expect(conversacionPermitida("14346-20261104175548-748")).toBe(true);
+    expect(conversacionPermitida("14346-20261104175548-748", true)).toBe(false);
+    expect(conversacionPermitida(ref, true)).toBe(true);
     expect(conversacionPermitida("14346-20261104175548-748", false)).toBe(true);
     expect(conversacionPermitida("TP-AB12", false)).toBe(false);
   });
