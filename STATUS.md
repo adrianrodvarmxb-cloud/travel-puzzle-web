@@ -8,6 +8,11 @@
 |---|---|---|---|---|---|
 | REQ-10914 | El calendario dice vigencia, aviso mínimo y por qué un día no sale | RETRO (Anexo 3.2) | `src/trips/lib/{day-price,trip-calendar}.ts`, `src/tours/lib/calendar-view.ts`, `ProviderDateCalendar.tsx` | `src/trips/lib/trip-calendar.test.ts` | EN CURSO (falta OK visual) |
 | REQ-11921 | Vigencias del calendario, tanda 2 | NUEVO (cita REQ-3454) | `imports/calendario/{destinocolombia,incaworld,turismoasiatico}-2027.json` | `src/trips/lib/calendario-vigencias.test.ts` | CUMPLIDO (D1 20/20; runs 51251360299, 51303763209, 51306798773) |
+## 29-12-2026 (constructora): la fecha de una imagen no es vigencia de tarifa
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-12441 | La fecha en el nombre de una imagen no cuenta como vigencia; T-44 descartado | NUEVO (29-12) | `src/proveedores/lib/tarifas.ts` | `src/proveedores/lib/tarifas.test.ts` | CUMPLIDO en código; sin publicar |
 ## 29-12-2026: reserva de prueba de Extime que queda confirmada (Palisis #232969)
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
@@ -90,7 +95,7 @@ REQ-11962 a 12003, todos PENDIENTE. Informes en el Proyecto: `auditorias/accesib
 | REQ-11981 | P3 · Video del logotipo en bucle sin pausa (2.2.2) | NUEVO | — | — | PENDIENTE |
 | REQ-11982 | P3 · Nombres de día sin mes y «Entrar» como enlace con botón dentro (dos Tab) | NUEVO | — | — | PENDIENTE |
 | REQ-11983 | P1 · Chat puente: el texto libre al proveedor se da por entregado si la API no lanza error. Meta lo acepta y lo descarta después fuera de 24 h (131047; lo documenta… | NUEVO | — | — | PENDIENTE |
-| REQ-11984 | P2 · La fila pasa a «offered» antes de avisar. Si el correo falla solo queda logAviso; a las 2 h vence y no vuelve a la fila. El cron responde success:true | NUEVO | src/waitlist/round.ts, src/waitlist/deps.ts, cron booking-emails | src/waitlist/round.test.ts | EN CURSO (probado; falta publicar) |
+| REQ-11984 | P2 · La fila pasa a «offered» antes de avisar. Si el correo falla solo queda logAviso; a las 2 h vence y no vuelve a la fila. El cron responde success:true | NUEVO | src/waitlist/round.ts, src/waitlist/deps.ts, cron booking-emails | src/waitlist/round.test.ts | CUMPLIDO (29-12-2026: publicado en #1909 (48f3ad2) con humo verde; 3 pruebas REQ-11984 verdes en la corrida de las 14:38) |
 | REQ-11983 | P1 · Chat puente: el texto libre al proveedor se da por entregado si la API no lanza error. Meta lo acepta y lo descarta después fuera de 24 h (131047; lo documenta… | NUEVO | — | — | CUMPLIDO (23-12, en zoefel-mila, ver requisitos) |
 | REQ-11984 | P2 · La fila pasa a «offered» antes de avisar. Si el correo falla solo queda logAviso; a las 2 h vence y no vuelve a la fila. El cron responde success:true | NUEVO | — | — | PENDIENTE |
 | REQ-11985 | P2 · El error de cancelByToken se traga y redirige a ?hecho=1 | NUEVO | — | — | PENDIENTE |
@@ -3615,6 +3620,7 @@ Solo el tour de prueba 6782 (`CONVERSACION_SOLO_PRUEBA`) hasta la prueba de Mpik
 | REQ-12424 | Límite que ve el cliente: 6 días si el operador no dio plazo | NUEVO (26-12) | `src/reservas-proveedor/lib/plazo-cliente.ts`, `src/reservas-proveedor/repo.ts`, `src/reservas-proveedor/solicitar.ts`, `src/reservas-proveedor/barrido.ts`, `src/agente/lib/estado-proveedor.ts` | `src/reservas-proveedor/lib/plazo-cliente.test.ts` | CUMPLIDO (en vivo 26-12-2026, PR 1879, 2e9c39751; humo de producción verde y revisado a 390 y 1366 px) |
 | REQ-12342 | Precio de venta propio en Mendoza (31 USD) y Perito Moreno ida y vuelta (269 USD) | PO, 24-12 04:12 UTC «actualiza los que xonsideres» | `src/tangol/lib/precio-venta.ts`, `src/tangol/lib/schemas.ts` | `src/tangol/lib/precio-venta.test.ts` | CUMPLIDO: en vivo 24-12-2026 (PR #1846; precios 31, 31 y 269 USD ya en la base) |
 | REQ-12436 | Precios nuevos de los 12 viajes de India (Exotic) | PO, 29-12 «ok ok publica asi» | `imports/exoticescapes-2027.json`, `imports/calendario/exoticescapes-2027.json` | `src/trips/lib/calendario-exotic.test.ts` | EN CURSO (falta publicar) |
+| REQ-12442 | Precios TO7 780 y MUJ8 930; ocultos INS8, AMR3, MUM3 | NUEVO | imports/exoticescapes-2027.json, imports/calendario/exoticescapes-2027.json | calendario-exotic.test.ts | EN CURSO |
 | REQ-12437 | Precios nuevos de 36 viajes a China | PO, 29-12 «Sí, los 36» | `imports/fantasticachina-2027.json`, `imports/calendario/fantasticachina-2027.json` | `src/trips/lib/calendario-fantastica-china.test.ts` | CUMPLIDO (29-12-2026: corrida «Actualizar campos de viajes» 52612428026, 36 verificados y 0 diferencias; calendario 52612798287, 0 filas por cambiar; fichas en vivo de FCH-R3 y FCH-R4 con el precio nuevo) |
 | REQ-12334 | Cobrar una sola vez el precio de grupo | NUEVO | (sin código) | (sin test) | PENDIENTE |
 | REQ-12346 | El aviso de blog y guías no dice «sin fusionar» si el PR ya se fusionó | NUEVO (24-12) | `guias-ciudad.yml`, `blog-diario.yml` | `src/destinations/workflow-guias.test.ts` | CUMPLIDO |
