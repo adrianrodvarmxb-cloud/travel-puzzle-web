@@ -1,5 +1,13 @@
 # STATUS — travel-puzzle-web
 
+## Al 23-12-2026 (paquete D, tarifas y calendario)
+- REQ-11695 y REQ-11703: CUMPLIDO (en producción, pruebas verdes en la sesión).
+- REQ-11921: vigencia 2027 de 20 viajes escrita y verificada en D1 (runs 51251360299, 51303763209, 51306798773). 39 viajes sin vigencia publicada: preguntar a Inca World y Turismo Asiático.
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-10914 | El calendario dice vigencia, aviso mínimo y por qué un día no sale | RETRO (Anexo 3.2) | `src/trips/lib/{day-price,trip-calendar}.ts`, `src/tours/lib/calendar-view.ts`, `ProviderDateCalendar.tsx` | `src/trips/lib/trip-calendar.test.ts` | EN CURSO (falta OK visual) |
+| REQ-11921 | Vigencias del calendario, tanda 2 | NUEVO (cita REQ-3454) | `imports/calendario/{destinocolombia,incaworld,turismoasiatico}-2027.json` | `src/trips/lib/calendario-vigencias.test.ts` | CUMPLIDO (D1 20/20; runs 51251360299, 51303763209, 51306798773) |
 ## 29-12-2026 (constructora): la fecha de una imagen no es vigencia de tarifa
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |

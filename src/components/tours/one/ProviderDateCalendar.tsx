@@ -89,7 +89,7 @@ export function ProviderDateCalendar({ view, selectHref, selected = null, onSele
                                 'data-ofrecido': c.bookable ? 'true' : 'false',
                                 'data-elegido': elegido ? 'true' : undefined,
                                 'aria-current': elegido ? ('date' as const) : undefined,
-                                title: c.bookable ? [c.price ?? (c.quote ? view.copy.quote : undefined), c.special ? view.copy.special : undefined].filter(Boolean).join(' · ') || undefined : view.copy.closed,
+                                title: c.bookable ? [c.price ?? (c.quote ? view.copy.quote : undefined), c.special ? view.copy.special : undefined].filter(Boolean).join(' · ') || undefined : c.why ?? view.copy.closed,
                                 className: clase,
                             };
                             if (boton) return <button key={c.date} type="button" data-fecha={c.date} onClick={() => onSelect!(c.date)} {...comunes}>{contenido}</button>;
@@ -103,6 +103,10 @@ export function ProviderDateCalendar({ view, selectHref, selected = null, onSele
                 )}
             </div>
 
+            {/* REQ-10914: visible también en celular, donde no hay `title`. */}
+            {mes.why && <p className="text-xs text-muted-foreground">{mes.why}</p>}
+            {mes.quote && <p className="text-xs text-muted-foreground">{mes.quote}</p>}
+            {view.terms && <p className="text-xs text-muted-foreground">{view.terms}</p>}
             <p className="text-xs text-muted-foreground">{view.copy.note}</p>
             {view.copy.special && (
                 <p data-leyenda-especial className="flex items-center gap-2 text-xs text-muted-foreground"><span aria-hidden="true" className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#EAF54F]" />{view.copy.special}</p>
