@@ -3774,7 +3774,7 @@ NO CUMPLIDO: estos folios están marcados CUMPLIDO en docs/requisitos.md, pero n
 | REQ-10535 | Aviso de tarifa ligado al viaje por ProviderRecord | NUEVO | `src/proveedores/lib/tarifas.ts`, `src/proveedores/tarifa.ts`, `src/proveedores/deps.ts` | `src/proveedores/lib/tarifas.test.ts`, `src/proveedores/tarifa.test.ts` | EN CURSO (falta liga por nombre original y publicar) |
 | REQ-12334 | Cobrar una sola vez el precio de grupo, hasta el cupo (reemplaza la contención REQ-12333) | NUEVO | src/tangol/lib/por-grupo.ts, src/booking/lib/tangol-steps.ts, src/ficha/adapters/tangol.ts, src/components/reserva/Tangol*.tsx | src/booking/tangol-purchase.test.ts, src/ficha/adapters/tangol.test.ts | EN CURSO (falta OK del PO para publicar) |
 | REQ-12342 | Precio de venta propio en Mendoza (31 USD) y Perito Moreno ida y vuelta (269 USD) | PO, 24-12 04:12 UTC «actualiza los que xonsideres» | `src/tangol/lib/precio-venta.ts`, `src/tangol/lib/schemas.ts` | `src/tangol/lib/precio-venta.test.ts` | EN CURSO (falta publicar y correr el sync) |
-| REQ-12425 | Extensiones de China como complemento de los circuitos | PO, 26-12 «Sí, prepararlas» | `imports/fantasticachina-2027.json`, `src/components/trips/AdicionalesOpcionales.tsx`, `src/trips/lib/copy.ts` | `src/trips/lib/extensiones-china.test.ts` | EN CURSO (falta OK del PO y escribir en D1) |
+| REQ-12425 | Extensiones de China como complemento de los circuitos | PO, 26-12 «Sí, prepararlas» | `imports/fantasticachina-2027.json`, `src/components/trips/AdicionalesOpcionales.tsx`, `src/trips/lib/copy.ts` | `src/trips/lib/extensiones-china.test.ts` | CUMPLIDO (30-12-2026, corrida 52828494418, verificado en producción) |
 
 ## 23-12-2026: revisión a mano del catálogo (REQ-11959)
 
