@@ -202,14 +202,14 @@ const TOUR_SELECT = {
 } as const;
 
 /** REQ-522…524: lo que la tarjeta única necesita además (proveedor, formato, duración y descripción breve). */
-type CardExtrasRow = { providerTitle: string | null; /** REQ-10515 */ providerId?: string | null; categoryId: number; durationMinutes: number | null; priceValue: unknown; translations: { language: string; title: string; brief: string | null }[]; city?: { translations: unknown } | null };
+type CardExtrasRow = { id: string; providerTitle: string | null; /** REQ-10515 */ providerId?: string | null; categoryId: number; durationMinutes: number | null; priceValue: unknown; translations: { language: string; title: string; brief: string | null }[]; city?: { translations: unknown } | null };
 // REQ-10515: el formato se clasifica con el mapeo del proveedor de la fila (Tangol no cae en «por-revisar»). El providerId no sale en HomeTour.
 function cardExtras(t: CardExtrasRow) {
   return {
     provider: t.providerTitle ?? null,
     ...(showsProviderRating(t.providerId) ? {} : { ratingHidden: true as const }), // REQ-10652
     ...(isNonFreetour({ providerId: t.providerId }) ? { operated: true as const } : {}), // REQ-11118
-    formato: catalogTourFormat({ categoryId: t.categoryId, price: Number(t.priceValue), durationMinutes: t.durationMinutes, titles: t.translations.filter((x) => x.language === "es" || x.language === "en").map((x) => x.title), cities: cityNamesOf(t.city?.translations) }, t.providerId), // REQ-1253; REQ-10515
+    formato: catalogTourFormat({ id: t.id, categoryId: t.categoryId, price: Number(t.priceValue), durationMinutes: t.durationMinutes, titles: t.translations.filter((x) => x.language === "es" || x.language === "en").map((x) => x.title), cities: cityNamesOf(t.city?.translations) }, t.providerId), // REQ-1253; REQ-10515
     durationMinutes: t.durationMinutes ?? null,
     briefs: Object.fromEntries(t.translations.filter((x) => x.brief && x.brief.trim()).map((x) => [x.language, x.brief as string])),
   };

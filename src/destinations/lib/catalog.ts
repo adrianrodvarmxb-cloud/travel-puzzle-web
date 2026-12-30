@@ -163,7 +163,7 @@ export function tourCard(t: TourRow, countrySlug: string, citySlug: string, taxo
   const cls = taxonomy?.(ct);
   const isFreeTour = cls ? cls.formato === "pieza-libre" : Number(t.price) === 0;
   // REQ-522: con T3 apagada la tarjeta usa el mismo clasificador por defecto (sin guiaEnPersona, que es de T5).
-  const formato = cls?.formato ?? (t.categoryId === undefined || t.categoryId === null ? undefined : catalogTourFormat({ categoryId: t.categoryId, price: t.price, durationMinutes: t.durationMinutes ?? null, titles: [t.title], cities: cityName ? [cityName] : undefined }));
+  const formato = cls?.formato ?? (t.categoryId === undefined || t.categoryId === null ? undefined : catalogTourFormat({ id: t.id, categoryId: t.categoryId, price: t.price, durationMinutes: t.durationMinutes ?? null, titles: [t.title], cities: cityName ? [cityName] : undefined }));
   return {
     ...(cls && { guiaEnPersona: cls.guiaEnPersona, atributos: cls.atributos ?? [] }),
     ...(formato && { formato }),
