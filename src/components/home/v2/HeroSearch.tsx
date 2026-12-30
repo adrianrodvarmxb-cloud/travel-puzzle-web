@@ -110,7 +110,7 @@ export function HeroSearch({ slides, quickCities, sceneHrefs, suggest = false }:
           <SuggestBackdrop open={s.open} />
           <form onSubmit={submit} role="search" className="relative z-30 mx-auto flex max-w-2xl gap-2 rounded-2xl border border-white/20 bg-white/10 p-2 backdrop-blur-xl">
             <label htmlFor="home-search" className="sr-only">{c.searchPlaceholder}</label>
-            <div className="relative flex min-w-0 flex-1 items-center gap-3 rounded-xl bg-white pl-4 text-left">
+            <div className="relative flex min-w-0 flex-1 items-center gap-3 rounded-xl bg-white pl-4 text-left focus-within:ring-4 focus-within:ring-[#008DFF]" /* REQ-11976 */>
               <SearchIcon className="text-[#304A9F] max-sm:hidden" />
               <input id="home-search" value={s.value} onChange={(e) => { s.onInput(); setQ(e.target.value); }} {...s.inputProps} placeholder={c.searchPlaceholder} className="peer min-w-0 flex-1 bg-transparent py-4 text-base text-[#0A1330] outline-none placeholder:text-transparent sm:placeholder:text-gray-500" />
               {/* REQ-173: en celular, frase corta para que no se corte; solo CSS, mismo HTML en servidor y navegador (INC-001). */}

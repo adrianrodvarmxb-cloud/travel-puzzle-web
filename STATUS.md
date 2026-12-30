@@ -181,12 +181,20 @@ REQ-11945 a 11951, todos PENDIENTE. AUDITA: 8,426 pruebas REQ en verde; 202 CUMP
 | REQ-11937 | Reservar con H1 y título propio | auditoría UX/UI 23-12 | src/components/reserva/FlowStepper.tsx, app/reservar | src/ops/lib/ux-req11934-11939.test.ts | EN CURSO (falta OK visual) |
 | REQ-11936 | Sugerencias en el buscador del inicio | auditoría UX/UI 23-12 | src/components/home/v2/HeroSearch.tsx | src/ops/lib/ux-req11934-11939.test.ts | EN CURSO (falta OK visual) |
 | REQ-11934 | Recarga sola una vez si tras un despliegue faltan archivos | auditoría UX/UI 23-12 | src/ops/lib/chunk-reload.ts, páginas de error | src/ops/lib/ux-req11934-11939.test.ts | EN CURSO (falta OK visual) |
+| REQ-11941 | Logotipo fijo en el encabezado | auditoría UX/UI 23-12 | Logo.tsx | a11y-req11976-11982.test.ts | EN CURSO (falta OK visual) |
 
 ## Al 20-12-2026 (frente #1560: el cliente del formulario inicia el WhatsApp con Mila)
 - Plan `docs/plan-cliente-inicia-whatsapp-2026-12-20.md`, firmado por el PO el 20-12-2026 05:05 UTC. Código listo en el PR del frente: acuse de Mila desde comercial@ (cambia al fusionar, por eso espera el OK visual del PO), tabla `ContactoSeguimiento` (migración 0055, sin aplicar), recordatorio único a las 48 h y `POST /api/agente/contacto-inicio`, apagados con `RECORDATORIO_CONTACTO_ON = false`. Mila: zoefel-mila REQ-112. Al encender (REQ-11693): aplicar la migración 0055 primero. REQ-11697 (plan `docs/plan-mila-contesta-correos-2026-12-20.md`, firmado 20-12-2026 19:04 UTC): Mila contesta sola el correo del cliente, apagado con `CORREO_CLIENTE_ON` (sitio) y `CORREO_CLIENTE_ON` (zoefel-mila). Adri eligió publicar todo junto.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
+| REQ-11976 | Foco visible en el buscador | auditoría accesibilidad 23-12 | src/components/home/v2/HeroSearch.tsx | src/ops/lib/a11y-req11976-11982.test.ts | EN CURSO (falta OK visual) |
+| REQ-11977 | Saltar al contenido y foco al paso de Reservar | auditoría accesibilidad 23-12 | src/components/layout/Navbar.tsx, src/components/reserva/FlowStepper.tsx | src/ops/lib/a11y-req11976-11982.test.ts | EN CURSO (falta OK visual) |
+| REQ-11978 | Menú móvil se cierra al salir el foco | auditoría accesibilidad 23-12 | src/components/layout/Navbar.tsx | src/ops/lib/a11y-req11976-11982.test.ts | EN CURSO (falta OK visual) |
+| REQ-11979 | Aviso de cookies primero y sin tapar el foco | auditoría accesibilidad 23-12 | src/app/layout.tsx, src/app/globals.css | src/ops/lib/a11y-req11976-11982.test.ts | EN CURSO (falta OK visual) |
+| REQ-11980 | <main> en las fichas | auditoría accesibilidad 23-12 | page.tsx, TripFichaUnica.tsx, TourDetailClient.tsx | src/ops/lib/a11y-req11976-11982.test.ts | EN CURSO (falta OK visual) |
+| REQ-11981 | Logotipo sin bucle | auditoría accesibilidad 23-12 | src/components/layout/Logo.tsx | src/ops/lib/a11y-req11976-11982.test.ts | EN CURSO (falta OK visual) |
+| REQ-11982 | Fecha completa en calendario y un solo «Entrar» | auditoría accesibilidad 23-12 | ProviderDateCalendar.tsx, Navbar.tsx | src/ops/lib/a11y-req11976-11982.test.ts | EN CURSO (falta OK visual) |
 | REQ-11792 | Misión y visión en /nosotros en 6 idiomas | NUEVO (PO 22-12) | `src/about/lib/content.ts` | `src/about/lib/content.test.ts` | CUMPLIDO |
 | REQ-11794 | Preguntar cada tipo nuevo una sola vez y sin basura del proveedor | NUEVO | src/proveedores/lib/decision-tipo.ts, src/taxonomy/lib/tipo-nuevo.ts, src/scripts/tangol-sync.ts | src/proveedores/lib/decision-tipo.test.ts | CUMPLIDO |
 | REQ-11839 | Toda respuesta de proveedor llega a Adri por WhatsApp con resumen y decisión | NUEVO | src/proveedores/entrante.ts, src/proveedores/lib/aviso-respuesta.ts, src/proveedores/lib/decision-po.ts, src/proveedores/decision-po.ts | src/proveedores/entrante-aviso.test.ts, src/proveedores/lib/aviso-respuesta.test.ts | CUMPLIDO |
