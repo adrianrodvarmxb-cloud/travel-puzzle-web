@@ -10,7 +10,7 @@
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-12445 | Contexto y respuesta a FREETOUR | PO 30-12 | — (correo) | — | EN CURSO |
-| REQ-12446 | Monitorear no-shows y su causa | PO 30-12 | — | — | PENDIENTE |
+| REQ-12446 | Monitorear no-shows y su causa | PO 30-12 | `src/booking/{asistencia,lib/asistencia}.ts`, `src/app/reserva/[token]/Asistencia.tsx`, migración 0063 | `src/booking/asistencia.test.ts`, `src/booking/lib/asistencia.test.ts`, `src/notifications/lib/asistencia-correo.test.ts` | EN CURSO |
 | REQ-12447 | Confirmar asistencia, cambiar fecha, avisar al guía | PO 30-12 | — | — | PENDIENTE |
 | REQ-12448 | Conversación viajero-guía abierta a todas las reservas | PO 30-12, amplía REQ-12275 | `src/agente/lib/conversacion.ts` | `src/agente/lib/conversacion.test.ts` | EN CURSO (falta publicar) |
 
