@@ -12,7 +12,7 @@ export default function BlogError({ reset }: { error: Error; reset: () => void }
         <h1 className="font-display text-3xl font-bold text-white">No pudimos abrir esta página del blog.</h1>
         <p className="text-[#C9D6F5]">Danos unos segundos y vuelve a intentarlo. Si sigue, escríbenos por WhatsApp y te ayudamos.</p>
         <div className="flex gap-3">
-          <button onClick={() => reset()} className="inline-flex min-h-11 items-center rounded-full bg-[#008DFF] px-5 text-sm font-semibold text-white">Reintentar</button>
+          <button onClick={() => reset()} className="inline-flex min-h-11 items-center rounded-full bg-tp-cta px-5 text-sm font-semibold text-white">Reintentar</button>
           <Link href="/" className="inline-flex min-h-11 items-center rounded-full border border-white/20 px-5 text-sm font-semibold text-white">Ir al inicio</Link>
         </div>
       </main>

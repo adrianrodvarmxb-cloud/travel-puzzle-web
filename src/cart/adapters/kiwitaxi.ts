@@ -29,7 +29,7 @@ export function kiwitaxiLink(o: { cityName: string; airport?: string; cartId: st
   if (!o.cityName.trim()) throw new Error("Kiwitaxi necesita la ciudad de destino.");
   const search = new URL(`https://kiwitaxi.com/${KIWITAXI.locale}/search`);
   if (o.airport?.trim()) search.searchParams.set("from", o.airport.trim());
-  search.searchParams.set("to", o.cityName.trim());
+  search.searchParams.set("to", o.cityName.replace(/\s*\(solo\)/i, "").trim()); // REQ-11946
   const subId = `${safe(o.cartId) || "nocart"}_${safe(o.itemId) || "item"}`;
   const tp = new URL("https://tp.media/r");
   tp.searchParams.set("marker", `${KIWITAXI.marker}.${subId}`);

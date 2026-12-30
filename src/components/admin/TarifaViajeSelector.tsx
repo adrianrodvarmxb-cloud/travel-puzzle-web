@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { pedir } from '@/lib/pedir';
 import { useRouter } from 'next/navigation';
 
 export interface ViajeElegible { id: string; etiqueta: string; opciones: { id: string; nombre: string }[] }
@@ -15,9 +16,8 @@ export function TarifaViajeSelector({ id, viajes, tripId, optionId }: { id: stri
     if (!viajes.length) return <p className="mt-3 text-xs text-[#FFCF70]">Este proveedor no tiene viajes ligados a su agencia en el sitio, así que no se puede elegir el viaje.</p>;
     async function ligar() {
         setBusy(true); setError('');
-        const res = await fetch(`/api/admin/tarifas/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion: 'ligar', tripId: viaje, optionId: opcion }) });
-        const r = (await res.json().catch(() => ({}))) as { motivo?: string; error?: string };
-        if (!res.ok) setError(r.motivo ?? r.error ?? 'No se pudo');
+        const res = await pedir<{ motivo: string; error: string }>(`/api/admin/tarifas/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ accion: 'ligar', tripId: viaje, optionId: opcion }) });
+        if (!res.ok) setError(res.data.motivo ?? res.data.error ?? 'No se pudo');
         setBusy(false);
         router.refresh();
     }

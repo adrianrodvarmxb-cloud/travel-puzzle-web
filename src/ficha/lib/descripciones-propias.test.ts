@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { erroresDeEscritura } from "@/seo/lib/revision-publicacion";
 import { DESCRIPCIONES_PROPIAS, descripcionPropiaHtml } from "./descripciones-propias";
 
 const IDIOMAS = ["es", "en", "pt", "fr", "de", "it"] as const;
@@ -31,6 +32,13 @@ describe("descripciones propias por proveedor", () => {
 });
 
 describe("guía de redacción en las descripciones", () => {
+  it("REQ-12399: ningún texto propio, en ningún idioma, falla la revisión de publicación", () => {
+    const mal = Object.keys(DESCRIPCIONES_PROPIAS).flatMap((clave) => IDIOMAS.flatMap((l) => {
+      const texto = descripcionPropiaHtml(...(clave.split(":") as [string, string]), l)!.replace(/<[^>]+>/g, " ");
+      return erroresDeEscritura(texto, l).map((e) => `${clave} ${l}: ${e}`);
+    }));
+    expect(mal).toEqual([]);
+  });
   it("REQ-11757: cierra con un solo llamado a la acción y sin palabras que la línea de comunicación prohíbe", () => {
     for (const clave of Object.keys(DESCRIPCIONES_PROPIAS)) {
       const html = descripcionPropiaHtml(...(clave.split(":") as [string, string]), "es")!;

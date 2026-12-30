@@ -3,7 +3,7 @@ import { validarTablero, bloquesParaResumen, esBoletin, type FilaConvenio } from
 
 const fila = (x: Partial<FilaConvenio> = {}): FilaConvenio => ({
   slug: "fantastica-china", proveedor: "Fantástica China", etapa: "firmado", version: "v6",
-  siguiente: "Puntos 6.1–6.3", quien: "claude", puntosSinPropuesta: 0, ...x,
+  siguiente: "Puntos 6.1–6.3", quien: "claude", fecha: "2026-12-23", puntosSinPropuesta: 0, ...x,
 });
 
 describe("REQ-11478: tablero de convenios", () => {
@@ -12,6 +12,12 @@ describe("REQ-11478: tablero de convenios", () => {
     expect(validarTablero([fila({ etapa: "casi" as never })]).errores[0]).toMatch(/fantastica-china.*etapa/);
     expect(validarTablero([fila({ quien: "nadie" as never })]).errores[0]).toMatch(/quien/);
     expect(validarTablero([fila(), fila()]).errores[0]).toMatch(/repetido/);
+  });
+
+  it("REQ-11478: cada paso pendiente lleva su fecha; sin nadie a cargo no hace falta", () => {
+    expect(validarTablero([fila({ fecha: undefined })]).errores).toEqual(["fantastica-china: falta la fecha del siguiente paso"]);
+    expect(validarTablero([fila({ fecha: "2026-13-40" })]).errores).toHaveLength(1);
+    expect(validarTablero([fila({ fecha: undefined, quien: "nadie_aun" })]).errores).toEqual([]);
   });
 
   it("REQ-11478: una decisión trae de 2 a 4 opciones y una firmada no puede tener puntos abiertos", () => {

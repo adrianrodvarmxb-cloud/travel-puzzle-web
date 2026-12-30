@@ -22,6 +22,8 @@ export interface CobroDeps {
   enviar(m: { to: string; subject: string; text: string }): Promise<unknown>;
   /** La llave de idempotencia es folio+pieza: repetir la llamada nunca cobra dos veces. Lanza si no se sabe si pasó. */
   cobrar(p: { customer: string; paymentMethod: string; montoMxn: number; folio: string; itemId: string }): Promise<{ ok: boolean; paymentIntent?: string }>;
+  /** REQ-11809: el correo con el enlace de pago ya salió. */
+  marcarEnlace(folio: string, itemId: string, at: Date): Promise<unknown>;
   registrar(folio: string, itemId: string, r: { estado: "cobrado" | "rechazado"; paymentIntent?: string; at: Date }): Promise<unknown>;
   enlacePago(folio: string, itemId: string, montoMxn: number): Promise<string>;
   urlReserva(folio: string): Promise<string>;
@@ -78,7 +80,6 @@ export async function enviarComprobante(d: Pick<CobroDeps, "enviar" | "urlReserv
 
 async function cargar(d: CobroDeps, p: PiezaParaCobro, linea: LineaAutorizada, montoMxn: number): Promise<ResultadoCobro> {
   const { itemId } = linea;
-  const servicio = p.servicios[itemId] ?? itemId;
   let r: { ok: boolean; paymentIntent?: string };
   try { r = await d.cobrar({ customer: p.customer, paymentMethod: p.paymentMethod!, montoMxn, folio: p.folio, itemId }); }
   catch (e) { d.log?.(`[carrito] cargo ${p.folio} ${itemId} sin respuesta: ${(e as Error).message}`); return "incierto"; } // nunca se manda el enlace: pudo haberse cobrado
@@ -87,7 +88,15 @@ async function cargar(d: CobroDeps, p: PiezaParaCobro, linea: LineaAutorizada, m
     await enviarComprobante(d, p, linea, montoMxn);
     return "cobrado";
   }
-  const m = correoCargoNoAutorizado({ servicio, montoMxn, limite: new Date(d.now.getTime() + VIGENCIA_ENLACE_S * 1000), urlPago: await d.enlacePago(p.folio, itemId, montoMxn) }, p.idioma);
-  await d.enviar({ to: p.email, subject: m.asunto, text: m.texto });
+  try { await enviarEnlace(d, p, itemId, montoMxn); }
+  catch (e) { d.log?.(`[carrito] enlace de pago ${p.folio} ${itemId} sin enviar: ${(e as Error).message}`); } // lo reintenta el barrido de cada hora
   return "enlace_al_cliente";
+}
+
+/** REQ-11809: el correo con el enlace de 24 h de un cargo rechazado. Lanza si no sale; solo se marca cuando salió. */
+// REQ-11809
+export async function enviarEnlace(d: CobroDeps, p: Pick<PiezaParaCobro, "folio" | "email" | "idioma" | "servicios">, itemId: string, montoMxn: number): Promise<void> {
+  const m = correoCargoNoAutorizado({ servicio: p.servicios[itemId] ?? itemId, montoMxn, limite: new Date(d.now.getTime() + VIGENCIA_ENLACE_S * 1000), urlPago: await d.enlacePago(p.folio, itemId, montoMxn) }, p.idioma);
+  await d.enviar({ to: p.email, subject: m.asunto, text: m.texto });
+  await d.marcarEnlace(p.folio, itemId, d.now);
 }

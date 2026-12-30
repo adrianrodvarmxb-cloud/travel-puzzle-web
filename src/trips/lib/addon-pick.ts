@@ -40,7 +40,7 @@ export function addonChoices(extras: unknown, o: { texts?: AddonTexts[]; date?: 
     const x = raw as TripExtraRecord;
     const t = o.texts?.[i];
     const name = s(t?.name) || s(x.name);
-    if (!name) return;
+    if (!name || (x as { kind?: unknown }).kind === "pay-on-site") return; // REQ-10917: se paga allá, no se elige
     const id = s(x.id) || `x${i}`;
     const condition = s(t?.condition) || s(x.condition) || null;
     if (x.required === true) { notices.push({ id, name, condition }); return; }

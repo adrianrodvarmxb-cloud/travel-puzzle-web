@@ -41,7 +41,7 @@ export async function carritoDeps(host: string | null = null): Promise<CarritoDe
                 ficha: load.ficha, plan: panelPlan(load.ficha, planFlags),
                 // REQ-11723: un viaje personalizado no tiene salidas ni opciones; sigue por cotizar.
                 ...(t.kind === 'personalizado' ? {} : { viaje: {
-                    options: t.options, availability: t.availability, minNoticeHours: t.minNoticeHours, extras: t.extras,
+                    options: t.options, availability: t.availability, minNoticeHours: t.minNoticeHours, extras: t.extras, priceNote: t.priceNote,
                     textos: { opciones: t.options.map((o) => L(`options.${o.id}.name`, o.name)), extras: t.extras.map((x, i) => ({ name: L(`extras.${i}.name`, x.name) })) },
                 } }),
             };
@@ -101,4 +101,13 @@ async function serverCartRepo() {
 export async function carritoMilaDeps(enabled: boolean): Promise<CarritoMilaDeps> {
     const { repo } = await serverCartRepo();
     return { enabled, repo, sha256, fx: async () => (await import('@/trips/public-load')).loadFx() }; // REQ-11458
+}
+
+/** ¿Tiene algo en «Tu viaje»? Para volver ahí al terminar una reserva. Si falla, no. */
+// REQ-12398
+export async function tieneCarrito(host: string | null, cookie: string | null): Promise<boolean> {
+    if (!cookie) return false;
+    const { getCarrito } = await import('./carrito');
+    const b = (await getCarrito(await carritoDeps(host), cookie).catch(() => null))?.body as { lines?: unknown[] } | null | undefined;
+    return !!b?.lines?.length;
 }

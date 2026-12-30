@@ -21,6 +21,19 @@ describe("REQ-12268: traducción al español", () => {
     expect(await aEspanol(EN, async () => "El mínimo es de 30K.")).toBe(EN);
     expect(await aEspanol(EN, async () => "  ")).toBe(EN);
   });
+  it("REQ-12347: un correo largo se traduce completo, sin perder la pregunta del final", async () => {
+    const largo = `${"We are glad to work with you. ".repeat(120)}\nCan you send your tax form?`;
+    const out = await aEspanol(largo, async (m) => m[1].content.replace("Can you send your tax form?", "¿Pueden mandar su formulario fiscal?"));
+    expect(out).toContain("¿Pueden mandar su formulario fiscal?");
+    expect(out.length).toBeGreaterThan(3000);
+  });
+  it("REQ-12347: si falla un trozo, o el correo es demasiado largo, queda el original completo", async () => {
+    const largo = `${"word ".repeat(700)}\nLast question?`;
+    let n = 0;
+    expect(await aEspanol(largo, async (m) => (n++ ? "" : m[1].content))).toBe(largo);
+    const enorme = "word ".repeat(4000);
+    expect(await aEspanol(enorme, async () => "hola")).toBe(enorme);
+  });
   it("REQ-12268: el resumen diario cita en español", async () => {
     const d = await datosResumenDiario({
       repo: { todos: async () => [prov] as never, mensajesDesde: async () => [{ proveedor: "Hotelbeds", direccion: "entrada", tipo: "respuesta", resumen: `[gmail] ${EN}`, fecha: "2026-12-23T08:00:00Z" }] as never },

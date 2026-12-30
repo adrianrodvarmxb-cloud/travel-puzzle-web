@@ -56,3 +56,7 @@ describe("addon-pick (panel de reserva con adicionales)", () => {
     expect(addonsPickOn(" PANEL ", "travelpuzzle.com.mx")).toBe(true);
   });
 });
+
+it("REQ-10917: lo que se paga en destino no se puede elegir como adicional", () => {
+  expect(addonChoices([{ kind: "pay-on-site", name: "Impuesto de muelle", price: 8 }]).choices).toEqual([]);
+});

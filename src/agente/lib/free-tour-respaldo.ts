@@ -8,6 +8,7 @@ import type { CityNode, CountryNode } from "@/destinations/lib/catalog";
 import { costoDeTarjeta } from "@/destinations/lib/atracciones";
 import { isNonFreetour } from "@/tours/lib/orden-origen";
 import { fold } from "@/search/lib/normalize";
+import { GENERIC, STOPWORDS } from "@/search/lib/words";
 
 const frase = (s: string) => ` ${fold(s).split(/[^a-z0-9]+/).filter(Boolean).join(" ")} `;
 const nombra = (texto: string, lugar: string) => frase(texto).includes(frase(lugar.replace(/\([^)]*\)/g, ""))); // «Cartagena (CO)» = «cartagena»
@@ -17,7 +18,8 @@ const conCosto = (c: CityNode) => c.ownTrips.length + c.transportTrips.length > 
 // REQ-11742
 export function lugarSoloFreeTour(tree: CountryNode[], q: string): string | null {
   const nombrados = <T extends { name: string }>(xs: T[]) => xs.filter((x) => nombra(q, x.name));
-  const ciudades = nombrados(tree.flatMap((p) => p.cities));
+  // REQ-12429: «tours en …» nombra el producto; la ciudad de Tours solo cuenta si la consulta dice también su país.
+  const ciudades = tree.flatMap((p) => nombrados(p.cities).filter((c) => fold(c.name) !== "tours" || nombra(q, p.name)));
   if (ciudades.length) return ciudades.some(conCosto) ? null : ciudades[0].name;
   const paises = nombrados(tree);
   return paises.length && !paises.some((p) => p.cities.some(conCosto)) ? paises[0].name : null;
@@ -29,7 +31,11 @@ export async function buscarConRespaldo(q: string, tree: CountryNode[], buscar: 
   const enLugar = (x: ResultadoAgente) => !lugar || [x.titulo, x.lugares, ...x.ciudades].some((t) => nombra(t, lugar));
   // Sin nada con costo en el lugar que pidió, un tour de otra ciudad que solo comparte una palabra («nocturno») no cuenta.
   const pagados = (await buscar.conCosto(q)).filter(enLugar);
-  if (pagados.length) return pagados;
+  // REQ-12397: «islas del rosario» solo comparte palabras sueltas con lo hallado; si otro tour con costo la nombra entera, ese es el que pidió.
+  const pedidas = frase(q).split(" ").filter((w) => w && !STOPWORDS.has(w) && !GENERIC.has(w));
+  const cumple = (x: ResultadoAgente) => { const t = frase([x.titulo, x.resumen, x.lugares, ...x.ciudades].join(" ")); return pedidas.every((w) => t.includes(` ${w} `)); };
+  if (pagados.length && (pedidas.length < 2 || pagados.some(cumple))) return pagados;
+  if (pagados.length) { const nombrados = (await buscar.freeTours(q)).filter((x) => nombra(x.titulo, q) && x.precio && !/^free tour/i.test(x.precio)); return nombrados.length ? nombrados : pagados; }
   const libres = (await buscar.freeTours(q)).filter(enLugar);
   return libres.length || !lugar ? libres : (await buscar.freeTours(lugar)).filter(enLugar);
 }

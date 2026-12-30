@@ -21,6 +21,7 @@
  *   (MakeBooking sigue con el error 07). G5 se refresca con el sync diario; partido pasado, inactivo o sin lugares se
  *   oculta (no se pinta «agotado»).
  */
+import { ciudadQueQueda } from "@/destinations/lib/ciudades-unidas";
 import { z } from "zod";
 import type { TranslationRow } from "@/catalog/lib/tour-rows";
 import { normalizeCurrency } from "./currency";
@@ -341,7 +342,7 @@ export function partidoToRow(p: Partido, deps: PartidoRowDeps): PartidoConvertid
     recogida ? `Hora de recogida: ${recogida} h.` : null,
     mismas.length > 1 ? `Ubicaciones disponibles: ${mismas.map((e) => scrubProviderName(e.Ubicacion)).filter(Boolean).join(", ")}.` : null,
     scrubProviderName(p.Comentarios) || null,
-    "Un asesor de Travel Puzzle confirma la ubicación y el lugar antes de cobrar.",
+    "Te confirmamos la ubicación y el lugar antes de cobrar.",
   ].filter((x): x is string => !!x);
 
   const image = p.ImageUrl && /^https:\/\//i.test(p.ImageUrl) ? p.ImageUrl : null;
@@ -454,6 +455,7 @@ export function lugarDePartido(
   const todas = cities.filter((c) => nombres(c.translations).includes(buscado));
   const unica = (lista: typeof todas) => (new Set(lista.map((c) => c.id)).size === 1 ? lista[0] : null);
   const conTangol = todas.filter((c) => ciudadesConTangol.has(c.id));
-  const c = conTangol.length ? unica(conTangol) : unica(todas);
+  const hit = conTangol.length ? unica(conTangol) : unica(todas);
+  const c = hit && (cities.find((x) => x.id === ciudadQueQueda(hit.id)) ?? hit); // REQ-12336
   return c ? { cityId: c.id, countryId: c.countryId, iso2: c.iso2, slug: c.slug } : null;
 }

@@ -34,6 +34,8 @@ export const fichaSchema = z.object({
     ages: z.object({ childFrom: z.number().int().nonnegative(), childTo: z.number().int().nonnegative(), infantFrom: z.number().int().nonnegative().optional(), infantTo: z.number().int().nonnegative().optional() /* REQ-10646 */ }).nullable(),
     allowedAge: z.object({ min: z.number().int().positive().nullable(), max: z.number().int().positive().nullable() }).nullable().optional(), // REQ-11775
     minPax: z.number().int().positive().nullable().optional(), // REQ-10898
+    maxPax: z.number().int().positive().nullable().optional(), // REQ-10916
+    group: z.enum(["private", "mixed"]).nullable().optional(), // REQ-10935
   }),
   brief: z.string().nullable(),
   highlights: z.array(z.string().min(1)),
@@ -49,6 +51,7 @@ export const fichaSchema = z.object({
   meetingText: z.string().nullable().optional(), // REQ-11071 (pedido de ficha C3)
   hotelPickup: z.boolean().nullable().optional(), // REQ-10908
   price: price.nullable(),
+  priceFor: z.string().min(1).optional(), // REQ-11967, REQ-11968
   options: z.array(z.object({ id: z.string().min(1), name: z.string().min(1), price: price.nullable(), transferIncluded: z.boolean().nullable(), startTime: z.string().nullable() })),
   providerId: z.string().nullable().optional(), // REQ-10889
   // REQ-10921: guía de propina del free tour; opcional.
@@ -69,7 +72,10 @@ export const fichaSchema = z.object({
   whatToBring: z.array(z.string().min(1)),
   visa: z.array(z.string().min(1)).optional(), // REQ-10907
   requirements: z.array(z.string().min(1)),
-  cancellation: z.object({ hours: z.number().positive().nullable(), text: z.string().nullable(), tag: z.string().nullable().optional() /* REQ-11331 */, excepcion: z.string().optional() /* REQ-12393 */, tiers: z.array(z.object({ plazo: z.string().min(1), reembolso: z.string().min(1) })).optional() /* REQ-10915 */ }).nullable(),
+  cancellation: z.object({ hours: z.number().positive().nullable(), text: z.string().nullable(), tag: z.string().nullable().optional() /* REQ-11331 */, excepcion: z.string().optional() /* REQ-12393 */, tiers: z.array(z.object({ plazo: z.string().min(1), reembolso: z.string().min(1) })).optional() /* REQ-10915 */,
+    // REQ-12422: Gran Lujo. Sin esto, la validación quitaba la tabla y «Ver fechas y montos» no salía en el sitio.
+    tabla: z.object({ gratis: z.string(), despues: z.string(), ver: z.string(), titulo: z.string(), sub: z.string().nullable(), cuando: z.string(), maximo: z.string(), filas: z.array(z.object({ plazo: z.string(), monto: z.string().nullable(), pct: z.string().nullable() })), pie: z.string(), cerrar: z.string() }).optional(),
+  }).nullable(),
   notes: z.array(z.string().min(1)),
   endPoint: z.object({ text: z.string().min(1), lat: z.number().nullable(), lng: z.number().nullable() }).nullable().optional(), // REQ-10901
   operator: z.string().nullable(),

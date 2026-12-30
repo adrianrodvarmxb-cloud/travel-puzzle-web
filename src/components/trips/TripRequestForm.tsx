@@ -39,7 +39,7 @@ interface Props {
     bookTitle?: string;
     bookNote?: string;
     /** REQ-150: fecha y personas que manda el agente de WhatsApp en la liga (?fecha=&adultos=&ninos=). Opcional. */
-    prellenado?: { fecha?: string; adultos?: number; ninos?: number };
+    prellenado?: { fecha?: string; adultos?: number; ninos?: number; /** REQ-12398 */ opcion?: string };
     /** REQ-11147: fecha elegida en el calendario de la ficha; al cambiar, llena el campo «Fecha». Opcional. */
     fechaElegida?: string | null;
     /** REQ-11147: avisa cuando la persona cambia la fecha en el campo, para marcarla en el calendario. Opcional. */
@@ -50,6 +50,8 @@ interface Props {
     rates?: FxRates | null;
     /** REQ-11374: con la retención encendida no se promete «tu asesor confirma precio» (la nota de la retención va arriba). */
     cardHold?: boolean;
+    /** REQ-11962: el precio es del grupo entero, no por persona. */
+    porGrupo?: boolean;
 }
 
 const field = 'w-full rounded-xl border border-white/15 bg-[#0A1330] px-3.5 py-2.5 text-sm text-white placeholder:text-[#5F73AD] focus:border-[#008DFF] focus:outline-none';
@@ -64,7 +66,7 @@ export function TripRequestForm(p: Props) {
     const [time, setTime] = useState('');
     // REQ-11147: un clic en el calendario llena la fecha (y borra el horario elegido para otra fecha).
     useEffect(() => { if (p.fechaElegida && !p.custom) { setDate(p.fechaElegida); setTime(''); } }, [p.fechaElegida, p.custom]);
-    const [optionId, setOptionId] = useState(p.options[0]?.id ?? '');
+    const [optionId, setOptionId] = useState((p.options.find((o) => o.id === p.prellenado?.opcion) ?? p.options[0])?.id ?? '');
     const [pax, setPax] = useState({ adults: p.prellenado?.adultos ?? 2, children: p.prellenado?.ninos ?? 0, infants: 0 });
     const [ages, setAges] = useState<number[]>(() => Array.from({ length: p.prellenado?.ninos ?? 0 }, () => 7));
     const [busy, setBusy] = useState(false);
@@ -78,7 +80,7 @@ export function TripRequestForm(p: Props) {
     const now = useMemo(() => new Date(), []);
     const times = date ? availableTimes(date, p.availability, p.minNoticeHours, now) : [];
     const option = p.options.find((o) => o.id === optionId) ?? null;
-    const base = !p.custom && date ? estimateFor(option, pax, date, p.availability) : null; // REQ-3454
+    const base = !p.custom && date ? estimateFor(option, pax, date, p.availability, p.porGrupo) : null; // REQ-3454
     // REQ-11223 / REQ-11224: adicionales elegibles para la fecha; los elegidos con precio suman al estimado.
     const [addonIds, setAddonIds] = useState<string[]>([]);
     const ac = addonCopy(p.lang);
@@ -165,7 +167,7 @@ export function TripRequestForm(p: Props) {
                 <fieldset data-adicionales-panel className="space-y-2 rounded-xl border border-white/10 p-3">
                     <legend className="px-1 text-xs font-semibold text-[#C9D6F5]">{ac.title}</legend>
                     <AdicionalesOpcionales choices={offer.choices} picked={addonIds} onToggle={toggleAddon} money={money} lang={p.lang} />
-                    {recargo > 0 && <p data-recargo-fecha className="text-xs text-[#EAF54F]">{ac.surchargeIncluded}: {money(recargo)} {ac.perPerson}</p>}
+                    {recargo > 0 && <p data-recargo-fecha className="text-xs text-[#EAF54F]">{ac.surchargeIncluded}: {money(recargo)} {p.porGrupo ? ac.perGroup : ac.perPerson}</p>}
                     {enTuFecha.length > 0 && <p data-aplica-fecha className="text-xs text-[#EAF54F]">{ac.onYourDate}: {enTuFecha.join('; ')}</p>}
                     {offer.notices.some((n) => !enTuFecha.includes(n.name)) && (
                         <p className="text-xs text-[#C9D6F5]">{ac.mayApply}: {offer.notices.filter((n) => !enTuFecha.includes(n.name)).map((n) => (n.condition ? `${n.name} (${n.condition})` : n.name)).join('; ')}</p>

@@ -10,6 +10,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { es } from "@/lib/translations/es";
 
 vi.mock("@/lib/language-context", () => ({
+  useOptionalLanguage: () => ({ language: "es" }),
   useLanguage: () => ({
     language: "es",
     isInitialized: true,

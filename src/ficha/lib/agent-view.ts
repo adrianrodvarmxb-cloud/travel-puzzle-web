@@ -16,6 +16,7 @@ import { formatAmount } from "./local-price";
 import type { BookingMode, FichaModel, FichaPrice } from "./model";
 import { operatedByLabel, withoutOperatorInMeeting } from "./operator"; // REQ-11125, PO 16 dic 2026
 import { htmlToLines } from "./text";
+import { textoTabla } from "@/proveedores/lib/gran-lujo"; // REQ-12422
 import { referenciaFicha } from "./whatsapp-context";
 
 export interface AgentOption { id: string; name: string; price: FichaPrice | null }
@@ -60,7 +61,8 @@ export function agentView(f: FichaModel, ctx: { path: string; freetour?: boolean
     duration: facts.find((r) => r.id === "duracion")?.value ?? null,
     languages: [...new Set(f.facts.languages.map((l) => l.trim().toLowerCase()).filter(Boolean))],
     price: f.price,
-    cancellation: cancellationSummary(f.cancellation?.hours, f.lang === "es" ? "es" : "en"),
+    // REQ-12422: la tabla de Gran Lujo completa; sin plazo en horas, el texto que muestra la ficha.
+    cancellation: f.cancellation?.tabla ? textoTabla(f.cancellation.tabla) : cancellationSummary(f.cancellation?.hours, f.lang === "es" ? "es" : "en") ?? (f.cancellation?.text?.trim() || null),
     meeting: (f.provider === FREETOUR_PROVIDER ? f.meeting.title : withoutOperatorInMeeting(f.meeting.title, f.operator))?.trim() || null, // PO 16 dic 2026: «con tu guía»
     includes: f.includes,
     excludes: f.excludes,
@@ -72,8 +74,8 @@ export function agentView(f: FichaModel, ctx: { path: string; freetour?: boolean
 }
 
 const COPY = {
-  es: { ref: "Código", place: "Dónde", duration: "Duración", langs: "Idioma del guía", price: "Precio", free: "Gratis", per: { person: "por persona", group: "por grupo", total: "en total" }, cancel: "Cancelación", meeting: "Punto de encuentro", includes: "Incluye", excludes: "No incluye", options: "Opciones", operator: "Opera en destino", book: "Reservar", request: "se reserva a solicitud desde la ficha", advisor: "se aparta con un asesor", noPrice: "sin precio" },
-  en: { ref: "Code", place: "Where", duration: "Duration", langs: "Guide language", price: "Price", free: "Free", per: { person: "per person", group: "per group", total: "in total" }, cancel: "Cancellation", meeting: "Meeting point", includes: "Includes", excludes: "Not included", options: "Options", operator: "Operated locally by", book: "Book", request: "booked on request from the page", advisor: "booked with an advisor", noPrice: "no price" },
+  es: { ref: "Código", place: "Dónde", duration: "Duración", langs: "Idioma del guía", price: "Precio", free: "Gratis", per: { person: "por persona", group: "por grupo", total: "en total" }, cancel: "Cancelación", meeting: "Punto de encuentro", includes: "Incluye", excludes: "No incluye", options: "Opciones", operator: "Opera en destino", book: "Reservar", request: "se reserva a solicitud desde la ficha", advisor: "se aparta por WhatsApp", noPrice: "sin precio" },
+  en: { ref: "Code", place: "Where", duration: "Duration", langs: "Guide language", price: "Price", free: "Free", per: { person: "per person", group: "per group", total: "in total" }, cancel: "Cancellation", meeting: "Meeting point", includes: "Includes", excludes: "Not included", options: "Options", operator: "Operated locally by", book: "Book", request: "booked on request from the page", advisor: "booked on WhatsApp", noPrice: "no price" },
 };
 
 const priceText = (p: FichaPrice | null, c: (typeof COPY)["es"], lang: FichaModel["lang"]): string => (p === null ? c.noPrice : p.amount <= 0 ? c.free : `${formatAmount(p.amount, p.currency, lang)} ${unidadPrecio(p, c.per, lang)}`);

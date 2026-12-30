@@ -82,6 +82,8 @@ export const de = {
   'tours.provider': 'Anbieter',
   'tours.availability': 'Verfügbarkeit und Sprache',
   'tours.noAvailability': 'Derzeit keine Verfügbarkeit',
+  'tours.availabilityError': 'Die Termine konnten nicht geladen werden.', // REQ-11927
+  'tours.retry': 'Erneut versuchen', // REQ-11927
   'tours.filters.title': 'Filter',
   'tours.filters.search': 'Suchen',
   'tours.filters.searchPlaceholder': "Wohin geht es? Stadt, Land oder Erlebnis",
@@ -258,6 +260,7 @@ export const de = {
   // REQ-11427 REQ-11527: llaves que solo tenían es/en (p. ej. «nav.signin» salía literal en /fr/).
   "nav.account": "Mein Konto",
   "nav.signin": "Anmelden",
+  'nav.menu': 'Menü', // REQ-11935
   "tours.conditions": "Bedingungen",
   "tours.notIncluded": "Nicht inbegriffen",
   "tours.cancellationPolicy": "Stornobedingungen",

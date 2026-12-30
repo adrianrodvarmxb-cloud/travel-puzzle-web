@@ -18,14 +18,17 @@ export interface LoginDeps {
   /** Marca la cuenta como actualizada (agota los enlaces ya enviados). */
   touchUser(id: string): Promise<void>;
   send(email: { to: string; subject: string; html: string; text: string }): Promise<unknown>;
+  /** REQ-12262: tope de enlaces por destinatario y por día. */
+  permitir?(email: string): Promise<boolean>;
 }
 
 const fp = (u: AccountUser | null) => accountFingerprint(u ? u.updatedAt.toISOString() : null);
 
 // REQ-1599
-export async function requestLoginLink(rawEmail: string, d: LoginDeps, returnTo?: string): Promise<"sent"> {
+export async function requestLoginLink(rawEmail: string, d: LoginDeps, returnTo?: string): Promise<"sent" | "error"> {
   if (!d.accountsEnabled) return "sent";
   const email = normEmail(rawEmail);
+  if (d.permitir && !(await d.permitir(email))) return "sent"; // REQ-12262
   try {
     const exp = d.now.getTime() + LOGIN_LINK_TTL_MS;
     const sig = await signLoginLink(d.secret, email, await fp(await d.findUser(email)), exp);
@@ -36,6 +39,7 @@ export async function requestLoginLink(rawEmail: string, d: LoginDeps, returnTo?
     await d.send({ to: email, ...buildLoginLinkEmail({ url, logoUrl: `${base}/brand/logo-tp-320.png` }) });
   } catch (error) {
     console.error("[cuenta] no se envió el enlace para entrar:", (error as Error).message);
+    return "error"; // REQ-11986: no revela si la cuenta existe (el enlace se manda a cualquier correo)
   }
   return "sent";
 }

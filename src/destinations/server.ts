@@ -2,7 +2,7 @@
  * Dependencias reales de las páginas de /destinos (D1 de la petición y caché compartida).
  * Solo para server components y route handlers; el middleware usa edge.ts con su propio D1.
  */
-import { redirect } from "next/navigation";
+import { permanentRedirect, redirect } from "next/navigation";
 import { getD1 } from "@/lib/prisma";
 import { storedReadVersion } from "@/taxonomy/stored-read";
 import { cached, cacheKey, POLICY } from "@/cache/edge";
@@ -12,7 +12,7 @@ import { visibilityFromEnv } from "@/trips/lib/visibility";
 import { destinationsRepo, loadTree, SITE_URL_DEFAULT } from "./load";
 import { taxonomyPublishEnabled } from "@/taxonomy/lib/publish";
 import type { D1Read, TourPlaceRow } from "./repository";
-import { destinoSinTours, findCity, findCountry, nonFreetourFirstTree, type CityNode, type CountryNode } from "./lib/catalog";
+import { ciudadDeUnida, destinoSinTours, fichaTours, findCity, findCountry, nonFreetourFirstTree, type CityNode, type CountryNode } from "./lib/catalog";
 import { isOrdenNoFreetourPrimero } from "@/tours/lib/orden-origen"; // REQ-11116
 import type { SupportedLanguage } from "@/types";
 import { routeLanguageState } from "@/i18n/server";
@@ -66,9 +66,21 @@ export async function cityOrRedirect(pais: string, ciudad: string, lang: Support
   const country = hit ? null : findCountry(tree, pais);
   if (!country) return hit;
   const cities = await withRetry(() => destinationsRepo(getD1() as unknown as D1Read).citiesOf([country.iso2]));
+  const conIdioma = (h: string) => (hreflang && lang !== "es" ? `/${lang}${h}` : h);
+  const unida = ciudadDeUnida(tree, pais, ciudad, cities);
+  if (unida) permanentRedirect(conIdioma(unida.href)); // REQ-12336: aquí sí es para siempre
   const href = destinoSinTours(tree, pais, ciudad, cities);
-  if (href) redirect(hreflang && lang !== "es" ? `/${lang}${href}` : href);
+  if (href) redirect(conIdioma(href));
   return null;
+}
+
+/** REQ-12336: la misma ficha en la ciudad que queda, si la de la URL se unió a otra; null si no. */
+export async function fichaEnCiudadUnida(tree: CountryNode[], pais: string, ciudad: string, slug: string): Promise<string | null> {
+  const country = findCountry(tree, pais);
+  if (!country) return null;
+  const cities = await withRetry(() => destinationsRepo(getD1() as unknown as D1Read).citiesOf([country.iso2]));
+  const city = ciudadDeUnida(tree, pais, ciudad, cities);
+  return (city && fichaTours(city).find((t) => t.href.endsWith(`/${slug}`))?.href) || null;
 }
 
 /** REQ-092: el tour de la página 410, leído de D1 por id. Si la base falla, null (la página usa su texto fijo). */

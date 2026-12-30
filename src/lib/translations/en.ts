@@ -9,6 +9,7 @@ export const en = {
   'nav.myBookings': 'My Bookings',
   'nav.account': 'My account',
   'nav.signin': 'Sign in',
+  'nav.menu': 'Menu', // REQ-11935
   'nav.profile': 'Profile',
   'nav.dashboard.label': 'Dashboard',
   'nav.dashboard.overview': 'Analytics Overview',
@@ -103,6 +104,8 @@ export const en = {
   'tours.guideLanguage': "Guide language",
   'tours.availability': 'Availability and Language',
   'tours.noAvailability': 'No availability at this time',
+  'tours.availabilityError': 'We could not load the dates.', // REQ-11927
+  'tours.retry': 'Try again', // REQ-11927
   'tours.filters.title': 'Filters',
   'tours.filters.search': 'Search',
   'tours.filters.searchPlaceholder': "Where to? City, country or experience",

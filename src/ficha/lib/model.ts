@@ -55,6 +55,9 @@ export interface FichaKeyFacts {
   allowedAge?: EdadPermitida | null;
   /** REQ-10898: mínimo de personas para que el servicio se confirme (dato del proveedor); null = no lo dice. */
   minPax?: number | null;
+  /** REQ-10935: máximo de personas y tipo de grupo (solo si hay opción privada). */
+  maxPax?: number | null;
+  group?: "private" | "mixed" | null;
 }
 
 export type FichaMeeting =
@@ -62,7 +65,7 @@ export type FichaMeeting =
   | { kind: "zone"; lat: number; lng: number; radiusM: number; title: string | null }
   | { kind: "none"; title: string | null };
 
-export interface FichaPrice { amount: number; currency: string; per: "person" | "group" | "total"; /** REQ-12334: cupo cuando el precio es por grupo. */ upTo?: number }
+export interface FichaPrice { amount: number; currency: string; per: "person" | "group" | "total"; /** REQ-11925: hay opciones de otro precio: «Desde». */ from?: boolean; /** REQ-12334: cupo cuando el precio es por grupo. */ upTo?: number }
 
 export interface FichaOption {
   id: string;
@@ -114,6 +117,8 @@ export interface FichaCancellation {
   text: string | null;
   /** REQ-11331: etiqueta corta junto al precio cuando `text` es una nota larga del proveedor; opcional. */
   tag?: string | null;
+  /** REQ-12422: Gran Lujo, línea corta y ventana con fechas y montos (textos ya armados). */
+  tabla?: import("@/proveedores/lib/gran-lujo").VistaTabla;
   /** REQ-10915: los tramos de reembolso del producto, ya en el idioma de la ficha. Opcional. */
   tiers?: { plazo: string; reembolso: string }[];
   /** REQ-12393: excepción del acuerdo, ya en el idioma de la ficha. */
@@ -173,6 +178,8 @@ export interface FichaModel {
   hotelPickup?: boolean | null;
   // 12 Opciones y precios
   price: FichaPrice | null;
+  /** REQ-11967, REQ-11968: a qué grupo o temporada corresponde el precio, ya en el idioma. */
+  priceFor?: string;
   options: FichaOption[];
   /** REQ-10881 (ola 12, REQ-10636): adicionales del proveedor a precio final; opcional para no romper a quien arma el modelo. */
   addons?: FichaAddon[];

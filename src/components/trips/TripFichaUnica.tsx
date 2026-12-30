@@ -41,6 +41,7 @@ import { TripCalendarioSolicitud } from '@/components/trips/TripCalendarioSolici
 import { BigBusBuyBox } from '@/components/trips/BigBusBuyBox';
 import { ProviderDateCalendar } from '@/components/tours/one/ProviderDateCalendar';
 import { calendarViewFinal } from '@/ficha/lib/calendar-pesos'; // REQ-11458
+import { porGrupo } from '@/trips/lib/pricing'; // REQ-11962
 import { isTripCalendarEnabled, tripCalendar } from '@/trips/lib/trip-calendar'; // REQ-10863
 import { bigBusRefForTrip } from '@/octo/lib/public-view';
 import { bigBusOctoConfig } from '@/octo/lib/config';
@@ -139,7 +140,7 @@ export async function TripFichaUnica({ data, path, query, cityId, crumbs, finTri
     const conAdicionales = addonsPickOn(env.FICHA_ADDONS_ENABLED, h.get('host'));
     const calendario = isTripCalendarEnabled(env.TRIP_CALENDAR_ENABLED)
         ? (() => {
-            const cal = tripCalendar({ availability: trip.availability, options: trip.options, currency: trip.currency, minNoticeHours: trip.minNoticeHours }, { today: new Date().toISOString().slice(0, 10), months: 6 });
+            const cal = tripCalendar({ availability: trip.availability, options: trip.options, currency: trip.currency, minNoticeHours: trip.minNoticeHours, porGrupo: porGrupo(trip.priceNote) }, { today: new Date().toISOString().slice(0, 10), months: 6 });
             if (!cal) return null;
             const vista = calendarViewFinal(cal, fx, lang, new Set((trip.options ?? []).map((o) => o.adult)).size > 1 /* REQ-12351 */); // REQ-11458: pesos finales y moneda del proveedor
             return conAdicionales ? markSpecialDays(vista, (d) => isSpecialDay(d, trip), lang) : vista;
@@ -159,6 +160,7 @@ export async function TripFichaUnica({ data, path, query, cityId, crumbs, finTri
         minNoticeHours: trip.minNoticeHours, hotelPickup: trip.hotelPickup, policy,
         policyItems: cancel, policyTitle: c.cancellation, closeLabel: 'OK', bookTitle: steps.formTitle, bookNote: steps.formNote, prellenado,
         rates: fx, cardHold: isCardHoldEnabled(env.STRIPE_HOLD_ENABLED), // REQ-11374
+        porGrupo: porGrupo(trip.priceNote), // REQ-11962
         // REQ-11223 / REQ-11226: los adicionales del proveedor se eligen en el panel solo con FICHA_ADDONS_ENABLED ("panel"/"panel-preview").
         ...(conAdicionales && trip.extras.length > 0
             ? { addons: { extras: trip.extras, durationDays: trip.durationDays, texts: trip.extras.map((x, i) => ({ name: L(`extras.${i}.name`, x.name), condition: x.condition ? L(`extras.${i}.condition`, x.condition) : null })) } }
@@ -169,7 +171,7 @@ export async function TripFichaUnica({ data, path, query, cityId, crumbs, finTri
             <div className="space-y-5" data-control-viaje="cotizacion">
                 {marca && <OpcionesDeMarca marca={marca.marca} opciones={marca.opciones} actual={trip.id} lang={lang} />}
                 {/* REQ-3423: el viaje en modo cotización lleva la caja de Big Bus encima de la solicitud (solo si la API la ofrece). */}
-                {bigBusRef && <SectionBoundary name="compra-bigbus"><BigBusBuyBox cityRef={bigBusRef} lang={lang === 'en' ? 'en' : 'es'} today={new Date().toISOString().slice(0, 10)} /></SectionBoundary>}
+                {bigBusRef && <SectionBoundary name="compra-bigbus"><BigBusBuyBox cityRef={bigBusRef} lang={lang} today={new Date().toISOString().slice(0, 10)} /></SectionBoundary>}
                 {calendario && trip.kind !== 'personalizado' ? (
                     // REQ-11147: un clic en el calendario llena la fecha de la solicitud.
                     <SectionBoundary name="calendario-viaje">
@@ -187,7 +189,7 @@ export async function TripFichaUnica({ data, path, query, cityId, crumbs, finTri
                 )}
             </div>
         ),
-        ...(bigBusRef ? { 'purchase-box': () => <SectionBoundary name="compra-bigbus">{marca && <OpcionesDeMarca marca={marca.marca} opciones={marca.opciones} actual={trip.id} lang={lang} />}<BigBusBuyBox cityRef={bigBusRef} lang={lang === 'en' ? 'en' : 'es'} today={new Date().toISOString().slice(0, 10)} /></SectionBoundary> } : {}),
+        ...(bigBusRef ? { 'purchase-box': () => <SectionBoundary name="compra-bigbus">{marca && <OpcionesDeMarca marca={marca.marca} opciones={marca.opciones} actual={trip.id} lang={lang} />}<BigBusBuyBox cityRef={bigBusRef} lang={lang} today={new Date().toISOString().slice(0, 10)} /></SectionBoundary> } : {}),
     };
     // REQ-10860: el mapa del punto de encuentro como children del bloque 11.
     const punto = unica.page.views['punto-de-encuentro'];

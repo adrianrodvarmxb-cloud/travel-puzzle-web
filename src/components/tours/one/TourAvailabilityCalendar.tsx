@@ -112,7 +112,8 @@ export function TourAvailabilityCalendar({ events, tourId }: TourAvailabilityCal
                 </button>
 
                 <div className="flex items-center gap-2 px-4 py-2 bg-muted rounded-full">
-                    <span className="font-medium text-sm capitalize">
+                    {/* REQ-12270: solo la primera letra; la clase anterior escribía «Abril De 2027». */}
+                    <span className="font-medium text-sm inline-block first-letter:uppercase">
                         {currentMonthName} {currentYear}
                     </span>
                 </div>

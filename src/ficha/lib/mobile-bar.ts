@@ -29,8 +29,8 @@ export const MOBILE_BAR_ANCHOR = "reserva";
 
 /** Sin compra en línea, el botón dice quién atiende; con ella, REQ-11788: «Lo quiero». */
 const ASESOR: Record<FichaLang, string> = {
-  es: "Apartar con un asesor", en: "Book with an advisor", pt: "Reservar com um consultor",
-  fr: "Réserver avec un conseiller", de: "Mit Berater buchen", it: "Prenota con un consulente",
+  es: "Apartar por WhatsApp", en: "Book on WhatsApp", pt: "Reservar pelo WhatsApp",
+  fr: "Réserver sur WhatsApp", de: "Per WhatsApp buchen", it: "Prenota su WhatsApp",
 };
 const EN_LINEA = ["request-form", "purchase-box", "calendar"];
 
@@ -39,8 +39,7 @@ const EN_LINEA = ["request-form", "purchase-box", "calendar"];
 export function notaBarra(note: string | null): string | null {
   if (!note) return null;
   const [primera] = note.split(" · ");
-  // REQ-11458 (17 dic): fuera de México con la misma moneda, la primera parte es «$98 USD + 3 % de tipo de cambio».
-  return isProviderCurrencyText(primera) || / \+ \d+(?:\.\d+)? %/.test(primera) ? primera : note;
+  return isProviderCurrencyText(primera) ? primera : note;
 }
 
 // REQ-10910

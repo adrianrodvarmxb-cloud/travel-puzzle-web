@@ -34,7 +34,7 @@ const iso = (y: number, m: number, d: number) => `${y}-${String(m).padStart(2, "
 
 // REQ-1582: fecha de vigencia; si no trae año, la siguiente fecha desde hoy. Nunca la inventa.
 export function leerFecha(texto: string, hoy: string): string | undefined {
-  const t = texto.toLowerCase();
+  const t = texto.toLowerCase().replace(/\[(image|cid)[^\]]*\]/g, ""); // REQ-12441: el nombre de una imagen no es vigencia
   const isoM = t.match(/\b(20\d{2})-(\d{2})-(\d{2})\b/);
   if (isoM) return iso(+isoM[1], +isoM[2], +isoM[3]);
   const es = t.match(/(?:a partir del?|desde el|vigente desde el|efectiv[oa] (?:a partir )?del?)\s+(\d{1,2})\s+de\s+([a-záéíóú]+)(?:\s+(?:de|del)\s+(20\d{2}))?/);
@@ -80,6 +80,15 @@ export function renglonDelAviso(texto: string, anexo: RenglonAnexo[]): RenglonAn
   const t = limpio(texto);
   const hits = anexo.filter((r) => r.producto.trim() && t.includes(limpio(r.producto)));
   return hits.length === 1 ? hits[0] : null;
+}
+
+// REQ-10535: el viaje cuyo código de proveedor (ProviderRecord.externalId) viene completo en el aviso; solo si es uno.
+export interface CodigoViaje { codigo: string; tripId: string }
+export function viajePorCodigo(texto: string, codigos: CodigoViaje[]): string | null {
+  const hits = codigos.filter((c) => /\p{L}/u.test(c.codigo)
+    && new RegExp(`(?<![\\p{L}\\p{N}_-])${c.codigo.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}_]|-[\\p{L}\\p{N}])`, "iu").test(texto));
+  const viajes = new Set(hits.map((h) => h.tripId));
+  return viajes.size === 1 ? hits[0].tripId : null;
 }
 
 // REQ-1672, REQ-1581: precio nuevo en la página con el markup existente; si el neto baja, baja (programa: nunca bajo el publicado del operador).

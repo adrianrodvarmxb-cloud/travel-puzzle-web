@@ -7,6 +7,7 @@ import type { Pide } from "./lib/solicitud";
 import { politicaAceptada, type Emergencia } from "./lib/voucher"; // REQ-10915
 import { leerConfigReserva, type DatoReserva } from "./lib/config";
 import { listoParaCobroAuto } from "./lib/ficha-reserva";
+import { corteParaCliente } from "./lib/plazo-cliente";
 import { permite, type Capacidad } from "@/proveedores/lib/publicacion";
 
 export interface DbReservas {
@@ -164,7 +165,8 @@ export function createReservasRepo(db: DbReservas, { candado = permite }: Opcion
     },
     /** REQ-11373, REQ-11383: el corte de la solicitud de ese folio que ya salió al proveedor (null si no salió o ya se cerró). */
     async corteEnviada(ref: string): Promise<string | null> {
-      return (await db.all<{ corteAt: string | null }>(`SELECT "corteAt" FROM "ReservaSolicitud" WHERE "ref"=? AND "estado" IN ('enviada','recordada','revision') ORDER BY "createdAt" DESC LIMIT 1`, ref))[0]?.corteAt ?? null;
+      const f = (await db.all<Cruda>(`SELECT * FROM "ReservaSolicitud" WHERE "ref"=? AND "estado" IN ('enviada','recordada','revision') ORDER BY "createdAt" DESC LIMIT 1`, ref))[0];
+      return f ? corteParaCliente(fila(f)) : null; // REQ-12424
     },
     /** REQ-11348, REQ-11353: todas las solicitudes de un folio, la más reciente primero. */
     async todasDe(ref: string): Promise<Solicitud[]> {

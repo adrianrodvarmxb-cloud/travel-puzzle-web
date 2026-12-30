@@ -95,6 +95,27 @@ describe("REQ-11184: el sync de Freetour no lee tours de otros proveedores", () 
   });
 });
 
+describe("REQ-11454: la limpieza del staging solo lee las corridas que borra", () => {
+  it("REQ-11454: conserva las últimas corridas, borra las viejas y busca por la llave de TourStage", async () => {
+    const db = new DatabaseSync(":memory:");
+    db.exec(`CREATE TABLE "SyncRun" ("id" TEXT PRIMARY KEY, "provider" TEXT, "startedAt" TEXT);
+      CREATE INDEX "SyncRun_provider_startedAt_idx" ON "SyncRun"("provider", "startedAt");
+      CREATE TABLE "TourStage" ("runId" TEXT, "externalId" INTEGER, PRIMARY KEY ("runId", "externalId"));`);
+    for (const n of [1, 2, 3, 4]) {
+      db.prepare('INSERT INTO "SyncRun" VALUES (?,?,?)').run(`r${n}`, "freetour", `2026-12-0${n}`);
+      db.prepare('INSERT INTO "TourStage" VALUES (?,?)').run(`r${n}`, 16);
+    }
+    let plan = "";
+    const batch = async (ss: { sql: string; params: unknown[] }[]) => ss.map((s) => {
+      plan = db.prepare(`EXPLAIN QUERY PLAN ${s.sql}`).all(...s.params).map((r) => (r as { detail: string }).detail).join("\n");
+      return db.prepare(s.sql).run(...s.params);
+    });
+    await createGuardedRepo({} as never, { ...d1(db), batch } as never).cleanupStages(2);
+    expect(db.prepare('SELECT "runId" FROM "TourStage" ORDER BY "runId"').all().map((r) => (r as { runId: string }).runId)).toEqual(["r3", "r4"]);
+    expect(plan).toMatch(/SEARCH TourStage USING .*\(runId=\?\)/);
+  });
+});
+
 describe("REQ-11720: slug de ciudades nuevas en la base", () => {
   it("REQ-11720: lee las ciudades de los países con alguna sin slug y solo llena el vacío", async () => {
     const db = new DatabaseSync(":memory:");
