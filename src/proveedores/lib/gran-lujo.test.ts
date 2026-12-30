@@ -1,7 +1,7 @@
 import { pagoCopyNuevo } from "@/cart/lib/pago-copy";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { filasTabla, fechaSinCargo, granLujoConTabla, textoTabla, vistaTabla } from "./gran-lujo";
+import { filasTabla, fechaSinCargo, granLujoConTabla, notaTabla, textoTabla, vistaTabla } from "./gran-lujo";
 import { politicaConRespaldo, policyLines } from "@/trips/lib/cancel-policy";
 import { tripCopy } from "@/trips/lib/copy";
 import { politicaDeViaje } from "@/cart/lib/politica-viaje";
@@ -11,6 +11,7 @@ import { checkFicha } from "@/ficha/schemas/ficha";
 import { fichaEjemplo } from "@/ficha/lib/fixtures";
 import { TEXTO_AUTORIZACION_VERSION, resumenAutorizacion, type AutorizarDeps } from "@/cart/autorizar";
 import { comprobanteAutorizacion } from "@/cart/lib/correos-cargo";
+import { politicaAceptada, politicaEnTexto } from "@/reservas-proveedor/lib/voucher";
 
 afterEach(() => vi.unstubAllEnvs());
 const on = () => vi.stubEnv("GRAN_LUJO_TABLA_ON", "true");
@@ -73,6 +74,11 @@ describe("Gran Lujo: tabla de cancelación", () => {
     expect(es).toContain("100 %");
     expect(es).not.toContain("el operador fija por escrito");
     expect(policyLines(p, tripCopy("fr"), "fr").join(" ")).toContain("100 %");
+  });
+  it("REQ-12422: el comprobante dice la tabla en el idioma de la compra, no en inglés", () => {
+    on();
+    const aceptada = politicaAceptada(POL, ids);
+    for (const l of ["es", "en", "pt", "fr", "de", "it"] as const) expect(politicaEnTexto(aceptada, l).join(" ")).toBe(notaTabla(l));
   });
 });
 
