@@ -78,6 +78,26 @@ const TEXTOS: Record<string, Pick<CalendarCopy, "title" | "note" | "closed" | "p
   it: { title: "Date e prezzi", note: "Prezzo per adulto per ogni data. La data si conferma alla prenotazione.", closed: "Nessuna partenza", prev: "Mese precedente", next: "Mese successivo", quote: "Prezzo su richiesta" },
 };
 
+// REQ-11962
+const NOTA_GRUPO: Record<string, string> = {
+  es: "Precio por grupo de cada fecha. La fecha se confirma al apartar.",
+  en: "Price per group for each date. The date is confirmed when you book.",
+  pt: "Preço por grupo em cada data. A data se confirma na reserva.",
+  de: "Preis pro Gruppe für jedes Datum. Das Datum wird bei der Buchung bestätigt.",
+  fr: "Prix par groupe pour chaque date. La date est confirmée à la réservation.",
+  it: "Prezzo per gruppo per ogni data. La data si conferma alla prenotazione.",
+};
+
+// REQ-11963, UX-72: calendario sin ningún precio no promete «precio por adulto».
+const NOTA_COTIZAR: Record<string, string> = {
+  es: "Elige tu fecha. Confirmamos el precio antes de cualquier cobro.",
+  en: "Pick your date. We confirm the price before any charge.",
+  pt: "Escolha a data. Confirmamos o preço antes de qualquer cobrança.",
+  de: "Wählen Sie Ihr Datum. Wir bestätigen den Preis vor jeder Zahlung.",
+  fr: "Choisissez votre date. Nous confirmons le prix avant tout paiement.",
+  it: "Scegli la data. Confermiamo il prezzo prima di ogni addebito.",
+};
+
 // REQ-3469
 export function calendarCopy(lang: string): CalendarCopy {
   const l = MESES[lang] ? lang : "en";
@@ -120,11 +140,14 @@ export function monthGrid(days: readonly DayAvailability[]): (CellView | null)[]
 // REQ-3469, REQ-3471
 export function calendarView(cal: ProviderCalendar, lang: string): CalendarViewModel {
   const copy = calendarCopy(lang);
+  const abiertos = cal.months.flatMap((m) => m.days).filter((d) => d.bookable);
+  const soloCotizar = abiertos.length > 0 && abiertos.every((d) => d.quote);
+  const l = MESES[lang] ? lang : "en";
   return {
     months: cal.months.map((m) => ({ month: m.month, label: monthLabel(m.month, copy), cells: monthGrid(m.days) })),
     weekdays: copy.weekdays,
     currency: cal.currency,
     start: cal.start,
-    copy: { title: copy.title, note: copy.note, closed: copy.closed, prev: copy.prev, next: copy.next, quote: copy.quote },
+    copy: { title: copy.title, note: soloCotizar ? NOTA_COTIZAR[l] : cal.porGrupo ? NOTA_GRUPO[l] : copy.note, closed: copy.closed, prev: copy.prev, next: copy.next, quote: copy.quote },
   };
 }

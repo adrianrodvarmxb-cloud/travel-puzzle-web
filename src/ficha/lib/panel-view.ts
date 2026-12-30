@@ -51,7 +51,7 @@ export interface PanelContext {
 }
 
 /** `text`: lo que va en el HTML (igual para todos). `localUrl` (REQ-10874): ruta para pedir el precio en la moneda del visitante; null = no se pide. */
-export interface PriceView { text: string; /** REQ-12351: «Desde» si es el precio más bajo. */ desde?: string | null; localUrl?: string | null; /** REQ-11148: nota chica del tipo de cambio. */ note?: string | null }
+export interface PriceView { text: string; /** REQ-11967, REQ-11968 */ condicion?: string; /** REQ-12351: «Desde» si es el precio más bajo. */ desde?: string | null; localUrl?: string | null; /** REQ-11148: nota chica del tipo de cambio. */ note?: string | null }
 export interface PaymentNoteView { key: PanelPlan["paymentNote"]; text: string }
 export interface AddToTripView { label: string; quote: boolean; note: string | null; ref: string }
 export interface AdvisorLinkView { kind: "mila" | "asesor"; title: string; cta: string; href: string }
@@ -169,11 +169,12 @@ export function panelView(f: FichaModel, plan: PanelPlan, c: PanelContext): Pane
     plan,
     price: f.price && lp
       ? {
-          desde: precioDesde(f) ? DESDE[f.lang] ?? DESDE.en : null, // REQ-12351
+          desde: precioDesde(f) && !from ? DESDE[f.lang] ?? DESDE.en : null, // REQ-12351; con `from`, localPrice ya lo trae en el texto
           text: lp.text, note: lp.note ?? null, // REQ-11148
+          ...(f.priceFor ? { condicion: f.priceFor } : {}), // REQ-11967, REQ-11968
           localUrl: c.localCurrency && f.price.amount > 0 ? localPriceUrl(price!, f.lang, { cobroStripe }) : null, // REQ-10874, REQ-11211
         }
-      : null,
+      : !f.price && f.priceFor ? { text: f.priceFor } : null, // REQ-11963
     // REQ-10897: resumen corto de la política real junto al precio: horas resumidas o, si no, el texto real del producto; sin dato, null.
     ...(f.cancellation?.tabla ? { tabla: f.cancellation.tabla } : {}), // REQ-12422
     cancellation: cancellationTag(f.cancellation?.hours, f.lang) ?? (f.cancellation?.tag?.trim() || null) /* REQ-11331 */ ?? (f.cancellation?.text?.trim() || null), // REQ-10998 (D3): etiqueta corta; la completa va en Condiciones

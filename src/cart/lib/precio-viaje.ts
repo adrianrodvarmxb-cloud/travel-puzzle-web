@@ -7,6 +7,7 @@
 import { addonChoices, addonsTotal, pickedAddons, type AddonTexts } from "@/trips/lib/addon-pick";
 import type { DayAvailability } from "@/trips/lib/day-price";
 import type { TripOption } from "@/trips/lib/pricing";
+import { porGrupo } from "@/trips/lib/pricing";
 import { estimateFor, isDateOpen } from "@/trips/lib/request";
 
 export interface ViajeConPrecio {
@@ -14,6 +15,8 @@ export interface ViajeConPrecio {
   availability: DayAvailability & { slots: { time: string; capacity: number | null }[] };
   minNoticeHours: number;
   extras: unknown;
+  /** REQ-11962: la nota del precio dice si es por grupo privado. */
+  priceNote?: string | null;
   /** Nombres en el idioma de la ficha, en el orden de `extras` y de `options`. */
   textos?: { extras?: AddonTexts[]; opciones?: string[] };
 }
@@ -33,7 +36,7 @@ export function precioViaje(v: ViajeConPrecio, p: PedidoViaje, now: Date): Preci
   const ids = [...new Set(p.addonIds ?? [])];
   const elegidos = pickedAddons(addonChoices(v.extras, { texts: v.textos?.extras, date: p.date }).choices, ids);
   if (elegidos.length !== ids.length) return { ok: false, motivo: "cambio" }; // ya no existe o no aplica en esa fecha
-  const base = estimateFor(option, { adults: p.adults + p.children, children: 0, infants: 0 }, p.date, v.availability);
+  const base = estimateFor(option, { adults: p.adults + p.children, children: 0, infants: 0 }, p.date, v.availability, porGrupo(v.priceNote)); // REQ-11962
   const exacto = base !== null && elegidos.every((a) => a.price !== null && !a.from);
   const nombreOpcion = option && v.options.length > 1 ? (v.textos?.opciones?.[i] || option.name).trim() : "";
   return {

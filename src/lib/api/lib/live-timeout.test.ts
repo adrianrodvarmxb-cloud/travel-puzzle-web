@@ -39,12 +39,12 @@ describe("REQ-10664: tiempo máximo en las llamadas en vivo a FREETOUR", () => {
   });
   it("REQ-10664: el cableado: los proxies de salidas y evento, el hook y la insignia en vivo usan el tope (prueba de cableado, patrón INC-023)", () => {
     const cliente = readFileSync("src/lib/api/freetour-client.ts", "utf8");
-    const eventos = cliente.slice(cliente.indexOf("async fetchEventsByTourId"), cliente.indexOf("async fetchEventDetailById"));
-    const detalle = cliente.slice(cliente.indexOf("async fetchEventDetailById"));
-    expect(eventos.match(/fetchConLimite\(/g)?.length, "fetchEventsByTourId: las dos llamadas (normal y reintento 401)").toBe(2);
-    expect(eventos).not.toMatch(/\bawait fetch\(/);
-    expect(detalle.match(/fetchConLimite\(/g)?.length, "fetchEventDetailById: las dos llamadas").toBe(2);
-    expect(detalle).not.toMatch(/\bawait fetch\(/);
+    // REQ-11009: las dos llamadas (normal y reintento 401) salen de un solo fetchWithReauth.
+    const conToken = cliente.slice(cliente.indexOf("private async fetchWithReauth"), cliente.indexOf("fetchTours(page"));
+    expect(conToken).toContain("fetchConLimite(");
+    expect(cliente).not.toMatch(/\bawait fetch\(/);
+    expect(cliente).toContain("this.fetchWithReauth(`/tours/${tourId}/events`");
+    expect(cliente).toContain("this.fetchWithReauth(`/event/${eventId}`");
     const hook = readFileSync("src/lib/api/hooks/useEventsByTourFTData.ts", "utf8");
     expect(hook).toMatch(/AbortSignal\.timeout\(LIVE_TIMEOUT_MS\)/);
     expect(hook).toMatch(/TIMEOUT_STATUS/); // no reintenta un tiempo vencido

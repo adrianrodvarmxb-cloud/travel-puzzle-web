@@ -171,3 +171,11 @@ describe("REQ-11695: aplicar el precio guardado una sola vez", () => {
     expect(correoPideConcepto("en", "Angela", false)).toMatch(/which price/);
   });
 });
+
+describe("REQ-12441: la fecha no sale del nombre de una imagen", () => {
+  it("REQ-12441: «[image: … 2024-03-11 ….jpg]» en la firma no es la fecha de vigencia", () => {
+    const texto = "El Triángulo de Oro ahora cuesta 1,080 USD.\n\n[image: Imagen de WhatsApp 2024-03-11 a las 15.35.37.jpg]";
+    expect(leerFecha(texto, "2026-12-18")).toBeUndefined();
+    expect(estadoInicial(leerCambio(texto, "2026-12-18"))).toBe("falta_fecha");
+  });
+});
