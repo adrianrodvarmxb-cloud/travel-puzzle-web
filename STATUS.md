@@ -3668,7 +3668,7 @@ Vista nueva publicada el 24-12-2026 00:05 UTC, con el Tablero ya privado (solo e
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
-| REQ-11812 | 121 recorridos y viajes toman el formato que firmó el PO | NUEVO (PO 22-12) | `taxonomy/data/clasificacion-firmada.json`, `taxonomy/lib/clasificacion-firmada.ts`, `taxonomy/lib/format.ts` | `taxonomy/lib/clasificacion-firmada.test.ts` | EN CURSO (falta OK visual y publicar) |
+| REQ-11812 | 121 recorridos y viajes toman el formato que firmó el PO | NUEVO (PO 22-12) | `taxonomy/data/clasificacion-firmada.json`, `taxonomy/lib/clasificacion-firmada.ts`, `taxonomy/lib/format.ts` | `taxonomy/lib/clasificacion-firmada.test.ts` | CUMPLIDO (30-12-2026, publicado) |
 | REQ-11866 | Precio mal cargado de Tangol (Sian Ka'an) no se publica | NUEVO | `src/tangol/lib/tour-rows.ts` | `src/tangol/lib/tour-rows.test.ts` | EN CURSO |
 
 ## Auditoría de requisitos, 23-12-2026 (petición del PO)
