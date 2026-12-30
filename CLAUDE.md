@@ -58,6 +58,7 @@ Antes de cada tarea se leen las lecciones de su área; toda corrección agrega s
 
 ## Paquete completo antes de contestar a un proveedor (REQ-12449, regla del PO, 30-12-2026; LP-021, paso 16 del candado)
 - Antes de traer al PO cualquier respuesta a un proveedor, sin que lo pida: documentación y API contra el código; Archivo al día; acuerdo con cancelación y pago por reserva (tarjeta, enlace o transferencia) revisado por Consulta Legal; homologación con los demás (pesos con el 3 %, moneda, particularidades y adicionales en ficha, calendario, reserva y «Arma tu viaje»); margen y quién fija el precio; tabla de preguntado, contestado y pendiente; y cada lección aplicable.
+- Antes de responder cualquier correo se lee todo (hilo, firmas, adjuntos, condiciones publicadas, preguntas ya contestadas, repeticiones y contradicciones) y se deja evidencia (LP-022, paso 17 del candado; PO, 30-12-2026).
 - Vale para todos los agentes (Convenios, Cuarzo, Amatista, Constructora). Todo viaje, calendario o precio nuevo de un proveedor repasa sus adicionales y su cancelación.
 
 ## Expediente de proveedor (REQ-10717 y REQ-10718, regla del PO, 15-11-2026)
