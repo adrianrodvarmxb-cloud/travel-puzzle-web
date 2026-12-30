@@ -1,5 +1,11 @@
 # STATUS — travel-puzzle-web
 
+## 30-12-2026 (constructora): notas de adicionales y desayuno en el idioma de la visita
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-12443 | Notas de adicionales y «Desayuno Buffet» en el idioma de la ficha | NUEVO, cita REQ-12431 | `src/ficha/lib/{notas-adicionales,trip-input,trip-addons,correccion-agencia}.ts` | `src/ficha/lib/notas-adicionales.test.ts` | EN CURSO (falta publicar) |
+
 ## Al 23-12-2026 (paquete D, tarifas y calendario)
 - REQ-11695 y REQ-11703: CUMPLIDO (en producción, pruebas verdes en la sesión).
 - REQ-11921: vigencia 2027 de 20 viajes escrita y verificada en D1 (runs 51251360299, 51303763209, 51306798773). 39 viajes sin vigencia publicada: preguntar a Inca World y Turismo Asiático.
@@ -61,7 +67,7 @@
 | REQ-11906 | Ningún precio menciona el 3 % de tipo de cambio | NUEVO | `src/ficha/lib/local-price.ts`, `src/ficha/lib/mobile-bar.ts`, `src/fx/lib/moneda-visitante.ts`, `src/components/precio/MonedaVisitante.tsx`, `src/trips/lib/money.ts`, `src/booking/lib/tangol-money.ts`, `src/tours/lib/price-label.ts` | `src/ficha/lib/precio-doble-visitante.test.ts`, `src/fx/lib/moneda-visitante.test.ts` | CUMPLIDO (PR #1874, en vivo) |
 | REQ-12404 | Términos: el importe en pesos es el precio final | NUEVO | `src/legal/lib/terminos.ts`, `src/legal/lib/traducciones/{en,pt,fr,de,it}.ts` | `src/legal/lib/terminos-precio-pesos.test.ts` | CUMPLIDO (PR #1874, en vivo) |
 | REQ-12399 | Ninguna experiencia nueva se publica con errores de texto | NUEVO | src/seo/lib/revision-publicacion.ts, src/trips/manage.ts, src/trips/lib/bulk-import.ts, src/trips/lib/publish-batch.ts | revision-publicacion, manage, bulk-import, publish-batch, descripciones-propias (.test.ts) | CUMPLIDO en código; sin publicar |
-| REQ-12402 | Mínimo de salida garantizada de Fantástica China según tarifario (desde 4 en algunos días y fechas), al leer | NUEVO | src/ficha/lib/correccion-agencia.ts, src/ficha/adapters/trip.ts | correccion-agencia.test.ts, trip.test.ts | EN CURSO: 8 fichas con texto propio decían «desde 2» a secas (visto en producción 26-12); corregido, falta verlo en vivo |
+| REQ-12402 | Mínimo de salida garantizada de Fantástica China según tarifario (desde 4 en algunos días y fechas), al leer | NUEVO | src/ficha/lib/correccion-agencia.ts, src/ficha/adapters/trip.ts | correccion-agencia.test.ts, trip.test.ts | CUMPLIDO (30-12: visto en producción, 29 fichas) |
 | REQ-12401 | Corrección al leer de los textos de viajes de agencia (6 idiomas, ficha y tarjetas), sin tocar D1 | NUEVO | src/ficha/lib/correccion-agencia.ts, src/trips/public-load.ts | correccion-agencia.test.ts | CUMPLIDO en código; sin publicar |
 | REQ-12400 | Corregir los textos de las fichas que lo requieren | NUEVO | imports/{extime,fantasticachina,exoticescapes}, src/ficha/lib/descripciones-propias.ts | descripciones-propias.test.ts | EN CURSO: la ficha ya sale corregida (REQ-12401); falta recargar D1 con OK del PO |
 
@@ -160,8 +166,8 @@ REQ-11945 a 11951, todos PENDIENTE. AUDITA: 8,426 pruebas REQ en verde; 202 CUMP
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |----|----|----|----|----|----|
-| REQ-12431 | La ficha de un viaje sale entera en el idioma de la visita | hallazgo de REQ-11729 | src/ficha/adapters/trip.ts, src/ficha/lib/trip-input.ts, src/ficha/lib/notas-idioma.ts | src/ficha/lib/ficha-idiomas.test.ts | EN CURSO (falta verlo en producción) |
-| REQ-12432 | «Habla hispana» en «Incluye» cuenta como guía en español | hallazgo, corrige REQ-11969 | src/ficha/lib/promesas.ts | src/ficha/lib/promesas.test.ts | EN CURSO (falta OK del PO y verlo en producción) |
+| REQ-12431 | La ficha de un viaje sale entera en el idioma de la visita | hallazgo de REQ-11729 | src/ficha/adapters/trip.ts, src/ficha/lib/trip-input.ts, src/ficha/lib/notas-idioma.ts | src/ficha/lib/ficha-idiomas.test.ts | EN CURSO (publicado en #1902; falta REQ-12443) |
+| REQ-12432 | «Habla hispana» en «Incluye» cuenta como guía en español | hallazgo, corrige REQ-11969 | src/ficha/lib/promesas.ts | src/ficha/lib/promesas.test.ts | CUMPLIDO (30-12: #1903 publicado; 0 de 44 fichas con el error) |
 | REQ-11932 | Títulos de inicio, traslados y blog en pt, fr, de e it | auditoría UX/UI 23-12 | src/i18n/lib/copy.ts, src/app/blog/page.tsx | src/i18n/lib/paginas-idiomas.test.ts | EN CURSO (falta OK visual) |
 | REQ-11931 | Contacto, Asesores y Nosotros en pt, fr, de e it | auditoría UX/UI 23-12 | src/contact/lib/copy.ts, src/advisors/lib/copy.ts, src/about/lib/content.ts | src/i18n/lib/paginas-idiomas.test.ts | EN CURSO (falta OK visual) |
 | REQ-11925 | Precio «Desde» con opciones de distinto precio; «Incluye» aclara el traslado | auditoría UX/UI 23-12 | src/ficha/lib/panel-view.ts, local-price.ts, src/ficha/adapters/tangol.ts | src/ficha/lib/precio-desde.test.ts | EN CURSO (falta OK visual) |
@@ -3489,7 +3495,7 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-11704 | «Incluye», punto de encuentro e información importante de Tangol traducidos | NUEVO (PO, 20-12-2026) | `src/traducciones/lib/practica.ts`, `src/traducciones/lib/tangol.ts`, `src/traducciones/cron.ts`, `src/traducciones/deps.ts`, `src/ficha/lib/tour-input.ts`, `src/ficha/source-tour.ts` | `src/traducciones/lib/practica.test.ts`, `src/traducciones/cron.test.ts`, `src/ficha/page.test.ts` | EN CURSO (falta aplicar la migración 0057 con OK del PO) |
 | REQ-11784 | /traslados en los 6 idiomas | NUEVO (hallazgo 22-12) | `src/transfers/lib/hub-copy.ts`, `src/app/traslados/page.tsx`, `src/components/companions/ComplementsHub.tsx`, `src/destinations/lib/transport-copy.ts` | `src/transfers/lib/hub-copy.test.ts` | CUMPLIDO (23-12-2026) |
 | REQ-11694 | Traducciones de Tangol: el inglés primero | NUEVO | src/traducciones/cron.ts, deps.ts, lib/tangol.ts | src/traducciones/cron.test.ts, lecturas-d1.test.ts Revisión en producción (20-12-2026, 21:31-21:58 UTC): el inglés se quedó en 98 tours porque la lista empezaba siempre por tours largos que la IA no termina; la ventana de 5 tours ahora avanza con el reloj sobre un lote de 60 (prueba «un tour que siempre falla no atora el inglés de los demás»). | EN CURSO |
-| REQ-11784 | /traslados en los 6 idiomas | NUEVO (hallazgo 22-12) | `src/transfers/lib/hub-copy.ts`, `src/app/traslados/page.tsx`, `src/components/companions/ComplementsHub.tsx`, `src/destinations/lib/transport-copy.ts` | `src/transfers/lib/hub-copy.test.ts` | NO CUMPLIDO (23-12, ver requisitos) |
+| REQ-11784 | /traslados en los 6 idiomas | NUEVO (hallazgo 22-12) | `src/transfers/lib/hub-copy.ts`, `src/app/traslados/page.tsx`, `src/components/companions/ComplementsHub.tsx`, `src/destinations/lib/transport-copy.ts` | `src/transfers/lib/hub-copy.test.ts` | CUMPLIDO (30-12: títulos en 6 idiomas en producción) |
 
 ## TRASPASO 19 dic — Complementos Travelpayouts
 
