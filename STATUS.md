@@ -4,6 +4,8 @@
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
+| REQ-12452 | Precios en libras: mismos pesos en el sitio y en Stripe | NUEVO (PO 30-12) | `src/trips/lib/money.ts`, `src/trips/fx.ts`, `src/payments/lib/checkout.ts`, `src/ficha/lib/local-price.ts`, `src/fx/lib/frankfurter.ts` | `src/trips/money-libras.test.ts` | EN CURSO (falta ver la serie de la libra en producción) |
+| REQ-12453 | Aviso a Claudia para pagar al proveedor (35 días antes; 24 h si reserva tarde) | NUEVO (PO 30-12) | — | — | PENDIENTE |
 | REQ-12443 | Notas de adicionales y «Desayuno Buffet» en el idioma de la ficha | NUEVO, cita REQ-12431 | `src/ficha/lib/{notas-adicionales,trip-input,trip-addons,correccion-agencia}.ts` | `src/ficha/lib/notas-adicionales.test.ts` | EN CURSO (falta publicar) |
 ## 30-12-2026: FREETOUR, comunicación con viajeros y no-shows
 
