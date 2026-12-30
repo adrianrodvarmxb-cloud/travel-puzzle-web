@@ -1,5 +1,47 @@
 # STATUS — travel-puzzle-web
 
+## Al 23-12-2026 (paquete D, tarifas y calendario)
+- REQ-11695 y REQ-11703: CUMPLIDO (en producción, pruebas verdes en la sesión).
+- REQ-11921: vigencia 2027 de 20 viajes escrita y verificada en D1 (runs 51251360299, 51303763209, 51306798773). 39 viajes sin vigencia publicada: preguntar a Inca World y Turismo Asiático.
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-10914 | El calendario dice vigencia, aviso mínimo y por qué un día no sale | RETRO (Anexo 3.2) | `src/trips/lib/{day-price,trip-calendar}.ts`, `src/tours/lib/calendar-view.ts`, `ProviderDateCalendar.tsx` | `src/trips/lib/trip-calendar.test.ts` | EN CURSO (falta OK visual) |
+| REQ-11921 | Vigencias del calendario, tanda 2 | NUEVO (cita REQ-3454) | `imports/calendario/{destinocolombia,incaworld,turismoasiatico}-2027.json` | `src/trips/lib/calendario-vigencias.test.ts` | CUMPLIDO (D1 20/20; runs 51251360299, 51303763209, 51306798773) |
+## 29-12-2026 (constructora): la fecha de una imagen no es vigencia de tarifa
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-12441 | La fecha en el nombre de una imagen no cuenta como vigencia; T-44 descartado | NUEVO (29-12) | `src/proveedores/lib/tarifas.ts` | `src/proveedores/lib/tarifas.test.ts` | CUMPLIDO en código; sin publicar |
+## 29-12-2026: reserva de prueba de Extime que queda confirmada (Palisis #232969)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-12439 | Aviso de privacidad cubre a firmantes de acuerdos; 5 traducciones al día | NUEVO (cita REQ-12438) | `src/legal/lib/privacidad.ts`, `src/legal/lib/traducciones/{en,pt,fr,de,it}.ts` | `src/legal/lib/privacidad-firmantes.test.ts` | CUMPLIDO |
+| REQ-12440 | El encabezado no se desborda 2 px en celular | NUEVO (parte de REQ-12439) | `src/components/layout/Navbar.tsx` | `src/components/layout/navbar-ancho.test.ts` | CUMPLIDO |
+| REQ-12435 | La prueba del canal 3930 puede dejar la reserva confirmada, sin cancelar | NUEVO, cita REQ-11174 | `src/tourcms/lib/booking-flow.ts`, `src/scripts/tourcms-prueba.ts`, `.github/workflows/tourcms-prueba.yml` | `src/tourcms/lib/booking-flow.test.ts` | CUMPLIDO en código |
+
+## 27-12-2026: la limpieza diaria del sync deja de recorrer toda la tabla
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11454 | Borrar el staging viejo por la llave: 75,560 → ~8,500 filas leídas por sync (medido en D1) | NUEVO | `src/catalog/guarded-repository.ts` | `src/catalog/guarded-repository-proveedor.test.ts` | EN CURSO (falta verlo en el sync siguiente a publicarse) |
+
+## 25-12-2026: umbral diario de lecturas de D1 a 10 M (decisión del PO)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-12420 | La alerta de lecturas de D1 sale desde 10 M filas al día (antes 3.5 M) | NUEVO | `src/perf/lib/presupuesto-d1.ts`, `src/ops/lib/salud-cuenta.ts` | `src/perf/lib/presupuesto-d1.test.ts`, `src/ops/lib/salud-cuenta.test.ts` | CUMPLIDO en código (sin publicar) |
+## Al 27-12-2026 (constructora): folios ya publicados que seguían como pendientes
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11983 | Chat puente: fuera de 24 h no se da por entregado | NUEVO (23-12) | `zoefel-mila: src/catalogo/puenteProveedor.js` | `zoefel-mila: tests/catalogo/puente-relevo.test.js` | CUMPLIDO (27-12, en vivo) |
+| REQ-11987 | Aviso a negocio sin plantilla queda en cola | NUEVO (23-12) | `zoefel-mila: src/handle-message.js` | `zoefel-mila: tests/notify/avisos-silenciosos.test.js` | CUMPLIDO (27-12, en vivo) |
+| REQ-11998 | Error tras marcar el mensaje avisa al equipo | NUEVO (23-12) | `zoefel-mila: src/handle-message.js` | `zoefel-mila: tests/notify/avisos-silenciosos.test.js` | CUMPLIDO (27-12, en vivo) |
+| REQ-12000 | Canonical y og:url por idioma en /viajes | NUEVO (23-12) | `src/app/viajes/[destino]/[slug]/page.tsx` | `src/seo/auditoria-23dic.test.ts` | CUMPLIDO (27-12, en vivo) |
+| REQ-12003 | /reservar/{slug} no se indexa | NUEVO (23-12) | `src/app/reservar/[slug]/page.tsx` | `src/seo/auditoria-23dic.test.ts` | CUMPLIDO (27-12, en vivo) |
+
 ## Al 26-12-2026: excepción de menores en el plazo de reclamo (sin publicar)
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
@@ -11,14 +53,15 @@
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-12421 | Tabla de cancelación de Gran Lujo en un solo lugar | NUEVO | src/proveedores/lib/gran-lujo.ts | gran-lujo.test.ts | CUMPLIDO: en vivo, 9 fichas comprobadas a 390/1366 (26-12); gran-lujo.test.ts 13/13 |
-| REQ-12422 | Ficha, voucher y Mila con la misma tabla | NUEVO | src/components/ficha/TablaCancelacion.tsx, src/ficha/, src/trips/lib/cancel-policy.ts | gran-lujo.test.ts | EN CURSO: ficha comprobada en vivo (26-12); faltan voucher y Mila con una reserva real |
+| REQ-12422 | Ficha, voucher y Mila con la misma tabla | NUEVO | src/components/ficha/TablaCancelacion.tsx, src/ficha/, src/trips/lib/cancel-policy.ts | gran-lujo.test.ts | EN CURSO: ficha comprobada en vivo (26-12); comprobante en pt, fr, de, it corregido (`gran-lujo.test.ts`, sin publicar); faltan voucher y Mila con una reserva real |
+| REQ-12422 | Ficha, voucher y Mila con la misma tabla | NUEVO | src/components/ficha/TablaCancelacion.tsx, src/ficha/, src/trips/lib/cancel-policy.ts, src/ficha/lib/agent-view.ts | gran-lujo.test.ts | EN CURSO: ficha comprobada en vivo (26-12); faltan voucher y Mila con una reserva real 26-12 (constructora 20:38): la ficha que lee Mila (`ver_viaje`) no traía la cancelación de Gran Lujo ni la de viajes sin plazo en horas; ahora lleva la tabla completa o el texto de la ficha (`agent-view.ts`), sin publicar. |
 | REQ-12423 | Carrito, texto legal y comprobante de Gran Lujo; no comprar no reembolsable | NUEVO | src/cart/, src/components/cart/AutorizarViaje.tsx, src/reservas-proveedor/ | gran-lujo.test.ts, solicitud.test.ts | EN CURSO: encendido; falta comprobar carrito y comprobante con una compra |
 | REQ-11906 | Ningún precio menciona el 3 % de tipo de cambio | NUEVO | `src/ficha/lib/local-price.ts`, `src/ficha/lib/mobile-bar.ts`, `src/fx/lib/moneda-visitante.ts`, `src/components/precio/MonedaVisitante.tsx`, `src/trips/lib/money.ts`, `src/booking/lib/tangol-money.ts`, `src/tours/lib/price-label.ts` | `src/ficha/lib/precio-doble-visitante.test.ts`, `src/fx/lib/moneda-visitante.test.ts` | EN CURSO: falta verlo en vivo |
 | REQ-12404 | Términos: el importe en pesos es el precio final | NUEVO | `src/legal/lib/terminos.ts`, `src/legal/lib/traducciones/{en,pt,fr,de,it}.ts` | `src/legal/lib/terminos-precio-pesos.test.ts` | EN CURSO: falta verlo en vivo |
 | REQ-11906 | Ningún precio menciona el 3 % de tipo de cambio | NUEVO | `src/ficha/lib/local-price.ts`, `src/ficha/lib/mobile-bar.ts`, `src/fx/lib/moneda-visitante.ts`, `src/components/precio/MonedaVisitante.tsx`, `src/trips/lib/money.ts`, `src/booking/lib/tangol-money.ts`, `src/tours/lib/price-label.ts` | `src/ficha/lib/precio-doble-visitante.test.ts`, `src/fx/lib/moneda-visitante.test.ts` | CUMPLIDO (PR #1874, en vivo) |
 | REQ-12404 | Términos: el importe en pesos es el precio final | NUEVO | `src/legal/lib/terminos.ts`, `src/legal/lib/traducciones/{en,pt,fr,de,it}.ts` | `src/legal/lib/terminos-precio-pesos.test.ts` | CUMPLIDO (PR #1874, en vivo) |
 | REQ-12399 | Ninguna experiencia nueva se publica con errores de texto | NUEVO | src/seo/lib/revision-publicacion.ts, src/trips/manage.ts, src/trips/lib/bulk-import.ts, src/trips/lib/publish-batch.ts | revision-publicacion, manage, bulk-import, publish-batch, descripciones-propias (.test.ts) | CUMPLIDO en código; sin publicar |
-| REQ-12402 | Mínimo de salida garantizada de Fantástica China según tarifario (desde 4 en algunos días y fechas), al leer | NUEVO | src/ficha/lib/correccion-agencia.ts | correccion-agencia.test.ts | CUMPLIDO en código; sin publicar |
+| REQ-12402 | Mínimo de salida garantizada de Fantástica China según tarifario (desde 4 en algunos días y fechas), al leer | NUEVO | src/ficha/lib/correccion-agencia.ts, src/ficha/adapters/trip.ts | correccion-agencia.test.ts, trip.test.ts | EN CURSO: 8 fichas con texto propio decían «desde 2» a secas (visto en producción 26-12); corregido, falta verlo en vivo |
 | REQ-12401 | Corrección al leer de los textos de viajes de agencia (6 idiomas, ficha y tarjetas), sin tocar D1 | NUEVO | src/ficha/lib/correccion-agencia.ts, src/trips/public-load.ts | correccion-agencia.test.ts | CUMPLIDO en código; sin publicar |
 | REQ-12400 | Corregir los textos de las fichas que lo requieren | NUEVO | imports/{extime,fantasticachina,exoticescapes}, src/ficha/lib/descripciones-propias.ts | descripciones-propias.test.ts | EN CURSO: la ficha ya sale corregida (REQ-12401); falta recargar D1 con OK del PO |
 
@@ -28,26 +71,38 @@ Pendiente del PO: confirmar o corregir la decisión del coordinador (25-12): «s
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-11898 | Reintentar lecturas mientras D1 importa | NUEVO (reemplaza PR #1750) | src/lib/d1/reintento.ts, src/lib/prisma.ts | src/lib/d1/reintento.test.ts | CUMPLIDO: reintento.test.ts 3/3; PR #1865 en producción (35a4737) con humo de producción verde, 25-12 |
+## Al 23-12-2026 (constructora 14:38: REQ-11838, guarda de dependencias)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11838 | `vite` 7.3.8 y `semver` 7.8.6 o posteriores (versiones en main desde #1822) | NUEVO | `package-lock.json` | `src/ops/deps-seguras.test.ts` | CUMPLIDO |
 
 ## Al 23-12-2026: auditorías de accesibilidad, promesas de ficha, SEO de código y código engañoso (solo foliado)
 
 REQ-11962 a 12003, todos PENDIENTE. Informes en el Proyecto: `auditorias/accesibilidad-y-promesas-2026-12-23/` y `auditorias/seo-codigo-y-deshonesto-2026-12-23/`. No se cambió código.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|----|----|----|----|----|----|
+| REQ-12274 | /tours sin salto h1 → h3 (corrige REQ-11601) | revisión semanal | ToursPageClient.tsx | a11y-ola1.test.ts | EN CURSO (falta publicar) |
+| REQ-12270 | Mes del calendario sin «De» | auditoría 22-12 | calendarios de la ficha | ux-22dic-menores.test.ts | EN CURSO (falta OK visual) |
+| REQ-12271 | Error con botón de WhatsApp | auditoría 22-12 | app/error.tsx | ux-22dic-menores.test.ts | EN CURSO (falta OK visual) |
+| REQ-12272 | Enlaces legales de 24 px o más | auditoría 22-12 | SiteFooter.tsx | ux-22dic-menores.test.ts | EN CURSO (falta OK visual) |
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
-| REQ-11962 | P1 · El precio es por grupo y la ficha dice «por persona» | NUEVO | — | — | PENDIENTE |
-| REQ-11963 | P1 · Precio publicado con la compra vencida | NUEVO | — | — | PENDIENTE |
-| REQ-11964 | P2 · Promete vuelos domésticos en un viaje de una sola ciudad | NUEVO | src/ficha/lib/promesas.ts, adaptadores de ficha | src/ficha/lib/promesas.test.ts | EN CURSO |
+| REQ-11962 | P1 · El precio es por grupo y la ficha dice «por persona» | NUEVO | src/trips/lib/pricing.ts, carrito y ficha | src/trips/lib/unidad-precio.test.ts, src/cart/lib/precio-viaje.test.ts | EN CURSO (falta OK visual) |
+| REQ-11963 | P1 · Precio publicado con la compra vencida | NUEVO | src/trips/lib/compra-vencida.ts | src/trips/lib/compra-vencida.test.ts | EN CURSO (falta alerta de vigencia y confirmar tarifa con Destino Colombia) |
+| REQ-11964 | P2 · Promete vuelos domésticos en un viaje de una sola ciudad | NUEVO | src/ficha/lib/promesas.ts, adaptadores de ficha | src/ficha/lib/promesas.test.ts | CUMPLIDO (23-12: PR 1791 publicado y visto en producción; OK visual de Adri) |
 | REQ-11965 | P2 · Tres versiones de la cancelación | NUEVO | src/ficha/lib/promesas.ts, adaptadores de ficha | src/ficha/lib/promesas.test.ts | EN CURSO |
 | REQ-11966 | P2 · «No reembolsable» junto a una tabla de cargos por cancelar | NUEVO | — | — | BLOQUEADO |
-| REQ-11967 | P2 · El precio grande es el del grupo más numeroso y no dice «desde» ni para cuántos | NUEVO | — | — | PENDIENTE |
-| REQ-11968 | P2 · El precio grande es de verano 2027, más barato que cualquier fecha de este invierno | NUEVO | — | — | PENDIENTE |
+| REQ-11967 | P2 · El precio grande es el del grupo más numeroso y no dice «desde» ni para cuántos | NUEVO | src/trips/lib/condicion-desde.ts, panel de ficha | src/trips/lib/condicion-desde.test.ts | EN CURSO (falta OK visual) |
+| REQ-11968 | P2 · El precio grande es de verano 2027, más barato que cualquier fecha de este invierno | NUEVO | src/trips/lib/condicion-desde.ts, panel de ficha | src/trips/lib/condicion-desde.test.ts | EN CURSO (falta OK visual) |
 | REQ-11969 | P2 · Anuncia guía en español y lo incluido es guía en portugués | NUEVO | src/ficha/lib/promesas.ts, adaptadores de ficha | src/ficha/lib/promesas.test.ts | EN CURSO |
 | REQ-11970 | P2 · No recoge en el hotel y da dos horarios distintos | NUEVO | src/ficha/lib/promesas.ts, adaptadores de ficha | src/ficha/lib/promesas.test.ts | BLOQUEADO |
-| REQ-11971 | P2 · Dos opciones con el mismo nombre y hora y precios distintos | NUEVO | src/ficha/lib/promesas.ts, adaptadores de ficha | src/ficha/lib/promesas.test.ts | EN CURSO |
+| REQ-11971 | P2 · Dos opciones con el mismo nombre y hora y precios distintos | NUEVO | src/ficha/lib/promesas.ts, adaptadores de ficha | src/ficha/lib/promesas.test.ts | CUMPLIDO (23-12: PR 1791 publicado y visto en producción; OK visual de Adri) |
 | REQ-11972 | P2 · No se sabe qué se paga de más | NUEVO | src/ficha/lib/promesas.ts, adaptadores de ficha | src/ficha/lib/promesas.test.ts | BLOQUEADO |
-| REQ-11973 | P3 · Precio distinto en ficha y en el horario | NUEVO | — | — | PENDIENTE |
-| REQ-11974 | P3 · «Entrada incluida» y «a Monumentos», solo dice claro una | NUEVO | src/ficha/lib/promesas.ts, adaptadores de ficha | src/ficha/lib/promesas.test.ts | EN CURSO |
+| REQ-11973 | P3 · Precio distinto en ficha y en el horario | NUEVO | — | — | SIN VERIFICAR (comparado: la ficha usa el precio base de Tangol, el calendario la tarifa del día; sin cambio de código) |
+| REQ-11974 | P3 · «Entrada incluida» y «a Monumentos», solo dice claro una | NUEVO | src/ficha/lib/promesas.ts, adaptadores de ficha | src/ficha/lib/promesas.test.ts | CUMPLIDO (23-12: PR 1791 publicado y visto en producción; OK visual de Adri) |
 | REQ-11975 | P3 · «Incluye» es la lista de lugares, con frases en inglés en la página en español | NUEVO | src/ficha/lib/promesas.ts, adaptadores de ficha | src/ficha/lib/promesas.test.ts | EN CURSO |
 | REQ-11976 | P2 · El buscador no muestra foco (2.4.7) | NUEVO | — | — | PENDIENTE |
 | REQ-11977 | P2 · Cada paso recarga y el foco vuelve al inicio, sin enlace para saltar (2.4.1, 2.4.3) | NUEVO | — | — | PENDIENTE |
@@ -57,6 +112,8 @@ REQ-11962 a 12003, todos PENDIENTE. Informes en el Proyecto: `auditorias/accesib
 | REQ-11981 | P3 · Video del logotipo en bucle sin pausa (2.2.2) | NUEVO | — | — | PENDIENTE |
 | REQ-11982 | P3 · Nombres de día sin mes y «Entrar» como enlace con botón dentro (dos Tab) | NUEVO | — | — | PENDIENTE |
 | REQ-11983 | P1 · Chat puente: el texto libre al proveedor se da por entregado si la API no lanza error. Meta lo acepta y lo descarta después fuera de 24 h (131047; lo documenta… | NUEVO | — | — | PENDIENTE |
+| REQ-11984 | P2 · La fila pasa a «offered» antes de avisar. Si el correo falla solo queda logAviso; a las 2 h vence y no vuelve a la fila. El cron responde success:true | NUEVO | src/waitlist/round.ts, src/waitlist/deps.ts, cron booking-emails | src/waitlist/round.test.ts | CUMPLIDO (29-12-2026: publicado en #1909 (48f3ad2) con humo verde; 3 pruebas REQ-11984 verdes en la corrida de las 14:38) |
+| REQ-11983 | P1 · Chat puente: el texto libre al proveedor se da por entregado si la API no lanza error. Meta lo acepta y lo descarta después fuera de 24 h (131047; lo documenta… | NUEVO | — | — | CUMPLIDO (23-12, en zoefel-mila, ver requisitos) |
 | REQ-11984 | P2 · La fila pasa a «offered» antes de avisar. Si el correo falla solo queda logAviso; a las 2 h vence y no vuelve a la fila. El cron responde success:true | NUEVO | — | — | PENDIENTE |
 | REQ-11985 | P2 · El error de cancelByToken se traga y redirige a ?hecho=1 | NUEVO | — | — | PENDIENTE |
 | REQ-11986 | P2 · Falla el envío del enlace de acceso y se responde «sent» | NUEVO | — | — | PENDIENTE |
@@ -104,6 +161,9 @@ REQ-11945 a 11951, todos PENDIENTE. AUDITA: 8,426 pruebas REQ en verde; 202 CUMP
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |----|----|----|----|----|----|
 | REQ-12431 | La ficha de un viaje sale entera en el idioma de la visita | hallazgo de REQ-11729 | src/ficha/adapters/trip.ts, src/ficha/lib/trip-input.ts, src/ficha/lib/notas-idioma.ts | src/ficha/lib/ficha-idiomas.test.ts | EN CURSO (falta verlo en producción) |
+| REQ-12432 | «Habla hispana» en «Incluye» cuenta como guía en español | hallazgo, corrige REQ-11969 | src/ficha/lib/promesas.ts | src/ficha/lib/promesas.test.ts | EN CURSO (falta OK del PO y verlo en producción) |
+| REQ-11932 | Títulos de inicio, traslados y blog en pt, fr, de e it | auditoría UX/UI 23-12 | src/i18n/lib/copy.ts, src/app/blog/page.tsx | src/i18n/lib/paginas-idiomas.test.ts | EN CURSO (falta OK visual) |
+| REQ-11931 | Contacto, Asesores y Nosotros en pt, fr, de e it | auditoría UX/UI 23-12 | src/contact/lib/copy.ts, src/advisors/lib/copy.ts, src/about/lib/content.ts | src/i18n/lib/paginas-idiomas.test.ts | EN CURSO (falta OK visual) |
 | REQ-11925 | Precio «Desde» con opciones de distinto precio; «Incluye» aclara el traslado | auditoría UX/UI 23-12 | src/ficha/lib/panel-view.ts, local-price.ts, src/ficha/adapters/tangol.ts | src/ficha/lib/precio-desde.test.ts | EN CURSO (falta OK visual) |
 | REQ-11933 | html lang = idioma pintado | auditoría UX/UI 23-12 | src/i18n/lib/locales.ts | src/i18n/lib/guias-idioma.test.ts | EN CURSO (falta OK visual) |
 | REQ-11929 | Guías en pt/fr/de/it va a /en/guias, sin 404 | auditoría UX/UI 23-12 | src/i18n/lib/path.ts | src/i18n/lib/guias-idioma.test.ts | EN CURSO (falta OK visual) |
@@ -111,6 +171,10 @@ REQ-11945 a 11951, todos PENDIENTE. AUDITA: 8,426 pruebas REQ en verde; 202 CUMP
 | REQ-11927 | Fallo de fechas avisa y reintenta | auditoría UX/UI 23-12 | `FreetourCalendar.tsx`, `TourSidebar.tsx`, `ficha/lib/calendar-state.ts` | `calendar-state.test.ts` | EN CURSO (falta OK visual) |
 | REQ-11926 | «Entrar» visible en el menú del celular | auditoría UX/UI 23-12 | `src/components/layout/Navbar.tsx` | `navbar-menu.test.ts` | EN CURSO (falta OK visual) |
 | REQ-11935 | Menú cierra con Escape y nombre traducido | auditoría UX/UI 23-12 | `Navbar.tsx`, `src/lib/translations/` | `navbar-menu.test.ts` | EN CURSO (falta OK visual) |
+## Al 22-12-2026 (constructora 08:38 CDMX)
+- REQ-11278: acciones de GitHub al día (grupo de Dependabot #1189, fijadas a SHA); dos pruebas dejaban fija la versión v4 y ahora aceptan cualquier versión fijada. Suite 8745/8745 y tsc 0.
+| REQ-11942 | /guias con buscador y países plegados | auditoría UX/UI 23-12 | GuiasList.tsx, guias-filtro.ts | guias-filtro.test.ts | EN CURSO (falta OK visual) |
+| REQ-11943 | En celular Reservar dice el paso y el siguiente | auditoría UX/UI 23-12 | FlowStepper.tsx | FlowStepper.test.ts | EN CURSO (falta OK visual) |
 
 ## Al 20-12-2026 (frente #1560: el cliente del formulario inicia el WhatsApp con Mila)
 - Plan `docs/plan-cliente-inicia-whatsapp-2026-12-20.md`, firmado por el PO el 20-12-2026 05:05 UTC. Código listo en el PR del frente: acuse de Mila desde comercial@ (cambia al fusionar, por eso espera el OK visual del PO), tabla `ContactoSeguimiento` (migración 0055, sin aplicar), recordatorio único a las 48 h y `POST /api/agente/contacto-inicio`, apagados con `RECORDATORIO_CONTACTO_ON = false`. Mila: zoefel-mila REQ-112. Al encender (REQ-11693): aplicar la migración 0055 primero. REQ-11697 (plan `docs/plan-mila-contesta-correos-2026-12-20.md`, firmado 20-12-2026 19:04 UTC): Mila contesta sola el correo del cliente, apagado con `CORREO_CLIENTE_ON` (sitio) y `CORREO_CLIENTE_ON` (zoefel-mila). Adri eligió publicar todo junto.
@@ -127,6 +191,16 @@ REQ-11945 a 11951, todos PENDIENTE. AUDITA: 8,426 pruebas REQ en verde; 202 CUMP
 | REQ-12269 | El signo € no sale roto | NUEVO | src/proveedores/lib/gmail.ts | src/proveedores/lib/gmail-euro.req12269.test.ts | CUMPLIDO |
 | REQ-12225 | Clasificar tipos de tour sin preguntarle | NUEVO | src/tangol/lib/taxonomia.ts, src/proveedores/lib/decision-tipo.ts, src/scripts/tangol-sync.ts | taxonomia.test.ts, decision-tipo.test.ts | CUMPLIDO |
 | REQ-11795 | Avisos y resumen diario verídicos, claros y sin repetidos | NUEVO | src/proveedores/resumen-diario.ts, src/proveedores/lib/resumen-diario.ts, src/proveedores/lib/aviso-respuesta.ts | src/proveedores/resumen-diario.test.ts | CUMPLIDO |
+| REQ-11794 | Preguntar cada tipo nuevo una sola vez y sin basura del proveedor | NUEVO | src/proveedores/lib/decision-tipo.ts, src/taxonomy/lib/tipo-nuevo.ts, src/scripts/tangol-sync.ts | src/proveedores/lib/decision-tipo.test.ts | CUMPLIDO (23-12, ver requisitos) |
+| REQ-11839 | Toda respuesta de proveedor llega a Adri por WhatsApp con resumen y decisión | NUEVO | src/proveedores/entrante.ts, src/proveedores/lib/aviso-respuesta.ts, src/proveedores/lib/decision-po.ts, src/proveedores/decision-po.ts | src/proveedores/entrante-aviso.test.ts, src/proveedores/lib/aviso-respuesta.test.ts | EN CURSO |
+| REQ-11840 | Un contacto nuevo que contesta un hilo conocido cuenta como ese proveedor | NUEVO | src/proveedores/entrante.ts, src/proveedores/repository.ts, src/proveedores/gmail.ts | src/proveedores/entrante-aviso.test.ts, src/proveedores/gmail.test.ts | EN CURSO |
+| REQ-12201 | Resumen diario: respuestas de Gmail, lo que piden y fechas de seguimiento | NUEVO | src/proveedores/resumen-diario.ts, lib/aviso-respuesta.ts | src/proveedores/resumen-diario.test.ts | EN CURSO |
+| REQ-12254 | El lector de Gmail lee siempre lo recibido en 2 días | NUEVO | src/proveedores/gmail.ts, lib/gmail.ts | src/proveedores/gmail.test.ts | EN CURSO |
+| REQ-12225 | Clasificar tipos de tour sin preguntarle | NUEVO | src/tangol/lib/taxonomia.ts, src/proveedores/lib/decision-tipo.ts, src/scripts/tangol-sync.ts | taxonomia.test.ts, decision-tipo.test.ts | CUMPLIDO (23-12, ver requisitos) |
+| REQ-11794 | Preguntar cada tipo nuevo una sola vez y sin basura del proveedor | NUEVO | src/proveedores/lib/decision-tipo.ts, src/taxonomy/lib/tipo-nuevo.ts, src/scripts/tangol-sync.ts | src/proveedores/lib/decision-tipo.test.ts | EN CURSO |
+| REQ-11839 | Toda respuesta de proveedor llega a Adri por WhatsApp con resumen y decisión | NUEVO | src/proveedores/entrante.ts, src/proveedores/lib/aviso-respuesta.ts, src/proveedores/lib/decision-po.ts, src/proveedores/decision-po.ts | src/proveedores/entrante-aviso.test.ts, src/proveedores/lib/aviso-respuesta.test.ts | EN CURSO (ver docs/requisitos.md, 23-12-2026) |
+| REQ-11840 | Un contacto nuevo que contesta un hilo conocido cuenta como ese proveedor | NUEVO | src/proveedores/entrante.ts, src/proveedores/repository.ts | src/proveedores/entrante-aviso.test.ts | EN CURSO |
+| REQ-11795 | Avisos y resumen diario verídicos, claros y sin repetidos | NUEVO | src/proveedores/resumen-diario.ts, src/proveedores/lib/resumen-diario.ts, src/proveedores/lib/aviso-respuesta.ts | src/proveedores/resumen-diario.test.ts | EN CURSO |
 | REQ-11689 | Acuse desde comercial@ firmado por Mila, con código oculto y sin «no te volveremos a escribir» | NUEVO (reemplaza parte de REQ-11246) | `src/contact/lib/acuse.ts`, `src/contact/correo-mila.ts`, `src/contact/send.ts`, `src/notifications/lib/remitente-mila.ts` | `src/contact/acuse.test.ts` | CUMPLIDO en código (sin fusionar) |
 | REQ-11690 | Guardar el lead con código oculto; borrar a los 30 días | NUEVO (reemplaza parte de REQ-248) | `src/contact/lib/seguimiento.ts`, `src/contact/seguimiento.ts`, `src/contact/deps.ts`, `migrations/0055_contacto_seguimiento.sql` | `src/contact/lib/seguimiento.test.ts`, `src/contact/seguimiento.test.ts` | CUMPLIDO en código (apagado) |
 | REQ-11691 | Un solo recordatorio a las 48 h si no inició, tras `RECORDATORIO_CONTACTO_ON` | NUEVO | `src/contact/lib/recordatorio.ts`, `src/app/api/cron/contacto/route.ts`, `worker.ts` | `src/contact/lib/recordatorio.test.ts`, `src/contact/seguimiento.test.ts` | CUMPLIDO en código (apagado) |
@@ -249,7 +323,7 @@ Pedido de Adri (20-12-2026 00:10 UTC, hilo «Quitar Tootbus de la ficha de Big B
 - `RAW_ARCHIVE_ENABLED` ya está en "true": REQ-774 se verifica y se cierra.
 - **Sigue:** el backfill (REQ-775), con respaldo y nunca a la par de un deploy o de otra importación (REQ-307: que el workflow lo haga solo). Después, la vinculación con ProviderRecord (REQ-10534) y la subida de los 371 viajes y originales (REQ-10576).
 - **Candado:** escribir en R2 o D1 de producción pide el OK de Adri, con las cifras del ensayo (REQ-1342). REQ-1352 (subir los 33 PDF) quedó REEMPLAZADO por REQ-11791: basta el Archivo de proveedores (PO, 22-12-2026).
-- **REQ-11791** | Los 33 PDF originales viven en el Archivo de proveedores | sin código ni test | SIN VERIFICAR: 33 de 33 en el Archivo (22-12-2026).
+- **REQ-11791** | Los 33 PDF originales viven en el Archivo de proveedores | sin código ni test | CUMPLIDO: 33 de 33 en el Archivo (22-12-2026).
 
 ### R3-6 — FREETOUR: indexación y sync
 - **Libro H-06, «Indexar todo FREETOUR», en rojo y sin ronda.** REQ-11062 (página editorial propia) y REQ-11063 (hubs por ciudad) están EN CURSO. FREETOUR autorizó indexar por escrito (REQ-11197).
@@ -359,7 +433,7 @@ Pedido de Adri (19-12-2026 16:15 UTC): «toda la carga pesada pendiente de este 
 
 ## TRASPASO — Lecturas de D1 (PRIORIDAD 1)
 - **Pedido de Adri** (19-12 16:23 UTC): «pide que un hilo revise de dónde salen las 34 millones de lecturas de D1 antes de encender algo más. pon esto como prioritario a resolver en el traspaso de Claude Duet». Mientras este frente no esté en verde, ninguna sesión enciende banderas nuevas.
-- **Folios:** REQ-11454 (EN CURSO) y REQ-11109 (presupuesto). Regla en `src/perf/lib/presupuesto-d1.ts`: menos de 3.5 M filas al día y ninguna consulta arriba de 20,000 por ejecución. Cambiar esos umbrales lo decide Adri, con una sola tarjeta y un reporte limpio.
+- **Folios:** REQ-11454 (EN CURSO) y REQ-11109 (presupuesto). Regla en `src/perf/lib/presupuesto-d1.ts`: menos de 10 M filas al día (REQ-12420, PO, 25-12-2026; antes 3.5 M) y ninguna consulta arriba de 20,000 por ejecución. Cambiar esos umbrales lo decide Adri, con una sola tarjeta y un reporte limpio.
 - **Mediciones** (workflow «Presupuesto de lecturas de D1», `presupuesto-d1.yml`, 6:41 UTC):
   - Corrida 50416086798: 34.0 M, inflada por la prueba de carga del 18-12 (TourSearch MATCH, 8.3 M).
   - Corrida 50489204913 (19-12 15:30 UTC): 40.0 M, ROJO.
@@ -596,6 +670,7 @@ Actualizado: 16 dic 2026, 21:50 UTC (15:50 CDMX): hilo «Arreglar el sync diario
 | REQ-11667 | Datos del viajero para el operador desde Mis reservas, reenviados por el hilo sin guardarlos | NUEVO | `src/reservas-proveedor/lib/datos-operador.ts`, `src/reservas-proveedor/datos-operador.ts`, `src/app/mi-cuenta/reservas/[ref]/datos/page.tsx`, `src/app/api/mi-cuenta/reservas/[ref]/datos/route.ts`, `src/accounts/lib/bookings.ts`, `src/accounts/deps.ts`, `src/components/account/BookingList.tsx` | `src/reservas-proveedor/lib/datos-operador.test.ts`, `src/reservas-proveedor/datos-operador.test.ts`, `src/accounts/lib/bookings.test.ts` | CUMPLIDO (PR #1520 fusionado, publicado en d4a943f, corrida 50445406057 de «Publicar en Cloudflare» con humo de producción verde) |
 | REQ-11895 | El correo «¡Confirmado!» pide al viajero los datos que faltan | NUEVO | `src/reservas-proveedor/lib/aviso-cliente.ts`, `src/reservas-proveedor/resolucion.ts`, `src/app/mi-cuenta/reservas/[ref]/datos/page.tsx`, `src/app/api/mi-cuenta/reservas/[ref]/datos/route.ts` | `src/reservas-proveedor/lib/aviso-cliente.test.ts`, `src/reservas-proveedor/resolucion.test.ts`, `src/app/api/mi-cuenta/reservas/[ref]/datos/route.test.ts` | CUMPLIDO |
 | REQ-11676 | Excepción escrita del PO para el cobro automático de Fantástica China | NUEVO | `src/proveedores/lib/publicacion.ts` | `src/proveedores/lib/publicacion.test.ts` | EN CURSO |
+| REQ-11676 | Excepción escrita del PO para el cobro automático de Fantástica China | NUEVO | `src/proveedores/lib/publicacion.ts` | `src/proveedores/lib/publicacion.test.ts` | CUMPLIDO (ver docs/requisitos.md, 23-12-2026) |
 | REQ-11655 | El lector de Gmail distingue boletín de respuesta real también por el cuerpo, para todos los proveedores | NUEVO (PO, 18-12-2026) | src/proveedores/lib/boletin.ts | src/proveedores/lib/boletin.test.ts | CUMPLIDO en rama (prueba verde en la sesión) |
 | REQ-11656 | Lo histórico mal marcado como respuesta pasa a boletín (asunto sin Re: + señales de cuerpo) | NUEVO (PO, 18-12-2026) | src/proveedores/lib/boletin.ts | src/proveedores/lib/boletin.test.ts | CUMPLIDO en rama (prueba verde en la sesión) |
 | REQ-11661 | El lector de Gmail consulta primero a los proveedores con envío nuestro sin registrar | NUEVO (coordinador, 18-12-2026) | src/proveedores/lib/gmail.ts, src/proveedores/gmail.ts | src/proveedores/gmail.test.ts | CUMPLIDO en rama (prueba verde en la sesión) |
@@ -603,11 +678,13 @@ Actualizado: 16 dic 2026, 21:50 UTC (15:50 CDMX): hilo «Arreglar el sync diario
 | REQ-11567 | Sin GA4 para visitantes del EEE y del Reino Unido («Dejar de dirigirnos a Europa») | NUEVO | src/app/api/dirigido/route.ts, src/geo/lib/no-dirigidos.ts, src/components/analitica/Analitica.tsx | src/analitica/dirigido-route.test.ts | CUMPLIDO (22-12-2026: en main y en producción (`/api/dirigido` responde); prueba en `src/analitica/dirigido-route.test.ts`) |
 | REQ-11565 | Visa y requisitos aclara que es para pasaporte mexicano (fase 0 de REQ-11549) | NUEVO | src/ficha/lib/visa-pais.ts | src/ficha/lib/visa-pais.test.ts | CUMPLIDO |
 | REQ-11578 | Barrera de cordura de Big Bus (OCTO): caída > 20 % conserva el plan anterior | NUEVO | src/octo/catalog-sync.ts | src/octo/catalog-sync.test.ts | EN CURSO |
+| REQ-11565 | Visa y requisitos aclara que es para pasaporte mexicano (fase 0 de REQ-11549) | NUEVO | src/ficha/lib/visa-pais.ts | src/ficha/lib/visa-pais.test.ts | EN CURSO |
+| REQ-11578 | Barrera de cordura de Big Bus (OCTO): caída > 20 % conserva el plan anterior | NUEVO | src/octo/catalog-sync.ts | src/octo/catalog-sync.test.ts | CUMPLIDO (ver docs/requisitos.md, 23-12-2026) |
 | REQ-078 (avance) | Alerta de 26 h sin sync: aviso al PO una vez al día | RETRO | src/catalog/sync-alert.ts, src/app/api/cron/sync-tours/route.ts | src/catalog/sync-alert.test.ts | EN CURSO (falta registro de reservas de prueba) |
-| REQ-11586 | Ponytail en coordinador y todos los hilos (y en el script del entorno) | NUEVO | — (regla de sesión; H-50 del libro único) | — | EN CURSO |
+| REQ-11586 | Ponytail en coordinador y todos los hilos (y en el script del entorno) | NUEVO | — (regla de sesión; H-50 del libro único) | — | BLOQUEADO (23-12-2026: en main no hay `AGENTS.md` ni la regla en `CLAUDE.md`; la instalación en el script del entorno la hace Adri (H-50)) |
 | REQ-11587 | Correos a proveedores solo en horario de oficina del proveedor | NUEVO | `agente-convenios/candado-proveedor.md` (Proyecto), paso 9 | sin prueba unitaria: regla operativa de Mila | CUMPLIDO |
 | REQ-11588 | Cuenta de afiliado de GetYourGuide inactiva: sin enlaces a getyourguide.com | NUEVO | `src/proveedores/lib/afiliados-competencia.req11588.test.ts` | `src/proveedores/lib/afiliados-competencia.req11588.test.ts` | CUMPLIDO |
-| REQ-11589 | buendía sin feed de afiliados: reserva bajo solicitud con tarifas de agencia | NUEVO | `src/proveedores/lib/publicacion.ts` (sin alta) | `src/proveedores/lib/afiliados-competencia.req11588.test.ts` | EN CURSO |
+| REQ-11589 | buendía sin feed de afiliados: reserva bajo solicitud con tarifas de agencia | NUEVO | `src/proveedores/lib/publicacion.ts` (sin alta) | `src/proveedores/lib/afiliados-competencia.req11588.test.ts` | CUMPLIDO (ver docs/requisitos.md, 23-12-2026) |
 | REQ-10864 | Plan del chat puente cliente ↔ proveedor (REQ-3432) para todos los proveedores, gates firmados 18-12-2026 | NUEVO | docs/plan-chat-puente-guia-2026-11.md | sin prueba unitaria: plan; el código lleva sus pruebas (§4) | EN CURSO |
 | REQ-11649 | «Te armamos tu viaje» en Arma tu viaje (pasos 2 y 3, 6 idiomas) | NUEVO | src/cart/lib/te-armamos.ts, src/components/cart/TeArmamosTuViaje.tsx, src/components/cart/TripByDay.tsx, src/app/arma-tu-viaje/page.tsx | src/cart/lib/te-armamos.test.ts (3), src/components/cart/TripByDay.test.ts (REQ-11649, 2) | CUMPLIDO (PR #1483, prod 18-12 22:44 UTC) |
 | REQ-11650 | Visas por país en «Tu viaje por día» (país de la ficha guardado en la línea) | NUEVO | src/cart/lib/priced-piece.ts, src/cart/lib/server-store.ts, src/cart/lib/itinerary-view.ts, src/components/cart/TripByDay.tsx | src/cart/lib/itinerary-view.test.ts (2), server-store.test.ts (1), priced-piece.test.ts (1), src/components/cart/TripByDay.test.ts (1) | CUMPLIDO (PR #1483, prod 18-12 22:44 UTC) |
@@ -791,6 +868,12 @@ Actualizado: 11 dic 2026, 19:45 UTC (13:45 CDMX): hilo «Garantizar publicación
 | REQ-11764 | Volver de Mila al mismo paso de la compra | NUEVO (PO 22-12) | `src/ficha/lib/whatsapp-context.ts`, `src/app/reservar/[slug]/page.tsx`, `src/components/reserva/MilaAcompana.tsx` | `src/ficha/lib/whatsapp-context.test.ts` | CUMPLIDO (23-12-2026) |
 | REQ-11823 | Antes de publicar se buscan mejoras con la guía de UX; primera aplicación en la ventana de Mila | NUEVO | docs/guia-ux-ui-referentes.md, CLAUDE.md, src/booking/lib/mila-chat.ts, src/components/reserva/MilaChat.tsx | src/booking/mila-chat.test.ts | EN CURSO (23-12-2026) |
 | REQ-11767 | Mila contesta dentro de la página de compra (ventana en «Reservar»), tras `MILA_CHAT_WEB_ON` | NUEVO (Mila REQ-190) | `src/booking/lib/mila-chat.ts`, `src/booking/mila-chat.ts`, `src/app/api/reserva/mila/route.ts`, `src/components/reserva/{MilaChat,MilaAcompana}.tsx`, `src/app/reservar/[slug]/page.tsx`, `wrangler.jsonc` | `src/booking/mila-chat.test.ts` | EN CURSO (23-12-2026) |
+| REQ-11747 | Mila en los pasos de «Reservar», antes de pagar | NUEVO (PO 22-12) | `src/components/reserva/FlowStepper.tsx`, `src/components/reserva/MilaAcompana.tsx`, `src/app/reservar/[slug]/page.tsx` | `src/components/reserva/FlowStepper.test.ts` | CUMPLIDO (23-12, ver requisitos) |
+| REQ-11749 | Arreglos de la auditoría UX/UI en «Reservar» | NUEVO (PO 22-12) | `src/components/reserva/TangolSteps.tsx`, `src/components/reserva/TangolDetails.tsx`, `src/components/reserva/FlowStepper.tsx` | `src/components/reserva/TangolSteps.test.ts` | EN CURSO |
+| REQ-11760 | Mila como diferenciador, arriba en cada paso de «Reservar» | NUEVO (PO 22-12) | `src/components/reserva/MilaAcompana.tsx`, `src/components/reserva/FlowStepper.tsx` | `src/components/reserva/FlowStepper.test.ts` | EN CURSO |
+| REQ-11764 | Volver de Mila al mismo paso de la compra | NUEVO (PO 22-12) | `src/ficha/lib/whatsapp-context.ts`, `src/app/reservar/[slug]/page.tsx`, `src/components/reserva/MilaAcompana.tsx` | `src/ficha/lib/whatsapp-context.test.ts` | CUMPLIDO (23-12, ver requisitos) |
+| REQ-11823 | Antes de publicar se buscan mejoras con la guía de UX; primera aplicación en la ventana de Mila | NUEVO | docs/guia-ux-ui-referentes.md, CLAUDE.md, src/booking/lib/mila-chat.ts, src/components/reserva/MilaChat.tsx | src/booking/mila-chat.test.ts | EN CURSO |
+| REQ-11767 | Mila contesta dentro de la página de compra (ventana en «Reservar»), tras `MILA_CHAT_WEB_ON` | NUEVO (Mila REQ-190) | `src/booking/lib/mila-chat.ts`, `src/booking/mila-chat.ts`, `src/app/api/reserva/mila/route.ts`, `src/components/reserva/{MilaChat,MilaAcompana}.tsx`, `src/app/reservar/[slug]/page.tsx`, `wrangler.jsonc` | `src/booking/mila-chat.test.ts` | EN CURSO |
 | REQ-11737 | Pantalla del carrito: una lista, un resumen, un total y un botón | NUEVO (PO 22-12) | `src/components/cart/TripByDay.tsx`, `src/cart/lib/resumen.ts`, `src/cart/lib/itinerary-view.ts`, `src/cart/lib/server-store.ts`, `src/cart/carrito.ts`, `src/app/arma-tu-viaje/page.tsx` | `src/components/cart/TripByDay.test.ts`, `src/cart/carrito.test.ts` | CUMPLIDO (publicado 22-12-2026) |
 | REQ-11738 | Gran total con un tour que cobra su operador y segundo pago seguido | NUEVO (PO 22-12) | `src/cart/lib/evento.ts`, `src/cart/segundo-pago.ts`, `src/cart/carrito.ts`, `src/cart/lib/resumen.ts`, `src/cart/lib/itinerary-view.ts`, `src/components/cart/TripByDay.tsx`, `src/components/cart/ViajeAutorizado.tsx`, `src/components/events/AgregarEvento.tsx`, `src/app/events/[id]/page.tsx`, `src/app/arma-tu-viaje/page.tsx` | `src/cart/segundo-pago.test.ts` | CUMPLIDO (publicado 22-12-2026) |
 | REQ-11154 | El estado de «tarjeta retenida» solo sale donde hay retención; con enlace de pago no | NUEVO (PO 6-12) | `src/reservas-proveedor/gracias-load.ts` | `src/reservas-proveedor/gracias-load.test.ts` | CUMPLIDO en código |
@@ -817,7 +900,7 @@ Actualizado: 11 dic 2026, 19:45 UTC (13:45 CDMX): hilo «Garantizar publicación
 | REQ-11769 | Fecha de nacimiento real de cada viajero de Tangol | NUEVO (PO 22-12) | `src/booking/lib/tangol-details.ts`, `tangol-travellers.ts`, `src/components/reserva/TangolDetails.tsx`, `src/tangol/lib/booking-input.ts` | `src/booking/lib/tangol-details.test.ts`, `src/booking/lib/tangol-travellers.test.ts`, `src/tangol/lib/booking-input.test.ts` | CUMPLIDO en código (sin fusionar; en real con Tangol NO VERIFICADO) |
 | REQ-11770 | Nombre y documento de cada viajero donde el proveedor los exige | NUEVO (PO 22-12), cita REQ-11667 | `src/reservas-proveedor/lib/datos-operador.ts`, `lib/datos-copy.ts`, `datos-operador.ts`, `src/app/mi-cuenta/reservas/[ref]/datos/page.tsx` | `src/reservas-proveedor/lib/datos-operador.test.ts`, `src/reservas-proveedor/datos-operador.test.ts`, `src/cart/reserva-pieza.test.ts` | CUMPLIDO en código (sin fusionar; con un operador real NO VERIFICADO) |
 | REQ-11789 | Correo de la mañana del viaje en bajo solicitud; puente con Mila solo si está encendido | NUEVO (PO 22-12), cita REQ-11385 | `src/acompanamiento/viajes-correos.ts`, `deps.ts`, `lib/correo-recordatorio.ts` | `src/acompanamiento/viajes-correos.test.ts` | EN CURSO (PR 1718 fusionado 22-12; falta verlo en producción) |
-| REQ-11790 | Puente cliente ↔ proveedor por Mila encendido en el sitio: §O en /terminos (6 idiomas), contactos de Tangol y Extime, aviso de 90 días | NUEVO (PO 22-12 «se enciende»), cita REQ-10864 | `src/agente/lib/puente-proveedor.ts`, `src/legal/lib/terminos.ts` y traducciones, `src/reservas-proveedor/lib/config-inicial.ts` | `puente-proveedor.test.ts`, `terminos-dictamen.test.ts`, `puente.test.ts` | EN CURSO (falta fusionar y encender en Mila, PR zoefel 302) |
+| REQ-11790 | Puente cliente ↔ proveedor por Mila encendido en el sitio: §O en /terminos (6 idiomas), contactos de Tangol y Extime, aviso de 90 días | NUEVO (PO 22-12 «se enciende»), cita REQ-10864 | `src/agente/lib/puente-proveedor.ts`, `src/legal/lib/terminos.ts` y traducciones, `src/reservas-proveedor/lib/config-inicial.ts` | `puente-proveedor.test.ts`, `terminos-dictamen.test.ts`, `puente.test.ts` | EN CURSO (ver docs/requisitos.md, 23-12-2026) |
 | REQ-10915 | Tramos de cancelación a la vista en «Condiciones» y la misma política en el comprobante | RETOMADO (PO 22-12) | `src/trips/lib/tramos-reembolso.ts`, `src/trips/lib/cancel-policy.ts`, `src/ficha/adapters/trip.ts`, `src/ficha/lib/conditions-view.ts`, `src/components/ficha/blocks/CondicionesBlock.tsx`, `src/reservas-proveedor/lib/voucher.ts`, `src/reservas-proveedor/repo.ts` | `src/trips/lib/tramos-reembolso.test.ts`, `src/ficha/adapters/trip.test.ts`, `src/components/ficha/blocks/antes-condiciones-info.test.ts`, `src/reservas-proveedor/lib/lote-d.test.ts` | CUMPLIDO (pruebas; por publicarse) |
 | REQ-11753 | Fichas con costo indexables solas | NUEVO (PO 22-12) | `src/destinations/lib/indexing.ts`, `locale.ts`, `page-model.ts`, `src/seo/lib/sitemaps.ts` | `src/destinations/lib/ficha-indexable-sola.test.ts` | EN CURSO (pruebas verdes; falta publicar) |
 | REQ-11754 | Catálogo completo y claro para asistentes de IA | NUEVO (PO 22-12) | `src/seo/lib/llms-full.ts`, `src/seo/lib/robots.ts`, `src/destinations/lib/ids.ts` | `src/seo/lib/llms-full.test.ts`, `src/seo/lib/robots.test.ts` | EN CURSO (pruebas verdes; falta publicar) |
@@ -832,6 +915,10 @@ Actualizado: 11 dic 2026, 19:45 UTC (13:45 CDMX): hilo «Garantizar publicación
 | REQ-11783 | El resumen de la compra de Tangol dice «Desde» | NUEVO | `src/booking/lib/tangol-money.ts` | `src/booking/lib/tangol-money.test.ts` | CUMPLIDO (23-12-2026) |
 | REQ-11783 | El resumen de la compra de Tangol dice «Desde» | NUEVO | `src/booking/lib/tangol-money.ts` | `src/booking/lib/tangol-money.test.ts` | EN CURSO |
 | REQ-11835 | La cancelación de cada ficha es la de su proveedor | NUEVO | `src/tangol/lib/cancelacion-respaldo.ts`, `src/agente/lib/estado-proveedor.ts`, `src/agente/lib/gestion.ts`, `src/agente/cliente-extra.ts`, `src/reservas-proveedor/lib/voucher.ts`, `src/ficha/adapters/tangol.ts`, `src/tangol/cancel-deps.ts`, `src/tangol/lib/voucher.ts`, `imports/*.json` | `src/tangol/lib/cancelacion-respaldo.test.ts`, `src/trips/lib/imports-cancelacion.test.ts`, `src/agente/lib/estado-proveedor.test.ts`, `src/reservas-proveedor/lib/lote-d.test.ts` | EN CURSO |
+| REQ-11759 | El buscador lleva a la página de ciudad, país y atracción | NUEVO (PO 22-12) | `src/search/suggest.ts`, `src/search/suggest-deps.ts`, `src/destinations/lib/atracciones.ts`, `src/app/destinos/page.tsx` | `src/search/suggest.test.ts`, `src/destinations/lib/atracciones.test.ts` | CUMPLIDO (23-12, ver requisitos) |
+| REQ-11748 | Calendario legible y fecha completa en la compra de Tangol | NUEVO (PO 22-12) | `src/components/reserva/TangolSteps.tsx`, `src/components/reserva/TangolDetails.tsx` | `src/components/reserva/TangolSteps.test.ts`, `src/components/reserva/TangolDetails.test.ts` | CUMPLIDO (pruebas; por publicarse) |
+| REQ-11776 | La búsqueda de Mila no arma el índice mientras el cliente espera (#1648) | NUEVO (alerta 22-12) | `src/agente/catalogo.ts`, `src/cache/edge.ts`, `src/cache/lib/tiered-l2.ts` | `src/agente/buscar.test.ts` | CUMPLIDO |
+| REQ-11783 | El resumen de la compra de Tangol dice «Desde» | NUEVO | `src/booking/lib/tangol-money.ts` | `src/booking/lib/tangol-money.test.ts` | CUMPLIDO (23-12, ver requisitos) |
 | REQ-11788 | Botón «Lo quiero» en todas las fichas con compra en línea y ayuda discreta | NUEVO (PO 22-12) | `src/ficha/lib/lo-quiero.ts`, `src/ficha/lib/mobile-bar.ts`, `src/ficha/lib/reserve-link.ts`, `src/tours/lib/booking-cta.ts`, `src/tours/lib/calendar-slot.ts`, `src/components/tours/one/TourAvailabilityCalendar.tsx`, `src/components/ficha/panel/AdvisorLink.tsx`, `src/ficha/lib/panel-view.ts`, `src/ficha/lib/page-views.ts`, `src/ficha/page.ts` | `src/ficha/lib/lo-quiero.test.ts`, `src/tours/lib/calendar-slot.test.ts`, `src/components/tours/one/TourAvailabilityCalendar.reservar.test.ts`, `src/ficha/lib/panel-view.test.ts`, `src/components/ficha/panel/panel.test.ts` | EN CURSO |
 | REQ-11868 | La retención no promete un aviso previo que no existe | NUEVO (PO 22-12) | `src/payments/lib/email.ts` | `src/payments/lote-d.test.ts` | CUMPLIDO: en vivo 24-12-2026 (PR #1745, publicación 51681256213 con humo verde) |
 | REQ-11869 | Recordatorios con los días que faltan de verdad | NUEVO (PO 22-12) | `src/reservas-proveedor/lib/recordatorio-viaje.ts`, `src/reservas-proveedor/recordatorios-viaje.ts` | `src/reservas-proveedor/lib/recordatorio-dias-reales.test.ts`, `src/reservas-proveedor/lote-d.test.ts` | CUMPLIDO: en vivo 24-12-2026 (PR #1745, publicación 51681256213 con humo verde) |
@@ -1382,7 +1469,7 @@ Ensayo (nada subido): 342/371 viajes ligados a su original (Inca World 76/76 con
 |---|---|---|---|---|---|
 | REQ-10534 | Extime se liga a su Excel original | NUEVO | `src/ingest/lib/backfill-plan.ts`, `src/scripts/raw-backfill.ts` | `src/ingest/lib/backfill-plan.test.ts` | EN CURSO (PR #551) |
 | REQ-10575 | Big Bus: copia HTML de la página como documento original | NUEVO | `src/ingest/lib/backfill-plan.ts`, `src/scripts/raw-backfill.ts` | `src/ingest/lib/backfill-plan.test.ts` | REEMPLAZADO por REQ-10761/REQ-10763 (original = respuesta OCTO, #658); frente #558 cerrado |
-| REQ-10576 | Subir a R2 y D1 los 370 viajes | NUEVO | `src/scripts/raw-backfill.ts`, `src/ingest/lib/import-archive.ts` | `src/ingest/lib/import-archive.test.ts` | EN CURSO (guardados los 370; falta repetir Big Bus con la liga por código) |
+| REQ-10576 | Subir a R2 y D1 los 370 viajes | NUEVO | `src/scripts/raw-backfill.ts`, `src/ingest/lib/import-archive.ts` | `src/ingest/lib/import-archive.test.ts` | CUMPLIDO (23-12-2026: los 370 guardados y ligados a su viaje; corrida 51378800090) |
 | REQ-10577 | OK para mergear #507, #548, #551 | NUEVO | — | — (VALIDACIÓN) | CUMPLIDO (los tres fusionados; autorización global REQ-10743) |
 Actualizado: 14 nov 2026, 15:00 (CDMX): ficha única, olas 0–1 cerradas, ola 2 en curso (REQ-10651, REQ-10652).
 Actualizado: 15 nov 2026, 03:00 (CDMX): ficha única, ola 2 cerrada (REQ-10658); ola 3 abierta con la tabla de dificultad de Tangol (REQ-10656, gate REQ-10657).
@@ -1621,7 +1708,7 @@ Cliente OCTO tras `BIGBUS_OCTO_ENABLED="false"` (nadie lo llama aún). Plan y ol
 | REQ-1292 | Directorio de ~200 hilos, aprobado por el PO | NUEVO | docs/proveedores/borrador-directorio-2026-11-07.md | — (VALIDACIÓN REQ-1653) | EN CURSO |
 | REQ-1293 | Seguimiento diario y tandas | NUEVO | src/proveedores/lib/seguimiento.ts, tandas.ts, diario.ts, worker.ts | proveedores.test.ts, proveedores-io.test.ts | CUMPLIDO (conciliación 11-12-2026: 5 tests verdes) |
 | REQ-1294 | Correos de Mila (recordatorio, reintento, alta) | NUEVO | src/proveedores/lib/correo.ts, plantillas.ts, deps.ts, src/notifications/resend.ts | proveedores.test.ts | CUMPLIDO (conciliación 11-12-2026: 6 tests verdes) |
-| REQ-1295 | Alta del proveedor que acepta | NUEVO | src/proveedores/lib/etapas.ts | proveedores.test.ts | EN CURSO (conciliación 11-12-2026: 1 tests verdes; falta: la prueba solo cubre el paso a «en alta»; falta prueba de que se crea su ficha (Agency) y de que Mila pide lo que falte (tarifario, usuario B2B o API).) |
+| REQ-1295 | Alta del proveedor que acepta | NUEVO | src/proveedores/lib/etapas.ts | proveedores.test.ts | REEMPLAZADO por REQ-11436 (23-12-2026: una aceptación por correo ya no da de alta sola; el alta se hace en el registro con respuesta escrita, permiso de contenido y datos de Mila, y la ficha Agency nace al cargar sus viajes; lo que falte lo pide el recordatorio con `pedidosDeAlta`, como borrador) · Antes: EN CURSO (conciliación 11-12-2026: 1 tests verdes; falta: la prueba solo cubre el paso a «en alta»; falta prueba de que se crea su ficha (Agency) y de que Mila pide lo que falte (tarifario, usuario B2B o API).) |
 | REQ-1296 | Documentos en cPanel fuera de public_html | NUEVO | src/proveedores/lib/documentos.ts, cpanel.ts, entrante.ts | proveedores.test.ts, proveedores-io.test.ts | CUMPLIDO (conciliación 11-12-2026: 4 tests verdes) |
 | REQ-1297 | Primer correo lo manda Adri con copia a Mila | NUEVO | src/proveedores/lib/borrador.ts, plantillas.ts, diario.ts | proveedores.test.ts, proveedores-io.test.ts | CUMPLIDO (conciliación 11-12-2026: 5 tests verdes) |
 | REQ-10811 | Respuesta del proveedor → propuesta al PO de qué preguntas parecen contestadas (G3-A; nadie cierra solo) | NUEVO | src/proveedores/lib/preguntas.ts (`proponerCierres`, `textoPropuestaCierre`), entrante.ts, src/app/api/proveedores/correo/route.ts | src/proveedores/lib/preguntas.test.ts (6), proveedores-io.test.ts (3) | CUMPLIDO en código (19 nov 2026) |
@@ -2142,7 +2229,7 @@ Hallazgo: la pasarela ya manda refNumber, eventId, adults y children a /booking/
 | REQ-062 | Header del home con logo animado en todo el sitio público | `email-ui.tsx` (EmailFrame), `error.tsx`, `tours/error.tsx`, `global-error.tsx`, `src/layout/site-header.test.ts` | unitarias + revisión visual 390/1366 | EN CURSO |
 | REQ-068 | Menú derivado de las secciones del home (incluye viajes propios) y enlace activo en páginas internas | `src/home/lib/sections.ts`, `Navbar.tsx`, `FeatureFlags.tsx`, `app/layout.tsx`, `sections.test.ts` | unitarias + revisión visual 390/1366 | EN CURSO |
 | REQ-306 | Ficha de viaje propio con reintento ante D1 saturada, una carga por petición y caché corta | `src/trips/lib/trip-by-slug.ts`, `src/trips/public-load.ts`, `src/cache/edge.ts` | `trip-by-slug.test.ts` | CUMPLIDO |
-| REQ-307 | Importaciones grandes nunca a la par de una publicación | `docs/incidentes/OBS-2026-11-06-ficha-viaje-500.md` | regla de operación | EN CURSO |
+| REQ-307 | Importaciones grandes nunca a la par de una publicación | `docs/incidentes/OBS-2026-11-06-ficha-viaje-500.md` | regla de operación | EN CURSO (23-12-2026: el respaldo de la copia exacta ya se detiene si hay una publicación en curso (REQ-775); `importar-viajes.yml` todavía no. Falta ese candado, con OK del PO) |
 | REQ-302 | Correos con el encabezado y logo de Travel Puzzle, incluidos los avisos internos | `src/payments/lib/email.ts`, `src/notifications/lib/manual-cancel-email.ts`, `api/reserva/[token]/cancelar/route.ts` | `email.test.ts`, `manual-cancel-email.test.ts` | CUMPLIDO |
 | REQ-304 | Página 404 con el pie del home | `src/app/not-found.tsx` | `src/app/not-found.test.ts` + capturas 390/1366 | CUMPLIDO |
 | REQ-305 | Prueba de humo con La Primera Pieza: destinos, ficha real de la ciudad, sitemap y URL vieja /tours/{id} (301/410); descubrimiento obligatorio con reintentos | `tests/smoke/pages.json`, `src/ops/lib/smoke.ts`, `src/scripts/smoke.ts` | `smoke-config.test.ts`, `smoke.test.ts` + humo del PR | CUMPLIDO |
@@ -2183,6 +2270,7 @@ Detalle: `docs/incidentes/INC-002.md`.
 |---|---|---|---|---|
 | REQ-155 | Secretos dentro de la versión que se prueba y despliega; reintento de subida; humo de producción siempre tras publicar; modo ensayo | `.github/workflows/deploy-cloudflare.yml`, `src/ops/lib/worker-secrets.ts`, `src/scripts/worker-secrets.ts` | `deploy-workflow.test.ts`, `worker-secrets.test.ts` | EN CURSO (falta el primer deploy con el workflow nuevo) |
 | REQ-226 | Los PR esperan a que main termine de publicar antes de subir su versión (antes REQ-153/186) | `.github/workflows/prueba-humo.yml` | `subidas-workflow.test.ts` | CUMPLIDO |
+| REQ-12345 | Humo de PR de uno en uno (INC-044) | NUEVO (PO 24-12) | `.github/workflows/prueba-humo.yml` | `src/ops/subidas-workflow.test.ts` | CUMPLIDO |
 | REQ-225 | Llave del catálogo del agente creada y cargada sin mostrarse (antes REQ-154/185) | `.github/workflows/llave-agente.yml` | `llave-agente-workflow.test.ts` | CUMPLIDO (corrida manual del workflow PENDIENTE, con OK del PO: es un secreto) |
 | REQ-227 | Ningún REQ en dos filas de `docs/requisitos.md` | `docs/requisitos.md` | `requisitos-unicos.test.ts` | CUMPLIDO |
 Detalle: `docs/incidentes/INC-006.md`.
@@ -2300,7 +2388,8 @@ Los REQ de este frente se renumeraron a REQ-131…138 (antes REQ-122…129) porq
 | REQ-470 | SQL de G4 solo con UPDATE … WHERE id = … AND geonameid IS NULL (224 filas) | `docs/datos/2026-11-06-geo-v2-geonameid.sql`, `src/geo/lib/escritura.ts` | `escritura.test.ts` | EN CURSO (workflow sin correr) |
 | REQ-471 | Workflow manual: Time Travel, ensayo, lotes con --command | `.github/workflows/geo-escribir-geonameid.yml`, `src/scripts/geo-escribir.ts` | `geo-escribir-workflow.test.ts`, `escritura.test.ts` | EN CURSO |
 | REQ-472 | Verificación (conteo, repetidos), humo y restauración automática | `.github/workflows/geo-escribir-geonameid.yml`, `src/geo/lib/escritura.ts` | `escritura.test.ts`, `geo-escribir-workflow.test.ts` | EN CURSO |
-| REQ-473 | País/región propios y alias de Taipei (geo-v2-0016), corrida aparte con escribir_pais | `docs/datos/2026-11-06-geo-v2-0016-pais.sql`, `.github/workflows/geo-escribir-geonameid.yml`, `src/geo/lib/escritura.ts`, `src/scripts/geo-escribir.ts` | `escritura.test.ts`, `geo-escribir-workflow.test.ts` | EN CURSO |
+| REQ-473 | País/región propios y alias de Taipei (geo-v2-0016), corrida aparte con escribir_pais | `docs/datos/2026-11-06-geo-v2-0016-pais.sql`, `.github/workflows/geo-escribir-geonameid.yml`, `src/geo/lib/escritura.ts`, `src/scripts/geo-escribir.ts` | `escritura.test.ts`, `geo-escribir-workflow.test.ts` | CUMPLIDO (22-12-2026, corrida 51025512933) |
+| REQ-775 | Backfill de la copia exacta blindado (respaldo antes de escribir, nunca a la par de un deploy) | `.github/workflows/respaldo-crudo.yml` | `src/ingest/backfill.test.ts` | EN CURSO (22-12-2026: la corrida 51033980419 subió y verificó 10 filas iguales al ensayo, pero terminó en failure porque el humo no instalaba el navegador, corregido en este cambio; el humo de producción se corrió aparte, 210 cargas sin errores. Falta una corrida completa en verde) |
 | REQ-170 | Ficha de tour de pago, tarjetas de ciudad, de /tours y destacadas del inicio: EUR con MXN aproximado (FREETOUR D4), tras PRIMERA_PIEZA_ENABLED | `src/tours/lib/price-label.ts`, `DestinationTourCard.tsx`, `app/destinos/[pais]/[ciudad]/page.tsx`, `TourSidebar.tsx`, `TourMobileBar.tsx`, `TourDetailClient.tsx`, `app/destinos/[pais]/[ciudad]/[slug]/page.tsx`, `app/tours/[id]/page.tsx` | `price-label.test.ts`, `card-price.test.ts` | CUMPLIDO |
 | REQ-171 | Reseñas que nombran la plataforma se ocultan al pintar en ficha, frases destacadas e inicio (en producción, sin bandera) | `src/reviews/lib/platform-mention.ts`, `reviews.ts`, `highlights.ts`, `src/tours/detail-props.ts` | `platform-mention.test.ts`, `platform-everywhere.test.ts` | CUMPLIDO |
 | REQ-180 | Fecha y hora local de la Primera Pieza y del WhatsApp | `src/cart/lib/piece.ts`, `src/cart/lib/page-model.ts`, `src/cart/load.ts`, `app/arma-tu-viaje/page.tsx` | `piece.test.ts`, `page-model.test.ts`, `load.test.ts` | CUMPLIDO (apagado) |
@@ -2904,9 +2993,9 @@ Registro de los 23 puntos (corrida Opus 19-11 8:38). Textos literales en el Proy
 | REQ-10802 | Punto 18 (CÓDIGO): Sin traducción certificada: leyenda §J al inicio y al pie de cada versión en/pt/fr/de/it de T&C, Privacidad y… | NUEVO | src/legal/lib/traducciones/, src/legal/traduccion.ts, src/components/legal/AvisoTraduccion.tsx, src/app/{terminos,privacidad,cookies}/page.tsx, src/i18n/lib/path.ts | src/legal/lib/traducciones/traducciones.test.ts, meta.test.ts, src/i18n/lib/path.test.ts | CUMPLIDO |
 | REQ-10804 | Punto 20 (CÓDIGO): Garantías compatibles si se acotan a lo pagado a Travel Puzzle: usar exactamente los 4 textos §L; free tour y… | NUEVO | `src/ficha/lib/guarantees.ts` | `src/components/ficha/blocks/completa-otras-garantias.test.ts` (2) | CUMPLIDO en código |
 | REQ-10803 | Punto 19 (CÓDIGO): La FAQ obliga (arts. 32 y 42 LFPC): datos dinámicos iguales al voucher y leyenda de remisión §K al cierre del… | NUEVO | `src/ficha/lib/closing-view.ts`, `src/components/ficha/blocks/PreguntasBlock.tsx` | `src/components/ficha/blocks/preguntas-mila-resenas.test.ts` (1) | CUMPLIDO en código |
-| REQ-10805 | Punto 21 (CÓDIGO): Puzzle Rewards necesita reglamento (arts. 46–48 LFPC): sección «Programa Puzzle Rewards» en /terminos con los… | NUEVO | — | — | PENDIENTE |
+| REQ-10805 | Punto 21 (CÓDIGO): Puzzle Rewards necesita reglamento (arts. 46–48 LFPC): sección «Programa Puzzle Rewards» en /terminos con los… | NUEVO | — | — | BLOQUEADO (ver docs/requisitos.md, 23-12-2026) |
 | REQ-10806 | Punto 22 (CÓDIGO): Aviso de IA también en el primer mensaje de WhatsApp: bienvenida de Mila §N. Cambio de prompt en el número rea… | NUEVO | — | — | CUMPLIDO (10-12-2026): texto unido (§N del abogado con el tono de Mila) firmado por el PO en el hilo «Redactar aviso de IA de Mila»; zoefel-mila #225 (REQ-049, 9 pruebas) y #226 (REQ-050, BIENVENIDA_IA_ON encendida), suites y build en verde, Workers Builds de main en verde. El §N literal queda oculto, sin borrar, en zoefel-mila (LEGACY_BIENVENIDA_IA) |
-| REQ-10807 | Punto 23 (DEFINICIÓN): Chat con el guía aprobado con 3 reglas (§O): aviso de monitoreo y conservación, no dirección laboral, ningún g… | NUEVO | — | — | PENDIENTE |
+| REQ-10807 | Punto 23 (DEFINICIÓN): Chat con el guía aprobado con 3 reglas (§O): aviso de monitoreo y conservación, no dirección laboral, ningún g… | NUEVO | — | — | CUMPLIDO (ver docs/requisitos.md, 23-12-2026) |
 
 ## Reserva en línea de Tangol: plan y gates (frente #535; firmados el 14 nov 2026; filas en `main` el 30 nov 2026) — matriz de trazabilidad
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
@@ -3001,6 +3090,9 @@ Registro de los 23 puntos (corrida Opus 19-11 8:38). Textos literales en el Proy
 | REQ-10907 | Ficha única, bloque 13: «Visa y requisitos» con `visaInfo` | RETRO (inventario 27-11) | `src/ficha/lib/conditions-view.ts`, `src/ficha/adapters/trip.ts`, `src/ficha/lib/trip-input.ts`, `src/components/ficha/blocks/AntesDeIrBlock.tsx` | `src/ficha/lib/visa-antes-de-ir.test.ts` | EN CURSO (OK visual 23-12; en PR 1756) |
 | REQ-11473 | «Visa y requisitos» por país (pasaporte mexicano) en todos los viajes, con fuente y fecha | NUEVO (PO, 16-12) | `src/ficha/lib/visa-pais.ts`, `src/ficha/lib/visa-pais-datos.json`, `src/ficha/adapters/{trip,tangol,freetour}.ts`, `src/ficha/lib/trip-input.ts` | `src/ficha/lib/visa-pais.test.ts`, `src/ficha/lib/visa-antes-de-ir.test.ts`, `src/ficha/adapters/{tangol,freetour}.test.ts` | CUMPLIDO (PR #1330, humo prod verde 17-12) |
 | REQ-10908 | Ficha única, bloque 11: «También te recogemos en tu hotel» con `hotelPickup` | RETRO (inventario 27-11) | `src/ficha/lib/practical-view.ts`, `src/ficha/adapters/trip.ts`, `src/components/ficha/blocks/PuntoEncuentroBlock.tsx` | `src/ficha/lib/recogida-hotel.test.ts` | EN CURSO (OK visual 23-12; en PR 1756) |
+| REQ-10907 | Ficha única, bloque 13: «Visa y requisitos» con `visaInfo` | RETRO (inventario 27-11) | `src/ficha/lib/conditions-view.ts`, `src/ficha/adapters/trip.ts`, `src/ficha/lib/trip-input.ts`, `src/components/ficha/blocks/AntesDeIrBlock.tsx` | `src/ficha/lib/visa-antes-de-ir.test.ts` | EN CURSO (falta OK visual) |
+| REQ-11473 | «Visa y requisitos» por país (pasaporte mexicano) en todos los viajes, con fuente y fecha | NUEVO (PO, 16-12) | `src/ficha/lib/visa-pais.ts`, `src/ficha/lib/visa-pais-datos.json`, `src/ficha/adapters/{trip,tangol,freetour}.ts`, `src/ficha/lib/trip-input.ts` | `src/ficha/lib/visa-pais.test.ts`, `src/ficha/lib/visa-antes-de-ir.test.ts`, `src/ficha/adapters/{tangol,freetour}.test.ts` | NO CUMPLIDO (23-12: Big Bus París en producción sin «Visa y requisitos»; formato `transporte` oculta el bloque; Onix) |
+| REQ-10908 | Ficha única, bloque 11: «También te recogemos en tu hotel» con `hotelPickup` | RETRO (inventario 27-11) | `src/ficha/lib/practical-view.ts`, `src/ficha/adapters/trip.ts`, `src/components/ficha/blocks/PuntoEncuentroBlock.tsx` | `src/ficha/lib/recogida-hotel.test.ts` | EN CURSO (falta OK visual) |
 | REQ-11293 | Gestor: la sesión ADMIN solo vale con Origin del mismo host (CSRF) | NUEVO (revisión de seguridad 11-12) | `src/trips/lib/admin.ts`, `src/trips/deps.ts` | `src/trips/lib/admin.test.ts`, `src/trips/require-admin.test.ts` | CUMPLIDO en código |
 | REQ-11281 | sitemap-paginas.xml con /traslados (es/en con hreflang), /ayuda y legales, después del inicio y /tours de REQ-11272 (Valor Proyectos REQ-012/108) | NUEVO (PO 11-12) | `src/site/lib/sitemap.ts`, `src/site/server.ts` | `src/site/lib/sitemap-nucleo.test.ts` | EN CURSO (PR abierto) |
 | REQ-11283 | JSON-LD faltante: FAQPage en /ayuda y Blog en /blog (Valor Proyectos REQ-093/094) | NUEVO (PO 11-12) | `src/seo/lib/jsonld.ts`, `src/blog/lib/seo.ts`, `src/app/ayuda/page.tsx`, `src/app/blog/page.tsx` | `src/seo/lib/jsonld-ayuda-blog.test.ts` | EN CURSO (PR abierto) |
@@ -3175,8 +3267,9 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-11474 | Con o sin convenio firmado, proveedor sin API retiene hasta que el proveedor confirme; firmar no abre cobro directo | NUEVO (PO, 16-12-2026) | `src/reservas-proveedor/lib/dinero.ts`, `src/proveedores/lib/publicacion.ts` | `src/reservas-proveedor/lib/retener-hasta-confirmar.test.ts` | CUMPLIDO |
-| REQ-11478 | Agente «Convenios»: tablero único de contratos por proveedor (etapa, quién, puntos abiertos) y bloque por proveedor para el resumen de las 8:00 (boletines fuera, decisiones A/B/C) | NUEVO (PO, 17-12-2026; folio en PR #1364) | `src/proveedores/lib/convenios-tablero.ts` | `src/proveedores/lib/convenios-tablero.test.ts` (3 en verde 17-12) | EN CURSO |
+| REQ-11478 | Agente «Convenios»: tablero único de contratos por proveedor (etapa, quién, puntos abiertos) y bloque por proveedor para el resumen de las 8:00 (boletines fuera, decisiones A/B/C) | NUEVO (PO, 17-12-2026; folio en PR #1364) | `src/proveedores/lib/convenios-tablero.ts` | `src/proveedores/lib/convenios-tablero.test.ts` (3 en verde 17-12) | CUMPLIDO (23-12-2026: tablero único con etapa, siguiente paso, quién y fecha para 39 proveedores; `validarTablero` rechaza un paso sin fecha, `src/proveedores/lib/convenios-tablero.test.ts`; cada envío sigue pidiendo el sí del PO) |
 | REQ-10670 / REQ-10677 | Resumen diario de Mila a las 8:00 CDMX todos los días (PO 17-12, tarjeta); responsables con nombre por área en cada pendiente y al cierre (PO 17-12: «asigna responsables con nombres que pueda ver en dash y reporte de mila»; hallazgo, se folia el 21-12) | RETRO | `src/proveedores/lib/resumen-diario.ts`, `src/proveedores/lib/responsables.ts`, `src/proveedores/lib/convenios-tablero.ts`, `src/proveedores/resumen-diario.ts`, `src/proveedores/deps.ts`, `src/app/api/cron/proveedores/route.ts` (envío por WhatsApp a RESUMEN_DESTINOS) | `src/proveedores/lib/resumen-diario.test.ts` (4) + `src/proveedores/lib/responsables.test.ts` (4; 19-12: + Cuarzo · Integraciones API, PO 17-12 23:41 UTC, en verde, reemplaza #1385), en verde 17-12 + `src/proveedores/resumen-diario.test.ts` (4 en verde 17-12; consultas probadas en prod, solo lectura) | EN CURSO |
+| REQ-12291 | Cada agente de apoyo cuelga de un responsable original | PO 23-12 | src/proveedores/lib/responsables.ts | src/proveedores/lib/responsables.test.ts | EN CURSO (falta fusionar) |
 | REQ-11476 | Pie legal y botón «Escríbele a Mila» de los correos en pt, fr, de, it | NUEVO (PO, 17-12-2026) | `src/notifications/lib/email-layout.ts`, `src/payments/lib/email.ts` | `src/notifications/lib/correo-idiomas.test.ts`, `src/payments/correo-retencion-idiomas.test.ts` | CUMPLIDO |
 
 ## «Mi reserva» como los referentes (17-12-2026, REQ-10642 + REQ-10604)
@@ -3190,7 +3283,7 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-11477 | Traer el proyecto «Consulta Legal» completo y su método | NUEVO (PO, 17-12-2026) | `/mnt/project-files/legal/consulta-legal/` (fuera del repo) | — (DATOS; evidencia: archivos y METODO.md) | CUMPLIDO (22-12-2026, sin prueba unitaria: proyecto Consulta Legal traído completo al Proyecto, con `METODO.md`) |
-| REQ-11478 | Tablero y seguimiento de cada proveedor hasta firmar contrato, Fantástica China primero | NUEVO (PO, 17-12-2026) | `/mnt/project-files/legal/consulta-legal/revision-17dic/` | — (TAREA-PO) | EN CURSO |
+| REQ-11478 | Tablero y seguimiento de cada proveedor hasta firmar contrato, Fantástica China primero | NUEVO (PO, 17-12-2026) | `/mnt/project-files/legal/consulta-legal/revision-17dic/` | — (TAREA-PO) | CUMPLIDO (23-12-2026: tablero único con etapa, siguiente paso, quién y fecha para 39 proveedores; `validarTablero` rechaza un paso sin fecha, `src/proveedores/lib/convenios-tablero.test.ts`; cada envío sigue pidiendo el sí del PO) |
 | REQ-11479 | Firma digital de acuerdos con el mecanismo de las cotizaciones DreamWeavers/SABERHOY y el formato de Tangol/Fantástica China | NUEVO (PO, 17-12-2026) | repo firma-contratos-travelpuzzle (lib/firma.mjs, lib/registro.mjs, scripts/preparar-contrato.mjs) | firma-contratos-travelpuzzle: lib/firma.test.mjs, lib/registro.test.mjs (11 verdes, 18-12-2026) | CUMPLIDO |
 | REQ-11480 | Método Consulta Legal por contrato, punto por punto, con «0 puntos abiertos» | NUEVO (PO, 17-12-2026) | `/mnt/project-files/legal/consulta-legal/revision-17dic/` | — (DEFINICIÓN) | CUMPLIDO (22-12-2026, sin prueba unitaria: 12 dictámenes en `revision-17dic/`, todos con 0 puntos abiertos sin propuesta) |
 | REQ-10642 | Voucher de la reserva por enlace (sin sesión), «Antes de ir» y «¿No encuentras a tu guía?» con Mila | PO, tarjeta 17-12-2026 | `src/booking/lib/voucher-reserva.ts`, `src/booking/lib/reserva-extras.ts`, `src/app/reserva/[token]/voucher/route.ts`, `src/app/reserva/[token]/BookingPageView.tsx` | `src/booking/lib/reserva-extras.test.ts` | CUMPLIDO (OK visual del PO 17-12-2026, PR #1347, humo en producción verde) |
@@ -3222,6 +3315,8 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-11501 | Orden ponderado de proveedores | NUEVO (PO, 17-12-2026; libro H-03) | `docs/requisitos.md` | sin prueba unitaria (TAREA) | CUMPLIDO |
 | REQ-11499 | Solo «Desde» y precio en moneda del visitante con 3 % | NUEVO (PO, 17-12-2026; libro E-10) | `docs/requisitos.md` | tres-por-ciento-en-todo.test.ts, precio.test.ts | CUMPLIDO |
 | REQ-11502 | Agente de Reservas entrenado con lo firmado | NUEVO (PO, 17-12-2026; libro H-04) | `docs/requisitos.md` | sin prueba unitaria (CÓDIGO) | EN CURSO |
+| REQ-11503 | Fila de revisiones UX/UI → seguridad → SEO → impecable | NUEVO (PO, 17-12-2026; libro H-07) | `docs/requisitos.md` | sin prueba unitaria (TAREA) | EN CURSO (23-12-2026: la fila con «impecable» al final está escrita en `estructura-agentes/README.md`; falta evidencia de que una revisión arranca sola al terminar la anterior) |
+| REQ-11502 | Agente de Reservas entrenado con lo firmado | NUEVO (PO, 17-12-2026; libro H-04) | `docs/requisitos.md` | sin prueba unitaria (CÓDIGO) | CUMPLIDO (ver docs/requisitos.md, 23-12-2026) |
 | REQ-11503 | Fila de revisiones UX/UI → seguridad → SEO → impecable | NUEVO (PO, 17-12-2026; libro H-07) | `docs/requisitos.md` | sin prueba unitaria (TAREA) | EN CURSO |
 | REQ-11504 | Un solo agente pesado a la vez, rígido | NUEVO (PO, 17-12-2026; libro H-10) | `docs/requisitos.md` | sin prueba unitaria (DEFINICIÓN) | CUMPLIDO |
 | REQ-11505 | Regla de merges | NUEVO (PO, 17-12-2026; libro H-11) | `docs/requisitos.md` | sin prueba unitaria (DEFINICIÓN) | PENDIENTE |
@@ -3333,7 +3428,12 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-11773 | En el inicio el aviso de cookies es una barra abajo | NUEVO (reemplaza REQ-11469) | `src/legal/lib/cookies-banner-layout.ts` | `src/legal/lib/cookies-banner-layout.test.ts` | EN CURSO (verdes; falta OK visual) |
 | REQ-11785 | La portada es solo video y carga rápido | NUEVO (cita REQ-11772) | `src/home/lib/hero-video.ts`, `src/components/home/v2/HeroVideo.tsx`, `HeroSearch.tsx`, `public/home/video/` | `src/home/lib/hero-video.test.ts` | EN CURSO (verdes; falta OK visual) |
 | REQ-11806 | El botón de la portada dice el lugar del video y lleva a él | NUEVO (cita REQ-11785) | `src/home/lib/escenas.ts`, `src/components/home/v2/HeroSearch.tsx`, `HeroVideo.tsx`, `src/app/page.tsx` | `src/home/lib/escenas.test.ts` | EN CURSO (verdes; falta OK visual) |
-| REQ-11824 | Antes de publicar se revisa la guía de UX/UI | NUEVO (cita REQ-11771) | `docs/guia-ux-ui-referentes.md` | `src/home/lib/escenas.test.ts` | EN CURSO |
+| REQ-11824 | Antes de publicar se revisa la guía de UX/UI | NUEVO (cita REQ-11771) | `docs/guia-ux-ui-referentes.md` | `src/home/lib/escenas.test.ts` | CUMPLIDO (23-12: regla en la guía, puntos 5 y 6, en CLAUDE.md, y prueba verde; es regla permanente: cada tarjeta de diseño debe citar sus claves y ninguna prueba lo vigila) |
+| REQ-11772 | Portada del inicio con video y contenido centrado (como wtm.com) | NUEVO | `src/home/lib/hero-video.ts`, `src/components/home/v2/HeroVideo.tsx`, `HeroSearch.tsx`, `src/components/layout/Navbar.tsx` | `src/home/lib/hero-video.test.ts`, `src/styles/lib/marca-tech.test.ts` | CUMPLIDO (OK del PO y en producción 22-12-2026: PR 1693, corrida 51036963128 con humo de producción verde) |
+| REQ-11773 | En el inicio el aviso de cookies es una barra abajo | NUEVO (reemplaza REQ-11469) | `src/legal/lib/cookies-banner-layout.ts` | `src/legal/lib/cookies-banner-layout.test.ts` | CUMPLIDO (OK del PO y en producción 22-12-2026: PR 1693, corrida 51036963128 con humo de producción verde) |
+| REQ-11785 | La portada es solo video y carga rápido | NUEVO (cita REQ-11772) | `src/home/lib/hero-video.ts`, `src/components/home/v2/HeroVideo.tsx`, `HeroSearch.tsx`, `public/home/video/` | `src/home/lib/hero-video.test.ts` | CUMPLIDO (OK del PO y en producción 23-12-2026: PR 1720, corrida 51261908094 con humo de producción verde) |
+| REQ-11806 | El botón de la portada dice el lugar del video y lleva a él | NUEVO (cita REQ-11785) | `src/home/lib/escenas.ts`, `src/components/home/v2/HeroSearch.tsx`, `HeroVideo.tsx`, `src/app/page.tsx` | `src/home/lib/escenas.test.ts` | CUMPLIDO (OK del PO y en producción 23-12-2026: PR 1720, corrida 51261908094 con humo de producción verde) |
+| REQ-11824 | Antes de publicar se revisa la guía de UX/UI | NUEVO (cita REQ-11771) | `docs/guia-ux-ui-referentes.md` | `src/home/lib/escenas.test.ts` | CUMPLIDO (OK del PO y en producción 23-12-2026: PR 1720, corrida 51261908094 con humo de producción verde) |
 | REQ-11682 | Causa raíz de INC-030 con el stack del próximo 5xx de /en | NUEVO | docs/incidentes/INC-030.md | (al reproducirse) | PENDIENTE |
 | REQ-11683 | Regla «Antes de preguntarle al PO» | NUEVO | CLAUDE.md | — (DEFINICIÓN) | CUMPLIDO |
 | REQ-11771 | Las decisiones de UX/UI salen de la guía de referentes | NUEVO (PO 22-12) | `docs/guia-ux-ui-referentes.md`, `CLAUDE.md` | — (DEFINICIÓN) | CUMPLIDO |
@@ -3389,7 +3489,7 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-11704 | «Incluye», punto de encuentro e información importante de Tangol traducidos | NUEVO (PO, 20-12-2026) | `src/traducciones/lib/practica.ts`, `src/traducciones/lib/tangol.ts`, `src/traducciones/cron.ts`, `src/traducciones/deps.ts`, `src/ficha/lib/tour-input.ts`, `src/ficha/source-tour.ts` | `src/traducciones/lib/practica.test.ts`, `src/traducciones/cron.test.ts`, `src/ficha/page.test.ts` | EN CURSO (falta aplicar la migración 0057 con OK del PO) |
 | REQ-11784 | /traslados en los 6 idiomas | NUEVO (hallazgo 22-12) | `src/transfers/lib/hub-copy.ts`, `src/app/traslados/page.tsx`, `src/components/companions/ComplementsHub.tsx`, `src/destinations/lib/transport-copy.ts` | `src/transfers/lib/hub-copy.test.ts` | CUMPLIDO (23-12-2026) |
 | REQ-11694 | Traducciones de Tangol: el inglés primero | NUEVO | src/traducciones/cron.ts, deps.ts, lib/tangol.ts | src/traducciones/cron.test.ts, lecturas-d1.test.ts Revisión en producción (20-12-2026, 21:31-21:58 UTC): el inglés se quedó en 98 tours porque la lista empezaba siempre por tours largos que la IA no termina; la ventana de 5 tours ahora avanza con el reloj sobre un lote de 60 (prueba «un tour que siempre falla no atora el inglés de los demás»). | EN CURSO |
-| REQ-11784 | /traslados en los 6 idiomas | NUEVO (hallazgo 22-12) | `src/transfers/lib/hub-copy.ts`, `src/app/traslados/page.tsx`, `src/components/companions/ComplementsHub.tsx`, `src/destinations/lib/transport-copy.ts` | `src/transfers/lib/hub-copy.test.ts` | EN CURSO (falta OK visual y publicar) |
+| REQ-11784 | /traslados en los 6 idiomas | NUEVO (hallazgo 22-12) | `src/transfers/lib/hub-copy.ts`, `src/app/traslados/page.tsx`, `src/components/companions/ComplementsHub.tsx`, `src/destinations/lib/transport-copy.ts` | `src/transfers/lib/hub-copy.test.ts` | NO CUMPLIDO (23-12, ver requisitos) |
 
 ## TRASPASO 19 dic — Complementos Travelpayouts
 
@@ -3453,7 +3553,7 @@ Definiciones cumplidas: REQ-1384, 1387, 3426, 3439, 3455, 3456, 10727. Cancelado
 | REQ-11775 | Edad permitida del proveedor en la ficha y en el paso «Personas»; el servidor rechaza a un menor fuera del límite | NUEVO | `src/ficha/lib/edad-permitida.ts`, `src/ficha/adapters/tangol.ts`, `src/ficha/lib/key-facts.ts`, `src/ficha/lib/faq.ts`, `src/booking/lib/tangol-steps.ts`, `src/booking/tangol-purchase.ts`, `src/components/reserva/TangolSteps.tsx`, `src/components/reserva/TangolDetails.tsx`, `src/components/reserva/Contador.tsx`, `src/components/reserva/AutoSubmitForm.tsx` | `src/ficha/lib/edad-permitida.test.ts`, `src/ficha/adapters/tangol.test.ts`, `src/booking/lib/tangol-steps.test.ts`, `src/booking/tangol-purchase.test.ts`, `src/components/reserva/TangolSteps.test.ts`, `src/components/reserva/TangolDetails.test.ts` | EN CURSO |
 | REQ-11836 | La edad de cada ficha es la de su proveedor, en todos los proveedores | NUEVO | `src/ficha/lib/edad-permitida.ts`, `src/ficha/adapters/tangol.ts`, `src/ficha/adapters/freetour.ts`, `src/ficha/adapters/trip.ts`, `src/ficha/lib/tour-input.ts` | `src/ficha/lib/edad-permitida.test.ts`, `src/ficha/adapters/freetour.test.ts`, `src/ficha/adapters/trip.test.ts`, `src/ficha/adapters/tangol.test.ts` | EN CURSO |
 
-| REQ-11763 | Mensaje a Mila en el idioma de la página | NUEVO | src/cart/lib/mila.ts | src/cart/lib/mila.test.ts | EN CURSO |
+| REQ-11763 | Mensaje a Mila en el idioma de la página | NUEVO | src/cart/lib/mila.ts | src/cart/lib/mila.test.ts | CUMPLIDO (23-12, ver requisitos) |
 | REQ-11768 | Visa en pt, fr, it y de | NUEVO | src/ficha/lib/visa-pais.ts, visa-pais-datos.json | src/ficha/lib/visa-pais.test.ts | EN CURSO |
 | REQ-11814 | ayuda y carrito nombran a Mila | Recorrido 22-12-2026 | `src/help/lib/faq.ts`, `src/cart/lib/copy.ts`, `src/cart/lib/switch.ts`, `src/companions/lib/carousel.ts` | `src/cart/lib/textos-recorrido.test.ts` | CUMPLIDO (PR #1740, en vivo) |
 | REQ-11815 | carrito vacío explica cómo agregar | Recorrido 22-12-2026 | `src/cart/lib/copy.ts` | `src/cart/lib/textos-recorrido.test.ts` | CUMPLIDO (PR #1740, en vivo) |
@@ -3486,6 +3586,7 @@ CUMPLIDO: REQ-774, 11577. NO CUMPLIDO con medición de producción: REQ-11308, 1
 | Ciudades que cambiaron de indexación en 7 días | 109 (66 entran, 43 salen) | ≤ 5 | No |
 | Tasa de agregado por categoría | Sin dato: solo vive en los registros del Worker | — | — |
 | REQ-11866 | Precio mal cargado de Tangol (Sian Ka'an) no se publica | NUEVO | `src/tangol/lib/tour-rows.ts` | `src/tangol/lib/tour-rows.test.ts` | EN CURSO |
+| REQ-11866 | Precio mal cargado de Tangol (Sian Ka'an) no se publica | NUEVO | `src/tangol/lib/tour-rows.ts` | `src/tangol/lib/tour-rows.test.ts` | CUMPLIDO (23-12, ver requisitos) |
 | REQ-12231 | Cada pantalla de /admin exige sesión vigente | NUEVO (escaneo 23-12) | `src/trips/lib/admin-routes.ts`, `src/middleware.ts`, `src/app/admin/**/page.tsx` | `src/trips/lib/admin-routes.test.ts` | CUMPLIDO |
 | REQ-12232 | El HTML del proveedor no deja etiquetas a medias | NUEVO (escaneo 23-12) | `src/ficha/lib/text.ts` | `src/ficha/lib/text.sec.test.ts` | CUMPLIDO |
 | REQ-12233 | Un idioma inventado no rearma el catálogo | NUEVO (escaneo 23-12) | `src/catalog/lib/idioma.ts`, `snapshot.ts` | `src/catalog/lib/idioma.test.ts` | CUMPLIDO |
@@ -3543,3 +3644,36 @@ Solo el tour de prueba 6782 (`CONVERSACION_SOLO_PRUEBA`) hasta la prueba de Mpik
 | REQ-12398 | Carrito «Tu viaje» por pasos: un botón «Lo quiero» en la que toca, estado de cada una y autorización en su tarjeta | NUEVO (25-12) | `src/components/cart/TripByDay.tsx`, `src/components/cart/AutorizarViaje.tsx`, `src/components/cart/cta.ts`, `src/cart/lib/pasos.ts`, `src/cart/reservas-linea.ts`, `src/cart/autorizar.ts`, `src/cart/lib/reservar.ts`, `src/cart/lib/itinerary-view.ts`, `src/cart/lib/copy.ts`, `src/destinations/edge.ts` | `src/components/cart/TripByDay.test.ts`, `src/cart/lib/pasos.test.ts`, `src/cart/reservas-linea.test.ts`, `src/cart/autorizar.test.ts`, `src/cart/lib/reservar.test.ts`, `src/cart/lib/itinerary-view.test.ts`, `src/destinations/edge.test.ts` | CUMPLIDO (en vivo 26-12-2026, PR 1879, 2e9c39751; humo de producción verde y revisado a 390 y 1366 px) |
 | REQ-12424 | Límite que ve el cliente: 6 días si el operador no dio plazo | NUEVO (26-12) | `src/reservas-proveedor/lib/plazo-cliente.ts`, `src/reservas-proveedor/repo.ts`, `src/reservas-proveedor/solicitar.ts`, `src/reservas-proveedor/barrido.ts`, `src/agente/lib/estado-proveedor.ts` | `src/reservas-proveedor/lib/plazo-cliente.test.ts` | CUMPLIDO (en vivo 26-12-2026, PR 1879, 2e9c39751; humo de producción verde y revisado a 390 y 1366 px) |
 | REQ-12342 | Precio de venta propio en Mendoza (31 USD) y Perito Moreno ida y vuelta (269 USD) | PO, 24-12 04:12 UTC «actualiza los que xonsideres» | `src/tangol/lib/precio-venta.ts`, `src/tangol/lib/schemas.ts` | `src/tangol/lib/precio-venta.test.ts` | CUMPLIDO: en vivo 24-12-2026 (PR #1846; precios 31, 31 y 269 USD ya en la base) |
+| REQ-12436 | Precios nuevos de los 12 viajes de India (Exotic) | PO, 29-12 «ok ok publica asi» | `imports/exoticescapes-2027.json`, `imports/calendario/exoticescapes-2027.json` | `src/trips/lib/calendario-exotic.test.ts` | CUMPLIDO |
+| REQ-12442 | Precios TO7 780 y MUJ8 930; ocultos INS8, AMR3, MUM3 | NUEVO | imports/exoticescapes-2027.json, imports/calendario/exoticescapes-2027.json | calendario-exotic.test.ts | CUMPLIDO |
+| REQ-12437 | Precios nuevos de 36 viajes a China | PO, 29-12 «Sí, los 36» | `imports/fantasticachina-2027.json`, `imports/calendario/fantasticachina-2027.json` | `src/trips/lib/calendario-fantastica-china.test.ts` | CUMPLIDO (29-12-2026: corrida «Actualizar campos de viajes» 52612428026, 36 verificados y 0 diferencias; calendario 52612798287, 0 filas por cambiar; fichas en vivo de FCH-R3 y FCH-R4 con el precio nuevo) |
+| REQ-12334 | Cobrar una sola vez el precio de grupo | NUEVO | (sin código) | (sin test) | PENDIENTE |
+| REQ-12346 | El aviso de blog y guías no dice «sin fusionar» si el PR ya se fusionó | NUEVO (24-12) | `guias-ciudad.yml`, `blog-diario.yml` | `src/destinations/workflow-guias.test.ts` | CUMPLIDO |
+
+## Sync legado apagado (23-12-2026)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11009 | Sync legado oculto y cliente FREETOUR con un solo reintento | NUEVO | `src/lib/db/sync/tour-sync.ts`, `src/lib/api/freetour-client.ts` | `tour-sync.test.ts`, `freetour-client.test.ts` | CUMPLIDO |
+## Tablero de Travel por responsable (23-12-2026)
+
+Vista nueva publicada el 24-12-2026 00:05 UTC, con el Tablero ya privado (solo el PO). Falta que el PO la confirme en pantalla. El código vive en el Proyecto (`estructura-agentes/`), no en este repo.
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-12294 | Tablero visual de un vistazo | PO 23-12 | Proyecto: `control/tablero-2026-12-23/index-nuevo.html` | Capturas 1366 y 390 sin errores de consola; falta OK del PO | EN CURSO |
+| REQ-12295 | Cifras por responsable con meta de 24 h | PO 23-12 | Proyecto: `estructura-agentes/tablero_responsables.py` | `python3 test_tablero_responsables.py` (REQ_12295, en verde 23-12) | EN CURSO |
+| REQ-12296 | Apagado más de 48 h en el Tablero, cada 2 h | PO 23-12 | Proyecto: `estructura-agentes/tablero_responsables.py`, `control/apagado-48h.md` | `python3 test_tablero_responsables.py` (REQ_12296, en verde 23-12) | EN CURSO |
+## 22-12-2026: clasificación firmada de la lista de dudas (REQ-11812)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11812 | 121 recorridos y viajes toman el formato que firmó el PO | NUEVO (PO 22-12) | `taxonomy/data/clasificacion-firmada.json`, `taxonomy/lib/clasificacion-firmada.ts`, `taxonomy/lib/format.ts` | `taxonomy/lib/clasificacion-firmada.test.ts` | EN CURSO (falta OK visual y publicar) |
+| REQ-11866 | Precio mal cargado de Tangol (Sian Ka'an) no se publica | NUEVO | `src/tangol/lib/tour-rows.ts` | `src/tangol/lib/tour-rows.test.ts` | EN CURSO |
+
+## Auditoría de requisitos, 23-12-2026 (petición del PO)
+
+NO CUMPLIDO: estos folios están marcados CUMPLIDO en docs/requisitos.md, pero no tienen prueba verde ni evidencia declarada. Ninguno es de tipo CÓDIGO.
+
+- Definiciones, tareas y datos (66): REQ-1653, REQ-1312, REQ-1675, REQ-1667, REQ-1668, REQ-3429, REQ-1545, REQ-1546, REQ-1554, REQ-1556, REQ-1559, REQ-1601, REQ-3425, REQ-3440, REQ-10574, REQ-10580, REQ-10581, REQ-10582, REQ-10586, REQ-10588, REQ-10589, REQ-10590, REQ-10591, REQ-10592, REQ-10593, REQ-10596, REQ-10600, REQ-10602, REQ-10605, REQ-10606, REQ-10607, REQ-10608, REQ-10610, REQ-10611, REQ-10612, REQ-10613, REQ-10615, REQ-10616, REQ-10617, REQ-10618, REQ-10619, REQ-10626, REQ-10627, REQ-10633, REQ-10645, REQ-3541, REQ-10654, REQ-10657, REQ-10661, REQ-10673, REQ-10674, REQ-10689, REQ-10698, REQ-10707, REQ-10743, REQ-10759, REQ-10764, REQ-10765, REQ-10797, REQ-10888, REQ-10886, REQ-10955, REQ-10983, REQ-11117, REQ-11138, REQ-3403
+- Filas viejas sin tipo (13): REQ-044, REQ-047, REQ-060, REQ-054, REQ-061, REQ-063, REQ-343, REQ-362, REQ-364, REQ-366, REQ-855, REQ-1050, REQ-10961

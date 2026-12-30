@@ -93,7 +93,7 @@ const T = {
   },
 } as const;
 
-type Cancelacion = { type?: unknown; tiers?: unknown; note?: unknown; noteEn?: unknown; nota?: unknown; excepcion?: CancellationPolicy["excepcion"] } | null;
+type Cancelacion = { type?: unknown; tiers?: unknown; note?: unknown; noteEn?: unknown; nota?: unknown; excepcion?: CancellationPolicy["excepcion"]; notaPorIdioma?: CancellationPolicy["notaPorIdioma"] } | null;
 
 /** REQ-10915: la política que el cliente vio en la ficha (con el colchón y los ajustes del acuerdo), no la fila cruda del import. */
 // REQ-10915
@@ -112,7 +112,7 @@ export function politicaEnTexto(raw: unknown, idioma: "es" | "en" | "pt" | "fr" 
   if (!c || typeof c !== "object") return [];
   const t = tripCopy(idioma);
   // REQ-11835: la nota del proveedor manda sobre los tramos (caso por caso) y sale en el idioma de la compra.
-  const nota = policyNote({ note: typeof c.note === "string" ? c.note : typeof c.nota === "string" ? c.nota : "", noteEn: typeof c.noteEn === "string" ? c.noteEn : undefined }, idioma);
+  const nota = policyNote({ note: typeof c.note === "string" ? c.note : typeof c.nota === "string" ? c.nota : "", noteEn: typeof c.noteEn === "string" ? c.noteEn : undefined, notaPorIdioma: c.notaPorIdioma }, idioma); // REQ-12422
   if (nota) return [nota];
   const lineas: string[] = [];
   if (c.type === "standard") lineas.push(t.cancelStandard);

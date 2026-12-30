@@ -58,3 +58,9 @@ describe("REQ-11824: la guía de UX/UI se revisa antes de publicar", () => {
     expect(readFileSync("docs/guia-ux-ui-referentes.md", "utf8")).toMatch(/Antes de publicar cualquier cambio visible .*REQ-11824/);
   });
 });
+
+describe("REQ-11824: la regla llega a quien publica", () => {
+  it("REQ-11824: CLAUDE.md manda revisar la guía antes de publicar algo visible", () => {
+    expect(readFileSync("CLAUDE.md", "utf8")).toMatch(/docs\/guia-ux-ui-referentes\.md[\s\S]*?Antes de publicar algo visible/);
+  });
+});

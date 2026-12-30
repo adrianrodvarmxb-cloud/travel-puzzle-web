@@ -5,6 +5,7 @@ import { cardTours } from "./lib/cities";
 import { cityLatLng, cityPinFallbackEnabled, cityPointsWithFallback, type GeoFlagsEnv } from "./lib/city-pin"; // REQ-10735, REQ-10737
 import { placeTrips, toMapTrip, tripCardTour, type MapTrip, type MapCityRef } from "./lib/trips";
 import { imageUrl } from "@/trips/lib/image";
+import { sinPrecioVencido } from "@/trips/lib/compra-vencida"; // REQ-11963
 import { isKindVisible, type Visibility } from "@/trips/lib/visibility";
 import { visibleProvidersJson, type ProviderVisibilityEnv } from "@/catalog/lib/provider-visibility"; // REQ-3311, REQ-11437
 
@@ -58,9 +59,9 @@ async function loadMapTrips(prisma: PrismaClient, vis: Visibility): Promise<{ tr
   try {
     const rows = await prisma.trip.findMany({
       where: { status: "published" },
-      select: { id: true, slug: true, kind: true, titleEs: true, images: true, priceFrom: true, currency: true, countries: true, cities: true, meetingPoints: true },
+      select: { id: true, slug: true, kind: true, titleEs: true, images: true, priceFrom: true, currency: true, countries: true, cities: true, meetingPoints: true, importantInfo: true },
     });
-    const trips = rows.filter((r) => r.kind !== "transporte" && isKindVisible(r.kind, vis)).map((r) => toMapTrip(r, imageUrl));
+    const trips = rows.filter((r) => r.kind !== "transporte" && isKindVisible(r.kind, vis)).map((r) => toMapTrip(sinPrecioVencido(r), imageUrl)); // REQ-11963
     const iso = [...new Set(trips.flatMap((t) => t.countries))];
     if (!iso.length) return { trips, cities: [] };
     const rowsC = await prisma.city.findMany({ where: { country: { iso2: { in: iso } } }, select: { id: true, translations: true, country: { select: { iso2: true } } } });

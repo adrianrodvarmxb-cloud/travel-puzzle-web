@@ -7,6 +7,7 @@ import type { Categoria, Dictionary, Mapping, TerminoFormato } from "../schemas/
 import { CIRCUITO_MIN_MINUTOS, EXCURSION_MIN_MINUTOS, type Gates } from "./gates";
 import { matches, namesCity, norm } from "./text";
 import { combinado } from "./combined";
+import { formatoTourFirmado, GUIADOS } from "./clasificacion-firmada";
 import { veredictoDecision9 } from "./aventura-senderismo";
 import { esTrayectoEntreCiudades } from "./trayecto";
 import type { ClassifyInput, Decision, FormatoOEstado } from "./types";
@@ -25,7 +26,14 @@ export function findCategoria(mapping: Mapping | undefined, id: ClassifyInput["c
   return mapping.categorias.find((c) => c.id === String(id));
 }
 
+// REQ-11812: lo firmado tour por tour gana sobre la regla.
 export function classifyFormato(input: ClassifyInput, dict: Dictionary, mapping: Mapping | undefined, gates: Gates): Decision<FormatoOEstado> {
+  const d = porRegla(input, dict, mapping, gates);
+  const firmado = formatoTourFirmado(input.id);
+  return firmado && GUIADOS.has(d.valor) ? { valor: firmado, regla: `firma del PO (REQ-11812) para ${input.id}` } : d;
+}
+
+function porRegla(input: ClassifyInput, dict: Dictionary, mapping: Mapping | undefined, gates: Gates): Decision<FormatoOEstado> {
   const cat = findCategoria(mapping, input.categoriaId);
   if (!mapping || !cat || cat.formato === "por-revisar") return { valor: "por-revisar", regla: mapping ? `sin mapeo: ${mapping.proveedor}:${input.categoriaId}` : `proveedor sin mapeo: ${input.proveedor}` };
   let b: FormatoOEstado = cat.formato;

@@ -8,6 +8,9 @@
  * finales que ya están en la fila pública.
  */
 import { idiomasSegunIncluye, lineasDeUnaCiudad, sinExtrasNoNombrados, sinGuiaEnEspanol } from "../lib/promesas"; // REQ-11964, REQ-11969
+import { minimoPropio } from "../lib/correccion-agencia"; // REQ-12402
+import { condicionDelDesde, textoCondicion, TEXTO_COTIZAR } from "@/trips/lib/condicion-desde";
+import { porGrupo } from "../../trips/lib/pricing";
 import { descripcionPropiaHtml } from "../lib/descripciones-propias"; // REQ-11744
 import type { FichaLang, FichaModel, FichaOption, FichaSection } from "../lib/model";
 import type { TaxonomyBlock } from "@/taxonomy/lib/block";
@@ -132,11 +135,15 @@ export function tripToFicha(i: TripInput): FichaModel {
   };
   const renglones = (campo: string, es: string) => htmlToLines(t(campo, es));
   const section: FichaSection = TRANSFER_FORMATS.has(i.format) ? "traslados" : "experiencias";
+  const per = porGrupo(r.priceNote) ? "group" as const : "person" as const; // REQ-11962
+  const condicion = typeof r.priceFrom === "number" ? condicionDelDesde(Array.isArray(r.options) ? r.options as RawOption[] : [], r.priceFrom) : null;
+  const priceFor = typeof r.priceFrom !== "number" ? TEXTO_COTIZAR[i.lang] ?? TEXTO_COTIZAR.en // REQ-11963
+    : condicion ? textoCondicion(condicion, i.lang) : null; // REQ-11967, REQ-11968
   const options: FichaOption[] = (Array.isArray(r.options) ? (r.options as RawOption[]) : [])
     .filter((o) => typeof o.id === "string" && typeof o.name === "string")
     .map((o) => ({
       id: String(o.id), name: htmlToText(t(`options.${String(o.id)}.name`, String(o.name))),
-      price: typeof o.adult === "number" && o.adult > 0 ? { amount: o.adult, currency: r.currency, per: "person" } : null,
+      price: typeof o.adult === "number" && o.adult > 0 ? { amount: o.adult, currency: r.currency, per } : null,
       transferIncluded: null, startTime: null,
     }));
   const days = (Array.isArray(r.itinerary) ? (r.itinerary as RawDay[]) : [])
@@ -181,7 +188,7 @@ export function tripToFicha(i: TripInput): FichaModel {
     },
     brief: htmlToText(i.texts.summary) || null,
     highlights: lineas("highlights", r.highlights, deLaCiudad(r.highlights)),
-    descriptionHtml: descripcionPropiaHtml(TRIP_PROVIDER, r.code, i.lang) ?? sanitizeHtml(/<[a-z][\s\S]*>/i.test(i.texts.description ?? "") ? i.texts.description : (i.texts.description ? `<p>${htmlToText(i.texts.description)}</p>` : null)),
+    descriptionHtml: minimoPropio(descripcionPropiaHtml(TRIP_PROVIDER, r.code, i.lang), r.code, i.lang) ?? sanitizeHtml(/<[a-z][\s\S]*>/i.test(i.texts.description ?? "") ? i.texts.description : (i.texts.description ? `<p>${htmlToText(i.texts.description)}</p>` : null)),
     itinerary: days,
     includes: lineas("includes", r.includes, includes),
     excludes: lineas("excludes", r.excludes, strs(r.excludes)),
@@ -190,7 +197,8 @@ export function tripToFicha(i: TripInput): FichaModel {
       : { kind: "none", title: meetingTitle },
     meetingText, // REQ-11086
     hotelPickup: r.hotelPickup === true || r.hotelPickup === 1 ? true : r.hotelPickup === false || r.hotelPickup === 0 ? false : null, // REQ-10908
-    price: typeof r.priceFrom === "number" && r.priceFrom > 0 ? { amount: r.priceFrom, currency: r.currency, per: "person" } : null,
+    price: typeof r.priceFrom === "number" && r.priceFrom > 0 ? { amount: r.priceFrom, currency: r.currency, per } : null,
+    ...(priceFor ? { priceFor } : {}),
     options: options.length > 1 ? options : [],
     addons: tripAddons(r.extras, { currency: r.currency, texts: i.texts.extras }), // REQ-11169 (se ven solo con FICHA_ADDONS_ENABLED)
     whatToBring: renglones("whatToBring", r.whatToBring),
