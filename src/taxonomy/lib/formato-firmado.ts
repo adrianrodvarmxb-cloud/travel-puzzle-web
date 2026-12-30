@@ -4,6 +4,7 @@
  * fecha y respuesta literal; lo que el PO dejó «como hoy» se anota en `seQuedanComoHoy` y no cambia nada.
  */
 import raw from "../data/formato-firmado.json";
+import { formatoViajeRevisado } from "./revision-catalogo";
 import { FORMATOS, type Formato } from "./types";
 
 export interface FirmaFormato { proveedor: string; ref: string; titulo: string; antes: string; formato: string; firma: string }
@@ -15,5 +16,5 @@ const esFormato = (s: string): s is Formato => (FORMATOS as readonly string[]).i
 export function formatoFirmado(tripId: string | null | undefined): Formato | null {
   if (!tripId) return null;
   const f = FORMATO_FIRMADO.viajes[tripId]?.formato;
-  return f && esFormato(f) ? f : null;
+  return f && esFormato(f) ? f : formatoViajeRevisado(tripId); // REQ-11959
 }
