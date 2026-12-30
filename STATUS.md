@@ -1,5 +1,11 @@
 # STATUS — travel-puzzle-web
 
+## 30-12-2026: revisar todo antes de responder a un proveedor
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-12454 | El candado exige la revisión del hilo antes de responder a un proveedor | NUEVO | `agente-convenios/revisar-candado.py` (archivos del proyecto) | `revisar-candado.py --prueba` | EN CURSO: falta fusionar LP-022 en el repo privado |
+
 ## 30-12-2026 (constructora): notas de adicionales y desayuno en el idioma de la visita
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
