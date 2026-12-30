@@ -56,12 +56,40 @@ describe("barrido de viajes autorizados (dictamen 21-12-2026, condiciones 4 y 6)
     const t = montar();
     await t.apartar(PIEZA);
     await t.repo.registrar(FOLIO, PIEZA, { estado: "rechazado", at: T0 });
+    await t.repo.marcarEnlace(FOLIO, PIEZA, T0); // el correo con el enlace sí salió
     expect((await t.correr(mas(24))).noPagadas).toBe(0);
     expect((await t.correr(mas(26))).noPagadas).toBe(1);
     expect(t.cargo()).toMatchObject({ estado: "no_pagada" });
     expect(t.correos.map((c) => c.subject)).toEqual(["Se canceló Rajastán 8 días: no se recibió el pago"]);
     expect(t.avisos[0]).toContain("Avísale al prestador que se cancela");
     expect(await t.repo.pagadaPorEnlace(FOLIO, PIEZA, "pi_tarde", mas(26))).toBe(true);
+  });
+
+  it("REQ-11809: el correo del enlace que falló se manda en el siguiente barrido y las 24 h corren desde ahí", async () => {
+    const t = montar();
+    await t.apartar(PIEZA);
+    await t.repo.registrar(FOLIO, PIEZA, { estado: "rechazado", at: T0 });
+    await t.correr(mas(1));
+    expect(t.correos.map((c) => c.subject)).toEqual([expect.stringMatching(/^Tu banco no autorizó/)]);
+    await t.correr(mas(2));
+    expect(t.correos).toHaveLength(1);
+    expect((await t.correr(mas(25.5))).noPagadas).toBe(0);
+    expect((await t.correr(mas(27))).noPagadas).toBe(1);
+    expect(t.cobrar).not.toHaveBeenCalled();
+  });
+
+  it("REQ-11809: si el correo sigue fallando, a las 3 h lo revisa una persona con un solo aviso y la pieza no se cancela sola", async () => {
+    const t = montar();
+    await t.apartar(PIEZA);
+    await t.repo.registrar(FOLIO, PIEZA, { estado: "rechazado", at: T0 });
+    const falla = { cobro: { ...cobroDeLaPieza(t.repo, { enviar: async () => { throw new Error("smtp"); }, cobrar: t.cobrar, sesionPago: async () => "https://pago", siteUrl: "https://travelpuzzle.com.mx", secreto: "s", now: T0 }) } };
+    expect((await t.correr(mas(1), falla)).errores).toBe(1);
+    expect(t.avisos).toEqual([]);
+    expect((await t.correr(mas(4), falla)).porRevisar).toBe(1);
+    await t.correr(mas(30), falla);
+    expect(t.cargo()).toMatchObject({ estado: "revisar" });
+    expect(t.avisos).toHaveLength(1);
+    expect(t.avisos[0]).toContain("el cliente no sabe que su cobro no pasó");
   });
 
   it("REQ-11701: al resolverse la última pieza borra la tarjeta de Stripe, una sola vez", async () => {

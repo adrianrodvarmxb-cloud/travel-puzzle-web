@@ -29,6 +29,17 @@ describe("«Tu viaje por día» (componente, REQ-11163)", () => {
     expect(out).not.toContain("tangol\"");
   });
 
+  it("REQ-11811: «Editar» y «Quitar» se tocan en 44×44 px o más, en los 6 idiomas (UX-01)", () => {
+    const v = view([line({})]);
+    Object.assign(v.days[0].items[0], { href: "/tours/a" });
+    for (const lang of ["es", "en", "pt", "fr", "it", "de"] as const) {
+      const fila = renderToStaticMarkup(createElement(TripByDay, { view: v, lang })).match(/<div class="flex flex-wrap items-center gap-x-6[^>]*>.*?<\/button>/)![0];
+      const zonas = fila.match(/<(a|button)\b[^>]*>/g)!;
+      expect(zonas).toHaveLength(2);
+      for (const z of zonas) expect(z).toMatch(/min-h-11 min-w-11/);
+    }
+  });
+
   it("REQ-11163: carrito vacío = la sección no sale", () => {
     expect(pinta([])).toBe("");
   });
