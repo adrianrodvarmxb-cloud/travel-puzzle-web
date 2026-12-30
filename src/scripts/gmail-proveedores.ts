@@ -9,7 +9,7 @@
  */
 import { leerGmail, sitioHttp } from "../proveedores/gmail";
 import { leerCredencial } from "../proveedores/lib/gmail";
-import { falloTotal } from "../ops/lib/fallo-total";
+import { falloGmail } from "../ops/lib/fallo-total";
 
 async function main() {
   const env = process.env;
@@ -32,7 +32,7 @@ async function main() {
   console.log(JSON.stringify(r.estado === "leido" ? { ...r, errores: r.errores.map(limpio) } : r, null, 2));
   if (r.estado === "leido" && r.errores.length) console.log(`::warning::gmail: ${r.errores.length} error(es) en la corrida; los demás mensajes sí se guardaron.`);
   // REQ-11996: con errores y nada guardado, el workflow sale en rojo.
-  if (r.estado === "leido" && falloTotal(r.registrados + r.historicos, r.errores)) { console.log("::error::gmail: no se guardó ningún mensaje"); process.exitCode = 1; }
+  if (r.estado === "leido" && falloGmail(r)) { console.log("::error::gmail: no se guardó ningún mensaje"); process.exitCode = 1; }
 }
 
 main().catch((e) => { console.log(`::error::gmail: ${(e as Error).message}`); process.exitCode = 1; });
