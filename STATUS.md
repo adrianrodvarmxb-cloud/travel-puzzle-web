@@ -12,7 +12,7 @@
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
-| REQ-10914 | El calendario dice vigencia, aviso mínimo y por qué un día no sale | RETRO (Anexo 3.2) | `src/trips/lib/{day-price,trip-calendar}.ts`, `src/tours/lib/calendar-view.ts`, `ProviderDateCalendar.tsx` | `src/trips/lib/trip-calendar.test.ts` | EN CURSO (falta OK visual) |
+| REQ-10914 | El calendario dice vigencia, aviso mínimo y por qué un día no sale | RETRO (Anexo 3.2) | `src/trips/lib/{day-price,trip-calendar}.ts`, `src/tours/lib/calendar-view.ts`, `ProviderDateCalendar.tsx` | `src/trips/lib/trip-calendar.test.ts` | CUMPLIDO (30-12-2026: en producción con OK visual de Adri, PR #1772 y #1841; suite 9517/9517) |
 | REQ-11921 | Vigencias del calendario, tanda 2 | NUEVO (cita REQ-3454) | `imports/calendario/{destinocolombia,incaworld,turismoasiatico}-2027.json` | `src/trips/lib/calendario-vigencias.test.ts` | CUMPLIDO (D1 20/20; runs 51251360299, 51303763209, 51306798773) |
 ## 29-12-2026 (constructora): la fecha de una imagen no es vigencia de tarifa
 
@@ -96,13 +96,13 @@ REQ-11962 a 12003, todos PENDIENTE. Informes en el Proyecto: `auditorias/accesib
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
-| REQ-11962 | P1 · El precio es por grupo y la ficha dice «por persona» | NUEVO | src/trips/lib/pricing.ts, carrito y ficha | src/trips/lib/unidad-precio.test.ts, src/cart/lib/precio-viaje.test.ts | EN CURSO (falta OK visual) |
+| REQ-11962 | P1 · El precio es por grupo y la ficha dice «por persona» | NUEVO | src/trips/lib/pricing.ts, carrito y ficha | src/trips/lib/unidad-precio.test.ts, src/cart/lib/precio-viaje.test.ts | CUMPLIDO (30-12-2026: en producción con OK visual de Adri, PR #1772 y #1841; suite 9517/9517) |
 | REQ-11963 | P1 · Precio publicado con la compra vencida | NUEVO | src/trips/lib/compra-vencida.ts | src/trips/lib/compra-vencida.test.ts | EN CURSO (falta alerta de vigencia y confirmar tarifa con Destino Colombia) |
 | REQ-11964 | P2 · Promete vuelos domésticos en un viaje de una sola ciudad | NUEVO | src/ficha/lib/promesas.ts, adaptadores de ficha | src/ficha/lib/promesas.test.ts | CUMPLIDO (23-12: PR 1791 publicado y visto en producción; OK visual de Adri) |
 | REQ-11965 | P2 · Tres versiones de la cancelación | NUEVO | src/ficha/lib/promesas.ts, adaptadores de ficha | src/ficha/lib/promesas.test.ts | EN CURSO |
 | REQ-11966 | P2 · «No reembolsable» junto a una tabla de cargos por cancelar | NUEVO | — | — | BLOQUEADO |
-| REQ-11967 | P2 · El precio grande es el del grupo más numeroso y no dice «desde» ni para cuántos | NUEVO | src/trips/lib/condicion-desde.ts, panel de ficha | src/trips/lib/condicion-desde.test.ts | EN CURSO (falta OK visual) |
-| REQ-11968 | P2 · El precio grande es de verano 2027, más barato que cualquier fecha de este invierno | NUEVO | src/trips/lib/condicion-desde.ts, panel de ficha | src/trips/lib/condicion-desde.test.ts | EN CURSO (falta OK visual) |
+| REQ-11967 | P2 · El precio grande es el del grupo más numeroso y no dice «desde» ni para cuántos | NUEVO | src/trips/lib/condicion-desde.ts, panel de ficha | src/trips/lib/condicion-desde.test.ts | CUMPLIDO (30-12-2026: en producción con OK visual de Adri, PR #1772 y #1841; suite 9517/9517) |
+| REQ-11968 | P2 · El precio grande es de verano 2027, más barato que cualquier fecha de este invierno | NUEVO | src/trips/lib/condicion-desde.ts, panel de ficha | src/trips/lib/condicion-desde.test.ts | CUMPLIDO (30-12-2026: en producción con OK visual de Adri, PR #1772 y #1841; suite 9517/9517) |
 | REQ-11969 | P2 · Anuncia guía en español y lo incluido es guía en portugués | NUEVO | src/ficha/lib/promesas.ts, adaptadores de ficha | src/ficha/lib/promesas.test.ts | EN CURSO |
 | REQ-11970 | P2 · No recoge en el hotel y da dos horarios distintos | NUEVO | src/ficha/lib/promesas.ts, adaptadores de ficha | src/ficha/lib/promesas.test.ts | BLOQUEADO |
 | REQ-11971 | P2 · Dos opciones con el mismo nombre y hora y precios distintos | NUEVO | src/ficha/lib/promesas.ts, adaptadores de ficha | src/ficha/lib/promesas.test.ts | CUMPLIDO (23-12: PR 1791 publicado y visto en producción; OK visual de Adri) |
@@ -3676,7 +3676,7 @@ Vista nueva publicada el 24-12-2026 00:05 UTC, con el Tablero ya privado (solo e
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
-| REQ-11812 | 121 recorridos y viajes toman el formato que firmó el PO | NUEVO (PO 22-12) | `taxonomy/data/clasificacion-firmada.json`, `taxonomy/lib/clasificacion-firmada.ts`, `taxonomy/lib/format.ts` | `taxonomy/lib/clasificacion-firmada.test.ts` | EN CURSO (falta OK visual y publicar) |
+| REQ-11812 | 121 recorridos y viajes toman el formato que firmó el PO | NUEVO (PO 22-12) | `taxonomy/data/clasificacion-firmada.json`, `taxonomy/lib/clasificacion-firmada.ts`, `taxonomy/lib/format.ts` | `taxonomy/lib/clasificacion-firmada.test.ts` | CUMPLIDO (30-12-2026, publicado) |
 | REQ-11866 | Precio mal cargado de Tangol (Sian Ka'an) no se publica | NUEVO | `src/tangol/lib/tour-rows.ts` | `src/tangol/lib/tour-rows.test.ts` | EN CURSO |
 
 ## Auditoría de requisitos, 23-12-2026 (petición del PO)
