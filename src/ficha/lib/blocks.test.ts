@@ -44,4 +44,9 @@ describe("REQ-10780: bloques por dato", () => {
     expect(out).not.toContain("itinerario"); expect(out).not.toContain("antes-de-ir"); expect(out).toContain("punto-de-encuentro");
     expect(blocksFor(fichaEjemplo(), ctx())).toContain("antes-de-ir");
   });
+  it("REQ-12293: el traslado con «Visa y requisitos» (p. ej. Big Bus) sí muestra «Antes de ir»", () => {
+    const t: FichaModel = { ...fichaEjemplo(), section: "traslados", visa: ["Pasaporte mexicano: sin visa para turismo."] };
+    expect(blocksFor(t, ctx())).toContain("antes-de-ir");
+    expect(blocksFor({ ...t, visa: [] }, ctx())).not.toContain("antes-de-ir");
+  });
 });
