@@ -7,6 +7,7 @@
 import { z } from "zod";
 import { createTravelzeeApi, TRAVELZEE_DEV_BASE, TRAVELZEE_PROD_BASE } from "../eurowelcome/api";
 import { leerCatalogo } from "../eurowelcome/lib/catalogo";
+import { leerDetalle } from "../eurowelcome/lib/detalle";
 import { elegirTarifa } from "../eurowelcome/lib/flujo";
 
 const actividadesSchema = z.object({
@@ -44,6 +45,13 @@ async function main() {
     const futuras = rates.filter((x) => (x.date ?? "") >= desde);
     const ultima = rates.map((x) => x.date ?? "").sort().at(-1) ?? "—";
     console.log(`   ${act.url}: ${salida ? `próxima salida ${salida.date} · ${salida.bandas.length} banda(s)` : "sin salidas vigentes"} · status ${r.status} · ${rates.length} tarifas · ${futuras.length} futuras · ${futuras.filter((x) => (x.pax_available ?? 0) > 0).length} con lugares · última ${ultima}`);
+  }
+  // REQ-12455, detalle (paso 2): solo conteos de lo que se pudo leer, sin textos ni precios del proveedor.
+  for (const act of aprobadas.slice(0, 10)) {
+    const d = leerDetalle(await api.detalle(act.url));
+    console.log(d
+      ? `   detalle ${act.url}: ${d.itinerario.length} días · ${d.fotos.length} fotos · ${d.incluye.length} incluye · ${d.noIncluye.length} no incluye · ${d.cancelacion.length} líneas de cancelación · ${d.recogidas.length} recogidas · ${d.hoteles.length} hoteles`
+      : `   detalle ${act.url}: no se pudo leer`);
   }
   console.log(`PRODUCCIÓN: ${conSalidas} de ${Math.min(10, aprobadas.length)} actividades con salidas vigentes. Solo lectura; no se reservó nada.`);
 }
