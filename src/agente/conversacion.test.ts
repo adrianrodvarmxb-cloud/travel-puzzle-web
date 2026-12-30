@@ -25,25 +25,25 @@ function deps(over: Partial<ConversacionDeps> = {}) {
 }
 
 describe("REQ-12275: entrega de lo que escribe el guía", () => {
-  it("REQ-12275: solo lee la reserva de prueba, sin WhatsApp cae al correo y no repite", async () => {
+  it("REQ-12448: lee también las reservas reales, sin WhatsApp cae al correo y no repite", async () => {
     const { d, log } = deps();
     await relevarGuia(d);
     await relevarGuia(d);
-    expect(log.filter((x) => x[0] === "leer").map((x) => x[1])).toEqual([A, A]);
-    expect(log.filter((x) => x[0] === "correo")).toEqual([["correo", "ana@example.com", "Soy Ana, +34 600 111 222"]]);
+    expect(log.filter((x) => x[0] === "leer").map((x) => x[1])).toEqual([A, REAL, A, REAL]);
+    expect(log.filter((x) => x[0] === "correo")).toEqual([["correo", "ana@example.com", "Soy Ana, +34 600 111 222"], ["correo", "ana@example.com", "Soy Ana, +34 600 111 222"]]);
   });
   it("REQ-12275: con WhatsApp entregado no manda correo; si todo falla no lo marca", async () => {
     const ok = deps({ whatsapp: async () => true });
     await relevarGuia(ok.d);
     expect(ok.log.some((x) => x[0] === "correo")).toBe(false);
     const mal = deps({ correo: async () => { throw new Error("resend"); } });
-    expect((await relevarGuia(mal.d)).fallidos).toBe(1);
+    expect((await relevarGuia(mal.d)).fallidos).toBe(2);
     expect(mal.marcas.size).toBe(0);
   });
   it("REQ-12275: un pedido de pago no llega al viajero y se avisa al PO", async () => {
     const { d, log } = deps({ mensajes: async () => [{ id: 1, isOwn: 0, userName: "x", message: "manda depósito", createdAt: 1 }] });
     await relevarGuia(d);
-    expect(log.map((x) => x[0])).toEqual(["po"]);
+    expect(log.map((x) => x[0])).toEqual(["po", "po"]);
   });
 });
 

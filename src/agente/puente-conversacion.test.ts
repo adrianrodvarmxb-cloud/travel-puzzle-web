@@ -13,9 +13,9 @@ describe("REQ-12276: el viajero escribe por Mila y entra a la conversación de s
     expect(r).toMatchObject({ ok: true, enviado: "conversacion" });
     expect(log).toEqual([[ref, "Voy tarde"]]);
   });
-  it("REQ-12276: otra persona, fuera de ventana o reserva real (solo prueba) no pasa", async () => {
+  it("REQ-12276: otra persona o fuera de ventana no pasa", async () => {
     expect(await contactoPuente({ folio: ref, correo: "otro@x.com" }, deps)).toEqual({ ok: false, pide: "folio_y_correo" });
     expect(await contactoPuente({ folio: ref, correo: reserva.email }, { ...deps, ahora: new Date("2026-12-20T00:00:00Z") })).toEqual({ ok: false, motivo: "fuera_de_ventana", folio: ref });
-    expect(await contactoPuente({ folio: "14346-20261223000000-1", correo: reserva.email }, deps)).toEqual({ ok: false, pide: "folio_y_correo" });
+    expect(await contactoPuente({ folio: "14346-20261223000000-1", correo: reserva.email }, deps)).toMatchObject({ ok: true }); // REQ-12448
   });
 });
