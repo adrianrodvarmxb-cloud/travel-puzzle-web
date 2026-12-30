@@ -32,6 +32,15 @@
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-12420 | La alerta de lecturas de D1 sale desde 10 M filas al día (antes 3.5 M) | NUEVO | `src/perf/lib/presupuesto-d1.ts`, `src/ops/lib/salud-cuenta.ts` | `src/perf/lib/presupuesto-d1.test.ts`, `src/ops/lib/salud-cuenta.test.ts` | CUMPLIDO en código (sin publicar) |
+## Al 27-12-2026 (constructora): folios ya publicados que seguían como pendientes
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11983 | Chat puente: fuera de 24 h no se da por entregado | NUEVO (23-12) | `zoefel-mila: src/catalogo/puenteProveedor.js` | `zoefel-mila: tests/catalogo/puente-relevo.test.js` | CUMPLIDO (27-12, en vivo) |
+| REQ-11987 | Aviso a negocio sin plantilla queda en cola | NUEVO (23-12) | `zoefel-mila: src/handle-message.js` | `zoefel-mila: tests/notify/avisos-silenciosos.test.js` | CUMPLIDO (27-12, en vivo) |
+| REQ-11998 | Error tras marcar el mensaje avisa al equipo | NUEVO (23-12) | `zoefel-mila: src/handle-message.js` | `zoefel-mila: tests/notify/avisos-silenciosos.test.js` | CUMPLIDO (27-12, en vivo) |
+| REQ-12000 | Canonical y og:url por idioma en /viajes | NUEVO (23-12) | `src/app/viajes/[destino]/[slug]/page.tsx` | `src/seo/auditoria-23dic.test.ts` | CUMPLIDO (27-12, en vivo) |
+| REQ-12003 | /reservar/{slug} no se indexa | NUEVO (23-12) | `src/app/reservar/[slug]/page.tsx` | `src/seo/auditoria-23dic.test.ts` | CUMPLIDO (27-12, en vivo) |
 
 ## Al 26-12-2026: excepción de menores en el plazo de reclamo (sin publicar)
 
@@ -145,6 +154,8 @@ REQ-11945 a 11951, todos PENDIENTE. AUDITA: 8,426 pruebas REQ en verde; 202 CUMP
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |----|----|----|----|----|----|
 | REQ-12432 | «Habla hispana» en «Incluye» cuenta como guía en español | hallazgo, corrige REQ-11969 | src/ficha/lib/promesas.ts | src/ficha/lib/promesas.test.ts | EN CURSO (falta OK del PO y verlo en producción) |
+| REQ-11932 | Títulos de inicio, traslados y blog en pt, fr, de e it | auditoría UX/UI 23-12 | src/i18n/lib/copy.ts, src/app/blog/page.tsx | src/i18n/lib/paginas-idiomas.test.ts | EN CURSO (falta OK visual) |
+| REQ-11931 | Contacto, Asesores y Nosotros en pt, fr, de e it | auditoría UX/UI 23-12 | src/contact/lib/copy.ts, src/advisors/lib/copy.ts, src/about/lib/content.ts | src/i18n/lib/paginas-idiomas.test.ts | EN CURSO (falta OK visual) |
 | REQ-11925 | Precio «Desde» con opciones de distinto precio; «Incluye» aclara el traslado | auditoría UX/UI 23-12 | src/ficha/lib/panel-view.ts, local-price.ts, src/ficha/adapters/tangol.ts | src/ficha/lib/precio-desde.test.ts | EN CURSO (falta OK visual) |
 | REQ-11933 | html lang = idioma pintado | auditoría UX/UI 23-12 | src/i18n/lib/locales.ts | src/i18n/lib/guias-idioma.test.ts | EN CURSO (falta OK visual) |
 | REQ-11929 | Guías en pt/fr/de/it va a /en/guias, sin 404 | auditoría UX/UI 23-12 | src/i18n/lib/path.ts | src/i18n/lib/guias-idioma.test.ts | EN CURSO (falta OK visual) |
