@@ -11,6 +11,7 @@ export async function POST(request: Request) {
     if (!ACCOUNTS_ENABLED) return NextResponse.json({ error: 'No disponible' }, { status: 404 });
     const parsed = z.object({ email: z.string().trim().email().max(254), volver: z.string().max(512).optional() }).safeParse(await request.json().catch(() => null));
     if (!parsed.success) return NextResponse.json({ error: 'Escribe un correo válido' }, { status: 400 });
-    await requestLoginLink(parsed.data.email, await loginDeps(), parsed.data.volver); // REQ-11075: el enlace regresa a la reserva
+    const sent = await requestLoginLink(parsed.data.email, await loginDeps(), parsed.data.volver); // REQ-11075: el enlace regresa a la reserva
+    if (sent === 'error') return NextResponse.json({ error: 'No pudimos enviarlo' }, { status: 502 }); // REQ-11986
     return NextResponse.json({ ok: true });
 }

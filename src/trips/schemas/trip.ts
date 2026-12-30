@@ -99,7 +99,7 @@ export const tripInputSchema = z.object({
   // «desde», temporada y nota. El precio es el público (final); sin neto. Un extra viejo ({name, price, perPerson}) sigue igual.
   extras: z.array(z.object({
     id: z.string().regex(/^[a-z0-9-]{1,40}$/).optional(),
-    kind: z.enum(["transfer", "single-room", "half-board", "full-board", "internal-flight", "extension", "extra-night", "optional", "date-surcharge", "other"]).optional(),
+    kind: z.enum(["transfer", "single-room", "half-board", "full-board", "internal-flight", "extension", "extra-night", "optional", "date-surcharge", "other", "pay-on-site" /* REQ-10917 */]).optional(),
     name: text(120).min(1),
     price: z.number().min(0).max(10_000_000),
     perPerson: z.boolean().default(true),

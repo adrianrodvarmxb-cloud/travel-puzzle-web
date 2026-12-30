@@ -51,3 +51,8 @@ describe("Adaptador Kiwitaxi (deeplink de Travelpayouts)", () => {
     expect(await createKiwitaxiAdapter().search({ ...q, type: "esim" })).toEqual([]);
   });
 });
+
+it("REQ-11946: la ciudad con «(solo)» del proveedor se busca solo por su nombre", () => {
+  const u = new URL(new URL(kiwitaxiLink({ cityName: "Beijing (solo)", cartId: "c", itemId: "i" })).searchParams.get("u")!);
+  expect(u.searchParams.get("to")).toBe("Beijing");
+});

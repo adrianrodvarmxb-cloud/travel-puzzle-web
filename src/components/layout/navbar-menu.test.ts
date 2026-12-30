@@ -12,7 +12,7 @@ const movil = navbar.slice(navbar.indexOf("{/* Mobile Auth Buttons or User Menu 
 
 describe("Menú del celular", () => {
   it("REQ-11926: «Entrar» va en texto claro sobre el menú oscuro", () => {
-    expect(movil).toMatch(/variant="ghost"[^>]*text-white[\s\S]*?nav\.signin/);
+    expect(movil).toMatch(/ACCOUNT_ROUTES\.signIn[^\n]*\btext-white\b[^\n]*nav\.signin/) /* REQ-11982: un solo control, sin <Button> */;
   });
 
   it("REQ-11935: cierra con Escape, devuelve el foco y declara su estado", () => {

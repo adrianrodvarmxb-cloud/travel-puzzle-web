@@ -116,18 +116,18 @@ export function defaultQty(units: Unit[]): Record<string, number> {
   return Object.fromEntries(units.map((u) => [u.id, u === main ? 2 : 0]));
 }
 
-const UNIT_NAMES: Record<string, { es: string; en: string }> = {
-  ADULT: { es: "Adulto", en: "Adult" },
-  CHILD: { es: "Niño", en: "Child" },
-  YOUTH: { es: "Joven", en: "Youth" },
-  INFANT: { es: "Bebé", en: "Infant" },
-  SENIOR: { es: "Adulto mayor", en: "Senior" },
-  STUDENT: { es: "Estudiante", en: "Student" },
-  FAMILY: { es: "Familia", en: "Family" },
+const UNIT_NAMES: Record<string, Record<string, string>> = {
+  ADULT: { es: "Adulto", en: "Adult", pt: "Adulto", fr: "Adulte", de: "Erwachsener", it: "Adulto" },
+  CHILD: { es: "Niño", en: "Child", pt: "Criança", fr: "Enfant", de: "Kind", it: "Bambino" },
+  YOUTH: { es: "Joven", en: "Youth", pt: "Jovem", fr: "Jeune", de: "Jugendlicher", it: "Ragazzo" },
+  INFANT: { es: "Bebé", en: "Infant", pt: "Bebê", fr: "Bébé", de: "Baby", it: "Neonato" },
+  SENIOR: { es: "Adulto mayor", en: "Senior", pt: "Idoso", fr: "Senior", de: "Senior", it: "Senior" },
+  STUDENT: { es: "Estudiante", en: "Student", pt: "Estudante", fr: "Étudiant", de: "Student", it: "Studente" },
+  FAMILY: { es: "Familia", en: "Family", pt: "Família", fr: "Famille", de: "Familie", it: "Famiglia" },
 };
 
-// REQ-3423
-export function unitLabel(u: Unit, lang: "es" | "en"): string {
+// REQ-3423, REQ-11948
+export function unitLabel(u: Unit, lang: string): string {
   const name = UNIT_NAMES[u.type]?.[lang] ?? u.name;
   return u.minAge != null && u.maxAge != null ? `${name} (${u.minAge}–${u.maxAge})` : name;
 }

@@ -229,6 +229,47 @@
       "required": true,
       "quote": true,
       "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     },
+     {
+      "id": "ext-lhasa",
+      "kind": "extension",
+      "name": "Extensión a Lhasa, Tíbet (4 días)",
+      "price": 1638,
+      "perPerson": true,
+      "condition": "10 abr a 20 nov 2027, desde 2 viajeros. No incluye vuelos a y desde Lhasa. Permiso del Tíbet: pasaporte y visa 35 días antes. Habitación individual: 281 USD más"
+     },
+     {
+      "id": "ext-hongkong",
+      "kind": "extension",
+      "name": "Extensión a Hong Kong (3 noches, días 10 a 13)",
+      "price": 852,
+      "perPerson": true,
+      "from": true,
+      "condition": "Solo salidas de lunes y jueves, desde 2 viajeros; cupo limitado. No incluye el vuelo de salida. Habitación individual: desde 360 USD más"
+     },
+     {
+      "id": "ext-yunnan",
+      "kind": "extension",
+      "name": "Extensión a Yunnan: Kunming y Lijiang (4 días)",
+      "price": 1284,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros. No incluye el vuelo para llegar a Kunming ni el de salida de Lijiang. Habitación individual: 360 USD más"
+     },
+     {
+      "id": "ext-huangshan",
+      "kind": "extension",
+      "name": "Extensión a las Montañas Amarillas, Huangshan (4 días)",
+      "price": 1092,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros; termina en Shanghai. No incluye el vuelo para llegar a Huangshan. Habitación individual: 300 USD más"
+     },
+     {
+      "id": "ext-zhangjiajie",
+      "kind": "extension",
+      "name": "Extensión a Zhangjiajie (4 días)",
+      "price": 1476,
+      "perPerson": true,
+      "condition": "24 mar a 31 oct 2027, desde 2 viajeros; festivos de China, a consultar. No incluye el vuelo para llegar. Habitación individual: 288 USD más"
      }
     ]
    }
@@ -463,6 +504,55 @@
       "required": true,
       "quote": true,
       "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     },
+     {
+      "id": "ext-lhasa",
+      "kind": "extension",
+      "name": "Extensión a Lhasa, Tíbet (4 días)",
+      "price": 1638,
+      "perPerson": true,
+      "condition": "10 abr a 20 nov 2027, desde 2 viajeros. No incluye vuelos a y desde Lhasa. Permiso del Tíbet: pasaporte y visa 35 días antes. Habitación individual: 281 USD más"
+     },
+     {
+      "id": "ext-hongkong",
+      "kind": "extension",
+      "name": "Extensión a Hong Kong (3 días)",
+      "price": 882,
+      "perPerson": true,
+      "from": true,
+      "condition": "Desde 2 viajeros, hotel 4*. No incluye vuelos a y desde Hong Kong. Habitación individual: desde 288 USD más. Hotel 5*: desde 948 USD"
+     },
+     {
+      "id": "ext-shenzhen",
+      "kind": "extension",
+      "name": "Extensión a Shenzhen (3 días)",
+      "price": 1056,
+      "perPerson": true,
+      "condition": "Desde Shanghai, desde 2 viajeros. Incluye el vuelo a Shenzhen; no el de salida. Guía en inglés. Habitación individual: 180 USD más"
+     },
+     {
+      "id": "ext-yunnan",
+      "kind": "extension",
+      "name": "Extensión a Yunnan: Kunming y Lijiang (4 días)",
+      "price": 1284,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros. No incluye el vuelo para llegar a Kunming ni el de salida de Lijiang. Habitación individual: 360 USD más"
+     },
+     {
+      "id": "ext-huangshan",
+      "kind": "extension",
+      "name": "Extensión a las Montañas Amarillas, Huangshan (4 días)",
+      "price": 1092,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros; termina en Shanghai. No incluye el vuelo para llegar a Huangshan. Habitación individual: 300 USD más"
+     },
+     {
+      "id": "ext-zhangjiajie",
+      "kind": "extension",
+      "name": "Extensión a Zhangjiajie (4 días)",
+      "price": 1476,
+      "perPerson": true,
+      "condition": "24 mar a 31 oct 2027, desde 2 viajeros; festivos de China, a consultar. No incluye el vuelo para llegar. Habitación individual: 288 USD más"
      }
     ]
    }
@@ -694,6 +784,47 @@
       "required": true,
       "quote": true,
       "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     },
+     {
+      "id": "ext-lhasa",
+      "kind": "extension",
+      "name": "Extensión a Lhasa, Tíbet (4 días)",
+      "price": 1638,
+      "perPerson": true,
+      "condition": "10 abr a 20 nov 2027, desde 2 viajeros. No incluye vuelos a y desde Lhasa. Permiso del Tíbet: pasaporte y visa 35 días antes. Habitación individual: 281 USD más"
+     },
+     {
+      "id": "ext-hongkong",
+      "kind": "extension",
+      "name": "Extensión a Hong Kong (3 días)",
+      "price": 882,
+      "perPerson": true,
+      "from": true,
+      "condition": "Desde 2 viajeros, hotel 4*. No incluye vuelos a y desde Hong Kong. Habitación individual: desde 288 USD más. Hotel 5*: desde 948 USD"
+     },
+     {
+      "id": "ext-yunnan",
+      "kind": "extension",
+      "name": "Extensión a Yunnan: Kunming y Lijiang (4 días)",
+      "price": 1284,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros. No incluye el vuelo para llegar a Kunming ni el de salida de Lijiang. Habitación individual: 360 USD más"
+     },
+     {
+      "id": "ext-huangshan",
+      "kind": "extension",
+      "name": "Extensión a las Montañas Amarillas, Huangshan (4 días)",
+      "price": 1092,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros; termina en Shanghai. No incluye el vuelo para llegar a Huangshan. Habitación individual: 300 USD más"
+     },
+     {
+      "id": "ext-zhangjiajie",
+      "kind": "extension",
+      "name": "Extensión a Zhangjiajie (4 días)",
+      "price": 1476,
+      "perPerson": true,
+      "condition": "24 mar a 31 oct 2027, desde 2 viajeros; festivos de China, a consultar. No incluye el vuelo para llegar. Habitación individual: 288 USD más"
      }
     ]
    }
@@ -891,6 +1022,47 @@
       "required": true,
       "quote": true,
       "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     },
+     {
+      "id": "ext-lhasa",
+      "kind": "extension",
+      "name": "Extensión a Lhasa, Tíbet (4 días)",
+      "price": 1638,
+      "perPerson": true,
+      "condition": "10 abr a 20 nov 2027, desde 2 viajeros. No incluye vuelos a y desde Lhasa. Permiso del Tíbet: pasaporte y visa 35 días antes. Habitación individual: 281 USD más"
+     },
+     {
+      "id": "ext-hongkong",
+      "kind": "extension",
+      "name": "Extensión a Hong Kong (3 días)",
+      "price": 882,
+      "perPerson": true,
+      "from": true,
+      "condition": "Desde 2 viajeros, hotel 4*. No incluye vuelos a y desde Hong Kong. Habitación individual: desde 288 USD más. Hotel 5*: desde 948 USD"
+     },
+     {
+      "id": "ext-yunnan",
+      "kind": "extension",
+      "name": "Extensión a Yunnan: Kunming y Lijiang (4 días)",
+      "price": 1284,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros. No incluye el vuelo para llegar a Kunming ni el de salida de Lijiang. Habitación individual: 360 USD más"
+     },
+     {
+      "id": "ext-huangshan",
+      "kind": "extension",
+      "name": "Extensión a las Montañas Amarillas, Huangshan (4 días)",
+      "price": 1092,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros; termina en Shanghai. No incluye el vuelo para llegar a Huangshan. Habitación individual: 300 USD más"
+     },
+     {
+      "id": "ext-zhangjiajie",
+      "kind": "extension",
+      "name": "Extensión a Zhangjiajie (4 días)",
+      "price": 1476,
+      "perPerson": true,
+      "condition": "24 mar a 31 oct 2027, desde 2 viajeros; festivos de China, a consultar. No incluye el vuelo para llegar. Habitación individual: 288 USD más"
      }
     ]
    }
@@ -1124,6 +1296,55 @@
       "required": true,
       "quote": true,
       "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     },
+     {
+      "id": "ext-lhasa",
+      "kind": "extension",
+      "name": "Extensión a Lhasa, Tíbet (4 días)",
+      "price": 1638,
+      "perPerson": true,
+      "condition": "10 abr a 20 nov 2027, desde 2 viajeros. No incluye vuelos a y desde Lhasa. Permiso del Tíbet: pasaporte y visa 35 días antes. Habitación individual: 281 USD más"
+     },
+     {
+      "id": "ext-hongkong",
+      "kind": "extension",
+      "name": "Extensión a Hong Kong (3 días)",
+      "price": 882,
+      "perPerson": true,
+      "from": true,
+      "condition": "Desde 2 viajeros, hotel 4*. No incluye vuelos a y desde Hong Kong. Habitación individual: desde 288 USD más. Hotel 5*: desde 948 USD"
+     },
+     {
+      "id": "ext-shenzhen",
+      "kind": "extension",
+      "name": "Extensión a Shenzhen (3 días)",
+      "price": 1056,
+      "perPerson": true,
+      "condition": "Desde Shanghai, desde 2 viajeros. Incluye el vuelo a Shenzhen; no el de salida. Guía en inglés. Habitación individual: 180 USD más"
+     },
+     {
+      "id": "ext-yunnan",
+      "kind": "extension",
+      "name": "Extensión a Yunnan: Kunming y Lijiang (4 días)",
+      "price": 1284,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros. No incluye el vuelo para llegar a Kunming ni el de salida de Lijiang. Habitación individual: 360 USD más"
+     },
+     {
+      "id": "ext-huangshan",
+      "kind": "extension",
+      "name": "Extensión a las Montañas Amarillas, Huangshan (4 días)",
+      "price": 1092,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros; termina en Shanghai. No incluye el vuelo para llegar a Huangshan. Habitación individual: 300 USD más"
+     },
+     {
+      "id": "ext-zhangjiajie",
+      "kind": "extension",
+      "name": "Extensión a Zhangjiajie (4 días)",
+      "price": 1476,
+      "perPerson": true,
+      "condition": "24 mar a 31 oct 2027, desde 2 viajeros; festivos de China, a consultar. No incluye el vuelo para llegar. Habitación individual: 288 USD más"
      }
     ]
    }
@@ -1376,6 +1597,55 @@
       "required": true,
       "quote": true,
       "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     },
+     {
+      "id": "ext-lhasa",
+      "kind": "extension",
+      "name": "Extensión a Lhasa, Tíbet (4 días)",
+      "price": 1638,
+      "perPerson": true,
+      "condition": "10 abr a 20 nov 2027, desde 2 viajeros. No incluye vuelos a y desde Lhasa. Permiso del Tíbet: pasaporte y visa 35 días antes. Habitación individual: 281 USD más"
+     },
+     {
+      "id": "ext-hongkong",
+      "kind": "extension",
+      "name": "Extensión a Hong Kong (3 días)",
+      "price": 882,
+      "perPerson": true,
+      "from": true,
+      "condition": "Desde 2 viajeros, hotel 4*. No incluye vuelos a y desde Hong Kong. Habitación individual: desde 288 USD más. Hotel 5*: desde 948 USD"
+     },
+     {
+      "id": "ext-shenzhen",
+      "kind": "extension",
+      "name": "Extensión a Shenzhen (3 días)",
+      "price": 1056,
+      "perPerson": true,
+      "condition": "Desde Shanghai, desde 2 viajeros. Incluye el vuelo a Shenzhen; no el de salida. Guía en inglés. Habitación individual: 180 USD más"
+     },
+     {
+      "id": "ext-yunnan",
+      "kind": "extension",
+      "name": "Extensión a Yunnan: Kunming y Lijiang (4 días)",
+      "price": 1284,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros. No incluye el vuelo para llegar a Kunming ni el de salida de Lijiang. Habitación individual: 360 USD más"
+     },
+     {
+      "id": "ext-huangshan",
+      "kind": "extension",
+      "name": "Extensión a las Montañas Amarillas, Huangshan (4 días)",
+      "price": 1092,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros; termina en Shanghai. No incluye el vuelo para llegar a Huangshan. Habitación individual: 300 USD más"
+     },
+     {
+      "id": "ext-zhangjiajie",
+      "kind": "extension",
+      "name": "Extensión a Zhangjiajie (4 días)",
+      "price": 1476,
+      "perPerson": true,
+      "condition": "24 mar a 31 oct 2027, desde 2 viajeros; festivos de China, a consultar. No incluye el vuelo para llegar. Habitación individual: 288 USD más"
      }
     ]
    }
@@ -1622,6 +1892,55 @@
       "required": true,
       "quote": true,
       "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     },
+     {
+      "id": "ext-lhasa",
+      "kind": "extension",
+      "name": "Extensión a Lhasa, Tíbet (4 días)",
+      "price": 1638,
+      "perPerson": true,
+      "condition": "10 abr a 20 nov 2027, desde 2 viajeros. No incluye vuelos a y desde Lhasa. Permiso del Tíbet: pasaporte y visa 35 días antes. Habitación individual: 281 USD más"
+     },
+     {
+      "id": "ext-hongkong",
+      "kind": "extension",
+      "name": "Extensión a Hong Kong (3 días)",
+      "price": 882,
+      "perPerson": true,
+      "from": true,
+      "condition": "Desde 2 viajeros, hotel 4*. No incluye vuelos a y desde Hong Kong. Habitación individual: desde 288 USD más. Hotel 5*: desde 948 USD"
+     },
+     {
+      "id": "ext-shenzhen",
+      "kind": "extension",
+      "name": "Extensión a Shenzhen (3 días)",
+      "price": 1056,
+      "perPerson": true,
+      "condition": "Desde Shanghai, desde 2 viajeros. Incluye el vuelo a Shenzhen; no el de salida. Guía en inglés. Habitación individual: 180 USD más"
+     },
+     {
+      "id": "ext-yunnan",
+      "kind": "extension",
+      "name": "Extensión a Yunnan: Kunming y Lijiang (4 días)",
+      "price": 1284,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros. No incluye el vuelo para llegar a Kunming ni el de salida de Lijiang. Habitación individual: 360 USD más"
+     },
+     {
+      "id": "ext-huangshan",
+      "kind": "extension",
+      "name": "Extensión a las Montañas Amarillas, Huangshan (4 días)",
+      "price": 1092,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros; termina en Shanghai. No incluye el vuelo para llegar a Huangshan. Habitación individual: 300 USD más"
+     },
+     {
+      "id": "ext-zhangjiajie",
+      "kind": "extension",
+      "name": "Extensión a Zhangjiajie (4 días)",
+      "price": 1476,
+      "perPerson": true,
+      "condition": "24 mar a 31 oct 2027, desde 2 viajeros; festivos de China, a consultar. No incluye el vuelo para llegar. Habitación individual: 288 USD más"
      }
     ]
    }
@@ -1869,6 +2188,55 @@
       "required": true,
       "quote": true,
       "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     },
+     {
+      "id": "ext-lhasa",
+      "kind": "extension",
+      "name": "Extensión a Lhasa, Tíbet (4 días)",
+      "price": 1638,
+      "perPerson": true,
+      "condition": "10 abr a 20 nov 2027, desde 2 viajeros. No incluye vuelos a y desde Lhasa. Permiso del Tíbet: pasaporte y visa 35 días antes. Habitación individual: 281 USD más"
+     },
+     {
+      "id": "ext-hongkong",
+      "kind": "extension",
+      "name": "Extensión a Hong Kong (3 días)",
+      "price": 882,
+      "perPerson": true,
+      "from": true,
+      "condition": "Desde 2 viajeros, hotel 4*. No incluye vuelos a y desde Hong Kong. Habitación individual: desde 288 USD más. Hotel 5*: desde 948 USD"
+     },
+     {
+      "id": "ext-shenzhen",
+      "kind": "extension",
+      "name": "Extensión a Shenzhen (3 días)",
+      "price": 1056,
+      "perPerson": true,
+      "condition": "Desde Shanghai, desde 2 viajeros. Incluye el vuelo a Shenzhen; no el de salida. Guía en inglés. Habitación individual: 180 USD más"
+     },
+     {
+      "id": "ext-yunnan",
+      "kind": "extension",
+      "name": "Extensión a Yunnan: Kunming y Lijiang (4 días)",
+      "price": 1284,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros. No incluye el vuelo para llegar a Kunming ni el de salida de Lijiang. Habitación individual: 360 USD más"
+     },
+     {
+      "id": "ext-huangshan",
+      "kind": "extension",
+      "name": "Extensión a las Montañas Amarillas, Huangshan (4 días)",
+      "price": 1092,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros; termina en Shanghai. No incluye el vuelo para llegar a Huangshan. Habitación individual: 300 USD más"
+     },
+     {
+      "id": "ext-zhangjiajie",
+      "kind": "extension",
+      "name": "Extensión a Zhangjiajie (4 días)",
+      "price": 1476,
+      "perPerson": true,
+      "condition": "24 mar a 31 oct 2027, desde 2 viajeros; festivos de China, a consultar. No incluye el vuelo para llegar. Habitación individual: 288 USD más"
      }
     ]
    }
@@ -2099,6 +2467,55 @@
       "required": true,
       "quote": true,
       "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     },
+     {
+      "id": "ext-lhasa",
+      "kind": "extension",
+      "name": "Extensión a Lhasa, Tíbet (4 días)",
+      "price": 1638,
+      "perPerson": true,
+      "condition": "10 abr a 20 nov 2027, desde 2 viajeros. No incluye vuelos a y desde Lhasa. Permiso del Tíbet: pasaporte y visa 35 días antes. Habitación individual: 281 USD más"
+     },
+     {
+      "id": "ext-hongkong",
+      "kind": "extension",
+      "name": "Extensión a Hong Kong (3 días)",
+      "price": 882,
+      "perPerson": true,
+      "from": true,
+      "condition": "Desde 2 viajeros, hotel 4*. No incluye vuelos a y desde Hong Kong. Habitación individual: desde 288 USD más. Hotel 5*: desde 948 USD"
+     },
+     {
+      "id": "ext-shenzhen",
+      "kind": "extension",
+      "name": "Extensión a Shenzhen (3 días)",
+      "price": 1056,
+      "perPerson": true,
+      "condition": "Desde Shanghai, desde 2 viajeros. Incluye el vuelo a Shenzhen; no el de salida. Guía en inglés. Habitación individual: 180 USD más"
+     },
+     {
+      "id": "ext-yunnan",
+      "kind": "extension",
+      "name": "Extensión a Yunnan: Kunming y Lijiang (4 días)",
+      "price": 1284,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros. No incluye el vuelo para llegar a Kunming ni el de salida de Lijiang. Habitación individual: 360 USD más"
+     },
+     {
+      "id": "ext-huangshan",
+      "kind": "extension",
+      "name": "Extensión a las Montañas Amarillas, Huangshan (4 días)",
+      "price": 1092,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros; termina en Shanghai. No incluye el vuelo para llegar a Huangshan. Habitación individual: 300 USD más"
+     },
+     {
+      "id": "ext-zhangjiajie",
+      "kind": "extension",
+      "name": "Extensión a Zhangjiajie (4 días)",
+      "price": 1476,
+      "perPerson": true,
+      "condition": "24 mar a 31 oct 2027, desde 2 viajeros; festivos de China, a consultar. No incluye el vuelo para llegar. Habitación individual: 288 USD más"
      }
     ]
    }
@@ -2338,6 +2755,55 @@
       "required": true,
       "quote": true,
       "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     },
+     {
+      "id": "ext-lhasa",
+      "kind": "extension",
+      "name": "Extensión a Lhasa, Tíbet (4 días)",
+      "price": 1638,
+      "perPerson": true,
+      "condition": "10 abr a 20 nov 2027, desde 2 viajeros. No incluye vuelos a y desde Lhasa. Permiso del Tíbet: pasaporte y visa 35 días antes. Habitación individual: 281 USD más"
+     },
+     {
+      "id": "ext-hongkong",
+      "kind": "extension",
+      "name": "Extensión a Hong Kong (3 días)",
+      "price": 882,
+      "perPerson": true,
+      "from": true,
+      "condition": "Desde 2 viajeros, hotel 4*. No incluye vuelos a y desde Hong Kong. Habitación individual: desde 288 USD más. Hotel 5*: desde 948 USD"
+     },
+     {
+      "id": "ext-shenzhen",
+      "kind": "extension",
+      "name": "Extensión a Shenzhen (3 días)",
+      "price": 1056,
+      "perPerson": true,
+      "condition": "Desde Shanghai, desde 2 viajeros. Incluye el vuelo a Shenzhen; no el de salida. Guía en inglés. Habitación individual: 180 USD más"
+     },
+     {
+      "id": "ext-yunnan",
+      "kind": "extension",
+      "name": "Extensión a Yunnan: Kunming y Lijiang (4 días)",
+      "price": 1284,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros. No incluye el vuelo para llegar a Kunming ni el de salida de Lijiang. Habitación individual: 360 USD más"
+     },
+     {
+      "id": "ext-huangshan",
+      "kind": "extension",
+      "name": "Extensión a las Montañas Amarillas, Huangshan (4 días)",
+      "price": 1092,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros; termina en Shanghai. No incluye el vuelo para llegar a Huangshan. Habitación individual: 300 USD más"
+     },
+     {
+      "id": "ext-zhangjiajie",
+      "kind": "extension",
+      "name": "Extensión a Zhangjiajie (4 días)",
+      "price": 1476,
+      "perPerson": true,
+      "condition": "24 mar a 31 oct 2027, desde 2 viajeros; festivos de China, a consultar. No incluye el vuelo para llegar. Habitación individual: 288 USD más"
      }
     ]
    }
@@ -2573,6 +3039,55 @@
       "required": true,
       "quote": true,
       "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     },
+     {
+      "id": "ext-lhasa",
+      "kind": "extension",
+      "name": "Extensión a Lhasa, Tíbet (4 días)",
+      "price": 1638,
+      "perPerson": true,
+      "condition": "10 abr a 20 nov 2027, desde 2 viajeros. No incluye vuelos a y desde Lhasa. Permiso del Tíbet: pasaporte y visa 35 días antes. Habitación individual: 281 USD más"
+     },
+     {
+      "id": "ext-hongkong",
+      "kind": "extension",
+      "name": "Extensión a Hong Kong (3 días)",
+      "price": 882,
+      "perPerson": true,
+      "from": true,
+      "condition": "Desde 2 viajeros, hotel 4*. No incluye vuelos a y desde Hong Kong. Habitación individual: desde 288 USD más. Hotel 5*: desde 948 USD"
+     },
+     {
+      "id": "ext-shenzhen",
+      "kind": "extension",
+      "name": "Extensión a Shenzhen (3 días)",
+      "price": 1056,
+      "perPerson": true,
+      "condition": "Desde Shanghai, desde 2 viajeros. Incluye el vuelo a Shenzhen; no el de salida. Guía en inglés. Habitación individual: 180 USD más"
+     },
+     {
+      "id": "ext-yunnan",
+      "kind": "extension",
+      "name": "Extensión a Yunnan: Kunming y Lijiang (4 días)",
+      "price": 1284,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros. No incluye el vuelo para llegar a Kunming ni el de salida de Lijiang. Habitación individual: 360 USD más"
+     },
+     {
+      "id": "ext-huangshan",
+      "kind": "extension",
+      "name": "Extensión a las Montañas Amarillas, Huangshan (4 días)",
+      "price": 1092,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros; termina en Shanghai. No incluye el vuelo para llegar a Huangshan. Habitación individual: 300 USD más"
+     },
+     {
+      "id": "ext-zhangjiajie",
+      "kind": "extension",
+      "name": "Extensión a Zhangjiajie (4 días)",
+      "price": 1476,
+      "perPerson": true,
+      "condition": "24 mar a 31 oct 2027, desde 2 viajeros; festivos de China, a consultar. No incluye el vuelo para llegar. Habitación individual: 288 USD más"
      }
     ]
    }
@@ -2825,6 +3340,47 @@
       "required": true,
       "quote": true,
       "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     },
+     {
+      "id": "ext-lhasa",
+      "kind": "extension",
+      "name": "Extensión a Lhasa, Tíbet (4 días)",
+      "price": 1638,
+      "perPerson": true,
+      "condition": "10 abr a 20 nov 2027, desde 2 viajeros. No incluye vuelos a y desde Lhasa. Permiso del Tíbet: pasaporte y visa 35 días antes. Habitación individual: 281 USD más"
+     },
+     {
+      "id": "ext-hongkong",
+      "kind": "extension",
+      "name": "Extensión a Hong Kong (3 días)",
+      "price": 882,
+      "perPerson": true,
+      "from": true,
+      "condition": "Desde 2 viajeros, hotel 4*. No incluye vuelos a y desde Hong Kong. Habitación individual: desde 288 USD más. Hotel 5*: desde 948 USD"
+     },
+     {
+      "id": "ext-shenzhen",
+      "kind": "extension",
+      "name": "Extensión a Shenzhen (3 días)",
+      "price": 1056,
+      "perPerson": true,
+      "condition": "Desde Shanghai, desde 2 viajeros. Incluye el vuelo a Shenzhen; no el de salida. Guía en inglés. Habitación individual: 180 USD más"
+     },
+     {
+      "id": "ext-huangshan",
+      "kind": "extension",
+      "name": "Extensión a las Montañas Amarillas, Huangshan (4 días)",
+      "price": 1092,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros; termina en Shanghai. No incluye el vuelo para llegar a Huangshan. Habitación individual: 300 USD más"
+     },
+     {
+      "id": "ext-zhangjiajie",
+      "kind": "extension",
+      "name": "Extensión a Zhangjiajie (4 días)",
+      "price": 1476,
+      "perPerson": true,
+      "condition": "24 mar a 31 oct 2027, desde 2 viajeros; festivos de China, a consultar. No incluye el vuelo para llegar. Habitación individual: 288 USD más"
      }
     ]
    }
@@ -3072,6 +3628,55 @@
       "required": true,
       "quote": true,
       "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     },
+     {
+      "id": "ext-lhasa",
+      "kind": "extension",
+      "name": "Extensión a Lhasa, Tíbet (4 días)",
+      "price": 1638,
+      "perPerson": true,
+      "condition": "10 abr a 20 nov 2027, desde 2 viajeros. No incluye vuelos a y desde Lhasa. Permiso del Tíbet: pasaporte y visa 35 días antes. Habitación individual: 281 USD más"
+     },
+     {
+      "id": "ext-hongkong",
+      "kind": "extension",
+      "name": "Extensión a Hong Kong (3 días)",
+      "price": 882,
+      "perPerson": true,
+      "from": true,
+      "condition": "Desde 2 viajeros, hotel 4*. No incluye vuelos a y desde Hong Kong. Habitación individual: desde 288 USD más. Hotel 5*: desde 948 USD"
+     },
+     {
+      "id": "ext-shenzhen",
+      "kind": "extension",
+      "name": "Extensión a Shenzhen (3 días)",
+      "price": 1056,
+      "perPerson": true,
+      "condition": "Desde Shanghai, desde 2 viajeros. Incluye el vuelo a Shenzhen; no el de salida. Guía en inglés. Habitación individual: 180 USD más"
+     },
+     {
+      "id": "ext-yunnan",
+      "kind": "extension",
+      "name": "Extensión a Yunnan: Kunming y Lijiang (4 días)",
+      "price": 1284,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros. No incluye el vuelo para llegar a Kunming ni el de salida de Lijiang. Habitación individual: 360 USD más"
+     },
+     {
+      "id": "ext-huangshan",
+      "kind": "extension",
+      "name": "Extensión a las Montañas Amarillas, Huangshan (4 días)",
+      "price": 1092,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros; termina en Shanghai. No incluye el vuelo para llegar a Huangshan. Habitación individual: 300 USD más"
+     },
+     {
+      "id": "ext-zhangjiajie",
+      "kind": "extension",
+      "name": "Extensión a Zhangjiajie (4 días)",
+      "price": 1476,
+      "perPerson": true,
+      "condition": "24 mar a 31 oct 2027, desde 2 viajeros; festivos de China, a consultar. No incluye el vuelo para llegar. Habitación individual: 288 USD más"
      }
     ]
    }
@@ -3307,6 +3912,55 @@
       "required": true,
       "quote": true,
       "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     },
+     {
+      "id": "ext-lhasa",
+      "kind": "extension",
+      "name": "Extensión a Lhasa, Tíbet (4 días)",
+      "price": 1638,
+      "perPerson": true,
+      "condition": "10 abr a 20 nov 2027, desde 2 viajeros. No incluye vuelos a y desde Lhasa. Permiso del Tíbet: pasaporte y visa 35 días antes. Habitación individual: 281 USD más"
+     },
+     {
+      "id": "ext-hongkong",
+      "kind": "extension",
+      "name": "Extensión a Hong Kong (3 días)",
+      "price": 882,
+      "perPerson": true,
+      "from": true,
+      "condition": "Desde 2 viajeros, hotel 4*. No incluye vuelos a y desde Hong Kong. Habitación individual: desde 288 USD más. Hotel 5*: desde 948 USD"
+     },
+     {
+      "id": "ext-shenzhen",
+      "kind": "extension",
+      "name": "Extensión a Shenzhen (3 días)",
+      "price": 1056,
+      "perPerson": true,
+      "condition": "Desde Shanghai, desde 2 viajeros. Incluye el vuelo a Shenzhen; no el de salida. Guía en inglés. Habitación individual: 180 USD más"
+     },
+     {
+      "id": "ext-yunnan",
+      "kind": "extension",
+      "name": "Extensión a Yunnan: Kunming y Lijiang (4 días)",
+      "price": 1284,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros. No incluye el vuelo para llegar a Kunming ni el de salida de Lijiang. Habitación individual: 360 USD más"
+     },
+     {
+      "id": "ext-huangshan",
+      "kind": "extension",
+      "name": "Extensión a las Montañas Amarillas, Huangshan (4 días)",
+      "price": 1092,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros; termina en Shanghai. No incluye el vuelo para llegar a Huangshan. Habitación individual: 300 USD más"
+     },
+     {
+      "id": "ext-zhangjiajie",
+      "kind": "extension",
+      "name": "Extensión a Zhangjiajie (4 días)",
+      "price": 1476,
+      "perPerson": true,
+      "condition": "24 mar a 31 oct 2027, desde 2 viajeros; festivos de China, a consultar. No incluye el vuelo para llegar. Habitación individual: 288 USD más"
      }
     ]
    }
@@ -3544,6 +4198,47 @@
       "required": true,
       "quote": true,
       "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     },
+     {
+      "id": "ext-hongkong",
+      "kind": "extension",
+      "name": "Extensión a Hong Kong (3 días)",
+      "price": 882,
+      "perPerson": true,
+      "from": true,
+      "condition": "Desde 2 viajeros, hotel 4*. No incluye vuelos a y desde Hong Kong. Habitación individual: desde 288 USD más. Hotel 5*: desde 948 USD"
+     },
+     {
+      "id": "ext-shenzhen",
+      "kind": "extension",
+      "name": "Extensión a Shenzhen (3 días)",
+      "price": 1056,
+      "perPerson": true,
+      "condition": "Desde Shanghai, desde 2 viajeros. Incluye el vuelo a Shenzhen; no el de salida. Guía en inglés. Habitación individual: 180 USD más"
+     },
+     {
+      "id": "ext-yunnan",
+      "kind": "extension",
+      "name": "Extensión a Yunnan: Kunming y Lijiang (4 días)",
+      "price": 1284,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros. No incluye el vuelo para llegar a Kunming ni el de salida de Lijiang. Habitación individual: 360 USD más"
+     },
+     {
+      "id": "ext-huangshan",
+      "kind": "extension",
+      "name": "Extensión a las Montañas Amarillas, Huangshan (4 días)",
+      "price": 1092,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros; termina en Shanghai. No incluye el vuelo para llegar a Huangshan. Habitación individual: 300 USD más"
+     },
+     {
+      "id": "ext-zhangjiajie",
+      "kind": "extension",
+      "name": "Extensión a Zhangjiajie (4 días)",
+      "price": 1476,
+      "perPerson": true,
+      "condition": "24 mar a 31 oct 2027, desde 2 viajeros; festivos de China, a consultar. No incluye el vuelo para llegar. Habitación individual: 288 USD más"
      }
     ]
    }
@@ -3790,6 +4485,47 @@
       "required": true,
       "quote": true,
       "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     },
+     {
+      "id": "ext-hongkong",
+      "kind": "extension",
+      "name": "Extensión a Hong Kong (3 días)",
+      "price": 882,
+      "perPerson": true,
+      "from": true,
+      "condition": "Desde 2 viajeros, hotel 4*. No incluye vuelos a y desde Hong Kong. Habitación individual: desde 288 USD más. Hotel 5*: desde 948 USD"
+     },
+     {
+      "id": "ext-shenzhen",
+      "kind": "extension",
+      "name": "Extensión a Shenzhen (3 días)",
+      "price": 1056,
+      "perPerson": true,
+      "condition": "Desde Shanghai, desde 2 viajeros. Incluye el vuelo a Shenzhen; no el de salida. Guía en inglés. Habitación individual: 180 USD más"
+     },
+     {
+      "id": "ext-yunnan",
+      "kind": "extension",
+      "name": "Extensión a Yunnan: Kunming y Lijiang (4 días)",
+      "price": 1284,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros. No incluye el vuelo para llegar a Kunming ni el de salida de Lijiang. Habitación individual: 360 USD más"
+     },
+     {
+      "id": "ext-huangshan",
+      "kind": "extension",
+      "name": "Extensión a las Montañas Amarillas, Huangshan (4 días)",
+      "price": 1092,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros; termina en Shanghai. No incluye el vuelo para llegar a Huangshan. Habitación individual: 300 USD más"
+     },
+     {
+      "id": "ext-zhangjiajie",
+      "kind": "extension",
+      "name": "Extensión a Zhangjiajie (4 días)",
+      "price": 1476,
+      "perPerson": true,
+      "condition": "24 mar a 31 oct 2027, desde 2 viajeros; festivos de China, a consultar. No incluye el vuelo para llegar. Habitación individual: 288 USD más"
      }
     ]
    }
@@ -4035,6 +4771,55 @@
       "required": true,
       "quote": true,
       "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     },
+     {
+      "id": "ext-lhasa",
+      "kind": "extension",
+      "name": "Extensión a Lhasa, Tíbet (4 días)",
+      "price": 1638,
+      "perPerson": true,
+      "condition": "10 abr a 20 nov 2027, desde 2 viajeros. No incluye vuelos a y desde Lhasa. Permiso del Tíbet: pasaporte y visa 35 días antes. Habitación individual: 281 USD más"
+     },
+     {
+      "id": "ext-hongkong",
+      "kind": "extension",
+      "name": "Extensión a Hong Kong (3 días)",
+      "price": 882,
+      "perPerson": true,
+      "from": true,
+      "condition": "Desde 2 viajeros, hotel 4*. No incluye vuelos a y desde Hong Kong. Habitación individual: desde 288 USD más. Hotel 5*: desde 948 USD"
+     },
+     {
+      "id": "ext-shenzhen",
+      "kind": "extension",
+      "name": "Extensión a Shenzhen (3 días)",
+      "price": 1056,
+      "perPerson": true,
+      "condition": "Desde Shanghai, desde 2 viajeros. Incluye el vuelo a Shenzhen; no el de salida. Guía en inglés. Habitación individual: 180 USD más"
+     },
+     {
+      "id": "ext-yunnan",
+      "kind": "extension",
+      "name": "Extensión a Yunnan: Kunming y Lijiang (4 días)",
+      "price": 1284,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros. No incluye el vuelo para llegar a Kunming ni el de salida de Lijiang. Habitación individual: 360 USD más"
+     },
+     {
+      "id": "ext-huangshan",
+      "kind": "extension",
+      "name": "Extensión a las Montañas Amarillas, Huangshan (4 días)",
+      "price": 1092,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros; termina en Shanghai. No incluye el vuelo para llegar a Huangshan. Habitación individual: 300 USD más"
+     },
+     {
+      "id": "ext-zhangjiajie",
+      "kind": "extension",
+      "name": "Extensión a Zhangjiajie (4 días)",
+      "price": 1476,
+      "perPerson": true,
+      "condition": "24 mar a 31 oct 2027, desde 2 viajeros; festivos de China, a consultar. No incluye el vuelo para llegar. Habitación individual: 288 USD más"
      }
     ]
    }
@@ -5321,6 +6106,55 @@
       "required": true,
       "quote": true,
       "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     },
+     {
+      "id": "ext-lhasa",
+      "kind": "extension",
+      "name": "Extensión a Lhasa, Tíbet (4 días)",
+      "price": 1638,
+      "perPerson": true,
+      "condition": "10 abr a 20 nov 2027, desde 2 viajeros. No incluye vuelos a y desde Lhasa. Permiso del Tíbet: pasaporte y visa 35 días antes. Habitación individual: 281 USD más"
+     },
+     {
+      "id": "ext-hongkong",
+      "kind": "extension",
+      "name": "Extensión a Hong Kong (3 días)",
+      "price": 882,
+      "perPerson": true,
+      "from": true,
+      "condition": "Desde 2 viajeros, hotel 4*. No incluye vuelos a y desde Hong Kong. Habitación individual: desde 288 USD más. Hotel 5*: desde 948 USD"
+     },
+     {
+      "id": "ext-shenzhen",
+      "kind": "extension",
+      "name": "Extensión a Shenzhen (3 días)",
+      "price": 1056,
+      "perPerson": true,
+      "condition": "Desde Shanghai, desde 2 viajeros. Incluye el vuelo a Shenzhen; no el de salida. Guía en inglés. Habitación individual: 180 USD más"
+     },
+     {
+      "id": "ext-yunnan",
+      "kind": "extension",
+      "name": "Extensión a Yunnan: Kunming y Lijiang (4 días)",
+      "price": 1284,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros. No incluye el vuelo para llegar a Kunming ni el de salida de Lijiang. Habitación individual: 360 USD más"
+     },
+     {
+      "id": "ext-huangshan",
+      "kind": "extension",
+      "name": "Extensión a las Montañas Amarillas, Huangshan (4 días)",
+      "price": 1092,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros; termina en Shanghai. No incluye el vuelo para llegar a Huangshan. Habitación individual: 300 USD más"
+     },
+     {
+      "id": "ext-zhangjiajie",
+      "kind": "extension",
+      "name": "Extensión a Zhangjiajie (4 días)",
+      "price": 1476,
+      "perPerson": true,
+      "condition": "24 mar a 31 oct 2027, desde 2 viajeros; festivos de China, a consultar. No incluye el vuelo para llegar. Habitación individual: 288 USD más"
      }
     ]
    }
@@ -5568,6 +6402,47 @@
       "required": true,
       "quote": true,
       "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     },
+     {
+      "id": "ext-lhasa",
+      "kind": "extension",
+      "name": "Extensión a Lhasa, Tíbet (4 días)",
+      "price": 1638,
+      "perPerson": true,
+      "condition": "10 abr a 20 nov 2027, desde 2 viajeros. No incluye vuelos a y desde Lhasa. Permiso del Tíbet: pasaporte y visa 35 días antes. Habitación individual: 281 USD más"
+     },
+     {
+      "id": "ext-hongkong",
+      "kind": "extension",
+      "name": "Extensión a Hong Kong (3 días)",
+      "price": 882,
+      "perPerson": true,
+      "from": true,
+      "condition": "Desde 2 viajeros, hotel 4*. No incluye vuelos a y desde Hong Kong. Habitación individual: desde 288 USD más. Hotel 5*: desde 948 USD"
+     },
+     {
+      "id": "ext-shenzhen",
+      "kind": "extension",
+      "name": "Extensión a Shenzhen (3 días)",
+      "price": 1056,
+      "perPerson": true,
+      "condition": "Desde Shanghai, desde 2 viajeros. Incluye el vuelo a Shenzhen; no el de salida. Guía en inglés. Habitación individual: 180 USD más"
+     },
+     {
+      "id": "ext-yunnan",
+      "kind": "extension",
+      "name": "Extensión a Yunnan: Kunming y Lijiang (4 días)",
+      "price": 1284,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros. No incluye el vuelo para llegar a Kunming ni el de salida de Lijiang. Habitación individual: 360 USD más"
+     },
+     {
+      "id": "ext-huangshan",
+      "kind": "extension",
+      "name": "Extensión a las Montañas Amarillas, Huangshan (4 días)",
+      "price": 1092,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros; termina en Shanghai. No incluye el vuelo para llegar a Huangshan. Habitación individual: 300 USD más"
      }
     ]
    }
@@ -5786,6 +6661,55 @@
       "required": true,
       "quote": true,
       "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     },
+     {
+      "id": "ext-lhasa",
+      "kind": "extension",
+      "name": "Extensión a Lhasa, Tíbet (4 días)",
+      "price": 1638,
+      "perPerson": true,
+      "condition": "10 abr a 20 nov 2027, desde 2 viajeros. No incluye vuelos a y desde Lhasa. Permiso del Tíbet: pasaporte y visa 35 días antes. Habitación individual: 281 USD más"
+     },
+     {
+      "id": "ext-hongkong",
+      "kind": "extension",
+      "name": "Extensión a Hong Kong (3 días)",
+      "price": 882,
+      "perPerson": true,
+      "from": true,
+      "condition": "Desde 2 viajeros, hotel 4*. No incluye vuelos a y desde Hong Kong. Habitación individual: desde 288 USD más. Hotel 5*: desde 948 USD"
+     },
+     {
+      "id": "ext-shenzhen",
+      "kind": "extension",
+      "name": "Extensión a Shenzhen (3 días)",
+      "price": 1056,
+      "perPerson": true,
+      "condition": "Desde Shanghai, desde 2 viajeros. Incluye el vuelo a Shenzhen; no el de salida. Guía en inglés. Habitación individual: 180 USD más"
+     },
+     {
+      "id": "ext-yunnan",
+      "kind": "extension",
+      "name": "Extensión a Yunnan: Kunming y Lijiang (4 días)",
+      "price": 1284,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros. No incluye el vuelo para llegar a Kunming ni el de salida de Lijiang. Habitación individual: 360 USD más"
+     },
+     {
+      "id": "ext-huangshan",
+      "kind": "extension",
+      "name": "Extensión a las Montañas Amarillas, Huangshan (4 días)",
+      "price": 1092,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros; termina en Shanghai. No incluye el vuelo para llegar a Huangshan. Habitación individual: 300 USD más"
+     },
+     {
+      "id": "ext-zhangjiajie",
+      "kind": "extension",
+      "name": "Extensión a Zhangjiajie (4 días)",
+      "price": 1476,
+      "perPerson": true,
+      "condition": "24 mar a 31 oct 2027, desde 2 viajeros; festivos de China, a consultar. No incluye el vuelo para llegar. Habitación individual: 288 USD más"
      }
     ]
    }
@@ -6018,6 +6942,55 @@
       "required": true,
       "quote": true,
       "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     },
+     {
+      "id": "ext-lhasa",
+      "kind": "extension",
+      "name": "Extensión a Lhasa, Tíbet (4 días)",
+      "price": 1638,
+      "perPerson": true,
+      "condition": "10 abr a 20 nov 2027, desde 2 viajeros. No incluye vuelos a y desde Lhasa. Permiso del Tíbet: pasaporte y visa 35 días antes. Habitación individual: 281 USD más"
+     },
+     {
+      "id": "ext-hongkong",
+      "kind": "extension",
+      "name": "Extensión a Hong Kong (3 días)",
+      "price": 882,
+      "perPerson": true,
+      "from": true,
+      "condition": "Desde 2 viajeros, hotel 4*. No incluye vuelos a y desde Hong Kong. Habitación individual: desde 288 USD más. Hotel 5*: desde 948 USD"
+     },
+     {
+      "id": "ext-shenzhen",
+      "kind": "extension",
+      "name": "Extensión a Shenzhen (3 días)",
+      "price": 1056,
+      "perPerson": true,
+      "condition": "Desde Shanghai, desde 2 viajeros. Incluye el vuelo a Shenzhen; no el de salida. Guía en inglés. Habitación individual: 180 USD más"
+     },
+     {
+      "id": "ext-yunnan",
+      "kind": "extension",
+      "name": "Extensión a Yunnan: Kunming y Lijiang (4 días)",
+      "price": 1284,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros. No incluye el vuelo para llegar a Kunming ni el de salida de Lijiang. Habitación individual: 360 USD más"
+     },
+     {
+      "id": "ext-huangshan",
+      "kind": "extension",
+      "name": "Extensión a las Montañas Amarillas, Huangshan (4 días)",
+      "price": 1092,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros; termina en Shanghai. No incluye el vuelo para llegar a Huangshan. Habitación individual: 300 USD más"
+     },
+     {
+      "id": "ext-zhangjiajie",
+      "kind": "extension",
+      "name": "Extensión a Zhangjiajie (4 días)",
+      "price": 1476,
+      "perPerson": true,
+      "condition": "24 mar a 31 oct 2027, desde 2 viajeros; festivos de China, a consultar. No incluye el vuelo para llegar. Habitación individual: 288 USD más"
      }
     ]
    }
@@ -6266,6 +7239,55 @@
       "required": true,
       "quote": true,
       "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     },
+     {
+      "id": "ext-lhasa",
+      "kind": "extension",
+      "name": "Extensión a Lhasa, Tíbet (4 días)",
+      "price": 1638,
+      "perPerson": true,
+      "condition": "10 abr a 20 nov 2027, desde 2 viajeros. No incluye vuelos a y desde Lhasa. Permiso del Tíbet: pasaporte y visa 35 días antes. Habitación individual: 281 USD más"
+     },
+     {
+      "id": "ext-hongkong",
+      "kind": "extension",
+      "name": "Extensión a Hong Kong (3 días)",
+      "price": 882,
+      "perPerson": true,
+      "from": true,
+      "condition": "Desde 2 viajeros, hotel 4*. No incluye vuelos a y desde Hong Kong. Habitación individual: desde 288 USD más. Hotel 5*: desde 948 USD"
+     },
+     {
+      "id": "ext-shenzhen",
+      "kind": "extension",
+      "name": "Extensión a Shenzhen (3 días)",
+      "price": 1056,
+      "perPerson": true,
+      "condition": "Desde Shanghai, desde 2 viajeros. Incluye el vuelo a Shenzhen; no el de salida. Guía en inglés. Habitación individual: 180 USD más"
+     },
+     {
+      "id": "ext-yunnan",
+      "kind": "extension",
+      "name": "Extensión a Yunnan: Kunming y Lijiang (4 días)",
+      "price": 1284,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros. No incluye el vuelo para llegar a Kunming ni el de salida de Lijiang. Habitación individual: 360 USD más"
+     },
+     {
+      "id": "ext-huangshan",
+      "kind": "extension",
+      "name": "Extensión a las Montañas Amarillas, Huangshan (4 días)",
+      "price": 1092,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros; termina en Shanghai. No incluye el vuelo para llegar a Huangshan. Habitación individual: 300 USD más"
+     },
+     {
+      "id": "ext-zhangjiajie",
+      "kind": "extension",
+      "name": "Extensión a Zhangjiajie (4 días)",
+      "price": 1476,
+      "perPerson": true,
+      "condition": "24 mar a 31 oct 2027, desde 2 viajeros; festivos de China, a consultar. No incluye el vuelo para llegar. Habitación individual: 288 USD más"
      }
     ]
    }
@@ -6514,6 +7536,55 @@
       "required": true,
       "quote": true,
       "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     },
+     {
+      "id": "ext-lhasa",
+      "kind": "extension",
+      "name": "Extensión a Lhasa, Tíbet (4 días)",
+      "price": 1638,
+      "perPerson": true,
+      "condition": "10 abr a 20 nov 2027, desde 2 viajeros. No incluye vuelos a y desde Lhasa. Permiso del Tíbet: pasaporte y visa 35 días antes. Habitación individual: 281 USD más"
+     },
+     {
+      "id": "ext-hongkong",
+      "kind": "extension",
+      "name": "Extensión a Hong Kong (3 días)",
+      "price": 882,
+      "perPerson": true,
+      "from": true,
+      "condition": "Desde 2 viajeros, hotel 4*. No incluye vuelos a y desde Hong Kong. Habitación individual: desde 288 USD más. Hotel 5*: desde 948 USD"
+     },
+     {
+      "id": "ext-shenzhen",
+      "kind": "extension",
+      "name": "Extensión a Shenzhen (3 días)",
+      "price": 1056,
+      "perPerson": true,
+      "condition": "Desde Shanghai, desde 2 viajeros. Incluye el vuelo a Shenzhen; no el de salida. Guía en inglés. Habitación individual: 180 USD más"
+     },
+     {
+      "id": "ext-yunnan",
+      "kind": "extension",
+      "name": "Extensión a Yunnan: Kunming y Lijiang (4 días)",
+      "price": 1284,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros. No incluye el vuelo para llegar a Kunming ni el de salida de Lijiang. Habitación individual: 360 USD más"
+     },
+     {
+      "id": "ext-huangshan",
+      "kind": "extension",
+      "name": "Extensión a las Montañas Amarillas, Huangshan (4 días)",
+      "price": 1092,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros; termina en Shanghai. No incluye el vuelo para llegar a Huangshan. Habitación individual: 300 USD más"
+     },
+     {
+      "id": "ext-zhangjiajie",
+      "kind": "extension",
+      "name": "Extensión a Zhangjiajie (4 días)",
+      "price": 1476,
+      "perPerson": true,
+      "condition": "24 mar a 31 oct 2027, desde 2 viajeros; festivos de China, a consultar. No incluye el vuelo para llegar. Habitación individual: 288 USD más"
      }
     ]
    }
@@ -6693,6 +7764,55 @@
       "required": true,
       "quote": true,
       "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     },
+     {
+      "id": "ext-lhasa",
+      "kind": "extension",
+      "name": "Extensión a Lhasa, Tíbet (4 días)",
+      "price": 1638,
+      "perPerson": true,
+      "condition": "10 abr a 20 nov 2027, desde 2 viajeros. No incluye vuelos a y desde Lhasa. Permiso del Tíbet: pasaporte y visa 35 días antes. Habitación individual: 281 USD más"
+     },
+     {
+      "id": "ext-hongkong",
+      "kind": "extension",
+      "name": "Extensión a Hong Kong (3 días)",
+      "price": 882,
+      "perPerson": true,
+      "from": true,
+      "condition": "Desde 2 viajeros, hotel 4*. No incluye vuelos a y desde Hong Kong. Habitación individual: desde 288 USD más. Hotel 5*: desde 948 USD"
+     },
+     {
+      "id": "ext-shenzhen",
+      "kind": "extension",
+      "name": "Extensión a Shenzhen (3 días)",
+      "price": 1056,
+      "perPerson": true,
+      "condition": "Desde Shanghai, desde 2 viajeros. Incluye el vuelo a Shenzhen; no el de salida. Guía en inglés. Habitación individual: 180 USD más"
+     },
+     {
+      "id": "ext-yunnan",
+      "kind": "extension",
+      "name": "Extensión a Yunnan: Kunming y Lijiang (4 días)",
+      "price": 1284,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros. No incluye el vuelo para llegar a Kunming ni el de salida de Lijiang. Habitación individual: 360 USD más"
+     },
+     {
+      "id": "ext-huangshan",
+      "kind": "extension",
+      "name": "Extensión a las Montañas Amarillas, Huangshan (4 días)",
+      "price": 1092,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros; termina en Shanghai. No incluye el vuelo para llegar a Huangshan. Habitación individual: 300 USD más"
+     },
+     {
+      "id": "ext-zhangjiajie",
+      "kind": "extension",
+      "name": "Extensión a Zhangjiajie (4 días)",
+      "price": 1476,
+      "perPerson": true,
+      "condition": "24 mar a 31 oct 2027, desde 2 viajeros; festivos de China, a consultar. No incluye el vuelo para llegar. Habitación individual: 288 USD más"
      }
     ]
    }
@@ -6918,6 +8038,47 @@
       "required": true,
       "quote": true,
       "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     },
+     {
+      "id": "ext-hongkong",
+      "kind": "extension",
+      "name": "Extensión a Hong Kong (3 días)",
+      "price": 882,
+      "perPerson": true,
+      "from": true,
+      "condition": "Desde 2 viajeros, hotel 4*. No incluye vuelos a y desde Hong Kong. Habitación individual: desde 288 USD más. Hotel 5*: desde 948 USD"
+     },
+     {
+      "id": "ext-shenzhen",
+      "kind": "extension",
+      "name": "Extensión a Shenzhen (3 días)",
+      "price": 1056,
+      "perPerson": true,
+      "condition": "Desde Shanghai, desde 2 viajeros. Incluye el vuelo a Shenzhen; no el de salida. Guía en inglés. Habitación individual: 180 USD más"
+     },
+     {
+      "id": "ext-yunnan",
+      "kind": "extension",
+      "name": "Extensión a Yunnan: Kunming y Lijiang (4 días)",
+      "price": 1284,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros. No incluye el vuelo para llegar a Kunming ni el de salida de Lijiang. Habitación individual: 360 USD más"
+     },
+     {
+      "id": "ext-huangshan",
+      "kind": "extension",
+      "name": "Extensión a las Montañas Amarillas, Huangshan (4 días)",
+      "price": 1092,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros; termina en Shanghai. No incluye el vuelo para llegar a Huangshan. Habitación individual: 300 USD más"
+     },
+     {
+      "id": "ext-zhangjiajie",
+      "kind": "extension",
+      "name": "Extensión a Zhangjiajie (4 días)",
+      "price": 1476,
+      "perPerson": true,
+      "condition": "24 mar a 31 oct 2027, desde 2 viajeros; festivos de China, a consultar. No incluye el vuelo para llegar. Habitación individual: 288 USD más"
      }
     ]
    }
@@ -7138,6 +8299,55 @@
       "required": true,
       "quote": true,
       "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     },
+     {
+      "id": "ext-lhasa",
+      "kind": "extension",
+      "name": "Extensión a Lhasa, Tíbet (4 días)",
+      "price": 1638,
+      "perPerson": true,
+      "condition": "10 abr a 20 nov 2027, desde 2 viajeros. No incluye vuelos a y desde Lhasa. Permiso del Tíbet: pasaporte y visa 35 días antes. Habitación individual: 281 USD más"
+     },
+     {
+      "id": "ext-hongkong",
+      "kind": "extension",
+      "name": "Extensión a Hong Kong (3 días)",
+      "price": 882,
+      "perPerson": true,
+      "from": true,
+      "condition": "Desde 2 viajeros, hotel 4*. No incluye vuelos a y desde Hong Kong. Habitación individual: desde 288 USD más. Hotel 5*: desde 948 USD"
+     },
+     {
+      "id": "ext-shenzhen",
+      "kind": "extension",
+      "name": "Extensión a Shenzhen (3 días)",
+      "price": 1056,
+      "perPerson": true,
+      "condition": "Desde Shanghai, desde 2 viajeros. Incluye el vuelo a Shenzhen; no el de salida. Guía en inglés. Habitación individual: 180 USD más"
+     },
+     {
+      "id": "ext-yunnan",
+      "kind": "extension",
+      "name": "Extensión a Yunnan: Kunming y Lijiang (4 días)",
+      "price": 1284,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros. No incluye el vuelo para llegar a Kunming ni el de salida de Lijiang. Habitación individual: 360 USD más"
+     },
+     {
+      "id": "ext-huangshan",
+      "kind": "extension",
+      "name": "Extensión a las Montañas Amarillas, Huangshan (4 días)",
+      "price": 1092,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros; termina en Shanghai. No incluye el vuelo para llegar a Huangshan. Habitación individual: 300 USD más"
+     },
+     {
+      "id": "ext-zhangjiajie",
+      "kind": "extension",
+      "name": "Extensión a Zhangjiajie (4 días)",
+      "price": 1476,
+      "perPerson": true,
+      "condition": "24 mar a 31 oct 2027, desde 2 viajeros; festivos de China, a consultar. No incluye el vuelo para llegar. Habitación individual: 288 USD más"
      }
     ]
    }
@@ -7371,6 +8581,47 @@
       "required": true,
       "quote": true,
       "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     },
+     {
+      "id": "ext-lhasa",
+      "kind": "extension",
+      "name": "Extensión a Lhasa, Tíbet (4 días)",
+      "price": 1638,
+      "perPerson": true,
+      "condition": "10 abr a 20 nov 2027, desde 2 viajeros. No incluye vuelos a y desde Lhasa. Permiso del Tíbet: pasaporte y visa 35 días antes. Habitación individual: 281 USD más"
+     },
+     {
+      "id": "ext-hongkong",
+      "kind": "extension",
+      "name": "Extensión a Hong Kong (3 días)",
+      "price": 882,
+      "perPerson": true,
+      "from": true,
+      "condition": "Desde 2 viajeros, hotel 4*. No incluye vuelos a y desde Hong Kong. Habitación individual: desde 288 USD más. Hotel 5*: desde 948 USD"
+     },
+     {
+      "id": "ext-shenzhen",
+      "kind": "extension",
+      "name": "Extensión a Shenzhen (3 días)",
+      "price": 1056,
+      "perPerson": true,
+      "condition": "Desde Shanghai, desde 2 viajeros. Incluye el vuelo a Shenzhen; no el de salida. Guía en inglés. Habitación individual: 180 USD más"
+     },
+     {
+      "id": "ext-yunnan",
+      "kind": "extension",
+      "name": "Extensión a Yunnan: Kunming y Lijiang (4 días)",
+      "price": 1284,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros. No incluye el vuelo para llegar a Kunming ni el de salida de Lijiang. Habitación individual: 360 USD más"
+     },
+     {
+      "id": "ext-huangshan",
+      "kind": "extension",
+      "name": "Extensión a las Montañas Amarillas, Huangshan (4 días)",
+      "price": 1092,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros; termina en Shanghai. No incluye el vuelo para llegar a Huangshan. Habitación individual: 300 USD más"
      }
     ]
    }
@@ -7631,6 +8882,47 @@
       "required": true,
       "quote": true,
       "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     },
+     {
+      "id": "ext-lhasa",
+      "kind": "extension",
+      "name": "Extensión a Lhasa, Tíbet (4 días)",
+      "price": 1638,
+      "perPerson": true,
+      "condition": "10 abr a 20 nov 2027, desde 2 viajeros. No incluye vuelos a y desde Lhasa. Permiso del Tíbet: pasaporte y visa 35 días antes. Habitación individual: 281 USD más"
+     },
+     {
+      "id": "ext-hongkong",
+      "kind": "extension",
+      "name": "Extensión a Hong Kong (3 días)",
+      "price": 882,
+      "perPerson": true,
+      "from": true,
+      "condition": "Desde 2 viajeros, hotel 4*. No incluye vuelos a y desde Hong Kong. Habitación individual: desde 288 USD más. Hotel 5*: desde 948 USD"
+     },
+     {
+      "id": "ext-shenzhen",
+      "kind": "extension",
+      "name": "Extensión a Shenzhen (3 días)",
+      "price": 1056,
+      "perPerson": true,
+      "condition": "Desde Shanghai, desde 2 viajeros. Incluye el vuelo a Shenzhen; no el de salida. Guía en inglés. Habitación individual: 180 USD más"
+     },
+     {
+      "id": "ext-yunnan",
+      "kind": "extension",
+      "name": "Extensión a Yunnan: Kunming y Lijiang (4 días)",
+      "price": 1284,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros. No incluye el vuelo para llegar a Kunming ni el de salida de Lijiang. Habitación individual: 360 USD más"
+     },
+     {
+      "id": "ext-huangshan",
+      "kind": "extension",
+      "name": "Extensión a las Montañas Amarillas, Huangshan (4 días)",
+      "price": 1092,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros; termina en Shanghai. No incluye el vuelo para llegar a Huangshan. Habitación individual: 300 USD más"
      }
     ]
    }
@@ -7873,6 +9165,47 @@
       "required": true,
       "quote": true,
       "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     },
+     {
+      "id": "ext-lhasa",
+      "kind": "extension",
+      "name": "Extensión a Lhasa, Tíbet (4 días)",
+      "price": 1638,
+      "perPerson": true,
+      "condition": "10 abr a 20 nov 2027, desde 2 viajeros. No incluye vuelos a y desde Lhasa. Permiso del Tíbet: pasaporte y visa 35 días antes. Habitación individual: 281 USD más"
+     },
+     {
+      "id": "ext-hongkong",
+      "kind": "extension",
+      "name": "Extensión a Hong Kong (3 días)",
+      "price": 882,
+      "perPerson": true,
+      "from": true,
+      "condition": "Desde 2 viajeros, hotel 4*. No incluye vuelos a y desde Hong Kong. Habitación individual: desde 288 USD más. Hotel 5*: desde 948 USD"
+     },
+     {
+      "id": "ext-shenzhen",
+      "kind": "extension",
+      "name": "Extensión a Shenzhen (3 días)",
+      "price": 1056,
+      "perPerson": true,
+      "condition": "Desde Shanghai, desde 2 viajeros. Incluye el vuelo a Shenzhen; no el de salida. Guía en inglés. Habitación individual: 180 USD más"
+     },
+     {
+      "id": "ext-yunnan",
+      "kind": "extension",
+      "name": "Extensión a Yunnan: Kunming y Lijiang (4 días)",
+      "price": 1284,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros. No incluye el vuelo para llegar a Kunming ni el de salida de Lijiang. Habitación individual: 360 USD más"
+     },
+     {
+      "id": "ext-huangshan",
+      "kind": "extension",
+      "name": "Extensión a las Montañas Amarillas, Huangshan (4 días)",
+      "price": 1092,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros; termina en Shanghai. No incluye el vuelo para llegar a Huangshan. Habitación individual: 300 USD más"
      }
     ]
    }
@@ -8115,6 +9448,55 @@
       "required": true,
       "quote": true,
       "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     },
+     {
+      "id": "ext-lhasa",
+      "kind": "extension",
+      "name": "Extensión a Lhasa, Tíbet (4 días)",
+      "price": 1638,
+      "perPerson": true,
+      "condition": "10 abr a 20 nov 2027, desde 2 viajeros. No incluye vuelos a y desde Lhasa. Permiso del Tíbet: pasaporte y visa 35 días antes. Habitación individual: 281 USD más"
+     },
+     {
+      "id": "ext-hongkong",
+      "kind": "extension",
+      "name": "Extensión a Hong Kong (3 días)",
+      "price": 882,
+      "perPerson": true,
+      "from": true,
+      "condition": "Desde 2 viajeros, hotel 4*. No incluye vuelos a y desde Hong Kong. Habitación individual: desde 288 USD más. Hotel 5*: desde 948 USD"
+     },
+     {
+      "id": "ext-shenzhen",
+      "kind": "extension",
+      "name": "Extensión a Shenzhen (3 días)",
+      "price": 1056,
+      "perPerson": true,
+      "condition": "Desde Shanghai, desde 2 viajeros. Incluye el vuelo a Shenzhen; no el de salida. Guía en inglés. Habitación individual: 180 USD más"
+     },
+     {
+      "id": "ext-yunnan",
+      "kind": "extension",
+      "name": "Extensión a Yunnan: Kunming y Lijiang (4 días)",
+      "price": 1284,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros. No incluye el vuelo para llegar a Kunming ni el de salida de Lijiang. Habitación individual: 360 USD más"
+     },
+     {
+      "id": "ext-huangshan",
+      "kind": "extension",
+      "name": "Extensión a las Montañas Amarillas, Huangshan (4 días)",
+      "price": 1092,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros; termina en Shanghai. No incluye el vuelo para llegar a Huangshan. Habitación individual: 300 USD más"
+     },
+     {
+      "id": "ext-zhangjiajie",
+      "kind": "extension",
+      "name": "Extensión a Zhangjiajie (4 días)",
+      "price": 1476,
+      "perPerson": true,
+      "condition": "24 mar a 31 oct 2027, desde 2 viajeros; festivos de China, a consultar. No incluye el vuelo para llegar. Habitación individual: 288 USD más"
      }
     ]
    }
@@ -8357,6 +9739,47 @@
       "required": true,
       "quote": true,
       "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     },
+     {
+      "id": "ext-lhasa",
+      "kind": "extension",
+      "name": "Extensión a Lhasa, Tíbet (4 días)",
+      "price": 1638,
+      "perPerson": true,
+      "condition": "10 abr a 20 nov 2027, desde 2 viajeros. No incluye vuelos a y desde Lhasa. Permiso del Tíbet: pasaporte y visa 35 días antes. Habitación individual: 281 USD más"
+     },
+     {
+      "id": "ext-hongkong",
+      "kind": "extension",
+      "name": "Extensión a Hong Kong (3 días)",
+      "price": 882,
+      "perPerson": true,
+      "from": true,
+      "condition": "Desde 2 viajeros, hotel 4*. No incluye vuelos a y desde Hong Kong. Habitación individual: desde 288 USD más. Hotel 5*: desde 948 USD"
+     },
+     {
+      "id": "ext-shenzhen",
+      "kind": "extension",
+      "name": "Extensión a Shenzhen (3 días)",
+      "price": 1056,
+      "perPerson": true,
+      "condition": "Desde Shanghai, desde 2 viajeros. Incluye el vuelo a Shenzhen; no el de salida. Guía en inglés. Habitación individual: 180 USD más"
+     },
+     {
+      "id": "ext-yunnan",
+      "kind": "extension",
+      "name": "Extensión a Yunnan: Kunming y Lijiang (4 días)",
+      "price": 1284,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros. No incluye el vuelo para llegar a Kunming ni el de salida de Lijiang. Habitación individual: 360 USD más"
+     },
+     {
+      "id": "ext-huangshan",
+      "kind": "extension",
+      "name": "Extensión a las Montañas Amarillas, Huangshan (4 días)",
+      "price": 1092,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros; termina en Shanghai. No incluye el vuelo para llegar a Huangshan. Habitación individual: 300 USD más"
      }
     ]
    }
@@ -8599,6 +10022,55 @@
       "required": true,
       "quote": true,
       "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     },
+     {
+      "id": "ext-lhasa",
+      "kind": "extension",
+      "name": "Extensión a Lhasa, Tíbet (4 días)",
+      "price": 1638,
+      "perPerson": true,
+      "condition": "10 abr a 20 nov 2027, desde 2 viajeros. No incluye vuelos a y desde Lhasa. Permiso del Tíbet: pasaporte y visa 35 días antes. Habitación individual: 281 USD más"
+     },
+     {
+      "id": "ext-hongkong",
+      "kind": "extension",
+      "name": "Extensión a Hong Kong (3 días)",
+      "price": 882,
+      "perPerson": true,
+      "from": true,
+      "condition": "Desde 2 viajeros, hotel 4*. No incluye vuelos a y desde Hong Kong. Habitación individual: desde 288 USD más. Hotel 5*: desde 948 USD"
+     },
+     {
+      "id": "ext-shenzhen",
+      "kind": "extension",
+      "name": "Extensión a Shenzhen (3 días)",
+      "price": 1056,
+      "perPerson": true,
+      "condition": "Desde Shanghai, desde 2 viajeros. Incluye el vuelo a Shenzhen; no el de salida. Guía en inglés. Habitación individual: 180 USD más"
+     },
+     {
+      "id": "ext-yunnan",
+      "kind": "extension",
+      "name": "Extensión a Yunnan: Kunming y Lijiang (4 días)",
+      "price": 1284,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros. No incluye el vuelo para llegar a Kunming ni el de salida de Lijiang. Habitación individual: 360 USD más"
+     },
+     {
+      "id": "ext-huangshan",
+      "kind": "extension",
+      "name": "Extensión a las Montañas Amarillas, Huangshan (4 días)",
+      "price": 1092,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros; termina en Shanghai. No incluye el vuelo para llegar a Huangshan. Habitación individual: 300 USD más"
+     },
+     {
+      "id": "ext-zhangjiajie",
+      "kind": "extension",
+      "name": "Extensión a Zhangjiajie (4 días)",
+      "price": 1476,
+      "perPerson": true,
+      "condition": "24 mar a 31 oct 2027, desde 2 viajeros; festivos de China, a consultar. No incluye el vuelo para llegar. Habitación individual: 288 USD más"
      }
     ]
    }
@@ -8832,6 +10304,55 @@
       "required": true,
       "quote": true,
       "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     },
+     {
+      "id": "ext-lhasa",
+      "kind": "extension",
+      "name": "Extensión a Lhasa, Tíbet (4 días)",
+      "price": 1638,
+      "perPerson": true,
+      "condition": "10 abr a 20 nov 2027, desde 2 viajeros. No incluye vuelos a y desde Lhasa. Permiso del Tíbet: pasaporte y visa 35 días antes. Habitación individual: 281 USD más"
+     },
+     {
+      "id": "ext-hongkong",
+      "kind": "extension",
+      "name": "Extensión a Hong Kong (3 días)",
+      "price": 882,
+      "perPerson": true,
+      "from": true,
+      "condition": "Desde 2 viajeros, hotel 4*. No incluye vuelos a y desde Hong Kong. Habitación individual: desde 288 USD más. Hotel 5*: desde 948 USD"
+     },
+     {
+      "id": "ext-shenzhen",
+      "kind": "extension",
+      "name": "Extensión a Shenzhen (3 días)",
+      "price": 1056,
+      "perPerson": true,
+      "condition": "Desde Shanghai, desde 2 viajeros. Incluye el vuelo a Shenzhen; no el de salida. Guía en inglés. Habitación individual: 180 USD más"
+     },
+     {
+      "id": "ext-yunnan",
+      "kind": "extension",
+      "name": "Extensión a Yunnan: Kunming y Lijiang (4 días)",
+      "price": 1284,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros. No incluye el vuelo para llegar a Kunming ni el de salida de Lijiang. Habitación individual: 360 USD más"
+     },
+     {
+      "id": "ext-huangshan",
+      "kind": "extension",
+      "name": "Extensión a las Montañas Amarillas, Huangshan (4 días)",
+      "price": 1092,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros; termina en Shanghai. No incluye el vuelo para llegar a Huangshan. Habitación individual: 300 USD más"
+     },
+     {
+      "id": "ext-zhangjiajie",
+      "kind": "extension",
+      "name": "Extensión a Zhangjiajie (4 días)",
+      "price": 1476,
+      "perPerson": true,
+      "condition": "24 mar a 31 oct 2027, desde 2 viajeros; festivos de China, a consultar. No incluye el vuelo para llegar. Habitación individual: 288 USD más"
      }
     ]
    }
@@ -9074,6 +10595,47 @@
       "required": true,
       "quote": true,
       "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     },
+     {
+      "id": "ext-lhasa",
+      "kind": "extension",
+      "name": "Extensión a Lhasa, Tíbet (4 días)",
+      "price": 1638,
+      "perPerson": true,
+      "condition": "10 abr a 20 nov 2027, desde 2 viajeros. No incluye vuelos a y desde Lhasa. Permiso del Tíbet: pasaporte y visa 35 días antes. Habitación individual: 281 USD más"
+     },
+     {
+      "id": "ext-hongkong",
+      "kind": "extension",
+      "name": "Extensión a Hong Kong (3 días)",
+      "price": 882,
+      "perPerson": true,
+      "from": true,
+      "condition": "Desde 2 viajeros, hotel 4*. No incluye vuelos a y desde Hong Kong. Habitación individual: desde 288 USD más. Hotel 5*: desde 948 USD"
+     },
+     {
+      "id": "ext-shenzhen",
+      "kind": "extension",
+      "name": "Extensión a Shenzhen (3 días)",
+      "price": 1056,
+      "perPerson": true,
+      "condition": "Desde Shanghai, desde 2 viajeros. Incluye el vuelo a Shenzhen; no el de salida. Guía en inglés. Habitación individual: 180 USD más"
+     },
+     {
+      "id": "ext-yunnan",
+      "kind": "extension",
+      "name": "Extensión a Yunnan: Kunming y Lijiang (4 días)",
+      "price": 1284,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros. No incluye el vuelo para llegar a Kunming ni el de salida de Lijiang. Habitación individual: 360 USD más"
+     },
+     {
+      "id": "ext-huangshan",
+      "kind": "extension",
+      "name": "Extensión a las Montañas Amarillas, Huangshan (4 días)",
+      "price": 1092,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros; termina en Shanghai. No incluye el vuelo para llegar a Huangshan. Habitación individual: 300 USD más"
      }
     ]
    }
@@ -9342,6 +10904,47 @@
       "required": true,
       "quote": true,
       "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+     },
+     {
+      "id": "ext-lhasa",
+      "kind": "extension",
+      "name": "Extensión a Lhasa, Tíbet (4 días)",
+      "price": 1638,
+      "perPerson": true,
+      "condition": "10 abr a 20 nov 2027, desde 2 viajeros. No incluye vuelos a y desde Lhasa. Permiso del Tíbet: pasaporte y visa 35 días antes. Habitación individual: 281 USD más"
+     },
+     {
+      "id": "ext-hongkong",
+      "kind": "extension",
+      "name": "Extensión a Hong Kong (3 días)",
+      "price": 882,
+      "perPerson": true,
+      "from": true,
+      "condition": "Desde 2 viajeros, hotel 4*. No incluye vuelos a y desde Hong Kong. Habitación individual: desde 288 USD más. Hotel 5*: desde 948 USD"
+     },
+     {
+      "id": "ext-shenzhen",
+      "kind": "extension",
+      "name": "Extensión a Shenzhen (3 días)",
+      "price": 1056,
+      "perPerson": true,
+      "condition": "Desde Shanghai, desde 2 viajeros. Incluye el vuelo a Shenzhen; no el de salida. Guía en inglés. Habitación individual: 180 USD más"
+     },
+     {
+      "id": "ext-yunnan",
+      "kind": "extension",
+      "name": "Extensión a Yunnan: Kunming y Lijiang (4 días)",
+      "price": 1284,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros. No incluye el vuelo para llegar a Kunming ni el de salida de Lijiang. Habitación individual: 360 USD más"
+     },
+     {
+      "id": "ext-huangshan",
+      "kind": "extension",
+      "name": "Extensión a las Montañas Amarillas, Huangshan (4 días)",
+      "price": 1092,
+      "perPerson": true,
+      "condition": "Desde 2 viajeros; termina en Shanghai. No incluye el vuelo para llegar a Huangshan. Habitación individual: 300 USD más"
      }
     ]
    }

@@ -3,12 +3,14 @@
  * compacto del catálogo (una lectura por idioma cada 30 min), en vez de COUNT + LIKE en D1 en cada
  * visita. D1 solo entrega los 20 tours de la página por id. Puro.
  */
+import { ciudadQueQueda } from "@/destinations/lib/ciudades-unidas";
 import { conCostoPrimero, pideGratis } from "@/tours/lib/orden-origen"; // REQ-11116 REQ-11218 REQ-11248
 import { FORMATOS_FILTRO } from "@/taxonomy/lib/filters";
 import { durationRangeWhere, type DurationRange } from "@/tours/lib/duration";
 import { freshSummary } from "@/departures/lib/summary";
 import { categoryGroupOf } from "@/tours/lib/extra-filters";
 import { GENERIC, searchTokens, STOPWORDS } from "@/search/lib/words";
+import { continentOf, countryName, COUNTRY_CODES, type Continent } from "@/trips/lib/geo";
 
 /** REQ-055: el catálogo se cargó completo el 30-31 oct 2026; antes de esa fecha "alta" no significa "novedad". */
 export const CATALOG_LOADED_AT = Date.parse("2026-11-01T00:00:00Z");
@@ -116,7 +118,7 @@ export function destinationMatcher(entries: CatalogEntry[], search: string | und
 }
 
 /** REQ-122: destino encontrado dentro del texto y lo que queda para buscar dentro de él. */
-export interface DestinationSplit { kind: "city" | "country"; name: string; rest: string; match: (x: CatalogEntry) => boolean }
+export interface DestinationSplit { kind: "city" | "country" | "continent"; name: string; rest: string; match: (x: CatalogEntry) => boolean }
 
 const nameKey = (n: string) => searchTokens(n).join(" ");
 const keysOf = (names: string[] | undefined) => (names ?? []).map(nameKey);
@@ -165,7 +167,32 @@ export function splitDestination(entries: CatalogEntry[], search: string | undef
       }
     }
   }
-  return null;
+  return splitContinent(entries, words);
+}
+
+// REQ-431: «Europa», «Asia»… filtran a los países de ese continente (nombres de país en los idiomas del sitio).
+const CONTINENT_WORDS: Record<string, Continent> = {
+  europa: "EUR", europe: "EUR", asia: "ASI", asie: "ASI", asien: "ASI", africa: "AFR", afrique: "AFR", afrika: "AFR",
+  oceania: "OCE", oceanie: "OCE", ozeanien: "OCE", latinoamerica: "LAT", norteamerica: "NAM",
+};
+let namesByContinent: Map<Continent, Set<string>> | null = null;
+function countryKeys(c: Continent): Set<string> {
+  namesByContinent ??= new Map();
+  let set = namesByContinent.get(c);
+  if (!set) {
+    const codes = COUNTRY_CODES.filter((code) => continentOf(code) === c);
+    set = new Set(["es", "en", "pt", "fr", "de", "it"].flatMap((lang) => codes.map((code) => nameKey(countryName(code, lang)))));
+    namesByContinent.set(c, set);
+  }
+  return set;
+}
+function splitContinent(entries: CatalogEntry[], words: string[]): DestinationSplit | null {
+  const i = words.findIndex((w) => Object.hasOwn(CONTINENT_WORDS, w));
+  if (i < 0) return null;
+  const keys = countryKeys(CONTINENT_WORDS[words[i]]);
+  const match = (x: CatalogEntry) => keysOf(x.countryNames).some((n) => keys.has(n));
+  if (!entries.some(match)) return null;
+  return { kind: "continent", name: words[i], rest: words.filter((_, j) => j !== i).join(" "), match };
 }
 
 export function searchMatcher(entries: CatalogEntry[], search: string | undefined): (x: CatalogEntry) => boolean {
@@ -206,7 +233,7 @@ export function queryCatalog(entries: CatalogEntry[], f: CatalogFilters, p: Cata
   const base = entries.filter((x) =>
     inTours(x) &&
     (!f.countryId || x.countryId === f.countryId) &&
-    (!f.cityId || x.cityId === f.cityId) &&
+    (!f.cityId || ciudadQueQueda(x.cityId) === ciudadQueQueda(f.cityId)) /* REQ-12336: un filtro guardado con la ciudad vieja */ &&
     (!f.categoryId || x.categoryId === f.categoryId) &&
     (f.minPrice === undefined || f.minPrice === null || (x.price ?? 0) >= f.minPrice) &&
     (f.maxPrice === undefined || f.maxPrice === null || (x.price ?? 0) <= f.maxPrice) &&

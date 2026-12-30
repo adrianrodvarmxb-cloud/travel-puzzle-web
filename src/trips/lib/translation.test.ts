@@ -109,3 +109,9 @@ describe("glosario protegido", () => {
     expect(restoreTerms("Hello", [])).toBe("Hello");
   });
 });
+
+describe("«solo <lugar>» en títulos de circuito", () => {
+  it("REQ-11947: se pide traducirlo como «únicamente», no como viajar solo", () => {
+    expect(buildPrompt("pt", { a: "Solo Pekín" })[0].content).toContain("«Solo Pekín» means “only Beijing”");
+  });
+});

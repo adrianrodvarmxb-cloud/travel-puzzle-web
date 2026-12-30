@@ -3,3 +3,10 @@
 provider,provider_city_id,city_key,canonical_city_id,nota
 freetour,4200,taipei,4200,Taipei (12 tours)
 freetour,6172,taipei,4200,Taipéi / Taipei City (1 tour)
+freetour,5948,cartagena-co,898,Cartagena de Indias (REQ-12336)
+freetour,39,cordoba,9000013,Córdoba (AR) (REQ-12336)
+freetour,76,san-juan,9000007,San Juan (AR) (REQ-12336)
+freetour,317,la-paz,9000031,La Paz (BO) (REQ-12336)
+freetour,4549,colonia,9000020,Colonia del Sacramento (REQ-12336)
+freetour,786,santiago-de-chile,9000015,Santiago (Chile) (REQ-12336)
+freetour,73,catamarca,9000021,San Fernando del Valle de Catamarca (REQ-12336)
