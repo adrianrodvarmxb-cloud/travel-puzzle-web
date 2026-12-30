@@ -26,13 +26,13 @@ export const sinExtrasNoNombrados = (includes: string[], optionNames: readonly s
   optionNames.some((n) => /,| con /i.test(n)) ? includes : includes.filter((l) => !/cuando su nombre los indica/i.test(l));
 
 const IDIOMAS: [string, RegExp][] = [
-  ["es", /espa[ñn]ol|espanhol|castellano/i], ["en", /ingl[eéê]s|english/i], ["pt", /portugu/i],
+  ["es", /espa[ñn]ol|espanhol|castellano|habla hispana|hispanohablante/i], ["en", /ingl[eéê]s|english/i], ["pt", /portugu/i],
   ["fr", /franc[eéê]s/i], ["it", /italiano/i], ["de", /alem[aá]n|alem[aã]o/i],
 ];
 const LINEA_GUIA = /(?<!\p{L})gu[ií]as?(?!\p{L})/iu;
 
 /** Si «Incluye» dice en qué idioma es el guía, ese manda sobre la lista general del proveedor. */
-// REQ-11969
+// REQ-11969 REQ-12432
 export function idiomasSegunIncluye(languages: string[], includes: readonly string[]): string[] {
   const guia = includes.filter((l) => LINEA_GUIA.test(l)).join("\n");
   const dichos = IDIOMAS.filter(([, re]) => re.test(guia)).map(([code]) => code);
@@ -40,7 +40,7 @@ export function idiomasSegunIncluye(languages: string[], includes: readonly stri
 }
 
 /** Sin guía en español, la ficha no lleva la etiqueta «En español». */
-// REQ-11969
+// REQ-11969 REQ-12432
 export const sinGuiaEnEspanol = (t: TaxonomyBlock, languages: readonly string[]): TaxonomyBlock =>
   languages.length === 0 || languages.some((l) => l === "es" || /espa/i.test(l)) ? t : { ...t, atributos: t.atributos.filter((a) => a.slug !== "idioma-es") };
 
