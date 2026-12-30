@@ -15,6 +15,8 @@ import { freetourPromoFlags } from '@/freetour/lib/promo-policy';
 import type { BookingRecord } from '@/booking/lib/booking-record';
 import { cartFlags } from '@/cart/lib/flags';
 import { crossSellDepsFromEnv } from '@/notifications/cross-sell-deps';
+import { buscarCruce } from '@/booking/cruce';
+import { cruceDeps } from '@/booking/cruce-deps';
 
 export async function sendConfirmationFor(record: BookingRecord, lang: EmailLang /* REQ-11540 */) {
     await sendBookingConfirmation(record, {
@@ -39,6 +41,7 @@ export async function sendConfirmationFor(record: BookingRecord, lang: EmailLang
                 .map((r) => ({ name: r.reviewerName, rate: r.rate, text: r.content as string })),
         contact: contactFromEnv(process.env as Record<string, string | undefined>),
         calendar: calendarFromEnv(process.env as Record<string, string | undefined>),
+        hayCruce: (r) => buscarCruce(r, cruceDeps()), // REQ-12447
         send: (email) =>
             sendEmail(
                 { apiKey: process.env.RESEND_API_KEY ?? '', fetch },

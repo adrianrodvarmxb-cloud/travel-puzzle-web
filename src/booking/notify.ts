@@ -67,6 +67,8 @@ interface Deps {
   contact?: ContactConfig;
   /** Pronóstico del clima en el punto de encuentro a la hora del tour. */
   getWeather?(meetingPoint: unknown, eventDate: string): Promise<Weather | null>;
+  /** REQ-12447: referencia de otra reserva del mismo correo a la misma hora. */
+  hayCruce?(record: BookingRecord): Promise<string | null>;
   /** Reloj (pruebas). */
   now?: () => Date;
   /** Invitación de calendario (.ics); sin esto no se adjunta. */
@@ -152,7 +154,9 @@ export async function sendBookingConfirmation(
     const moreTours = await offersFor(record, deps, site, opts.variant ?? "confirmation"); // REQ-081 · REQ-11204
     const weather = tour && record.eventDate && deps.getWeather ? await deps.getWeather(tour.meetingPoint, record.eventDate).catch(() => null) : null;
     const crossSell = await loadEmailCrossSell(opts.variant ?? "confirmation", record, deps.lang, site, deps.crossSell); // REQ-264
+    const cruce = deps.hayCruce ? await deps.hayCruce(record).catch(() => null) : null; // REQ-12447
     const email = buildBookingConfirmationEmail({
+      cruce,
       lang: deps.lang,
       refNumber: record.refNumber,
       firstName: record.firstName,

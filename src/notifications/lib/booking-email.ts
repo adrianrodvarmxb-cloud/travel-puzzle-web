@@ -4,6 +4,7 @@
  * enlace para cancelar o cambiar. Función pura.
  */
 import { VOY_COPY } from "@/booking/lib/voy";
+import { CRUCE_COPY } from "@/booking/lib/cruce";
 import type { Weather, WeatherKind } from "@/notifications/weather";
 import { cardProvider } from "@/tours/lib/experience-card";
 
@@ -41,6 +42,8 @@ export interface BookingEmailData {
   /** Hasta 3 tours más en la misma ciudad. */
   moreTours?: { title: string; url: string; imageUrl: string; rating?: number | null; isFree?: boolean }[];
   /** REQ-1596: invitación opcional a guardar las reservas en la cuenta (solo con ACCOUNTS_ENABLED). */
+  /** REQ-12447 */
+  cruce?: string | null;
   accountUrl?: string | null;
   /** Google Maps al punto de encuentro, si hay coordenadas. */
   mapsUrl: string | null;
@@ -528,7 +531,7 @@ export function buildBookingConfirmationEmail(d: BookingEmailData) {
   // REQ-801: el proveedor nunca nombra a FREETOUR; sin nombre utilizable, «Un guía local».
   // REQ-812 (D1, D3): con política de pago no hay consejo de propina y van las líneas de 24 h.
   const base = d.paidPolicy ? [...t.tips(false), d.paidPolicy.cancel, d.paidPolicy.noShow] : t.tips(!!d.isFree);
-  const tips = d.conversacion ? [AVISA_GUIA[d.lang], ...base] : base; // REQ-12278
+  const tips = [...(d.cruce ? [`${CRUCE_COPY[d.lang]} (${d.cruce})`] : []), ...(d.conversacion ? [AVISA_GUIA[d.lang]] : []), ...base]; // REQ-12278 · REQ-12447
   const orTbc = (v: string | null | undefined) => (v && v.trim() ? v.trim() : t.tbc);
   const rows: [string, string][] = [
     [t.ref, d.refNumber],
