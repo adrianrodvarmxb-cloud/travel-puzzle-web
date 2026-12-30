@@ -22,7 +22,7 @@ export function BookingList({ items }: { items: AccountBooking[] }) {
                                 {b.tickets?.map((t) => <a key={t.url} href={t.url} target="_blank" rel="noopener noreferrer" className="rounded-full border border-white/20 px-3 py-1.5 text-[#D5DCEE]">{t.label}</a>)}
                                 {b.helpHref && <a href={b.helpHref} target="_blank" rel="noopener noreferrer" className="rounded-full border border-white/20 px-3 py-1.5 text-[#D5DCEE]">Pedir cambio o cancelación</a>}
                                 {/* REQ-11667 */}
-                                {b.datosHref && <a href={b.datosHref} className="rounded-full bg-tp-blue-primary px-3 py-1.5 font-semibold text-white">Completar datos para el operador</a>}
+                                {b.datosHref && <a href={b.datosHref} className="rounded-full bg-tp-cta px-3 py-1.5 font-semibold text-white">Completar datos para el operador</a>}
                                 {/* REQ-11398 */}
                                 {b.cancelHref && <a href={b.cancelHref} className="rounded-full border border-white/20 px-3 py-1.5 text-[#D5DCEE]">Cancelar mi reserva</a>}
                             </div>

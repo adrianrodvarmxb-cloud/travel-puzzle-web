@@ -55,6 +55,9 @@ export interface FichaKeyFacts {
   allowedAge?: EdadPermitida | null;
   /** REQ-10898: mínimo de personas para que el servicio se confirme (dato del proveedor); null = no lo dice. */
   minPax?: number | null;
+  /** REQ-10935: máximo de personas y tipo de grupo (solo si hay opción privada). */
+  maxPax?: number | null;
+  group?: "private" | "mixed" | null;
 }
 
 export type FichaMeeting =

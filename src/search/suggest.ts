@@ -3,6 +3,7 @@
  * Recibe sus dependencias por parámetro (DIP): las rutas /api/search/* le pasan el catálogo y los nombres reales.
  * Nombres y títulos se validan con Zod; un registro malo se descarta y se registra, no tumba la respuesta.
  */
+import { nombreCiudad } from "@/destinations/lib/ciudad-nombre"; // REQ-12336
 import { tituloSinGratuito } from "@/tours/lib/titulo-free-tour";
 import { isOrdenNoFreetourPrimero } from "@/tours/lib/orden-origen"; // REQ-11116
 import { z } from "zod";
@@ -67,7 +68,7 @@ async function labelsFor(deps: SuggestDeps, hits: DestinationHit[], language: st
   const [cs, ks] = await Promise.all([cities.length ? deps.cityTranslations(cities) : [], countries.length ? deps.countryTranslations(countries) : []]);
   const out = new Map<string, string>();
   let bad = 0;
-  for (const r of cs) { const n = pickName(r.translations, language); if (n) out.set(`city:${r.id}`, n); else bad++; }
+  for (const r of cs) { const n = pickName(r.translations, language); if (n) out.set(`city:${r.id}`, nombreCiudad(n, r.id)); else bad++; }
   for (const r of ks) { const n = pickName(r.translations, language); if (n) out.set(`country:${r.id}`, n); else bad++; }
   if (bad) console.error(`[busqueda] ${bad} nombre(s) de destino inválido(s) descartado(s)`);
   return out;

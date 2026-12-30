@@ -54,10 +54,15 @@ export function createCargoRepo(db: DbReservas) {
       return (await db.run(`UPDATE "CarritoCargo" SET "estado"='cobrando', "intentos"=1, "montoMxn"=?, "updatedAt"=? WHERE "folio"=? AND "itemId"=? AND "estado"='pendiente' AND "intentos"=0 AND "correoEnviadoAt" IS NOT NULL
         AND EXISTS (SELECT 1 FROM "CarritoAutorizacion" a WHERE a."folio"="CarritoCargo"."folio" AND a."estado"='autorizada' AND a."tarjetaQuitadaAt" IS NULL)`, montoMxn, at.toISOString(), folio, itemId)) > 0;
     },
-    /** El resultado del intento apartado; una sola vez. */
+    /** El resultado del intento apartado; una sola vez. REQ-11809: al rechazarse, `correoEnviadoAt` vuelve a null: falta el correo con el enlace de 24 h. */
     async registrar(folio: string, itemId: string, r: { estado: "cobrado" | "rechazado"; paymentIntent?: string; at: Date }): Promise<boolean> {
-      return (await db.run(`UPDATE "CarritoCargo" SET "estado"=?, "paymentIntent"=?, "cobradoAt"=?, "updatedAt"=? WHERE "folio"=? AND "itemId"=? AND "estado"='cobrando'`,
-        r.estado, r.paymentIntent ?? null, r.estado === "cobrado" ? r.at.toISOString() : null, r.at.toISOString(), folio, itemId)) > 0;
+      return (await db.run(`UPDATE "CarritoCargo" SET "correoEnviadoAt"=CASE WHEN ?='rechazado' THEN NULL ELSE "correoEnviadoAt" END, "estado"=?, "paymentIntent"=?, "cobradoAt"=?, "updatedAt"=? WHERE "folio"=? AND "itemId"=? AND "estado"='cobrando'`,
+        r.estado, r.estado, r.paymentIntent ?? null, r.estado === "cobrado" ? r.at.toISOString() : null, r.at.toISOString(), folio, itemId)) > 0;
+    },
+    /** El correo con el enlace de pago ya salió; desde aquí corren sus 24 h. */
+    // REQ-11809
+    async marcarEnlace(folio: string, itemId: string, at: Date): Promise<boolean> {
+      return (await db.run(`UPDATE "CarritoCargo" SET "correoEnviadoAt"=?, "updatedAt"=? WHERE "folio"=? AND "itemId"=? AND "estado"='rechazado'`, at.toISOString(), at.toISOString(), folio, itemId)) > 0;
     },
     /** El prestador no confirmó (dijo que no hay lugar o venció): la pieza queda sin cobro. */
     async noConfirmada(folio: string, itemId: string, at: Date): Promise<boolean> {
@@ -92,14 +97,14 @@ export function createCargoRepo(db: DbReservas) {
     async noPagada(folio: string, itemId: string, at: Date): Promise<boolean> {
       return (await db.run(`UPDATE "CarritoCargo" SET "estado"='no_pagada', "updatedAt"=? WHERE "folio"=? AND "itemId"=? AND "estado"='rechazado'`, at.toISOString(), folio, itemId)) > 0;
     },
-    /** Stripe nunca aclaró el cargo: lo revisa una persona y el barrido ya no lo toca. */
-    async porRevisar(folio: string, itemId: string, at: Date): Promise<boolean> {
-      return (await db.run(`UPDATE "CarritoCargo" SET "estado"='revisar', "updatedAt"=? WHERE "folio"=? AND "itemId"=? AND "estado"='cobrando'`, at.toISOString(), folio, itemId)) > 0;
+    /** Stripe nunca aclaró el cargo, o el enlace de pago no se pudo mandar (REQ-11809): lo revisa una persona y el barrido ya no lo toca. */
+    async porRevisar(folio: string, itemId: string, at: Date, desde: "cobrando" | "rechazado" = "cobrando"): Promise<boolean> {
+      return (await db.run(`UPDATE "CarritoCargo" SET "estado"='revisar', "updatedAt"=? WHERE "folio"=? AND "itemId"=? AND "estado"=?`, at.toISOString(), folio, itemId, desde)) > 0;
     },
     /** Cargos en un estado sin cambios desde antes de `hasta`. */
-    async quietos(estado: "cobrando" | "rechazado", hasta: Date): Promise<{ folio: string; itemId: string; desde: string }[]> {
-      return (await db.all<{ folio: string; itemId: string; updatedAt: unknown }>(`SELECT "folio","itemId","updatedAt" FROM "CarritoCargo" WHERE "estado"=? ORDER BY "updatedAt" LIMIT 50`, estado))
-        .map((c) => ({ folio: c.folio, itemId: c.itemId, desde: iso(c.updatedAt) ?? "" })).filter((c) => c.desde !== "" && c.desde <= hasta.toISOString());
+    async quietos(estado: "cobrando" | "rechazado", hasta: Date): Promise<{ folio: string; itemId: string; desde: string; correoEnviado: boolean }[]> {
+      return (await db.all<{ folio: string; itemId: string; updatedAt: unknown; correoEnviadoAt: unknown }>(`SELECT "folio","itemId","updatedAt","correoEnviadoAt" FROM "CarritoCargo" WHERE "estado"=? ORDER BY "updatedAt" LIMIT 50`, estado))
+        .map((c) => ({ folio: c.folio, itemId: c.itemId, desde: iso(c.updatedAt) ?? "", correoEnviado: c.correoEnviadoAt != null })).filter((c) => c.desde !== "" && c.desde <= hasta.toISOString());
     },
     /** Viajes con tarjeta todavía en Stripe. */
     async conTarjeta(): Promise<string[]> {

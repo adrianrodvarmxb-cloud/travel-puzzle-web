@@ -72,7 +72,7 @@ export default async function PillarPage({ params }: { params: Params }) {
       <JsonLd data={[crumbsBreadcrumb(d.siteUrl, crumbs)]} />
       <PageHeader crumbs={crumbs} eyebrow={d.pillar.name} title={d.pillar.h1} lead={d.pillar.intro}>
         <div className="mt-6 flex flex-wrap gap-3">
-          <Link href={commercialHref(d.pillar, d.flags.primeraPieza)} className="inline-flex min-h-11 items-center rounded-full bg-[#008DFF] px-5 text-sm font-semibold text-white hover:bg-[#2EA0FF]">{d.pillar.commercial.label} →</Link>
+          <Link href={commercialHref(d.pillar, d.flags.primeraPieza)} className="inline-flex min-h-11 items-center rounded-full bg-tp-cta px-5 text-sm font-semibold text-white hover:bg-tp-cta-hover">{d.pillar.commercial.label} →</Link>
           {region && <Link href={regionPath(region)} className="inline-flex min-h-11 items-center rounded-full border border-white/20 px-5 text-sm font-semibold text-white hover:bg-white/10">{regionH1(region, d.lang)}</Link>}
         </div>
       </PageHeader>

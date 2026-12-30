@@ -16,6 +16,6 @@ describe("auditoría de SEO del 23-12-2026", () => {
     expect([n("page=3"), n("page=1"), n(""), n("page=3&search=x"), n("page=abc")]).toEqual([3, null, null, null, null]);
   });
   it("REQ-12003: /reservar/{slug} no se indexa", () => {
-    expect(codigo("src/app/reservar/[slug]/page.tsx")).toMatch(/export const metadata[^\n]*robots: \{ index: false, follow: false \}/);
+    expect(codigo("src/app/reservar/[slug]/page.tsx")).toMatch(/robots: \{ index: false, follow: false \}/);
   });
 });

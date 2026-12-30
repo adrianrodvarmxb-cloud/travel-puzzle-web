@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { useOptionalLanguage } from '@/lib/language-context';
 import { cobroEnPesos, lineaProveedor, textoEnMonedaVisitante, type MonedaVisitante } from '@/fx/lib/moneda-visitante';
 
 /**
@@ -42,11 +43,12 @@ export function MontoVisitante({ text, corto = false }: { text: string; /** REQ-
 }
 
 /** Línea chica: la moneda del proveedor se queda (o los pesos del cargo si es la misma del visitante); «aprox. MXN» se convierte. */
-// REQ-11458
+// REQ-11458, REQ-11880: el idioma sale de la visita; pasarlo desde cada tarjeta se olvidó y la nota salía en español.
 export function LineaVisitante({ text, main }: { text: string; main: string }) {
     const m = useMonedaVisitante();
-    // REQ-11906: `m` solo existe ya en el navegador, así que `document` está disponible y el primer pintado no cambia.
-    const lang = (m && document.documentElement.lang.slice(0, 2)) || 'es';
+    const visita = useOptionalLanguage()?.language;
+    // REQ-11906: sin proveedor de idioma, el de <html>; `m` solo existe ya en el navegador y el primer pintado no cambia.
+    const lang = (m && (visita ?? document.documentElement.lang.slice(0, 2))) || 'es';
     return <>{lineaProveedor(text, main, m, lang)}</>;
 }
 

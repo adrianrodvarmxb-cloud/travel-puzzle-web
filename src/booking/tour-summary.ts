@@ -1,3 +1,4 @@
+import { sinCodigoPais } from "@/destinations/lib/ciudad-nombre";
 import type { PrismaClient } from "@prisma/client";
 import type { EmailLang } from "@/notifications/lib/booking-email";
 import type { MoreTour, TourSummary } from "./notify";
@@ -38,7 +39,7 @@ export async function getTourSummary(prisma: PrismaClient, tourExternalId: numbe
 export function cityName(translations: unknown, lang: EmailLang): string | null {
   const o = (translations ?? {}) as Record<string, unknown>;
   const v = o[lang] ?? o.en;
-  return typeof v === "string" && v.trim() ? v : null;
+  return typeof v === "string" && v.trim() ? sinCodigoPais(v) : null; // REQ-12336
 }
 
 /**

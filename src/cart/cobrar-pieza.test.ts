@@ -16,6 +16,7 @@ const base = (over: Partial<Omit<CobroDeps, "log">> = {}): Prueba => {
       yaCobradas: [],
     }),
     marcarCorreo: async () => { log.push("correo-marcado"); return true; },
+    marcarEnlace: async () => { log.push("enlace-marcado"); },
     apartar: async () => { log.push("apartado"); return true; },
     enviar: async (m) => { log.push(`mail:${m.subject}`); },
     cobrar: async () => { log.push("cobro"); return { ok: true, paymentIntent: "pi_1" }; },
@@ -52,7 +53,15 @@ describe("cobrarPieza", () => {
     expect(await cobrarPieza(d, confirmacion)).toBe("enlace_al_cliente");
     expect(d.log.filter((x) => x === "cobro")).toHaveLength(1);
     expect(d.log).toContain("reg:rechazado");
-    expect(d.log.at(-1)).toMatch(/^mail:Tu banco no autorizó/);
+    expect(d.log.at(-2)).toMatch(/^mail:Tu banco no autorizó/);
+    expect(d.log.at(-1)).toBe("enlace-marcado"); // REQ-11809: solo después de enviarlo
+  });
+  it("REQ-11809: si el banco rechaza y el correo falla, queda sin marcar para el barrido y no se vuelve a cobrar", async () => {
+    const d = base({ cobrar: async () => { d.log.push("cobro"); return { ok: false }; }, enviar: async (m) => { if (/no autorizó/.test(m.subject)) throw new Error("smtp"); } });
+    expect(await cobrarPieza(d, confirmacion)).toBe("enlace_al_cliente");
+    expect(d.log).toContain("reg:rechazado");
+    expect(d.log).not.toContain("enlace-marcado");
+    expect(d.log.filter((x) => x === "cobro")).toHaveLength(1);
   });
   it("REQ-11701: una pieza ya intentada no se vuelve a cobrar", async () => {
     const leer = base().leer;

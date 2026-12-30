@@ -14,7 +14,7 @@ import { CTA } from './cta';
 import { RemoveCartLine } from './RemoveCartLine';
 
 
-const ENLACE = 'inline-flex min-h-11 items-center text-sm text-sky-300 underline underline-offset-4 hover:text-white';
+const ENLACE = 'inline-flex min-h-11 min-w-11 items-center text-sm text-sky-300 underline underline-offset-4 hover:text-white';
 const TONO = { toca: 'text-white', sigue: 'text-slate-300', confirmando: 'text-[#EAF54F]', reservado: 'text-[#34d399]', aparte: 'text-slate-300' } as const;
 const DISCO = { toca: 'bg-white text-[#0A1330]', sigue: 'border-[1.5px] border-slate-400 text-slate-300', confirmando: 'bg-[#EAF54F] text-[#0A1330]', reservado: 'bg-[#34d399] text-[#06281c]' } as const;
 
@@ -91,7 +91,7 @@ function Tarjeta({ p, c, lang, email, empezado, pieza }: { p: Paso; c: CartCopy;
             {hecho ? <Link href={hecho.href} aria-label={`${c.seeBooking}: ${i.title}`} className={ENLACE}>{c.seeBooking}</Link> : (
                 <>
                     {i.href && <Link href={i.href} aria-label={`${c.edit}: ${i.title}`} className={ENLACE}>{c.edit}</Link>}
-                    <RemoveCartLine refId={i.ref} date={i.date} label={c.remove} />
+                    <RemoveCartLine refId={i.ref} date={i.date} label={c.remove} error={c.removeError} />
                 </>
             )}
         </div>

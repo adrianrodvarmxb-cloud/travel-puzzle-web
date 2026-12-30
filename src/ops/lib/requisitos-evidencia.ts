@@ -46,6 +46,13 @@ export function filasDeRequisitos(markdown: string): FilaRequisito[] {
     });
 }
 
+const ESTADO_VALIDO = /^\**(PENDIENTE|EN CURSO|CUMPLIDO|SIN VERIFICAR|NO CUMPLIDO|BLOQUEADO|REEMPLAZADO|CANCELADO)/;
+
+// REQ-11949
+export function filasSinEstadoValido(markdown: string): string[] {
+  return filasDeRequisitos(markdown).filter((f) => !ESTADO_VALIDO.test(f.estado)).map((f) => f.id);
+}
+
 /** REQ-3530: los folios citados en el nombre de alguna prueba, p. ej. `it("REQ-014: …")`. */
 export function foliosConPrueba(textoDePruebas: string): Set<string> {
   const folios = new Set<string>();

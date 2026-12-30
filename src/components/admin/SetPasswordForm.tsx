@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { pedir } from '@/lib/pedir';
 import { PasswordInput } from './PasswordInput';
 
 /** Formulario de contraseña nueva (dos veces). */
@@ -10,13 +11,12 @@ export function SetPasswordForm({ email, exp, sig }: { email: string; exp: numbe
         e.preventDefault();
         const f = new FormData(e.currentTarget);
         setState({ busy: true, error: null, done: false });
-        const res = await fetch('/api/admin/contrasena', {
+        const res = await pedir<{ error: string }>('/api/admin/contrasena', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ email, exp, sig, password: f.get('password'), confirm: f.get('confirm') }),
         });
-        const json = await res.json().catch(() => ({}));
-        setState({ busy: false, error: res.ok ? null : json.error ?? 'No se pudo guardar', done: res.ok });
+        setState({ busy: false, error: res.ok ? null : res.data.error ?? 'No se pudo guardar', done: res.ok });
     }
 
     if (state.done) {

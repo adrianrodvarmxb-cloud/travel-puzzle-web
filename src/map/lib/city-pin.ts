@@ -10,11 +10,14 @@
  *   omisión) usan el centro de su ciudad como «Zona aproximada»; primero se mide cuántos son.
  * - REQ-10737: banderas `CITY_PIN_FALLBACK_ENABLED` y `ZONE_MAP_ENABLED` (wrangler.jsonc, "false"). Apagadas, nada cambia.
  */
+import { COORDENADAS_UNIDA } from "@/destinations/lib/ciudades-unidas";
 import { parseCoords, type LatLng } from "./coords";
 import { cityPoints, type CityPoint } from "./cities";
 
 /** Coordenadas de la ciudad tal como vienen de `City.lat` / `City.lng` (migración 0035, REQ-10734). */
 export interface CityCoords {
+  /** REQ-12336: con id, una ciudad unida sin coordenadas en la base usa las de COORDENADAS_UNIDA. */
+  id?: number;
   lat: number | null | undefined;
   lng: number | null | undefined;
 }
@@ -38,6 +41,7 @@ const inRange = (lat: number, lng: number) => Math.abs(lat) <= 90 && Math.abs(ln
 
 /** Coordenadas de ciudad válidas (en rango y distintas de 0,0); null si faltan. */
 export function cityLatLng(city: CityCoords | null | undefined): LatLng | null {
+  if (city?.id !== undefined && city.lat == null && city.lng == null) return COORDENADAS_UNIDA[city.id] ?? null; // REQ-12336
   if (!city || typeof city.lat !== "number" || typeof city.lng !== "number") return null;
   if (!Number.isFinite(city.lat) || !Number.isFinite(city.lng) || !inRange(city.lat, city.lng)) return null;
   return { lat: city.lat, lng: city.lng };
