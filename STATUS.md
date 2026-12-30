@@ -3783,3 +3783,9 @@ NO CUMPLIDO: estos folios están marcados CUMPLIDO en docs/requisitos.md, pero n
 | REQ-11959 | 395 recorridos y 40 viajes toman el formato aprobado; «N noches» no pone Noche y espectáculos | NUEVO (PO 23-12) | `taxonomy/data/revision-catalogo.json`, `taxonomy/lib/revision-catalogo.ts`, `format.ts`, `themes.ts`, `formato-firmado.ts`, `dictionary.json` | `taxonomy/lib/revision-catalogo.test.ts` | CUMPLIDO en código, sin publicar. Falta: OK del PO, humo y verificación en producción |
 
 Depende de #1739 (REQ-11812).
+
+## 30-12-2026: paquete completo antes de contestar a un proveedor (REQ-12449)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-12449 | Todo agente completa LP-021 antes de contestar a un proveedor | PO 30-12 | `CLAUDE.md` | sin código en este repo (la guarda vive en `revisar-candado.py`, carpeta del proyecto) | EN CURSO |
