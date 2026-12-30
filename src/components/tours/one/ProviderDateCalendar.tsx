@@ -39,7 +39,8 @@ export function ProviderDateCalendar({ view, selectHref, selected = null, onSele
                 >
                     <ChevronLeftIcon className="h-5 w-5" />
                 </button>
-                <span className="rounded-full bg-muted px-4 py-1.5 text-sm font-medium capitalize">{mes.label}</span>
+                {/* REQ-12270: solo la primera letra; la clase anterior escribía «Abril De 2027». */}
+                <span className="rounded-full bg-muted px-4 py-1.5 text-sm font-medium inline-block first-letter:uppercase">{mes.label}</span>
                 <button
                     type="button"
                     onClick={() => setI((n) => Math.min(view.months.length - 1, n + 1))}

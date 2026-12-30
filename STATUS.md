@@ -84,6 +84,9 @@ REQ-11962 a 12003, todos PENDIENTE. Informes en el Proyecto: `auditorias/accesib
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |----|----|----|----|----|----|
 | REQ-12274 | /tours sin salto h1 → h3 (corrige REQ-11601) | revisión semanal | ToursPageClient.tsx | a11y-ola1.test.ts | EN CURSO (falta publicar) |
+| REQ-12270 | Mes del calendario sin «De» | auditoría 22-12 | calendarios de la ficha | ux-22dic-menores.test.ts | EN CURSO (falta OK visual) |
+| REQ-12271 | Error con botón de WhatsApp | auditoría 22-12 | app/error.tsx | ux-22dic-menores.test.ts | EN CURSO (falta OK visual) |
+| REQ-12272 | Enlaces legales de 24 px o más | auditoría 22-12 | SiteFooter.tsx | ux-22dic-menores.test.ts | EN CURSO (falta OK visual) |
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
