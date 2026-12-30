@@ -47,6 +47,8 @@ export interface PageViewFlags extends PanelFlags, Pick<BlockContext, "milaEnabl
   cartEnabled: boolean;
   /** STRIPE_HOLD_ENABLED: «Cómo funciona tu reserva» con retención en tarjeta o con liga de pago (REQ-059). */
   cardHold: boolean;
+  /** REQ-12302: TAXONOMY_CIRCUIT_EXTRA_ENABLED; nivel de confort en cada opción de hotel. */
+  confort?: boolean;
   /** Garantías de FREETOUR solo con su revisión de cumplimiento (REQ-10804). */
   freetourGuarantees?: boolean;
   /** REQ-10874: LOCAL_CURRENCY_ENABLED; encendida, el panel lleva la ruta para pedir el precio en la moneda del visitante. */
@@ -162,7 +164,7 @@ export function fichaViews(i: Omit<PageViewsInput, "visitorCountry" | "fx"> & { 
   const { flags } = i;
   const f = comoReferentes(i.f); // PO 16 dic 2026
   const lang = f.lang;
-  const optionCardsView = optionCards(f.options, lang, { localCurrency: !!flags.localCurrency, cobroStripe: cobroStripeDe(f), fx: i.fx ?? null }); // REQ-10879, REQ-11211, REQ-11458
+  const optionCardsView = optionCards(f.options, lang, { localCurrency: !!flags.localCurrency, cobroStripe: cobroStripeDe(f), fx: i.fx ?? null, confort: !!flags.confort /* REQ-12302 */ }); // REQ-10879, REQ-11211, REQ-11458
   // REQ-11079: en FREETOUR la reserva va por calendario en vivo y cobra el proveedor (D5, D6): los pasos de solicitud,
   // confirmación en 48 h y liga de Stripe no aplican; el panel explica su cobro y la cancelación sale aquí igual.
   const steps = bookingSteps(lang, { cardHold: flags.cardHold });
