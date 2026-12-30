@@ -24,7 +24,7 @@ import { htmlToLines, htmlToText, sanitizeHtml } from "../lib/text";
 import { infoDepartureTime } from "@/trips/lib/trip-facts";
 import { childRange } from "@/trips/lib/minors"; // REQ-11166
 import { multilineText } from "../lib/meeting-groups";
-import { tripAddons, type TripAddonTexts } from "../lib/trip-addons";
+import { payOnSiteLines, tripAddons, type TripAddonTexts } from "../lib/trip-addons";
 import { tripSeason } from "../lib/trip-season";
 import { notasEnIdioma } from "../lib/notas-idioma";
 import { visaPorPaises } from "@/ficha/lib/visa-pais";
@@ -43,6 +43,7 @@ export interface TripRow {
   languages: unknown; options: unknown; minNoticeHours: number; cancellation: unknown; endPoint: string;
   /** REQ-10898: mínimo de personas (dato del proveedor); opcional. */
   minPax?: number | null;
+  maxPax?: number | null;
   /** REQ-10907: texto de visa del gestor (en español); opcional. */
   visaInfo?: string | null;
   /** REQ-11169: adicionales del viaje (precio público); opcional. */
@@ -185,13 +186,14 @@ export function tripToFicha(i: TripInput): FichaModel {
       difficulty: level(r.difficultyLevel),
       ages,
       minPax: typeof r.minPax === "number" && r.minPax > 0 ? r.minPax : null, // REQ-10898
+      maxPax: typeof r.maxPax === "number" && r.maxPax > 0 ? r.maxPax : null, // REQ-10916
     },
     brief: htmlToText(i.texts.summary) || null,
     highlights: lineas("highlights", r.highlights, deLaCiudad(r.highlights)),
     descriptionHtml: minimoPropio(descripcionPropiaHtml(TRIP_PROVIDER, r.code, i.lang), r.code, i.lang) ?? sanitizeHtml(/<[a-z][\s\S]*>/i.test(i.texts.description ?? "") ? i.texts.description : (i.texts.description ? `<p>${htmlToText(i.texts.description)}</p>` : null)),
     itinerary: days,
     includes: lineas("includes", r.includes, includes),
-    excludes: lineas("excludes", r.excludes, strs(r.excludes)),
+    excludes: [...lineas("excludes", r.excludes, strs(r.excludes)), ...payOnSiteLines(r.extras, { currency: r.currency, lang: i.lang, texts: i.texts.extras })], // REQ-10917
     meeting: i.map?.kind === "exact" ? { kind: "exact", lat: i.map.lat, lng: i.map.lng, title: meetingTitle }
       : i.map?.kind === "zone" ? { kind: "zone", lat: i.map.lat, lng: i.map.lng, radiusM: i.map.radiusM, title: meetingTitle }
       : { kind: "none", title: meetingTitle },
