@@ -82,6 +82,10 @@ Pendiente del PO: confirmar o corregir la decisión del coordinador (25-12): «s
 REQ-11962 a 12003, todos PENDIENTE. Informes en el Proyecto: `auditorias/accesibilidad-y-promesas-2026-12-23/` y `auditorias/seo-codigo-y-deshonesto-2026-12-23/`. No se cambió código.
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|----|----|----|----|----|----|
+| REQ-12274 | /tours sin salto h1 → h3 (corrige REQ-11601) | revisión semanal | ToursPageClient.tsx | a11y-ola1.test.ts | EN CURSO (falta publicar) |
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-11962 | P1 · El precio es por grupo y la ficha dice «por persona» | NUEVO | src/trips/lib/pricing.ts, carrito y ficha | src/trips/lib/unidad-precio.test.ts, src/cart/lib/precio-viaje.test.ts | EN CURSO (falta OK visual) |
 | REQ-11963 | P1 · Precio publicado con la compra vencida | NUEVO | src/trips/lib/compra-vencida.ts | src/trips/lib/compra-vencida.test.ts | EN CURSO (falta alerta de vigencia y confirmar tarifa con Destino Colombia) |
