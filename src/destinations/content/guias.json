@@ -18971,5 +18971,430 @@
       ],
       "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, using the public sources linked (checked on 29 December 2026) and the site catalogue."
     }
+  },
+  {
+    "pais": "vn",
+    "ciudad": "hanoi",
+    "nombre": "Hanói",
+    "targetTerm": "que hacer en hanoi",
+    "titulo": "Qué hacer en Hanói: templo, mausoleo y barrio antiguo",
+    "publishedAt": "2026-12-30",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "enBreve": "En Hanói conviene combinar el barrio antiguo y el lago Hoan Kiem, que se recorren a pie sin boleto, con el Templo de la Literatura y el mausoleo de Ho Chi Minh, según [la guía oficial de turismo de Vietnam](https://vietnam.travel/things-to-do/11-must-see-attractions-ha-noi/). Revisa horarios antes de salir, porque el mausoleo no abre todos los días.",
+    "sections": [
+      {
+        "h2": "¿Qué se puede ver en Hanói en dos días?",
+        "answer": "El barrio antiguo, el lago Hoan Kiem, el Templo de la Literatura y el mausoleo de Ho Chi Minh son una buena base, de acuerdo con [la selección oficial de imperdibles](https://vietnam.travel/things-to-do/11-must-see-attractions-ha-noi/).",
+        "body": [
+          "El lago y el barrio antiguo se visitan sin boleto y funcionan bien al final del día. Deja las visitas con horario para la mañana y la tarde libre para probar comida de calle y café.",
+          "Otros lugares de la misma [lista oficial](https://vietnam.travel/things-to-do/11-must-see-attractions-ha-noi/) son el templo Ngoc Son, el Museo de la Mujer y el teatro de marionetas de agua, con boleto desde 100,000 VND."
+        ]
+      },
+      {
+        "h2": "¿Cuándo abre el Templo de la Literatura?",
+        "answer": "Abre durante el día, pero las fuentes difieren por temporada: [VnExpress](https://e.vnexpress.net/news/travel/places/temple-of-literature-4820154.html) indica de 7:30 a 17:30 del 15 de abril al 15 de octubre y de 8:00 a 17:00 el resto del año.",
+        "body": [
+          "La misma [nota de VnExpress](https://e.vnexpress.net/news/travel/places/temple-of-literature-4820154.html), de 2024, marca el boleto de adulto en 70,000 VND y entrada libre para menores de 16 años. La [guía oficial de Vietnam](https://vietnam.travel/things-to-do/11-must-see-attractions-ha-noi/) señala además que cierra los lunes, así que evita ese día y confirma el horario en la taquilla."
+        ]
+      },
+      {
+        "h2": "¿Cómo se visita el mausoleo de Ho Chi Minh?",
+        "answer": "Se entra por la mañana, de martes a jueves y los fines de semana, con último acceso a las 10:15 en la temporada que publica [vietnam.travel](https://vietnam.travel/things-to-do/11-must-see-attractions-ha-noi/).",
+        "body": [
+          "El [portal de turismo](https://vietnam.travel/things-to-do/11-must-see-attractions-ha-noi/) incluye junto al mausoleo la pagoda de un solo pilar. Ve con ropa discreta, llega temprano y confirma que no esté cerrado por mantenimiento: otra [guía del mismo portal](https://vietnam.travel/things-to-do/perfect-weekend-ha-noi/) avisa que cierra cada año del 4 de septiembre al 4 de noviembre."
+        ]
+      },
+      {
+        "h2": "¿Se necesita visa electrónica para Vietnam?",
+        "answer": "Vietnam ofrece visa electrónica para ciudadanos de todos los países, válida por 90 días y con entradas múltiples, según [el portal oficial de turismo](https://vietnam.travel/plan-your-trip/official-vietnam-evisa-application/).",
+        "body": [
+          "Antes de comprar el vuelo, confirma en esa [página sobre la visa electrónica](https://vietnam.travel/plan-your-trip/official-vietnam-evisa-application/) por qué aeropuerto o frontera vas a entrar y solicítala con tiempo."
+        ]
+      },
+      {
+        "h2": "¿Qué experiencias hay en Hanói con Travel Puzzle?",
+        "answer": "En la [página de Hanói](/destinos/vn/hanoi) primero están las experiencias con precio: comida callejera, clase de café, visita guiada y un día en Ninh Binh.",
+        "body": [
+          "Después aparecen los free tours de la colección Pieza libre: apartas tu lugar sin pagar y al terminar le das al guía lo que consideres justo. Si sigues por el país, mira la [página de Vietnam](/destinos/vn) y la [guía de Ho Chi Minh](/destinos/vn/ho-chi-minh)."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 30 de diciembre de 2026) y del catálogo del sitio.",
+    "en": {
+      "nombre": "Hanoi",
+      "targetTerm": "things to do in hanoi",
+      "titulo": "Things to do in Hanoi: temple, mausoleum and old town",
+      "enBreve": "In Hanoi, pair the Old Quarter and Hoan Kiem Lake, which you can walk without a ticket, with the Temple of Literature and the Ho Chi Minh Mausoleum, according to [Vietnam's official tourism guide](https://vietnam.travel/things-to-do/11-must-see-attractions-ha-noi/). Check opening times first, because the mausoleum does not open every day.",
+      "sections": [
+        {
+          "h2": "What can you see in Hanoi in two days?",
+          "answer": "The Old Quarter, Hoan Kiem Lake, the Temple of Literature and the Ho Chi Minh Mausoleum make a good base, according to [the official list of must-sees](https://vietnam.travel/things-to-do/11-must-see-attractions-ha-noi/).",
+          "body": [
+            "The lake and the Old Quarter need no ticket and work well late in the day. Keep timed visits for the morning and leave the afternoon free for street food and coffee.",
+            "Other places on the same [official list](https://vietnam.travel/things-to-do/11-must-see-attractions-ha-noi/) include Ngoc Son Temple, the Women's Museum and the water puppet theatre, with tickets from 100,000 VND."
+          ]
+        },
+        {
+          "h2": "When is the Temple of Literature open?",
+          "answer": "It opens during the day, but sources differ by season: [VnExpress](https://e.vnexpress.net/news/travel/places/temple-of-literature-4820154.html) gives 7:30 to 17:30 from 15 April to 15 October and 8:00 to 17:00 the rest of the year.",
+          "body": [
+            "The same [VnExpress article](https://e.vnexpress.net/news/travel/places/temple-of-literature-4820154.html), from 2024, lists adult tickets at 70,000 VND and free entry under 16. The [official Vietnam guide](https://vietnam.travel/things-to-do/11-must-see-attractions-ha-noi/) also says it closes on Mondays, so avoid that day and confirm the hours at the ticket office."
+          ]
+        },
+        {
+          "h2": "How do you visit the Ho Chi Minh Mausoleum?",
+          "answer": "You go in the morning, Tuesday to Thursday and at weekends, with last entry at 10:15 in the season published by [vietnam.travel](https://vietnam.travel/things-to-do/11-must-see-attractions-ha-noi/).",
+          "body": [
+            "The [tourism portal](https://vietnam.travel/things-to-do/11-must-see-attractions-ha-noi/) lists the One Pillar Pagoda next to the mausoleum. Dress modestly, arrive early and check it is not closed for maintenance: another [guide on the same portal](https://vietnam.travel/things-to-do/perfect-weekend-ha-noi/) says it shuts every year from 4 September to 4 November."
+          ]
+        },
+        {
+          "h2": "Do you need an e-visa for Vietnam?",
+          "answer": "Vietnam offers an electronic visa to citizens of all countries, valid for 90 days with multiple entries, according to [the official tourism portal](https://vietnam.travel/plan-your-trip/official-vietnam-evisa-application/).",
+          "body": [
+            "Before buying your flight, check on that [e-visa page](https://vietnam.travel/plan-your-trip/official-vietnam-evisa-application/) which airport or border you will use and apply early."
+          ]
+        },
+        {
+          "h2": "What experiences are there in Hanoi with Travel Puzzle?",
+          "answer": "On the [Hanoi page](/destinos/vn/hanoi) paid experiences come first: street food, a coffee class, a guided visit and a day in Ninh Binh.",
+          "body": [
+            "Then come the free tours of the Free Puzzle collection: you hold your spot without paying and at the end you give the guide what you think is fair. For more of the country, see the [Vietnam page](/destinos/vn) and the [Ho Chi Minh guide](/destinos/vn/ho-chi-minh)."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, based on the public sources linked (checked on 30 December 2026) and the site's catalog."
+    }
+  },
+  {
+    "pais": "kr",
+    "ciudad": "seul",
+    "nombre": "Seúl",
+    "targetTerm": "que hacer en seul",
+    "titulo": "Qué hacer en Seúl: palacios, jardín secreto y barrios",
+    "publishedAt": "2026-12-30",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "enBreve": "En Seúl conviene dedicar una mañana al palacio Gyeongbokgung, que cierra los martes según [Visit Korea](https://english.visitkorea.or.kr/enu/ATR/SI_EN_3_1_1_1.jsp?cid=264337+), y otra al jardín secreto de Changdeokgung, que solo se visita con reservación según [Visit Seoul](https://english.visitseoul.net/attractions/2024-cdggarden/ENPl8f5md). El resto del viaje puede ser de barrios y comida.",
+    "sections": [
+      {
+        "h2": "¿Qué días abre el palacio Gyeongbokgung?",
+        "answer": "Abre todos los días menos el martes; si el martes es festivo, abre y cierra al siguiente día hábil, según [Visit Korea](https://english.visitkorea.or.kr/enu/ATR/SI_EN_3_1_1_1.jsp?cid=264337+).",
+        "body": [
+          "El horario cambia por temporada: de noviembre a febrero, de 9:00 a 17:00; de marzo a mayo y de septiembre a octubre, hasta las 18:00, y de junio a agosto, hasta las 18:30, con último ingreso antes del cierre, explica la [ficha del palacio](https://english.visitkorea.or.kr/enu/ATR/SI_EN_3_1_1_1.jsp?cid=264337+).",
+          "El boleto de adulto cuesta 3,000 wones y los extranjeros de 18 años o menos, o de 65 o más, entran sin pagar con identificación, según la misma [ficha oficial](https://english.visitkorea.or.kr/enu/ATR/SI_EN_3_1_1_1.jsp?cid=264337+)."
+        ]
+      },
+      {
+        "h2": "¿Cómo se entra al jardín secreto de Changdeokgung?",
+        "answer": "Con una visita guiada reservada: no hay recorrido libre y cada sesión admite hasta 100 personas por idioma, según [Visit Seoul](https://english.visitseoul.net/attractions/2024-cdggarden/ENPl8f5md).",
+        "body": [
+          "Los recorridos en inglés de diciembre a febrero salen a las 10:30, 11:30 y 14:30, y el jardín cierra los lunes. El boleto de adulto cuesta 5,000 wones y además se necesita el del palacio, detalla la [página del jardín](https://english.visitseoul.net/attractions/2024-cdggarden/ENPl8f5md).",
+          "Aparta lugar desde que tengas tus fechas y llega unos minutos antes al punto de partida."
+        ]
+      },
+      {
+        "h2": "¿Cómo repartir tres días en Seúl?",
+        "answer": "Un día para los palacios y Bukchon, otro para mercados y compras, y el tercero para barrios como Hongdae o una excursión.",
+        "body": [
+          "Agrupa por zonas para pasar menos tiempo en traslados. Lleva calzado cómodo, ropa de abrigo si viajas en invierno y revisa los horarios de cada sitio el día anterior."
+        ]
+      },
+      {
+        "h2": "¿Qué experiencias hay en Seúl con Travel Puzzle?",
+        "answer": "En la [página de Seúl](/destinos/kr/seul) primero están las experiencias con precio: recorridos privados, visita a Gyeongbokgung y Bukchon, foto en hanbok y audioguías.",
+        "body": [
+          "Después aparecen los free tours de la colección Pieza libre: apartas tu lugar sin pagar y al terminar le das al guía lo que consideres justo. Para ver otras ciudades, entra a la [página de Corea del Sur](/destinos/kr). Si quieres ayuda con el orden de los días, escríbenos y te armamos tu viaje."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 30 de diciembre de 2026) y del catálogo del sitio.",
+    "en": {
+      "nombre": "Seoul",
+      "targetTerm": "things to do in seoul",
+      "titulo": "Things to do in Seoul: palaces, secret garden and streets",
+      "enBreve": "In Seoul, give one morning to Gyeongbokgung Palace, closed on Tuesdays according to [Visit Korea](https://english.visitkorea.or.kr/enu/ATR/SI_EN_3_1_1_1.jsp?cid=264337+), and another to the Changdeokgung Secret Garden, which you can only visit with a booking according to [Visit Seoul](https://english.visitseoul.net/attractions/2024-cdggarden/ENPl8f5md). The rest of your trip can be neighbourhoods and food.",
+      "sections": [
+        {
+          "h2": "Which days is Gyeongbokgung Palace open?",
+          "answer": "It opens every day except Tuesday; if Tuesday is a holiday it opens and closes on the next working day, according to [Visit Korea](https://english.visitkorea.or.kr/enu/ATR/SI_EN_3_1_1_1.jsp?cid=264337+).",
+          "body": [
+            "Hours change by season: November to February from 9:00 to 17:00; March to May and September to October until 18:00; June to August until 18:30, with last entry before closing, explains the [palace listing](https://english.visitkorea.or.kr/enu/ATR/SI_EN_3_1_1_1.jsp?cid=264337+).",
+            "An adult ticket costs 3,000 won, and foreigners aged 18 or under, or 65 or over, enter at no charge with ID, according to the same [official listing](https://english.visitkorea.or.kr/enu/ATR/SI_EN_3_1_1_1.jsp?cid=264337+)."
+          ]
+        },
+        {
+          "h2": "How do you get into the Changdeokgung Secret Garden?",
+          "answer": "On a booked guided visit: there is no free wandering and each session takes up to 100 people per language, according to [Visit Seoul](https://english.visitseoul.net/attractions/2024-cdggarden/ENPl8f5md).",
+          "body": [
+            "English tours from December to February leave at 10:30, 11:30 and 14:30, and the garden closes on Mondays. An adult ticket is 5,000 won and you also need the palace ticket, details the [garden page](https://english.visitseoul.net/attractions/2024-cdggarden/ENPl8f5md).",
+            "Book as soon as you have dates and arrive a few minutes early at the meeting point."
+          ]
+        },
+        {
+          "h2": "How should you split three days in Seoul?",
+          "answer": "One day for the palaces and Bukchon, another for markets and shopping, and a third for districts such as Hongdae or a day trip.",
+          "body": [
+            "Group places by area to spend less time in transit. Wear comfortable shoes, pack warm clothes in winter and check each site's hours the day before."
+          ]
+        },
+        {
+          "h2": "What experiences are there in Seoul with Travel Puzzle?",
+          "answer": "On the [Seoul page](/destinos/kr/seul) paid experiences come first: private tours, a Gyeongbokgung and Bukchon visit, hanbok photos and audio guides.",
+          "body": [
+            "Then come the free tours of the Free Puzzle collection: you hold your spot without paying and at the end you give the guide what you think is fair. For other cities, open the [South Korea page](/destinos/kr). If you want help ordering your days, write to us and we'll put your trip together."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, based on the public sources linked (checked on 30 December 2026) and the site's catalog."
+    }
+  },
+  {
+    "pais": "se",
+    "ciudad": "estocolmo",
+    "nombre": "Estocolmo",
+    "targetTerm": "que hacer en estocolmo",
+    "titulo": "Qué hacer en Estocolmo: Vasa, palacio y archipiélago",
+    "publishedAt": "2026-12-30",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "enBreve": "En Estocolmo vale la pena combinar el Museo Vasa, que abre de 10:00 a 17:00 y los miércoles hasta las 20:00 según [su página oficial](https://www.vasamuseet.se/en/visit/before-you-visit/), con un paseo por el casco antiguo, el palacio de Estocolmo y un recorrido en barco por el archipiélago.",
+    "sections": [
+      {
+        "h2": "¿Qué horario tiene el Museo Vasa?",
+        "answer": "Abre de 10:00 a 17:00 y los miércoles hasta las 20:00, según la [página del Museo Vasa](https://www.vasamuseet.se/en/visit/before-you-visit/), actualizada en diciembre de 2026.",
+        "body": [
+          "La entrada de adulto cuesta 195 coronas suecas y de 0 a 18 años no se paga, indica la misma [información para la visita](https://www.vasamuseet.se/en/visit/before-you-visit/). El museo no acepta efectivo y tampoco permite maletas grandes.",
+          "Comprar antes no da acceso preferente, y el boleto vale para el día marcado, explica su [sección de preguntas frecuentes](https://faq.vasamuseet.se/category/33?lang=en)."
+        ]
+      },
+      {
+        "h2": "¿Se puede visitar el palacio de Estocolmo?",
+        "answer": "Sí, está abierto al público durante el año, según la [página del palacio](https://www.kungligaslotten.se/english/royal-palaces-and-sites/the-royal-palace), aunque conviene revisar el horario del día.",
+        "body": [
+          "En el [sitio de los palacios de la corte](https://www.kungligaslotten.se/english/royal-palaces-and-sites/the-royal-palace) hay liga para comprar boletos. Como es una sede oficial, puede haber cierres por actos de la corona: confirma antes de ir.",
+          "El palacio está en Gamla Stan, el casco antiguo, así que puedes recorrer sus calles antes o después."
+        ]
+      },
+      {
+        "h2": "¿Cómo organizar dos días en Estocolmo?",
+        "answer": "Un día para Gamla Stan y el palacio, y otro para el Museo Vasa y un paseo por el agua.",
+        "body": [
+          "En invierno oscurece temprano: programa las visitas al aire libre antes de la tarde y deja los museos para el final del día, sobre todo en miércoles."
+        ]
+      },
+      {
+        "h2": "¿Qué experiencias hay en Estocolmo con Travel Puzzle?",
+        "answer": "En la [página de Estocolmo](/destinos/se/estocolmo) primero están las experiencias con precio: visita guiada al Museo Vasa, paseo exterior por el palacio y recorrido por el archipiélago.",
+        "body": [
+          "Después aparecen los free tours de la colección Pieza libre: apartas tu lugar sin pagar y al terminar le das al guía lo que consideres justo. Más opciones en la [página de Suecia](/destinos/se). Si quieres ayuda con el orden de los días, escríbenos y te armamos tu viaje."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 30 de diciembre de 2026) y del catálogo del sitio.",
+    "en": {
+      "nombre": "Stockholm",
+      "targetTerm": "things to do in stockholm",
+      "titulo": "Things to do in Stockholm: Vasa, palace and islands",
+      "enBreve": "In Stockholm, it is worth pairing the Vasa Museum, open 10:00 to 17:00 and until 20:00 on Wednesdays according to [its official page](https://www.vasamuseet.se/en/visit/before-you-visit/), with a walk through the old town, the Royal Palace and a boat tour of the archipelago.",
+      "sections": [
+        {
+          "h2": "What are the Vasa Museum opening hours?",
+          "answer": "It opens from 10:00 to 17:00 and until 20:00 on Wednesdays, according to the [Vasa Museum page](https://www.vasamuseet.se/en/visit/before-you-visit/), updated in December 2026.",
+          "body": [
+            "An adult ticket costs 195 Swedish kronor and ages 0 to 18 pay nothing, says the same [visitor information](https://www.vasamuseet.se/en/visit/before-you-visit/). The museum does not take cash and does not allow large bags.",
+            "Buying ahead gives no priority entry, and the ticket is valid for the date on it, explains its [frequently asked questions](https://faq.vasamuseet.se/category/33?lang=en)."
+          ]
+        },
+        {
+          "h2": "Can you visit the Royal Palace?",
+          "answer": "Yes, it is open to the public during the year, according to the [Royal Palace page](https://www.kungligaslotten.se/english/royal-palaces-and-sites/the-royal-palace), though you should check the hours for your day.",
+          "body": [
+            "The [royal palaces website](https://www.kungligaslotten.se/english/royal-palaces-and-sites/the-royal-palace) links to ticket sales. As it is an official seat, there can be closures for royal functions: confirm before you go.",
+            "The palace sits in Gamla Stan, the old town, so you can walk its streets before or after."
+          ]
+        },
+        {
+          "h2": "How should you plan two days in Stockholm?",
+          "answer": "One day for Gamla Stan and the palace, another for the Vasa Museum and a trip on the water.",
+          "body": [
+            "It gets dark early in winter: schedule outdoor visits before the afternoon and keep museums for the end of the day, especially on Wednesdays."
+          ]
+        },
+        {
+          "h2": "What experiences are there in Stockholm with Travel Puzzle?",
+          "answer": "On the [Stockholm page](/destinos/se/estocolmo) paid experiences come first: a guided Vasa Museum visit, an outdoor palace walk and an archipelago tour.",
+          "body": [
+            "Then come the free tours of the Free Puzzle collection: you hold your spot without paying and at the end you give the guide what you think is fair. More options on the [Sweden page](/destinos/se). If you want help ordering your days, write to us and we'll put your trip together."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, based on the public sources linked (checked on 30 December 2026) and the site's catalog."
+    }
+  },
+  {
+    "pais": "sk",
+    "ciudad": "bratislava",
+    "nombre": "Bratislava",
+    "targetTerm": "que hacer en bratislava",
+    "titulo": "Qué hacer en Bratislava: castillo, centro y Devín",
+    "publishedAt": "2026-12-30",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "enBreve": "Bratislava se recorre bien en uno o dos días: el castillo tiene jardines abiertos de 8:00 a 22:00 y un museo que cierra los martes, según [la oficina de turismo](https://www.visitbratislava.com/places/bratislava-castle/). Suma el centro histórico y, si hay tiempo, una excursión en barco al castillo de Devín.",
+    "sections": [
+      {
+        "h2": "¿Cuándo abre el museo del castillo de Bratislava?",
+        "answer": "De miércoles a lunes, de 10:00 a 18:00; los martes está cerrado, según [Visit Bratislava](https://www.visitbratislava.com/places/bratislava-castle/).",
+        "body": [
+          "El [Museo Nacional Eslovaco](https://www.snm.sk/en/visit/opening-hours) confirma el mismo horario e indica que el último ingreso es a las 17:00.",
+          "Los boletos del museo se venden en la taquilla dentro del castillo, mientras que los jardines y terrenos se visitan sin costo de 8:00 a 22:00, explica la [ficha turística](https://www.visitbratislava.com/places/bratislava-castle/)."
+        ]
+      },
+      {
+        "h2": "¿Qué más ver cerca del castillo?",
+        "answer": "El centro histórico queda a poca distancia y se camina con calma en medio día.",
+        "body": [
+          "Deja la subida al castillo para cuando haya buena luz y guarda la tarde para las plazas, los cafés y la orilla del Danubio. Si te gusta la historia, hay recorridos sobre Eslovaquia y el Holocausto."
+        ]
+      },
+      {
+        "h2": "¿Cuántos días hacen falta en Bratislava?",
+        "answer": "Con un día ves lo principal; con dos puedes añadir Devín, una cata de vinos o una excursión.",
+        "body": [
+          "Muchas personas la combinan con otras ciudades de Europa Central. Revisa horarios de cada sitio un día antes, sobre todo en días festivos y en invierno."
+        ]
+      },
+      {
+        "h2": "¿Qué experiencias hay en Bratislava con Travel Puzzle?",
+        "answer": "En la [página de Bratislava](/destinos/sk/bratislava) primero están las experiencias con precio: cata de vinos, excursión en barco a Devín, recorridos guiados y audioguías.",
+        "body": [
+          "Después aparecen los free tours de la colección Pieza libre: apartas tu lugar sin pagar y al terminar le das al guía lo que consideres justo. Consulta también la [página de Eslovaquia](/destinos/sk). Si quieres ayuda con el orden de los días, escríbenos y te armamos tu viaje."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 30 de diciembre de 2026) y del catálogo del sitio.",
+    "en": {
+      "nombre": "Bratislava",
+      "targetTerm": "things to do in bratislava",
+      "titulo": "Things to do in Bratislava: castle, old town and Devin",
+      "enBreve": "Bratislava works well over one or two days: the castle has its gardens open from 8:00 to 22:00 and a museum that closes on Tuesdays, according to [the tourist office](https://www.visitbratislava.com/places/bratislava-castle/). Add the old town and, if you have time, a boat trip to Devin Castle.",
+      "sections": [
+        {
+          "h2": "When is the Bratislava Castle museum open?",
+          "answer": "Wednesday to Monday from 10:00 to 18:00; it is closed on Tuesdays, according to [Visit Bratislava](https://www.visitbratislava.com/places/bratislava-castle/).",
+          "body": [
+            "The [Slovak National Museum](https://www.snm.sk/en/visit/opening-hours) confirms the same hours and says last entry is at 17:00.",
+            "Museum tickets are sold at the cash desk inside the castle, while the gardens and grounds can be visited at no cost from 8:00 to 22:00, explains the [tourist listing](https://www.visitbratislava.com/places/bratislava-castle/)."
+          ]
+        },
+        {
+          "h2": "What else is there to see near the castle?",
+          "answer": "The old town is close by and can be walked at an easy pace in half a day.",
+          "body": [
+            "Climb to the castle when the light is good and keep the afternoon for squares, cafes and the Danube riverside. If you like history, there are tours about Slovakia and the Holocaust."
+          ]
+        },
+        {
+          "h2": "How many days do you need in Bratislava?",
+          "answer": "One day covers the highlights; two let you add Devin, a wine tasting or a day trip.",
+          "body": [
+            "Many travellers combine it with other cities in Central Europe, so plan it as a short stop. Check each site's hours the day before, especially on holidays and in winter."
+          ]
+        },
+        {
+          "h2": "What experiences are there in Bratislava with Travel Puzzle?",
+          "answer": "On the [Bratislava page](/destinos/sk/bratislava) paid experiences come first: wine tasting, a boat trip to Devin, guided walks and audio guides.",
+          "body": [
+            "Then come the free tours of the Free Puzzle collection: you hold your spot without paying and at the end you give the guide what you think is fair. See also the [Slovakia page](/destinos/sk). If you want help ordering your days, write to us and we'll put your trip together."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, based on the public sources linked (checked on 30 December 2026) and the site's catalog."
+    }
+  },
+  {
+    "pais": "ae",
+    "ciudad": "dubai",
+    "nombre": "Dubái",
+    "targetTerm": "que hacer en dubai",
+    "titulo": "Qué hacer en Dubái: Burj Khalifa, barrio viejo y desierto",
+    "publishedAt": "2026-12-30",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "enBreve": "En Dubái conviene reservar la subida al Burj Khalifa, abierta a diario según [Emaar](https://www.emaar.com/en/at-the-top-burj-khalifa), y dedicar otra mañana al museo Al Shindagha, en la zona histórica junto a la ría, según su [información oficial](https://alshindagha.dubaiculture.gov.ae/en/PlanYourVisit/Pages/default.aspx). El desierto suele ocupar una tarde completa.",
+    "sections": [
+      {
+        "h2": "¿Cuánto cuesta subir al Burj Khalifa?",
+        "answer": "Los boletos empiezan en 199 dírhams para los pisos 124 y 125, y el precio cambia según fecha y hora, indica [Emaar](https://www.emaar.com/en/at-the-top-burj-khalifa).",
+        "body": [
+          "El mirador abre a diario de 7:00 a 23:00, con último acceso al salón superior a las 22:00. La opción del piso 148 parte de 399 dírhams, según la [página oficial](https://www.emaar.com/en/at-the-top-burj-khalifa).",
+          "La entrada está en el Dubai Mall y se llega en metro, taxi o coche, explica [el mismo operador del mirador](https://www.emaar.com/en/at-the-top-burj-khalifa)."
+        ]
+      },
+      {
+        "h2": "¿Qué horario tiene el museo Al Shindagha?",
+        "answer": "Abre todos los días de 10:00 a 20:00, con último ingreso a las 19:00, según [Dubai Culture](https://alshindagha.dubaiculture.gov.ae/en/PlanYourVisit/Pages/default.aspx).",
+        "body": [
+          "La entrada de las casas cuesta 50 dírhams para adultos y 20 para estudiantes; los niños no pagan, indica la [página para planear la visita](https://alshindagha.dubaiculture.gov.ae/en/PlanYourVisit/Pages/default.aspx).",
+          "Es una buena forma de entender la ciudad antes de ver sus torres."
+        ]
+      },
+      {
+        "h2": "¿Cómo repartir tres días en Dubái?",
+        "answer": "Un día para el barrio antiguo y los zocos, otro para la zona moderna y el tercero para el desierto.",
+        "body": [
+          "Reserva primero lo que tiene horario fijo y deja las caminatas al aire libre para las horas menos calurosas. Lleva ropa ligera que cubra hombros para mezquitas y sitios tradicionales."
+        ]
+      },
+      {
+        "h2": "¿Qué experiencias hay en Dubái con Travel Puzzle?",
+        "answer": "En la [página de Dubái](/destinos/ae/dubai) primero están las experiencias con precio: recorrido a pie, tour privado, safari por el desierto y visita al Dubái antiguo.",
+        "body": [
+          "Después aparecen los free tours de la colección Pieza libre: apartas tu lugar sin pagar y al terminar le das al guía lo que consideres justo. También puedes ver la [página de Emiratos Árabes Unidos](/destinos/ae). Si quieres ayuda con el orden de los días, escríbenos y te armamos tu viaje."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 30 de diciembre de 2026) y del catálogo del sitio.",
+    "en": {
+      "nombre": "Dubai",
+      "targetTerm": "things to do in dubai",
+      "titulo": "Things to do in Dubai: Burj Khalifa, old town and desert",
+      "enBreve": "In Dubai, book your Burj Khalifa visit, open daily according to [Emaar](https://www.emaar.com/en/at-the-top-burj-khalifa), and spend another morning at Al Shindagha Museum, in the historic area by the creek, according to its [official information](https://alshindagha.dubaiculture.gov.ae/en/PlanYourVisit/Pages/default.aspx). The desert usually takes a full afternoon of your trip, so plan it apart.",
+      "sections": [
+        {
+          "h2": "How much does it cost to go up the Burj Khalifa?",
+          "answer": "Tickets start at 199 dirhams for levels 124 and 125, and prices change by date and time, says [Emaar](https://www.emaar.com/en/at-the-top-burj-khalifa).",
+          "body": [
+            "The observation deck opens daily from 7:00 to 23:00, with last entry to the top lounge at 22:00. The level 148 option starts at 399 dirhams, according to the [official page](https://www.emaar.com/en/at-the-top-burj-khalifa).",
+            "The entrance is inside Dubai Mall and you can get there by metro, taxi or car, explains [the same deck operator](https://www.emaar.com/en/at-the-top-burj-khalifa)."
+          ]
+        },
+        {
+          "h2": "What are Al Shindagha Museum hours?",
+          "answer": "It opens every day from 10:00 to 20:00, with last entry at 19:00, according to [Dubai Culture](https://alshindagha.dubaiculture.gov.ae/en/PlanYourVisit/Pages/default.aspx).",
+          "body": [
+            "Entry to the houses costs 50 dirhams for adults and 20 for students; children pay nothing, says the [visit planning page](https://alshindagha.dubaiculture.gov.ae/en/PlanYourVisit/Pages/default.aspx).",
+            "It is a good way to understand the city before seeing its towers."
+          ]
+        },
+        {
+          "h2": "How should you split three days in Dubai?",
+          "answer": "One day for the old quarter and souks, another for the modern district and a third for the desert.",
+          "body": [
+            "Book timed visits first and keep outdoor walks for the cooler hours. Bring light clothes that cover the shoulders for mosques and traditional sites."
+          ]
+        },
+        {
+          "h2": "What experiences are there in Dubai with Travel Puzzle?",
+          "answer": "On the [Dubai page](/destinos/ae/dubai) paid experiences come first: a walking tour, a private day tour, a desert safari and an old Dubai visit.",
+          "body": [
+            "Then come the free tours of the Free Puzzle collection: you hold your spot without paying and at the end you give the guide what you think is fair. See also the [United Arab Emirates page](/destinos/ae). If you want help ordering your days, write to us and we'll put your trip together."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, based on the public sources linked (checked on 30 December 2026) and the site's catalog."
+    }
   }
 ]
