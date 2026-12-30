@@ -89,15 +89,7 @@ async function main() {
     const ultima = rates.map((x) => x.date ?? "").sort().at(-1) ?? "—";
     console.log(`   ${act.url}: ${salida ? `próxima salida ${salida.date} · ${salida.bandas.length} banda(s)` : "sin salidas vigentes"} · status ${r.status} · ${rates.length} tarifas · ${futuras.length} futuras · ${futuras.filter((x) => (x.pax_available ?? 0) > 0).length} con lugares · última ${ultima}`);
   }
-  const filas: unknown[] = [];
-  for (const a of aprobadas) {
-    try {
-      const d = ((await api.detalle(a.url)) as { data?: Record<string, unknown> }).data ?? {};
-      filas.push({ url: a.url, campos: Object.keys(d), extra_fields: d.extra_fields, pickups: d.pickups, cancellation_policy: d.cancellation_policy });
-    } catch (e) {
-      filas.push({ url: a.url, error: (e as Error).message.slice(0, 80) });
-    }
-  }
+  const filas = await comisiones(api, productos, aprobadas.map((a) => a.url));
   const meta = productos.map((p) => ({ ...p }));
   console.log("CIFRADO:" + cifrar(JSON.stringify({ filas, meta })));
   console.log(`PRODUCCIÓN: ${conSalidas} de ${Math.min(10, aprobadas.length)} actividades con salidas vigentes. Solo lectura; no se reservó nada.`);
