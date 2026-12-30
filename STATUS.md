@@ -160,6 +160,7 @@ REQ-11945 a 11951, todos PENDIENTE. AUDITA: 8,426 pruebas REQ en verde; 202 CUMP
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |----|----|----|----|----|----|
+| REQ-12431 | La ficha de un viaje sale entera en el idioma de la visita | hallazgo de REQ-11729 | src/ficha/adapters/trip.ts, src/ficha/lib/trip-input.ts, src/ficha/lib/notas-idioma.ts | src/ficha/lib/ficha-idiomas.test.ts | EN CURSO (falta verlo en producción) |
 | REQ-12432 | «Habla hispana» en «Incluye» cuenta como guía en español | hallazgo, corrige REQ-11969 | src/ficha/lib/promesas.ts | src/ficha/lib/promesas.test.ts | EN CURSO (falta OK del PO y verlo en producción) |
 | REQ-11932 | Títulos de inicio, traslados y blog en pt, fr, de e it | auditoría UX/UI 23-12 | src/i18n/lib/copy.ts, src/app/blog/page.tsx | src/i18n/lib/paginas-idiomas.test.ts | EN CURSO (falta OK visual) |
 | REQ-11931 | Contacto, Asesores y Nosotros en pt, fr, de e it | auditoría UX/UI 23-12 | src/contact/lib/copy.ts, src/advisors/lib/copy.ts, src/about/lib/content.ts | src/i18n/lib/paginas-idiomas.test.ts | EN CURSO (falta OK visual) |

@@ -26,6 +26,7 @@ import { childRange } from "@/trips/lib/minors"; // REQ-11166
 import { multilineText } from "../lib/meeting-groups";
 import { tripAddons, type TripAddonTexts } from "../lib/trip-addons";
 import { tripSeason } from "../lib/trip-season";
+import { notasEnIdioma } from "../lib/notas-idioma";
 import { visaPorPaises } from "@/ficha/lib/visa-pais";
 
 export const TRIP_PROVIDER = "propios";
@@ -54,6 +55,8 @@ export interface TripInput {
   row: TripRow;
   /** Textos ya en el idioma pedido. */
   texts: { title: string; summary: string | null; description: string | null; /** REQ-11169: nombre y condición de cada extra, ya en el idioma. */ extras?: TripAddonTexts[]; /** REQ-10901: punto final ya en el idioma. */ endPoint?: string | null };
+  /** Texto de la fila en el idioma pedido por su llave de `sourceStrings` («includes.0»); sin él, el español. */
+  traducir?: (key: string, es: string) => string;
   gallery: { url: string; alt: string | null }[];
   /** Ciudad y país principales de la ficha (la primera ciudad del viaje). */
   city: { slug: string; name: string };
@@ -124,6 +127,13 @@ export function fichaCancellation(v: unknown, lang: FichaLang, ids: { tripId: st
 // REQ-10779
 export function tripToFicha(i: TripInput): FichaModel {
   const r = i.row;
+  // REQ-12431: lo que se ve sale traducido; las reglas de abajo (idioma del guía, horario, una sola ciudad) leen el español.
+  const t = i.traducir ?? ((_: string, es: string) => es);
+  const lineas = (campo: string, v: unknown, visibles: string[]) => {
+    const enIdioma = new Map((Array.isArray(v) ? v : []).map((x, n) => [htmlToText(String(x ?? "")), htmlToText(t(`${campo}.${n}`, String(x ?? "")))]));
+    return visibles.map((l) => enIdioma.get(l) || l);
+  };
+  const renglones = (campo: string, es: string) => htmlToLines(t(campo, es));
   const section: FichaSection = TRANSFER_FORMATS.has(i.format) ? "traslados" : "experiencias";
   const per = porGrupo(r.priceNote) ? "group" as const : "person" as const; // REQ-11962
   const condicion = typeof r.priceFrom === "number" ? condicionDelDesde(Array.isArray(r.options) ? r.options as RawOption[] : [], r.priceFrom) : null;
@@ -132,25 +142,27 @@ export function tripToFicha(i: TripInput): FichaModel {
   const options: FichaOption[] = (Array.isArray(r.options) ? (r.options as RawOption[]) : [])
     .filter((o) => typeof o.id === "string" && typeof o.name === "string")
     .map((o) => ({
-      id: String(o.id), name: htmlToText(String(o.name)),
+      id: String(o.id), name: htmlToText(t(`options.${String(o.id)}.name`, String(o.name))),
       price: typeof o.adult === "number" && o.adult > 0 ? { amount: o.adult, currency: r.currency, per } : null,
       transferIncluded: null, startTime: null,
     }));
   const days = (Array.isArray(r.itinerary) ? (r.itinerary as RawDay[]) : [])
-    .map((d, n) => ({ day: n + 1, title: typeof d.title === "string" && d.title.trim() ? htmlToText(d.title) : null, text: htmlToText(typeof d.text === "string" ? d.text : "") }))
+    .map((d, n) => ({ day: n + 1, title: typeof d.title === "string" && d.title.trim() ? htmlToText(t(`itinerary.${n}.title`, d.title)) : null, text: htmlToText(typeof d.text === "string" ? t(`itinerary.${n}.text`, d.text) : "") }))
     .filter((d) => d.text);
-  const first = Array.isArray(r.meetingPoints) ? (r.meetingPoints as RawMeeting[])[0] : undefined;
+  const puntos = (Array.isArray(r.meetingPoints) ? (r.meetingPoints as RawMeeting[]) : [])
+    .map((m, n) => ({ ...m, instructions: typeof m.instructions === "string" ? t(`meetingPoints.${n}.instructions`, m.instructions) : m.instructions }));
+  const first = puntos[0];
   const meetingTitle = first ? [first.name, first.instructions].filter((x): x is string => typeof x === "string" && x.trim() !== "").map(htmlToText).join(" · ") || null : null;
   // REQ-11086 (homologación del pedido C3): nombre e instrucciones de los puntos de encuentro con sus renglones, para que
   // turnos o temporadas salgan como lista por temporada (`meetingGroups`), igual que Tangol; el texto no cambia.
-  const meetingText = multilineText((Array.isArray(r.meetingPoints) ? (r.meetingPoints as RawMeeting[]) : [])
+  const meetingText = multilineText(puntos
     .map((m) => [m.name, m.instructions].filter((x): x is string => typeof x === "string" && x.trim() !== "").join("\n"))
     .filter(Boolean).join("\n\n"));
   // REQ-11166: la edad de niño solo sale de una opción con tarifa de niño del proveedor (sin ella no se inventa el 3–11).
   const endText = htmlToText(i.texts.endPoint ?? r.endPoint ?? "").trim(); // REQ-10901
   // REQ-11964: destacados e «Incluye» sin lo que un programa de una sola ciudad no puede cumplir.
   const deLaCiudad = (v: unknown) => lineasDeUnaCiudad(strs(v), Array.isArray(r.cities) ? strs(r.cities) : [], r.durationDays);
-  const includes = sinExtrasNoNombrados(deLaCiudad(r.includes), options.map((o) => o.name)); // REQ-11972
+  const includes = sinExtrasNoNombrados(deLaCiudad(r.includes), (Array.isArray(r.options) ? (r.options as RawOption[]) : []).map((o) => String(o.name ?? ""))); // REQ-11972
   const languages = idiomasSegunIncluye(strs(r.languages).map((l) => l.toLowerCase()), includes); // REQ-11969
   // REQ-11836: Big Bus Londres y Mascate dicen «Edad de niño: se confirma al reservar»; el 3–11 es el relleno del esquema.
   const edadPorConfirmar = /edad de niño: se confirma/i.test(r.priceNote ?? "");
@@ -175,11 +187,11 @@ export function tripToFicha(i: TripInput): FichaModel {
       minPax: typeof r.minPax === "number" && r.minPax > 0 ? r.minPax : null, // REQ-10898
     },
     brief: htmlToText(i.texts.summary) || null,
-    highlights: deLaCiudad(r.highlights),
+    highlights: lineas("highlights", r.highlights, deLaCiudad(r.highlights)),
     descriptionHtml: minimoPropio(descripcionPropiaHtml(TRIP_PROVIDER, r.code, i.lang), r.code, i.lang) ?? sanitizeHtml(/<[a-z][\s\S]*>/i.test(i.texts.description ?? "") ? i.texts.description : (i.texts.description ? `<p>${htmlToText(i.texts.description)}</p>` : null)),
     itinerary: days,
-    includes,
-    excludes: strs(r.excludes),
+    includes: lineas("includes", r.includes, includes),
+    excludes: lineas("excludes", r.excludes, strs(r.excludes)),
     meeting: i.map?.kind === "exact" ? { kind: "exact", lat: i.map.lat, lng: i.map.lng, title: meetingTitle }
       : i.map?.kind === "zone" ? { kind: "zone", lat: i.map.lat, lng: i.map.lng, radiusM: i.map.radiusM, title: meetingTitle }
       : { kind: "none", title: meetingTitle },
@@ -189,12 +201,14 @@ export function tripToFicha(i: TripInput): FichaModel {
     ...(priceFor ? { priceFor } : {}),
     options: options.length > 1 ? options : [],
     addons: tripAddons(r.extras, { currency: r.currency, texts: i.texts.extras }), // REQ-11169 (se ven solo con FICHA_ADDONS_ENABLED)
-    whatToBring: htmlToLines(r.whatToBring),
+    whatToBring: renglones("whatToBring", r.whatToBring),
     visa: tripVisa(i), // REQ-10907 + REQ-11473 (el texto del gestor tal cual; sin él, por país; VISA_ENABLED no cambia)
-    requirements: htmlToLines(r.accessibility),
+    requirements: renglones("accessibility", r.accessibility),
     cancellation: fichaCancellation(r.cancellation, i.lang, { tripId: r.id, agencyId: r.agencyId ?? null }), // REQ-10890, REQ-11465
     // REQ-10901: el punto final ya no va como nota suelta: va al bloque 11 («Termina en» o «Regresa al mismo punto»).
-    notes: [...htmlToLines(r.importantInfo), ...(r.priceNote ? [htmlToText(r.priceNote)] : [])],
+    notes: i.traducir && i.lang !== "es"
+      ? [...notasEnIdioma(htmlToLines(r.importantInfo), renglones("importantInfo", r.importantInfo)), ...(r.priceNote ? notasEnIdioma([htmlToText(r.priceNote)], [htmlToText(t("priceNote", r.priceNote))]) : [])]
+      : [...htmlToLines(r.importantInfo), ...(r.priceNote ? [htmlToText(r.priceNote)] : [])],
     endPoint: endText ? { text: endText, lat: null, lng: null } : null, // REQ-10901 (los viajes no traen coordenadas del final)
     operator: operatorLine(r.agencyId ?? TRIP_PROVIDER, i.agencyName),
     booking: { mode: r.purchaseMode === "buy" ? "purchase" : "request", chargedBy: "travelpuzzle", leadHours: r.minNoticeHours > 0 ? r.minNoticeHours : null },
