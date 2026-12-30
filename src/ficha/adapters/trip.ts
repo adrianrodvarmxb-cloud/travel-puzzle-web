@@ -8,6 +8,7 @@
  * finales que ya están en la fila pública.
  */
 import { idiomasSegunIncluye, lineasDeUnaCiudad, sinExtrasNoNombrados, sinGuiaEnEspanol } from "../lib/promesas"; // REQ-11964, REQ-11969
+import { minimoPropio } from "../lib/correccion-agencia"; // REQ-12402
 import { condicionDelDesde, textoCondicion, TEXTO_COTIZAR } from "@/trips/lib/condicion-desde";
 import { porGrupo } from "../../trips/lib/pricing";
 import { descripcionPropiaHtml } from "../lib/descripciones-propias"; // REQ-11744
@@ -175,7 +176,7 @@ export function tripToFicha(i: TripInput): FichaModel {
     },
     brief: htmlToText(i.texts.summary) || null,
     highlights: deLaCiudad(r.highlights),
-    descriptionHtml: descripcionPropiaHtml(TRIP_PROVIDER, r.code, i.lang) ?? sanitizeHtml(/<[a-z][\s\S]*>/i.test(i.texts.description ?? "") ? i.texts.description : (i.texts.description ? `<p>${htmlToText(i.texts.description)}</p>` : null)),
+    descriptionHtml: minimoPropio(descripcionPropiaHtml(TRIP_PROVIDER, r.code, i.lang), r.code, i.lang) ?? sanitizeHtml(/<[a-z][\s\S]*>/i.test(i.texts.description ?? "") ? i.texts.description : (i.texts.description ? `<p>${htmlToText(i.texts.description)}</p>` : null)),
     itinerary: days,
     includes,
     excludes: strs(r.excludes),
