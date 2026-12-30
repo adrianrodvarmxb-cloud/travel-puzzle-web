@@ -101,7 +101,7 @@ export const Navbar = ({ overHero = false }: { overHero?: boolean } = {}) => {
 
   return (
     <>
-    <nav className="sticky top-0 z-50 border-b border-white/10 bg-[#070D24]/95 backdrop-blur-xl transition-colors data-[clear=true]:border-white/30 data-[clear=true]:bg-[#070D24]/50 data-[clear=true]:backdrop-blur-none" data-clear={clear} onBlur={(e) => { if (mobileMenuOpen && e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setMobileMenuOpen(false); }} /* REQ-11978 */>{/* REQ-11603: menú de cristal */}
+    <nav className="sticky top-0 z-50 shadow-[0_1px_0] shadow-white/10 bg-[#070D24]/95 backdrop-blur-xl transition-colors data-[clear=true]:shadow-white/30 data-[clear=true]:bg-[#070D24]/50 data-[clear=true]:backdrop-blur-none" data-clear={clear} onBlur={(e) => { if (mobileMenuOpen && e.relatedTarget && !e.currentTarget.contains(e.relatedTarget)) setMobileMenuOpen(false); }} /* REQ-11978 */>{/* REQ-11603: menú de cristal */}
       {/* REQ-11977 */}
       <a href="#contenido" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-white focus:px-4 focus:py-2 focus:text-[#0A1330]">{SKIP[language] ?? SKIP.es}</a>
       {/* REQ-11142: 64 px en celular (sin el py-2); escritorio igual. */}
