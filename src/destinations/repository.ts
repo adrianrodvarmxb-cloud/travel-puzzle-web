@@ -128,7 +128,7 @@ export function createDestinationsRepo(db: D1Read, opts: { cityName: (tr: unknow
     },
     async trips() {
       // REQ-523/524: agencia, días y resumen para la tarjeta única.
-      const rows = await all('SELECT tr."id", tr."slug", tr."kind", tr."titleEs", tr."titleEn", tr."summaryEs", tr."durationDays", tr."agencyId", a."name" AS "agencyName", tr."countries", tr."cities", tr."images", tr."priceFrom", tr."currency", tr."updatedAt" FROM "Trip" tr LEFT JOIN "Agency" a ON a."id" = tr."agencyId" WHERE tr."status" = \'published\'');
+      const rows = await all('SELECT tr."id", tr."slug", tr."kind", tr."titleEs", COALESCE(NULLIF(tr."titleEn", \'\'), CASE WHEN json_valid(tr."translations") THEN json_extract(tr."translations", \'$.en.title.text\') END, tr."titleEn") AS "titleEn", tr."summaryEs", tr."durationDays", tr."agencyId", a."name" AS "agencyName", tr."countries", tr."cities", tr."images", tr."priceFrom", tr."currency", tr."updatedAt" FROM "Trip" tr LEFT JOIN "Agency" a ON a."id" = tr."agencyId" WHERE tr."status" = \'published\'');
       return rows.map((r) => {
         const images = json(r.images);
         const texto = (v: unknown, l: "es" | "en") => (r.agencyId ? corregirTexto(String(v ?? ""), l) : String(v ?? "")); // REQ-12401

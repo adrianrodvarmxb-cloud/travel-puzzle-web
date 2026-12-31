@@ -88,7 +88,7 @@ const COPY_ACTIVIDAD: Record<SupportedLanguage, Copy> = {
   en: { seccion: "Activities", h1: "{n} in {c}", titulo: "{n} in {c}: {t} options", intro: "{n} in {c}: compare {t} tours by price, length and what they include. Mila, our AI assistant, helps you on WhatsApp." },
   pt: { seccion: "Atividades", h1: "{n}: {c}", titulo: "{n}: {c}", intro: "{n}, {c}: compare {t} passeios. A Mila, nossa assistente de IA, ajuda você pelo WhatsApp." },
   fr: { seccion: "Activités", h1: "{n} : {c}", titulo: "{n} : {c}", intro: "{n}, {c} : comparez {t} visites. Mila, notre assistante IA, vous aide sur WhatsApp." },
-  de: { seccion: "Aktivitäten", h1: "{n}: {c}", titulo: "{n}: {c}", intro: "{n}, {c}: {t} Touren im Vergleich. Mila, unsere KI-Assistentin, hilft dir über WhatsApp." },
+  de: { seccion: "Aktivitäten", h1: "{n}: {c}", titulo: "{n}: {c}", intro: "{n}, {c}: {t} Touren im Vergleich. Mila, unsere KI-Assistentin, hilft Ihnen über WhatsApp." },
   it: { seccion: "Attività", h1: "{n}: {c}", titulo: "{n}: {c}", intro: "{n}, {c}: confronta {t} tour. Mila, la nostra assistente IA, ti aiuta su WhatsApp." },
 };
 // REQ-11579: textos con datos reales (conteo y ciudad), sin afirmar nada de la atracción.

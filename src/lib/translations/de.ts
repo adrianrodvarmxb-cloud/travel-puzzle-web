@@ -25,13 +25,13 @@ export const de = {
   
   // Home
   'home.whyChoose.title': 'Warum TravelPuzzle wählen',
-  'home.whyChoose.subtitle': 'Wir sind mehr als ein Reisebüro. Wir sind deine Reisegefährten.',
+  'home.whyChoose.subtitle': 'Wir sind mehr als ein Reisebüro. Wir sind Ihre Reisegefährten.',
   'home.whyChoose.safeTravels.title': 'Sichere Reisen',
   'home.whyChoose.safeTravels.subtitle': 'Alle unsere Pakete enthalten umfassende Reiseversicherungen für Ihr Seelenfrieden.',
   'home.whyChoose.personalized.title': 'Personalisierte Aufmerksamkeit',
   'home.whyChoose.personalized.subtitle': 'Jede Reise ist einzigartig. Wir schaffen personalisierte Erlebnisse nach Ihren Wünschen.',
   'home.whyChoose.bestPrice.title': "Klare Preise",
-  'home.whyChoose.bestPrice.subtitle': "Du siehst den Preis vor der Buchung, ohne versteckte Gebühren.",
+  'home.whyChoose.bestPrice.subtitle': "Sie sehen den Preis vor der Buchung, ohne versteckte Gebühren.",
   'home.whyChoose.support.title': '24/7 Support',
   'home.whyChoose.support.subtitle': 'Unser Team ist rund um die Uhr verfügbar, um Ihnen jederzeit zu helfen.',
   'home.whyChoose.experience.title': '15 Jahre Erfahrung',
@@ -43,13 +43,13 @@ export const de = {
   'home.whyChoose.metrics.yearsExperience': 'Jahre Erfahrung',
   'home.whyChoose.metrics.satisfaction': 'Zufriedenheit',
   'home.whyChoose.cta.title': 'Bereit für Ihr nächstes Abenteuer?',
-  'home.whyChoose.cta.subtitle': "Sag uns, wohin du reist, und wir helfen dir bei der Auswahl",
+  'home.whyChoose.cta.subtitle': "Sagen Sie uns, wohin Sie reisen, und wir helfen Ihnen bei der Auswahl",
   'home.whyChoose.cta.planTrip': 'Meine Reise Planen',
   'home.whyChoose.cta.talkExpert': 'Mit einem Experten Sprechen',
   
   // Top Destinations
   'home.topDestinations.badge': 'Top 20 Erlebnisse',
-  'home.topDestinations.title': "Erlebnisse für deine Reise",
+  'home.topDestinations.title': "Erlebnisse für Ihre Reise",
   'home.topDestinations.subtitle': 'Entdecken Sie die meist geschätzten und gebuchten Erlebnisse von Reisenden aus aller Welt',
   'home.topDestinations.book': 'Buchen',
   
@@ -256,7 +256,7 @@ export const de = {
   "tours.noResultsHelp": "Versuche eine andere Stadt oder schreib uns auf WhatsApp.",
   "pagination.pageOf": "Seite {current} von {total}",
   "tours.searchCta": "Suchen",
-  "tours.tipNote": "Gib dem Guide am Ende des Erlebnisses das Trinkgeld, das du für fair hältst.",
+  "tours.tipNote": "Geben Sie dem Guide am Ende des Erlebnisses das Trinkgeld, das Sie für fair halten.",
   // REQ-11427 REQ-11527: llaves que solo tenían es/en (p. ej. «nav.signin» salía literal en /fr/).
   "nav.account": "Mein Konto",
   "nav.signin": "Anmelden",

@@ -58,11 +58,11 @@ const EXTRAS: Record<ReservaLang, Extras> = {
     guideStep2: "Se non la vedi, scrivi a Mila su WhatsApp: il messaggio contiene già il numero di prenotazione e lei contatta l'organizzatore per te.", guideBtn: "Scrivi a Mila su WhatsApp",
   },
   de: {
-    voucherTitle: "Dein Voucher", voucherText: "Öffne ihn auf dem Handy oder speichere ihn als PDF. Deine Buchungsnummer reicht; Ausdrucken ist nicht nötig.", voucherBtn: "Voucher ansehen oder herunterladen",
-    beforeTitle: "Bevor du losgehst", early: "Sei 10 Minuten vorher am Treffpunkt.", keepRef: "Halte deine Buchungsnummer bereit: Sie steht auf dieser Seite und auf deinem Voucher.",
-    tip: "Es ist eine Free Tour: Gib deinem Guide am Ende ein Trinkgeld, das du für fair hältst, in bar und in Landeswährung. Nimm kleine Scheine oder Kleingeld mit.",
-    guideTitle: "Du findest deinen Guide nicht?", guideStep1: "Prüfe Uhrzeit und Treffpunkt; die Karte bringt dich zum genauen Ort.",
-    guideStep2: "Wenn du ihn nicht siehst, schreib Mila auf WhatsApp: Die Nachricht enthält schon deine Buchungsnummer, und sie kontaktiert den Veranstalter für dich.", guideBtn: "Mila auf WhatsApp schreiben",
+    voucherTitle: "Ihr Voucher", voucherText: "Öffnen Sie ihn auf dem Handy oder speichern Sie ihn als PDF. Ihre Buchungsnummer reicht; Ausdrucken ist nicht nötig.", voucherBtn: "Voucher ansehen oder herunterladen",
+    beforeTitle: "Bevor Sie losgehen", early: "Seien Sie 10 Minuten vorher am Treffpunkt.", keepRef: "Halten Sie Ihre Buchungsnummer bereit: Sie steht auf dieser Seite und auf Ihrem Voucher.",
+    tip: "Es ist eine Free Tour: Geben Sie Ihrem Guide am Ende ein Trinkgeld, das Sie für fair halten, in bar und in Landeswährung. Nehmen Sie kleine Scheine oder Kleingeld mit.",
+    guideTitle: "Sie finden Ihren Guide nicht?", guideStep1: "Prüfen Sie Uhrzeit und Treffpunkt; die Karte bringt Sie zum genauen Ort.",
+    guideStep2: "Wenn Sie ihn nicht sehen, schreiben Sie Mila auf WhatsApp: Die Nachricht enthält schon Ihre Buchungsnummer, und sie kontaktiert den Veranstalter für Sie.", guideBtn: "Mila auf WhatsApp schreiben",
   },
 };
 

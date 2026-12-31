@@ -20,6 +20,7 @@ const FRASES: Partial<Record<Lang, [string, string][]>> = {
     ["a series of incredible minor peaks", "a series of minor peaks"], ["a series of incredible smaller peaks", "a series of smaller peaks"],
   ],
   pt: [["Desayuno Buffet", "Café da manhã buffet"]], // REQ-12443
+  de: [["bei der Veranstalter", "beim Veranstalter"]], // REQ-12362
 };
 
 // El punto final en inglés que quedó en el campo en español (campo completo, no fragmentos).

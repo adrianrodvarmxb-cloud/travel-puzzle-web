@@ -34,11 +34,11 @@ const LINK: Record<Lang, Steps> = {
     CONFIRMA,
     "Se houver vaga, enviamos um link de pagamento seguro (Stripe). Sua vaga fica reservada ao pagar.",
     "Se não houver vaga, avisamos e você não paga nada."] },
-  de: { title: "So funktioniert deine Buchung", formTitle: "Buchung anfragen", formNote: "Wir belasten nichts, bis wir bestätigen.", steps: [
-    "Du sendest deine Anfrage. In diesem Schritt wird nichts belastet.",
+  de: { title: "So funktioniert Ihre Buchung", formTitle: "Buchung anfragen", formNote: "Wir belasten nichts, bis wir bestätigen.", steps: [
+    "Sie senden Ihre Anfrage. In diesem Schritt wird nichts belastet.",
     CONFIRMA,
-    "Ist ein Platz frei, senden wir dir einen sicheren Zahlungslink (Stripe). Mit der Zahlung ist dein Platz gebucht.",
-    "Ist kein Platz frei, informieren wir dich und du zahlst nichts."] },
+    "Ist ein Platz frei, senden wir Ihnen einen sicheren Zahlungslink (Stripe). Mit der Zahlung ist Ihr Platz gebucht.",
+    "Ist kein Platz frei, informieren wir Sie und Sie zahlen nichts."] },
   fr: { title: "Comment fonctionne votre réservation", formTitle: "Demandez votre réservation", formNote: "Aucun débit avant notre confirmation.", steps: [
     "Vous envoyez votre demande. Aucun débit à cette étape.",
     CONFIRMA,
@@ -67,11 +67,11 @@ const HOLD: Record<Lang, Steps> = {
     CONFIRMA,
     "Se houver vaga, o valor retido é cobrado e enviamos sua confirmação.",
     "Se não houver vaga, liberamos a retenção no mesmo meio de pagamento; seu banco pode levar alguns dias para mostrar."] },
-  de: { title: "So funktioniert deine Buchung", formTitle: "Buchung anfragen", formNote: "Wir reservieren den Betrag nur; belastet wird bei Bestätigung.", steps: [
-    "Du sendest deine Anfrage mit deiner Karte. Wir reservieren den Betrag auf deiner Karte — das ist keine Belastung.",
+  de: { title: "So funktioniert Ihre Buchung", formTitle: "Buchung anfragen", formNote: "Wir reservieren den Betrag nur; belastet wird bei Bestätigung.", steps: [
+    "Sie senden Ihre Anfrage mit Ihrer Karte. Wir reservieren den Betrag auf Ihrer Karte — das ist keine Belastung.",
     CONFIRMA,
-    "Ist ein Platz frei, wird der reservierte Betrag belastet und du erhältst deine Bestätigung.",
-    "Ist kein Platz frei, geben wir die Reservierung über dasselbe Zahlungsmittel frei; deine Bank kann einige Tage brauchen."] },
+    "Ist ein Platz frei, wird der reservierte Betrag belastet und Sie erhalten Ihre Bestätigung.",
+    "Ist kein Platz frei, geben wir die Reservierung über dasselbe Zahlungsmittel frei; Ihre Bank kann einige Tage brauchen."] },
   fr: { title: "Comment fonctionne votre réservation", formTitle: "Demandez votre réservation", formNote: "Nous bloquons seulement le montant ; le débit a lieu à la confirmation.", steps: [
     "Vous envoyez votre demande avec votre carte. Nous bloquons le montant sur votre carte : ce n'est pas un débit.",
     CONFIRMA,

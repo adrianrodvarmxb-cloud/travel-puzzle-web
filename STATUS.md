@@ -15,6 +15,8 @@
 | REQ-12447 | Confirmar asistencia, cambiar fecha, avisar al guía | PO 30-12 | — | — | PENDIENTE |
 | REQ-12448 | Conversación viajero-guía abierta a todas las reservas | PO 30-12, amplía REQ-12275 | `src/agente/lib/conversacion.ts` | `src/agente/lib/conversacion.test.ts` | EN CURSO (falta publicar) |
 | REQ-12456 | Cuándo y cuánto se devuelve, en /terminos (6 idiomas) | PO 30-12, cita REQ-11213 | `src/legal/lib/{terminos,prestadores}.ts`, `traducciones/` | `src/legal/lib/terminos-reembolsos.test.ts` | EN CURSO (falta OK visual y publicar) |
+| REQ-12362 | Ficha traducida: lo que se compra en el idioma elegido; alemán de usted en la compra | Auditoría 24-12 | `ficha/adapters/trip.ts`, `trips/lib/translation.ts`, `ficha/lib/{visa-pais,correccion-agencia}.ts`, `components/trips/TripFichaUnica.tsx`, textos `de` | `src/ficha/lib/ficha-idiomas.req12362.test.ts` | EN CURSO (ver requisitos) |
+| REQ-12365 | hreflang es/en de la ficha de viaje y miles por idioma | Auditoría 24-12 | `destinations/repository.ts`, `components/tours/ToursHeader.tsx` | `src/ficha/lib/ficha-idiomas.req12362.test.ts` | EN CURSO (falta publicar) |
 
 ## Al 23-12-2026 (paquete D, tarifas y calendario)
 - REQ-11695 y REQ-11703: CUMPLIDO (en producción, pruebas verdes en la sesión).

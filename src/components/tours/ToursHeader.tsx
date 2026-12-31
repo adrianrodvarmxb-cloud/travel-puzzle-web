@@ -39,7 +39,7 @@ export function ToursHeader({ total, lastUpdated, search, onSearch, sort, onSort
   };
   const s = useSearchSuggest(q, language, suggest, pick);
   // REQ-173 (INC-001): separador fijo, sin Intl del navegador.
-  const count = formatCount(total, language === 'en' ? 'en' : 'es');
+  const count = formatCount(total, language) /* REQ-12365 */;
 
   return (
     <section className="border-b border-white/10">

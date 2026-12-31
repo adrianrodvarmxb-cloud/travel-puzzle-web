@@ -17,8 +17,8 @@ const FR: typeof EN = {
   traslados: { title: "Transferts de l’aéroport à votre hôtel", description: "Réservez votre transfert privé de l’aéroport à l’hôtel et d’autres transports pour votre voyage, avec l’aide de Mila, assistante IA, sur WhatsApp." },
 };
 const DE: typeof EN = {
-  home: { title: "Wir stellen deine Reise zusammen: Touren | Travel Puzzle", ogTitle: "Travel Puzzle · Wir stellen deine Reise zusammen", description: "Touren mit lokalen Guides auf der ganzen Welt und Mila, unsere KI-Assistentin, die dich über WhatsApp begleitet." },
-  traslados: { title: "Transfers vom Flughafen zum Hotel", description: "Buche deinen privaten Transfer vom Flughafen zum Hotel und weitere Transporte für deine Reise, mit Hilfe von Mila, unserer KI-Assistentin, über WhatsApp." },
+  home: { title: "Wir stellen Ihre Reise zusammen: Touren | Travel Puzzle", ogTitle: "Travel Puzzle · Wir stellen Ihre Reise zusammen", description: "Touren mit lokalen Guides auf der ganzen Welt und Mila, unsere KI-Assistentin, die Sie über WhatsApp begleitet." },
+  traslados: { title: "Transfers vom Flughafen zum Hotel", description: "Buchen Sie Ihren privaten Transfer vom Flughafen zum Hotel und weitere Transporte für Ihre Reise, mit Hilfe von Mila, unserer KI-Assistentin, über WhatsApp." },
 };
 const IT: typeof EN = {
   home: { title: "Componiamo il tuo viaggio: tour ed esperienze | Travel Puzzle", ogTitle: "Travel Puzzle · Componiamo il tuo viaggio", description: "Tour con guide locali in tutto il mondo e Mila, la nostra assistente con IA, che ti segue su WhatsApp." },
