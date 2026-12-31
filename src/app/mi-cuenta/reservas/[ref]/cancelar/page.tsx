@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { auth } from '@/lib/auth';
 import { accountSelfCancelDeps } from '@/accounts/deps';
-import { previewSelfCancel } from '@/accounts/self-cancel';
+import { esTitular, previewSelfCancel } from '@/accounts/self-cancel';
 import { milaHref, selfCancelMessage } from '@/accounts/lib/self-cancel';
 import { Navbar } from '@/components/layout/Navbar';
 import { reembolsoTotal } from '@/payments/lib/reembolso-total';
@@ -33,6 +33,7 @@ export default async function CancelMyBookingPage({ params, searchParams }: { pa
         return null;
     });
     if (!resultado && !preview) notFound();
+    if (resultado && !(await esTitular(ref, email, accountSelfCancelDeps()))) notFound(); // REQ-12267: el aviso solo sobre una reserva propia
     const volver = <Link href="/mi-cuenta/reservas" className="mt-6 inline-block text-sm text-[#008DFF] underline">Volver a Mis reservas</Link>;
     let body: React.ReactNode;
     if (resultado) {

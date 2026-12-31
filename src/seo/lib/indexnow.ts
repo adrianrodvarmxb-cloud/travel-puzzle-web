@@ -46,3 +46,5 @@ export async function submitIndexNow(o: { siteUrl: string; key: string; urls: st
     return { sent: 0, status: null, error: (e as Error).message };
   }
 }
+
+// REQ-586: un error de IndexNow se registra y no se propaga. REQ-11993: un 4xx/5xx no cuenta como enviado.

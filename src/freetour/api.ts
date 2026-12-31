@@ -79,6 +79,7 @@ export function createFreetourApi({ config, fetch: fetchImpl, now = Date.now, to
         return token;
       }
     }
+    console.log("[freetour] login"); // REQ-11047: cada /login real queda contado en los registros del Worker (meta ≤ 30 al día)
     const res = await call(`${config.baseUrl}/login`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },

@@ -44,7 +44,10 @@ export function workerCacheKey(request: Request, build: string = ''): string | n
   url.hash = '';
   url.searchParams.delete(BUILD_PARAM);
   if (build) url.searchParams.set(BUILD_PARAM, build);
-  return `${url.toString()}#tp-lang=${cookies.preferredLanguage ?? ''}`;
+  // REQ-12267: solo un idioma del sitio entra a la llave, leído como lo lee Next (decodificado).
+  let lang = cookies.preferredLanguage ?? '';
+  try { lang = decodeURIComponent(lang); } catch { lang = ''; }
+  return `${url.toString()}#tp-lang=${['es', 'en', 'pt', 'de', 'fr', 'it'].includes(lang) ? lang : ''}`;
 }
 
 /** Solo un 200 que el sitio marcó como guardable y sin Set-Cookie. */

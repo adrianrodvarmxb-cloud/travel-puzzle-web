@@ -28,5 +28,7 @@ export async function PUT(request: Request, { params }: { params: Promise<{ id: 
     if (!r.ok) return NextResponse.json(r, { status: 409 });
     // REQ-10762: «Enviar ya» manda solo este borrador (en modo manual, nada más sale).
     const salida = parsed.data.accion === 'enviar_ahora' ? await enviarVencidos({ repo: borradores, enviar, hoy, siteUrl: env.SITE_URL ?? '', avisarPO, log: console.log, modo: modoBorradores(env), soloId: id, anotar: expedientes?.anotar, guardarHilo }, REMITENTE) : null;
+    // REQ-11988: si el correo no salió, no es ok (el panel muestra el motivo).
+    if (salida && salida.enviados !== 1) return NextResponse.json({ ok: false, motivo: salida.errores[0] ?? 'No salió. Revisa el estado del borrador.', salida }, { status: 502 });
     return NextResponse.json({ ok: true, estado: r.borrador.estado, salida });
 }
