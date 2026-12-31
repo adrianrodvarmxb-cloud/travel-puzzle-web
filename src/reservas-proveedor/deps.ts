@@ -5,6 +5,8 @@
 // en 0); el aviso a Mila va al origen de MILA_AVISOS_URL + /api/avisos/reserva con MILA_AVISOS_SECRET (sin variable nueva).
 import type { DepsPagoApi } from "./pago-api"; // REQ-11923
 import type { ReservaPorPagar } from "./lib/pago-api";
+import { dentroDelTope } from "@/ops/lib/tope";
+import { cacheKvText } from "@/cache/kv-binding";
 import { getPrisma } from "@/lib/prisma";
 import { proveedoresDeps, borradoresEncendido } from "@/proveedores/deps";
 import { modoBorradores } from "@/proveedores/lib/borradores";
@@ -129,6 +131,7 @@ export function gestionProveedorDeps(env: Env): DepsGestionProveedor {
   const conBandeja = borradoresEncendido(env) && modoBorradores(env) !== "auto" && b.pv.borrador;
   return {
     repo: b.repo, ahora: b.ahora, enviar: b.pv.enviar, avisarPO: b.pv.avisarPO, log: b.log,
+    permitirCambio: (ref) => dentroDelTope(cacheKvText(), `cambio-fecha:${ref}`, 3), // REQ-12267
     solicitar: (ref, cambio) => solicitarReserva(ref, {
       repo: b.repo, ahora: b.ahora, secreto: b.secreto, siteUrl: b.siteUrl, log: b.log,
       nuevoId: () => `rs_${crypto.randomUUID().replace(/-/g, "")}`, nonce: () => crypto.randomUUID(),

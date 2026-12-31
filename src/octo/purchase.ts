@@ -95,6 +95,8 @@ export interface PurchaseDeps {
   sendTeam(m: Omit<Mail, "to">): Promise<unknown>;
   /** REQ-11366: OCTO en modo prueba con llave de Stripe real → no se vende. */
   modoPruebaConCobroReal?: boolean;
+  /** REQ-12267: false si el aviso de modo de prueba ya salió hoy. */
+  permitirAvisoPrueba?(): Promise<boolean>;
   /** REQ-11367, REQ-11368: WhatsApp del sitio para la ayuda de los correos. */
   whatsapp?: string;
   /** REQ-11369: deja «devolucion_pedida» en ProviderSettlement (REQ-11213). No reembolsa. */
@@ -122,6 +124,7 @@ export async function startPurchase(i: PurchaseInput, d: PurchaseDeps): Promise<
   if (!d.api || !d.stripeEnabled) return { ok: false, code: "disabled" };
   // REQ-11366: boletos de prueba con cobro real, nunca. Se avisa al equipo para corregir la configuración.
   if (d.modoPruebaConCobroReal) {
+    if (d.permitirAvisoPrueba && !(await d.permitirAvisoPrueba())) return { ok: false, code: "disabled" }; // REQ-12267
     await d
       .sendTeam(buildOctoTeamEmail("Big Bus en modo de prueba con Stripe real: compra bloqueada", [
         "Alguien intentó comprar Big Bus con BIGBUS_OCTO_ENV distinto de \"live\" y una llave de Stripe real.",
