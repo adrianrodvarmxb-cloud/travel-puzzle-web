@@ -28,7 +28,7 @@ describe("REQ-586: IndexNow tras INDEXNOW_ENABLED (apagada)", () => {
     expect(indexNowRequest({ siteUrl: site, key: KEY, urls: many })!.body.urlList).toHaveLength(10_000);
   });
   it("REQ-11993: un 4xx o 5xx no cuenta como enviado", async () => {
-    for (const status of [403, 500]) {
+    for (const status of [400, 403, 500]) {
       const bad = vi.fn().mockResolvedValue(new Response(null, { status }));
       expect(await submitIndexNow({ siteUrl: site, key: KEY, urls: [`${site}/a`] }, bad)).toEqual({ sent: 0, status, error: `IndexNow respondió ${status}` });
     }
@@ -40,12 +40,5 @@ describe("REQ-586: IndexNow tras INDEXNOW_ENABLED (apagada)", () => {
     const boom = vi.fn().mockRejectedValue(new Error("red caída"));
     expect(await submitIndexNow({ siteUrl: site, key: KEY, urls: [`${site}/a`] }, boom)).toEqual({ sent: 0, status: null, error: "red caída" });
     expect(await submitIndexNow({ siteUrl: site, key: KEY, urls: [] }, ok)).toEqual({ sent: 0, status: null });
-  });
-});
-
-describe("REQ-11993: un rechazo de IndexNow no cuenta como enviado", () => {
-  it.each([400, 403, 500])("REQ-11993: HTTP %i", async (status) => {
-    const fetchFn = vi.fn().mockResolvedValue(new Response(null, { status }));
-    expect(await submitIndexNow({ siteUrl: site, key: KEY, urls: [`${site}/a`] }, fetchFn)).toEqual({ sent: 0, status, error: `HTTP ${status}` });
   });
 });

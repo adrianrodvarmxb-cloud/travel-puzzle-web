@@ -41,7 +41,6 @@ export async function submitIndexNow(o: { siteUrl: string; key: string; urls: st
   try {
     const res = await fetchFn(req.endpoint, { method: "POST", headers: { "content-type": "application/json; charset=utf-8" }, body: JSON.stringify(req.body) });
     if (!res.ok) return { sent: 0, status: res.status, error: `IndexNow respondió ${res.status}` };
-    if (!res.ok) return { sent: 0, status: res.status, error: `HTTP ${res.status}` }; // REQ-11993
     return { sent: req.body.urlList.length, status: res.status };
   } catch (e) {
     return { sent: 0, status: null, error: (e as Error).message };
