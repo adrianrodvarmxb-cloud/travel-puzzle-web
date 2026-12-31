@@ -7,8 +7,8 @@ import { bloqueosSolicitud, saludoDe } from "./solicitud";
 import type { Trato } from "./config";
 import type { Ref } from "./avisos";
 
-export type TareaOperador = "pago" | "guia";
-export interface AntesDelViaje { pagoDias?: number; guiaDias?: number; fuente: string }
+export type TareaOperador = "anticipo" | "pago" | "guia";
+export interface AntesDelViaje { alConfirmar?: boolean; pagoDias?: number; guiaDias?: number; fuente: string }
 
 const DIA = 86_400_000;
 
@@ -20,17 +20,20 @@ export function tareasDebidas(fecha: string, ahora: Date, a: AntesDelViaje | nul
   const dias = diasParaLlegada(fecha, ahora);
   if (!a || !Number.isFinite(dias) || dias < 0) return [];
   const out: TareaOperador[] = [];
+  if (a.alConfirmar && !hechas.includes("anticipo")) out.push("anticipo"); // REQ-11917
   if (a.pagoDias != null && dias <= a.pagoDias && !hechas.includes("pago")) out.push("pago");
   if (a.guiaDias != null && dias <= a.guiaDias && !hechas.includes("guia")) out.push("guia");
   return out;
 }
 
-// REQ-11665
-export function avisoPagoOperador(r: Ref, p: { fecha: string; pagoDias: number; pago: string; confirmacion: string | null; fuente: string }) {
+// REQ-11665, REQ-11917: `pagoDias` null = aviso al confirmar. `sinFirma`: proveedor sin convenio firmado, no se le paga aún.
+export function avisoPagoOperador(r: Ref, p: { fecha: string; pagoDias: number | null; pago: string; confirmacion: string | null; fuente: string; sinFirma?: boolean }) {
+  const cuando = p.pagoDias == null ? "Ya confirmó" : `Faltan ${p.pagoDias} días o menos para la llegada`;
   return {
     asunto: `${r.folio}: toca pagarle a ${r.proveedor}`,
     texto: `${r.proveedor} confirmó ${r.viaje} (llegada ${p.fecha}${p.confirmacion ? `, confirmación ${p.confirmacion}` : ""}). ` +
-      `Faltan ${p.pagoDias} días o menos para la llegada: revisa la fecha límite de pago en la factura que mandó con la confirmación y págala desde la cuenta del Anexo 4.\n` +
+      `${cuando}: revisa la fecha límite de pago en la factura que mandó con la confirmación y págala desde la cuenta del Anexo 4.\n` +
+      (p.sinFirma ? "OJO: todavía no hay convenio firmado. No pagues hasta tener la firma y la cuenta verificada.\n" : "") +
       `Regla del proveedor: ${p.pago}\nFuente: ${p.fuente}\nEl agente no paga nada: solo te lo recuerda una vez.`,
   };
 }

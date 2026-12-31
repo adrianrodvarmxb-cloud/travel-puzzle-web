@@ -1,5 +1,8 @@
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { NextRequest } from "next/server";
+const cancel = vi.fn();
+vi.mock("@/waitlist/deps", () => ({ cancelByToken: (t: string) => cancel(t) }));
+
 import { POST } from "./route";
 
 const req = (host: string, token: string) => {
@@ -18,5 +21,32 @@ describe("REQ-11409: baja de la lista de espera", () => {
   it("REQ-11409: encendida, un token con forma inválida no toca la base (400)", async () => {
     process.env.ADULT_CONTACT_CHECK_ENABLED = "true,lista-espera";
     expect((await POST(req("travelpuzzle.com.mx", "malo"))).status).toBe(400);
+  });
+});
+
+const TOKEN = "a".repeat(43);
+const post = async () => {
+  const res = await POST(new NextRequest("http://localhost:3000/api/lista-espera/baja", { method: "POST", headers: { host: "localhost:3000" }, body: new URLSearchParams({ token: TOKEN }) }));
+  return new URL(res.headers.get("location")!).search;
+};
+
+describe("REQ-11985: la baja de la lista de espera solo dice «listo» si se guardó", () => {
+  afterEach(() => { vi.unstubAllEnvs(); });
+  beforeEach(() => {
+    vi.stubEnv("ADULT_CONTACT_CHECK_ENABLED", "true,lista-espera");
+    cancel.mockReset();
+  });
+  it("REQ-11985: guardada → ?hecho=1", async () => {
+    cancel.mockResolvedValue(true);
+    expect(await post()).toBe("?hecho=1");
+  });
+  it("REQ-11985: si la base falla → error, nunca ?hecho=1", async () => {
+    cancel.mockRejectedValue(new Error("D1"));
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(await post()).toBe("?baja=1&error=1");
+  });
+  it("REQ-11985: nada que dar de baja → no afirma que se dio de baja", async () => {
+    cancel.mockResolvedValue(false);
+    expect(await post()).toBe("?baja=1");
   });
 });

@@ -3,6 +3,7 @@
  * 1) Check availability, 2) Start new booking (con pickup_key si hay recogida), 3) Commit new booking;
  * y la cancelación por API obligatoria antes de conectar cualquier cuenta real. Puro.
  */
+import { TOURCMS_TEST_CHANNEL_ID } from "./config";
 import { asArray, text, type XmlNode } from "./xml";
 import { pasesTourcms } from "./pases";
 import type { EntregaPases } from "@/booking/lib/pases";
@@ -131,4 +132,12 @@ export function cancelOutcome(response: XmlNode): CancelOutcome {
 // REQ-12435: la prueba del canal 3930 cancela siempre, salvo que se pida dejar confirmada (Palisis revisa el voucher).
 export function cancelarPrueba(kind: CommitOutcome["kind"], dejarConfirmada: boolean): boolean {
   return !(dejarConfirmada && kind === "confirmed");
+}
+
+// REQ-12471: cancela una reserva de prueba que quedó confirmada (Palisis, 31-12-2026). Solo en el canal de prueba.
+export async function cancelarReservaPrueba(api: { cancelBooking(id: string, note?: string): Promise<CancelOutcome> }, channelId: number, bookingId: string): Promise<CancelOutcome> {
+  if (channelId !== TOURCMS_TEST_CHANNEL_ID) throw new Error(`Solo se cancela en el canal de prueba ${TOURCMS_TEST_CHANNEL_ID}`);
+  const id = bookingId.trim();
+  if (!/^\d+$/.test(id)) throw new Error("Referencia de reserva inválida");
+  return api.cancelBooking(id, "Prueba de integración Travel Puzzle");
 }

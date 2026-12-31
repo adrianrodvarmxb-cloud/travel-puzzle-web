@@ -85,3 +85,15 @@ describe("REQ-11046: las llamadas del sync a FREETOUR tienen tope de tiempo", ()
     expect(err.status).toBe(0);
   });
 });
+
+describe("REQ-11047: cada /login real se puede contar", () => {
+  it("REQ-11047: registra una línea por login, no por petición", async () => {
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    const fetchImpl = vi.fn(async (u: string | URL | Request) => new Response(JSON.stringify(String(u).endsWith("/login") ? { data: { token: { accessToken: "t" } } } : { data: {} })));
+    const api = createFreetourApi({ config, fetch: fetchImpl as never });
+    await api.get("/a");
+    await api.get("/b");
+    expect(log.mock.calls.filter((c) => c[0] === "[freetour] login")).toHaveLength(1);
+    log.mockRestore();
+  });
+});

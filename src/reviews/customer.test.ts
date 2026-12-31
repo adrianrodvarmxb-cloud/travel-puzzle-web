@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { submitReview, moderateReview, reviewPageState, adminLinkValid, adminUrl, type CustomerReviewDeps, type StoredReview } from "./customer";
+import { submitReview, moderateReview, reviewPageState, adminLinkValid, adminUrl, moderationUrl, type CustomerReviewDeps, type StoredReview } from "./customer";
 import { signLink } from "./lib/customer-review";
 import type { BookingRecord } from "@/booking/lib/booking-record";
 
@@ -72,7 +72,7 @@ describe("reseña del cliente", () => {
     const { d, store } = deps();
     await submitReview({ token: record.manageToken, rate: 5, content: "Genial", consent: true }, d);
     const exp = now.getTime() + 1000;
-    const sig = await signLink(d.secret, "publish:r1", exp);
+    const sig = new URL(await moderationUrl(d, store.get("r1")!, "publish", exp)).searchParams.get("sig")!;
     expect(await moderateReview({ id: "r1", action: "publish", exp, sig }, d)).toBe("published");
     expect(store.get("r1")?.status).toBe("published");
     expect(await moderateReview({ id: "r1", action: "hide", exp, sig }, d)).toBe("invalid");

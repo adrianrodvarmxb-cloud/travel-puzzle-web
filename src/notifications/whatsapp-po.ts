@@ -25,12 +25,15 @@ export async function whatsappAlPO(asunto: string, texto: string, e: Env, f: Fet
   return ok;
 }
 
-/** Envuelve el correo al equipo: manda el correo y luego el WhatsApp al PO (sus fallas solo van al log). */
-// REQ-11342
+/** Envuelve el correo al equipo: correo y WhatsApp al PO salen por separado; solo falla si no salió ninguno. */
+// REQ-11342, REQ-11641
 export function conWhatsAppPO<M extends { subject: string; text: string }>(sendTeam: (m: M) => Promise<unknown>, e: Env, f?: FetchLike): (m: M) => Promise<unknown> {
   return async (m: M) => {
-    const r = await sendTeam(m);
-    try { await whatsappAlPO(m.subject, m.text, e, f); } catch (err) { console.error("[aviso-po-whatsapp]", (err as Error).message); }
-    return r;
+    const [correo, wa] = await Promise.allSettled([(async () => sendTeam(m))(), whatsappAlPO(m.subject, m.text, e, f)]);
+    if (wa.status === "rejected") console.error("[aviso-po-whatsapp]", (wa.reason as Error).message);
+    if (correo.status === "fulfilled") return correo.value;
+    if (wa.status === "rejected" || wa.value === 0) throw correo.reason;
+    console.error("[aviso-po-whatsapp] el correo al equipo falló:", (correo.reason as Error).message);
+    return undefined;
   };
 }

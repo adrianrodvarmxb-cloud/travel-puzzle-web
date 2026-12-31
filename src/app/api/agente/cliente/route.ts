@@ -5,6 +5,7 @@ import { clientesEncendido, verificarTitular, resumenReserva, datosServicio, typ
 import { puerta, sinCache } from '../respuesta';
 import { politicaDeFicha } from '@/agente/lib/estado-proveedor'; // REQ-11835
 import { zonasDeViajes, type D1Zonas } from '@/agente/zonas'; // REQ-12341
+import { candidatasPorTelefono } from '@/agente/candidatas';
 
 export const dynamic = 'force-dynamic';
 
@@ -36,7 +37,7 @@ async function respuestaBase(req: NextRequest) {
         const select = { id: true, ref: true, tripTitle: true, kind: true, status: true, date: true, endDate: true, optionName: true, adults: true, children: true, infants: true, email: true, phone: true, tripId: true, time: true, notes: true, minorGuardian: true /* REQ-11411 */ } as const;
         const candidatas: SolicitudCliente[] = q.folio
             ? await prisma.tripRequest.findMany({ where: { ref: q.folio.trim().toUpperCase() }, select })
-            : await prisma.tripRequest.findMany({ orderBy: { createdAt: 'desc' }, take: 2000, select });
+            : await candidatasPorTelefono<SolicitudCliente>(prisma, q.telefono, select); // REQ-12267
         const v = verificarTitular(q, candidatas);
         if (!v.ok) return NextResponse.json(v, sinCache);
         const pagos = (await prisma.payment.findMany({ where: { requestId: { in: v.ids } } })) as PagoCliente[];

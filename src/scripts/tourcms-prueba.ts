@@ -4,10 +4,11 @@
 //     npx tsx src/scripts/tourcms-prueba.ts [tourId=107] [fecha=YYYY-MM-DD] [rate=r1]
 // Hace: límite de llamadas → productos del canal → Show Tour → disponibilidad → reserva temporal → confirma → cancela por API.
 // REQ-12435: con DEJAR_CONFIRMADA=true la reserva confirmada NO se cancela.
+// REQ-12471: con CANCELAR_RESERVA=<referencia> solo cancela esa reserva y termina.
 // Solo corre contra el canal 3930 (pruebas): con otro canal se niega, para no reservar en la cuenta real de Extime.
 import { createTourcmsApi } from "../tourcms/api";
 import { TOURCMS_TEST_CHANNEL_ID, tourcmsConfig } from "../tourcms/lib/config";
-import { cancelarPrueba, pickComponent } from "../tourcms/lib/booking-flow";
+import { cancelarPrueba, cancelarReservaPrueba, pickComponent } from "../tourcms/lib/booking-flow";
 import { textoPases } from "../booking/lib/pases";
 
 // REQ-11187: 2 personas por omisión para ver un código por pasajero
@@ -20,6 +21,13 @@ async function main() {
   const [tourArg = "107", dateArg, rate = "r1"] = process.argv.slice(2);
   const date = dateArg ?? new Date(Date.now() + 30 * 86_400_000).toISOString().slice(0, 10);
   const api = createTourcmsApi({ config, fetch });
+
+  if (process.env.CANCELAR_RESERVA) { // REQ-12471
+    const res = await cancelarReservaPrueba(api, config.channelId, process.env.CANCELAR_RESERVA);
+    console.log("Cancelación de la reserva de prueba:", res);
+    if (res.kind === "error") process.exit(1);
+    return;
+  }
 
   console.log("1. Límite de llamadas:", JSON.stringify(await api.rateLimitStatus()).slice(0, 200));
   console.log("2. Productos del canal:", JSON.stringify(await api.listTours()).slice(0, 300));
