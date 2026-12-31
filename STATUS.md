@@ -144,7 +144,7 @@
 | REQ-12462 | llms.txt enlaza el índice de mapas sin redirección | NUEVO (30-12), cita REQ-11754 | `src/seo/lib/robots.ts` | `src/seo/lib/robots.test.ts` | CUMPLIDO |
 | REQ-12465 | Plan de implementación para que las IA recomienden el sitio | NUEVO (30-12) | — | — | CUMPLIDO |
 | REQ-12466 | Medición semanal en asistentes de IA | NUEVO (30-12) | — | — | PENDIENTE |
-| REQ-12467 | Cómo verificar RNT y Profeco en fuentes oficiales | NUEVO (30-12) | — | — | PENDIENTE |
+| REQ-12467 | Cómo verificar RNT y Profeco en fuentes oficiales | NUEVO (30-12) | `about/lib/content.ts`, `AboutSections.tsx` | `content.test.ts` | EN CURSO (Profeco listo; falta RNT y OK visual) |
 
 ## Al 23-12-2026 (paquete D, tarifas y calendario)
 - REQ-11695 y REQ-11703: CUMPLIDO (en producción, pruebas verdes en la sesión).

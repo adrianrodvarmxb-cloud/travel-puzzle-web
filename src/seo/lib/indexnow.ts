@@ -34,7 +34,7 @@ export function indexNowRequest({ siteUrl, key, urls }: { siteUrl: string; key: 
   return { endpoint: INDEXNOW_ENDPOINT, body: { host, key, keyLocation: `${site}${INDEXNOW_KEY_PATH}`, urlList: own } };
 }
 
-// REQ-586: un error de IndexNow se registra y no se propaga. REQ-11993: un 4xx/5xx no cuenta como enviado.
+// REQ-586: un error de IndexNow se registra y no se propaga.
 export async function submitIndexNow(o: { siteUrl: string; key: string; urls: string[] }, fetchFn: typeof fetch): Promise<{ sent: number; status: number | null; error?: string }> {
   const req = indexNowRequest(o);
   if (!req) return { sent: 0, status: null };

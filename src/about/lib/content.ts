@@ -17,7 +17,7 @@ interface Base { id: string; status: SectionStatus; eyebrow: string; title: stri
 export type AboutSection =
   | (Base & { kind: "story"; paragraphs: string[]; photo: { src: string; alt: string } | null; caption: string })
   | (Base & { kind: "cards"; cards: Card[] })
-  | (Base & { kind: "facts"; intro: string; rows: { label: string; value: string }[]; link: { label: string; href: string } })
+  | (Base & { kind: "facts"; intro: string; rows: { label: string; value: string; link?: { label: string; href: string } }[]; link: { label: string; href: string } })
   | (Base & { kind: "stats" })
   | (Base & { kind: "quote"; text: string })
   | (Base & { kind: "team"; members: { name: string; role: string; photo: string | null; trayectoria: string; linkedin?: string }[]; note: string });
@@ -61,15 +61,18 @@ export function agencyFacts(terms: string = TERMINOS): { holder: string | null; 
   };
 }
 
-function factRows(lang: string, t?: [titular: string, comercial: string, rnt: string, profeco: string]): { label: string; value: string }[] {
+// REQ-12467: enlace al registro oficial de Profeco (RPCA), comprobado el 31-12-2026.
+const VERIFICAR_PROFECO: Record<SupportedLanguage, string> = { es: "Ver en el registro oficial de Profeco", en: "View it in Profeco's official registry", pt: "Ver no registro oficial da Profeco", fr: "Voir dans le registre officiel de la Profeco", de: "Im offiziellen Profeco-Register ansehen", it: "Vedi nel registro ufficiale della Profeco" };
+
+function factRows(lang: SupportedLanguage, t?: [titular: string, comercial: string, rnt: string, profeco: string]): Extract<AboutSection, { kind: "facts" }>["rows"] {
   const f = agencyFacts();
   const es = lang === "es";
   const [titular, comercial, rnt, profeco] = t ?? (es ? ["Titular", "con nombre comercial", "Registro Nacional de Turismo", "Contrato de adhesión ante Profeco"] : ["Owner", "trading as", "National Tourism Registry (RNT)", "Consumer contract registered with Profeco"]);
   return [
     f.holder && { label: titular, value: `${f.holder}, ${comercial} Travel Puzzle` },
     f.rnt && { label: rnt, value: f.rnt },
-    f.profeco && { label: profeco, value: `No. ${f.profeco}` },
-  ].filter((r): r is { label: string; value: string } => !!r);
+    f.profeco && { label: profeco, value: `No. ${f.profeco}`, link: { label: VERIFICAR_PROFECO[lang], href: `https://rpca.profeco.gob.mx/getDoc?p=${f.profeco}` } },
+  ].filter((r): r is Exclude<typeof r, null | ""> => !!r);
 }
 
 // REQ-11792 (PO, 22-12-2026, «Sí, los dos»): misión y visión aprobadas, en los 6 idiomas del sitio.
