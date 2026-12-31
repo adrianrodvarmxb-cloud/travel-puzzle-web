@@ -132,6 +132,11 @@
 | REQ-12448 | Conversación viajero-guía abierta a todas las reservas | PO 30-12, amplía REQ-12275 | `src/agente/lib/conversacion.ts` | `src/agente/lib/conversacion.test.ts` | EN CURSO (falta publicar) |
 | REQ-12456 | Cuándo y cuánto se devuelve, en /terminos (6 idiomas) | PO 30-12, cita REQ-11213 | `src/legal/lib/{terminos,prestadores}.ts`, `traducciones/` | `src/legal/lib/terminos-reembolsos.test.ts` | CUMPLIDO |
 | REQ-12456 | Cuándo y cuánto se devuelve, en /terminos (6 idiomas) | PO 30-12, cita REQ-11213 | `src/legal/lib/{terminos,prestadores}.ts`, `traducciones/` | `src/legal/lib/terminos-reembolsos.test.ts` | CUMPLIDO (31-12-2026) |
+| REQ-12456 | Cuándo y cuánto se devuelve, en /terminos (6 idiomas) | PO 30-12, cita REQ-11213 | `src/legal/lib/{terminos,prestadores}.ts`, `traducciones/` | `src/legal/lib/terminos-reembolsos.test.ts` | EN CURSO (falta OK visual y publicar) |
+| REQ-12462 | llms.txt enlaza el índice de mapas sin redirección | NUEVO (30-12), cita REQ-11754 | `src/seo/lib/robots.ts` | `src/seo/lib/robots.test.ts` | CUMPLIDO |
+| REQ-12465 | Plan de implementación para que las IA recomienden el sitio | NUEVO (30-12) | — | — | CUMPLIDO |
+| REQ-12466 | Medición semanal en asistentes de IA | NUEVO (30-12) | — | — | PENDIENTE |
+| REQ-12467 | Cómo verificar RNT y Profeco en fuentes oficiales | NUEVO (30-12) | — | — | PENDIENTE |
 
 ## Al 23-12-2026 (paquete D, tarifas y calendario)
 - REQ-11695 y REQ-11703: CUMPLIDO (en producción, pruebas verdes en la sesión).
@@ -297,6 +302,16 @@ REQ-11962 a 12003, todos PENDIENTE. Informes en el Proyecto: `auditorias/accesib
 | REQ-11992 | P3 · fetch sin catch | NUEVO | `lib/pedir.ts`, `components/admin/*` | `lib/pedir.test.ts` | CUMPLIDO (31-12-2026) |
 | REQ-11994 | P3 · Un adjunto que no se sube solo se registra en el log; fallidos no lo lee nadie y el mensaje queda como procesado | NUEVO | src/proveedores/entrante.ts | src/proveedores/entrante-aviso.test.ts | CUMPLIDO (31-12-2026) |
 | REQ-11996 | P3 · Corridas con errores parciales terminan en verde (los errores internos del resumen no cuentan; Gmail solo pone ::warning::) | NUEVO | api/cron/proveedores, scripts/gmail-proveedores.ts, src/ops/lib/fallo-total.ts | src/ops/lib/fallo-total.test.ts | CUMPLIDO (31-12-2026) |
+| REQ-11986 | P2 · Falla el envío del enlace de acceso y se responde «sent» | NUEVO | — | — | PENDIENTE |
+| REQ-11988 | P3 · «Enviar ya» responde ok:true aunque salida.errores traiga el fallo | NUEVO | — | — | PENDIENTE |
+| REQ-11989 | P3 · No se revisa res.ok | NUEVO | `lib/pedir.ts`, `RequestStatusControl.tsx`, `TranslationEditor.tsx` | `lib/pedir.test.ts` | EN CURSO (23-12: código y prueba en verde; falta publicar y ver en producción) |
+| REQ-11990 | P3 · Un 500 o fallo de red se muestra como enlace no válido | NUEVO | `ModerateButtons.tsx` | `lib/pedir.test.ts` | EN CURSO (23-12: código y prueba en verde; falta publicar y ver en producción) |
+| REQ-11991 | P3 · Cualquier fallo (500, red) se muestra como dato mal escrito | NUEVO | `lib/pedir.ts`, `AccountSettings.tsx`, `AccountSignIn.tsx`, `AdminSignIn.tsx` | `lib/pedir.test.ts` | EN CURSO (23-12: código y prueba en verde; falta publicar y ver en producción) |
+| REQ-11992 | P3 · fetch sin catch | NUEVO | `lib/pedir.ts`, `components/admin/*` | `lib/pedir.test.ts` | EN CURSO (23-12: código y prueba en verde; falta publicar y ver en producción) |
+| REQ-11993 | P3 · Un 4xx o 5xx cuenta como «enviado» | NUEVO | `src/seo/lib/indexnow.ts` | `src/seo/lib/indexnow.test.ts` | CUMPLIDO |
+| REQ-11994 | P3 · Un adjunto que no se sube solo se registra en el log; fallidos no lo lee nadie y el mensaje queda como procesado | NUEVO | src/proveedores/entrante.ts | src/proveedores/entrante-aviso.test.ts | EN CURSO (prueba verde 23-12; falta publicar) |
+| REQ-11995 | P3 · Publicación correcta y fallo de registrar se reportan como «fallo» | NUEVO | — | — | PENDIENTE |
+| REQ-11996 | P3 · Corridas con errores parciales terminan en verde (los errores internos del resumen no cuentan; Gmail solo pone ::warning::) | NUEVO | api/cron/proveedores, scripts/gmail-proveedores.ts, src/ops/lib/fallo-total.ts | src/ops/lib/fallo-total.test.ts | EN CURSO (publicado en #1835; el 30-12 marcó en rojo una corrida sana: corregido, falta publicar) |
 | REQ-10916 | Cupo máximo y reglas de niños en la ficha | RETRO | `src/ficha/adapters/trip.ts`, `src/ficha/lib/key-facts.ts` | `src/ficha/adapters/trip.test.ts` | EN CURSO (solo cupo máximo; falta publicar) |
 | REQ-10917 | Fila «Se paga en destino» | RETRO | `src/ficha/lib/trip-addons.ts`, `src/trips/lib/addon-pick.ts`, `src/trips/schemas/trip.ts` | `src/ficha/adapters/trip.test.ts`, `src/trips/lib/addon-pick.test.ts` | EN CURSO (falta cargar datos y publicar) |
 | REQ-12299 | Aliado de asesoría de visa antes de encender VISA_ENABLED | NUEVO | — | — (sin código todavía) | EN CURSO (lista corta entregada) |

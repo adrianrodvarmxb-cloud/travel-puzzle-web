@@ -64,7 +64,7 @@ export function llmsTxt({ siteUrl, destinations, pages = [], blog = [], english 
     // REQ-11162: catálogo completo para asistentes de IA.
     ...secciones.map((s) => `- [${s.name}](${s.url})`), // REQ-11918
     `- [Catálogo completo](${site}/llms-full.txt): todas las experiencias por país y ciudad, con tipo, duración, precio «Desde» y el enlace a su ficha, y las páginas de cada atracción y actividad.`,
-    `- [Mapa del sitio](${site}/sitemap.xml): todas las páginas, con su fecha de actualización.`, // REQ-11754
+    `- [Mapa del sitio](${site}/sitemap-index.xml): todas las páginas, con su fecha de actualización.`, // REQ-11754 REQ-12462
     "",
     ...(regions.length ? ["## Regiones", "", ...regions.map((r) => `- [${r.name}](${r.url})`), ""] : []), // REQ-11754
     ...(destinations.length ? ["## Destinos", "", ...destinations.map((d) => `- [${d.name}](${d.url})`), ""] : []),
