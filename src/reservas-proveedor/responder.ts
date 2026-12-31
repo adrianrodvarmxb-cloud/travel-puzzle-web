@@ -19,7 +19,7 @@ import { avisarCliente, resolverDinero, type DepsResolucion } from "./resolucion
 import type { ResultadoDinero } from "./lib/dinero";
 
 export interface DepsResponder {
-  repo: Pick<ReservasRepo, "porFolio" | "usarEnlace" | "porEstado" | "cambiar">;
+  repo: Pick<ReservasRepo, "porFolio" | "usarEnlace" | "porEstado" | "cambiar" | "todasDe">;
   ahora: Date;
   secreto: string;
   avisarPO: (asunto: string, texto: string) => Promise<unknown>;
@@ -111,12 +111,15 @@ export async function responderEnlace(token: string, form: Record<string, string
     // REQ-11317: primero el dinero (si toca), luego un solo aviso al PO con lo que pasó.
     // REQ-11349: un cambio de fecha no mueve dinero (eso ya se resolvió con la reserva original); se graba la fecha nueva.
     const dinero = estado === "confirmada" && !cambio ? await cobrarOLiberar(d, resuelta, "confirmada") : undefined;
+    // REQ-12267 (F96): si la original nunca se confirmó, su retención sigue sin cobrar; el dinero no se mueve solo, se avisa.
+    const sinCobrar = cambio && estado === "confirmada" && !(await d.repo.todasDe(s.ref)).some((r) => r.id !== s.id && r.estado === "confirmada")
+      ? "\nOjo: la fecha original nunca se confirmó. Si la tarjeta sigue retenida, cóbrala en /admin/solicitudes." : "";
     const aplicado = estado === "confirmada" && cambio && d.viaje
       ? await d.viaje.aplicarCambio(s.ref, { fecha: s.detalle.fecha, hora: s.detalle.hora ?? null, endDate: cambio.endDate ?? null,
         nota: `Cambio de fecha confirmado por el proveedor (${f.confirmacion.numeroConfirmacion}): ${cambio.desde} → ${s.detalle.fecha}.` }, ahora).catch(() => false)
       : null;
     const aviso = avisoRespuestaEnlace(ref(s), { estado, numero: f.confirmacion.numeroConfirmacion, quien: f.confirmacion.confirmadoPor, motivos: r.motivos, nota: f.nota, cancelacion: f.cancelacion }, dinero);
-    await avisar(d, cambio ? { ...aviso, texto: `${aviso.texto}\nCambio de fecha (${cambio.desde} → ${s.detalle.fecha}): ${aplicado ? "la nueva fecha ya quedó en la solicitud." : estado === "confirmada" ? "aplica la nueva fecha en /admin/solicitudes (no se pudo grabar sola)." : "revisa antes de aplicarla; la fecha original sigue."}` } : aviso);
+    await avisar(d, cambio ? { ...aviso, texto: `${aviso.texto}\nCambio de fecha (${cambio.desde} → ${s.detalle.fecha}): ${aplicado ? "la nueva fecha ya quedó en la solicitud." : estado === "confirmada" ? "aplica la nueva fecha en /admin/solicitudes (no se pudo grabar sola)." : "revisa antes de aplicarla; la fecha original sigue."}${sinCobrar}` } : aviso);
     if (estado === "confirmada") {
       await alCliente(d, resuelta, "confirmada", { cobrado: dinero?.tipo === "cobrado" }); // REQ-11319
       await resolver(d, s.ref, "confirmada");
