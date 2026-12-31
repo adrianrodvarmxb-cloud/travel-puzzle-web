@@ -3,7 +3,7 @@
  * (migración 0055), el único recordatorio de Mila a las 48 h y la marca de que la persona ya abrió el WhatsApp.
  * Recibe la base, el envío y el reloj por parámetro (DIP); las reglas viven en `lib/seguimiento.ts`.
  */
-import { codigoValido, corteBorrado, corteRecordatorio, tocaRecordatorio, type FilaSeguimiento } from "./lib/seguimiento";
+import { codigoValido, corteBorrado, corteRecordatorio, tocaRecordatorio, RECORDATORIO_MAX_DIAS, type FilaSeguimiento } from "./lib/seguimiento";
 import { buildRecordatorioEmail, type LeadGuardado } from "./lib/recordatorio";
 import { correoDeMila, type CorreoDeMila } from "./correo-mila";
 
@@ -36,7 +36,8 @@ export function createSeguimientoRepo(db: DbSeguimiento) {
     async pendientes(now: Date): Promise<Pendiente[]> {
       return db.all<Pendiente>(
         `SELECT "id","email","idioma","tipo","tema","createdAt","inicioAt","recordatorioAt" FROM ${T}
-         WHERE "inicioAt" IS NULL AND "recordatorioAt" IS NULL AND "createdAt"<=? ORDER BY "createdAt" LIMIT 50`, corteRecordatorio(now));
+         WHERE "inicioAt" IS NULL AND "recordatorioAt" IS NULL AND "createdAt"<=? AND "createdAt">? ORDER BY "createdAt" LIMIT 50`, // REQ-12267: lo vencido no ocupa lugar
+        corteRecordatorio(now), new Date(now.getTime() - RECORDATORIO_MAX_DIAS * 864e5).toISOString());
     },
     /** REQ-11691: aparta el recordatorio ANTES de mandarlo; si otra corrida lo apartó (o la persona ya escribió), false. */
     async apartarRecordatorio(id: string, now: Date): Promise<boolean> {
@@ -52,8 +53,9 @@ export function createSeguimientoRepo(db: DbSeguimiento) {
     /** REQ-11697: cuenta una respuesta de Mila de hoy; false si ya van TOPE (no se cuenta). */
     async contarRespuesta(id: string, dia: string, tope: number): Promise<boolean> {
       return (await db.run(
-        `UPDATE ${T} SET "respuestas"=CASE WHEN "respuestasDia"=? THEN "respuestas"+1 ELSE 1 END, "respuestasDia"=? WHERE "id"=? AND ("respuestasDia" IS NULL OR "respuestasDia"<>? OR "respuestas"<?)`,
-        dia, dia, id, dia, tope)) === 1;
+        `UPDATE ${T} SET "respuestas"=CASE WHEN "respuestasDia"=? THEN "respuestas"+1 ELSE 1 END, "respuestasDia"=? WHERE "id"=?
+         AND (SELECT COALESCE(SUM("respuestas"),0) FROM ${T} WHERE "respuestasDia"=? AND lower("email")=(SELECT lower("email") FROM ${T} WHERE "id"=?))<?`, // REQ-12267: el tope es por correo, no por fila
+        dia, dia, id, dia, id, tope)) === 1;
     },
     // REQ-11690
     async borrarViejos(now: Date): Promise<number> {

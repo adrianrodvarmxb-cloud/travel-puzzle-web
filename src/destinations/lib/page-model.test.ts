@@ -60,6 +60,15 @@ describe("REQ-099: titles y H1 por página", () => {
     expect(offer(ft)).toMatchObject({ price: 30, priceCurrency: "EUR" });
   });
 
+  it("REQ-12484: el marcado y la description usan el precio de la ficha, no el del árbol en caché (Siete Lagos 31-12: 76 → 90 USD)", () => {
+    const rates = { USD: 20, EUR: 22, date: "31/12/2026" };
+    const viejo = { ...cdmx.city.paidTours[0], providerId: "tangol", price: 76, currency: "USD" };
+    const p = tourPage({ country: cdmx.country, city: cdmx.city, tour: viejo, siteUrl: site, lang: "es", rates, detail: { providerId: "tangol", price: { amount: 90, currency: "USD" } } });
+    const offer = (p.jsonLd as Record<string, unknown>[]).map((n) => n.offers as { price: number } | undefined).find(Boolean);
+    expect(offer?.price).toBe(1854); // 90 × 20 × 1.03
+    expect(p.meta.description).toContain("MXN $1,854");
+  });
+
   it("REQ-10995 (pedido de ficha D1): un tour de Tangol en Mayúsculas Por Palabra sale normalizado en H1, <title>, migas y marcado; otro proveedor no cambia", () => {
     const raw = { ...cdmx.city.paidTours[0], title: "Navegacion Canal Beagle E Isla De Los Lobos", providerId: "tangol" };
     const p = tourPage({ country: cdmx.country, city: cdmx.city, tour: raw, siteUrl: site, lang: "es" });

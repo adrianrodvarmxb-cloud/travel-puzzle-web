@@ -9,6 +9,8 @@ import { whatsappUrl } from '@/notifications/lib/email-layout';
 import { getPrisma } from '@/lib/prisma';
 import { BookingPageView } from './BookingPageView';
 import { Asistencia } from './Asistencia';
+import { Voy } from './Voy';
+import { puedeConfirmar } from '@/booking/lib/voy';
 import { puedeResponder } from '@/booking/lib/asistencia';
 import { cartFlags } from '@/cart/lib/flags';
 import { tripUrl } from '@/cart/lib/links';
@@ -79,7 +81,8 @@ export default async function ManageBookingPage({ params, searchParams }: { para
         && !(await getPrisma().asistenciaTour.findUnique({ where: { refNumber: record.refNumber } }).catch(() => true));
     return (
         <BookingPageView
-            asistencia={preguntar ? <Asistencia token={token} lang={lang} wa={wa} /> : null}
+            asistencia={preguntar ? <Asistencia token={token} lang={lang} wa={wa} />
+                : puedeConfirmar({ status, eventUtcDate: record.eventUtcDate }, tour?.duration, new Date()) ? <Voy token={token} lang={lang} wa={wa} /> : null}
             token={token} title={title} firstName={record.firstName} refNumber={record.refNumber}
             status={status} canCancel={canCancel} canEdit={canEdit} changed={changed} offline={offline} days={days}
             imageUrl={tour?.imageUrl ?? null} rows={rows} when={when} people={people} tourLang={tourLang}

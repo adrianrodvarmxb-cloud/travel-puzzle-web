@@ -1,5 +1,5 @@
-import { describe, it, expect } from "vitest";
-import { availabilityPath, cancelarPrueba, cancelOutcome, commitOutcome, parseAvailability, pickComponent, startOutcome } from "./booking-flow";
+import { describe, it, expect, vi } from "vitest";
+import { availabilityPath, cancelarPrueba, cancelarReservaPrueba, cancelOutcome, commitOutcome, parseAvailability, pickComponent, startOutcome } from "./booking-flow";
 import { parseTourcmsXml } from "./xml";
 
 const AVAIL = `<response><error>OK</error><available_components>
@@ -52,5 +52,21 @@ describe("prueba en el canal 3930", () => {
     expect(cancelarPrueba("confirmed", false)).toBe(true);
     expect(cancelarPrueba("confirmed", true)).toBe(false);
     expect(cancelarPrueba("provisional", true)).toBe(true);
+  });
+});
+
+describe("cancelar una reserva de prueba ya confirmada", () => {
+  const cancel = () => vi.fn(async () => ({ kind: "cancelled" as const, already: false }));
+  it("REQ-12471: en el canal 3930 solo llama cancelBooking con esa referencia", async () => {
+    const cancelBooking = cancel();
+    await expect(cancelarReservaPrueba({ cancelBooking }, 3930, " 77204 ")).resolves.toEqual({ kind: "cancelled", already: false });
+    expect(cancelBooking).toHaveBeenCalledTimes(1);
+    expect(cancelBooking).toHaveBeenCalledWith("77204", expect.any(String));
+  });
+  it("REQ-12471: otro canal o una referencia inválida no cancela nada", async () => {
+    const cancelBooking = cancel();
+    await expect(cancelarReservaPrueba({ cancelBooking }, 1234, "77204")).rejects.toThrow("3930");
+    await expect(cancelarReservaPrueba({ cancelBooking }, 3930, "77204;x")).rejects.toThrow("inválida");
+    expect(cancelBooking).not.toHaveBeenCalled();
   });
 });

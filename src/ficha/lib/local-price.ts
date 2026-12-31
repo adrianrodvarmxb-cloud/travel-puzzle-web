@@ -166,10 +166,11 @@ export function localPriceUrl(price: FichaPrice, lang: FichaLang, o: { cobroStri
 
 /** Tabla de la ficha desde las tasas de Banxico (MXN por USD y por EUR): base MXN y cada moneda «por un peso». */
 // REQ-10859
-export function fxTableFromMxn(fx: { USD: number; EUR: number; date: string } | null | undefined): FxTable | null {
+export function fxTableFromMxn(fx: { USD: number; EUR: number; GBP?: number; date: string } | null | undefined): FxTable | null {
   if (!fx) return null;
   const rates: Record<string, number> = {};
   if (Number.isFinite(fx.USD) && fx.USD > 0) rates.USD = 1 / fx.USD;
   if (Number.isFinite(fx.EUR) && fx.EUR > 0) rates.EUR = 1 / fx.EUR;
+  if (fx.GBP && fx.GBP > 0) rates.GBP = 1 / fx.GBP; // REQ-12452
   return { base: "MXN", date: fx.date, rates };
 }

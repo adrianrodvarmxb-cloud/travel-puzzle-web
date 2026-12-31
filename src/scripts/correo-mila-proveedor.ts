@@ -30,7 +30,7 @@ async function main() {
   correo.cuerpo = cuerpo;
   const id = `puntual-${basename(archivo, ".md")}`;
   const para = (process.env.PARA ?? "").split(",").map((x) => x.trim()).filter(Boolean);
-  const r = prepararCorreoPuntual({ id, proveedorId: (process.env.PROVEEDOR ?? "").trim(), para, correo, hilo: process.env.HILO ?? null, ahora: new Date().toISOString() });
+  const r = prepararCorreoPuntual({ id, proveedorId: (process.env.PROVEEDOR ?? "").trim(), para, correo, hilo: process.env.HILO ?? null, ahora: new Date().toISOString(), revision: candado });
   if (!r.ok) throw new Error(`No sale: ${r.bloqueos.join("; ")}`);
   // INC-039 (REQ-11470…11472): firma de Mila, copia a Adri y Claudia y presentación salvo YA_PRESENTADA=SI (este script
   // corre fuera del Worker y no lee MilaContacto; por omisión se presenta).

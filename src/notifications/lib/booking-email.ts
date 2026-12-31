@@ -3,6 +3,7 @@
  * fecha, duración, idioma, personas, número de reserva, punto de encuentro y
  * enlace para cancelar o cambiar. Función pura.
  */
+import { VOY_COPY } from "@/booking/lib/voy";
 import type { Weather, WeatherKind } from "@/notifications/weather";
 import { cardProvider } from "@/tours/lib/experience-card";
 
@@ -595,6 +596,7 @@ ${rows.filter(([k]) => k !== t.ref).map(([k, v]) => `<tr><td style="padding:11px
 
 <tr><td align="center" style="padding:24px 26px 6px">
 ${primary(d.manageUrl, t.manage)}
+${d.variant === "reminder48" || d.variant === "dayOf" ? `<div style="margin-top:10px">${ghost(`${d.manageUrl}#voy`, esc(VOY_COPY[d.lang].pregunta))}</div>` : ""}
 <div style="margin-top:10px">${d.mapsUrl ? ghost(d.mapsUrl, `${esc(t.maps)} ↗`) : ""}${cal ? ghost(cal.google, "Google Calendar +") + ghost(cal.outlook, "Outlook +") : ""}</div>
 ${cal ? `<div style="font-family:${mono};font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:${B.muted};margin-top:6px">${esc(t.calendar)}</div>` : ""}
 <p style="margin:14px 0 0;font-size:12px;line-height:1.5;color:${B.muted}">${esc(t.manageNote)}</p>
@@ -667,6 +669,7 @@ ${eyebrow(t.secMore)}${h2(t.more(d.cityName ?? null))}
     ...(w ? [`${t.weatherTitle}: ${w.temp} °C, ${t.sky[w.kind]} (${t.weatherRange(w.min, w.max)}). ${t.skyTip[w.kind]}`] : []),
     "",
     `${t.manage}: ${d.manageUrl}`,
+    ...(d.variant === "reminder48" || d.variant === "dayOf" ? [`${VOY_COPY[d.lang].pregunta} ${d.manageUrl}#voy`] : []), // REQ-12447
     t.manageNote,
     ...(d.accountUrl ? ["", `${ACCOUNT_COPY[d.lang].title}: ${d.accountUrl}`] : []),
     ...(trip ? ["", `${t.tripTitle}: ${trip}`, t.tripSub(d.cityName ?? null)] : []),
