@@ -3820,3 +3820,11 @@ Depende de #1739 (REQ-11812).
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-12449 | Todo agente completa LP-021 antes de contestar a un proveedor | PO 30-12 | `CLAUDE.md` | sin código en este repo (la guarda vive en `revisar-candado.py`, carpeta del proyecto) | EN CURSO |
+
+## Robustez de compra y pago (31-12-2026; lo que faltaba del PR 1771)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|----|-----------|--------|------------|------|--------|
+| REQ-11641 | Webhook de Stripe, aviso al PO, voucher y detalle de Tangol no fallan callados | NUEVO | `payments/service.ts`, `notifications/whatsapp-po.ts`, `tangol/booking.ts`, `tangol/sync.ts` | sus `*.test.ts` | EN CURSO (falta fusionar) |
+
+REQ-11914, 11915 y 11916: REEMPLAZADOS por REQ-12266. REQ-307 (workflows) no entró en este paquete.
