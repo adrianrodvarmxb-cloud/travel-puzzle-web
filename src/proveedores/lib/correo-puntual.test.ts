@@ -60,3 +60,14 @@ describe("REQ-11485: adjuntos privados y todos los destinatarios", () => {
     expect(e.from).toBe(MILA_REMITENTE);
   });
 });
+
+describe("REQ-11485: la lista de revisión queda guardada con cada correo", () => {
+  it("REQ-11485: el SQL guarda la sección del candado en la nota del borrador, sin ponerla en el correo", () => {
+    const revision = "## Candado proveedor\n1. hilo completo leído: 4 correos, uno d'ellos con adjunto";
+    const r = prepararCorreoPuntual({ ...base, revision, correo: { asunto: "Hola", idioma: "es", cuerpo: "Seguimos pendientes de su respuesta." } });
+    expect(r.ok).toBe(true);
+    if (!r.ok) return;
+    expect(r.sql).toContain("## Candado proveedor\n1. hilo completo leído: 4 correos, uno d''ellos con adjunto");
+    expect(r.correo.text).not.toContain("Candado proveedor");
+  });
+});

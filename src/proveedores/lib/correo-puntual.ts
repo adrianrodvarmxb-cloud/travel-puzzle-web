@@ -39,7 +39,7 @@ const sqlTexto = (s: string) => `'${s.replace(/'/g, "''")}'`;
  * Devuelve `bloqueos` si el texto trae algo que un seguimiento nunca lleva (montos, netos, abogado…): entonces no sale.
  */
 // REQ-11457
-export function prepararCorreoPuntual(p: { id: string; proveedorId: string; para: string[]; correo: Omit<CorreoPuntual, "adjuntos">; hilo: string | null; ahora: string }):
+export function prepararCorreoPuntual(p: { id: string; proveedorId: string; para: string[]; correo: Omit<CorreoPuntual, "adjuntos">; hilo: string | null; ahora: string; revision?: string | null /* REQ-11485 */ }):
   { ok: true; correo: Correo; messageId: string; headers: Record<string, string>; sql: string } | { ok: false; bloqueos: string[] } {
   if (!/^[a-z0-9-]{3,80}$/.test(p.id) || !/^[a-z0-9-]{2,60}$/.test(p.proveedorId)) return { ok: false, bloqueos: ["id o proveedor con formato inválido"] };
   const bloqueos = revisarSeguimiento(p.correo.cuerpo);
@@ -53,7 +53,7 @@ export function prepararCorreoPuntual(p: { id: string; proveedorId: string; para
   const sql = [
     `INSERT OR IGNORE INTO "ProveedorBorrador" ("id","proveedorId","tipo","para","cc","asunto","texto","inReplyTo","enviarEn","estado","mensajeId","nota","editadoPor","enviadoEn","createdAt","updatedAt") VALUES (${[
       p.id, p.proveedorId, "puntual", JSON.stringify(correo.to), JSON.stringify(correo.cc), correo.subject, correo.text,
-    ].map(sqlTexto).join(",")},${hilo ? sqlTexto(hilo) : "NULL"},${sqlTexto(p.ahora)},'enviado',${sqlTexto(messageId)},${sqlTexto("Aprobado por el PO en tarjeta (REQ-11457)")},'PO',${sqlTexto(p.ahora)},${sqlTexto(p.ahora)},${sqlTexto(p.ahora)});`,
+    ].map(sqlTexto).join(",")},${hilo ? sqlTexto(hilo) : "NULL"},${sqlTexto(p.ahora)},'enviado',${sqlTexto(messageId)},${sqlTexto(["Aprobado por el PO en tarjeta (REQ-11457)", p.revision?.trim()].filter(Boolean).join("\n\n"))},'PO',${sqlTexto(p.ahora)},${sqlTexto(p.ahora)},${sqlTexto(p.ahora)});`,
     `INSERT OR IGNORE INTO "ProveedorMensaje" ("id","proveedorId","direccion","asunto","resumen","fecha","tipo") VALUES (${[messageId, p.proveedorId, "salida", correo.subject, correo.text.slice(0, 500), p.ahora, "puntual"].map(sqlTexto).join(",")});`,
     `UPDATE "Proveedor" SET "hiloId"=${sqlTexto(nuevoHilo)}, "updatedAt"=${sqlTexto(p.ahora)} WHERE "id"=${sqlTexto(p.proveedorId)};`,
   ].join("\n");

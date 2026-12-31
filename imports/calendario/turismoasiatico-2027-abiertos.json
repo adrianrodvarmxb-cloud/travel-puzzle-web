@@ -1,0 +1,9 @@
+{
+ "_nota": "REQ-12444. Tarifario 2027 del proveedor: el calendario cierra el 31-12-2027 (tarjeta de Adri, 30-12-2026). Sin fecha de inicio: no se cierran las fechas de 2026. Precios sin cambio.",
+ "agency": {"id": "ag-tas", "initials": "TAS"},
+ "trips": [
+  {"ref": "KUL-01", "validTo": "2027-12-31", "base": {"p2": 177, "p3": 118, "p4": 89, "p5": 71}},
+  {"ref": "KUL-02", "validTo": "2027-12-31", "base": {"p2": 282, "p3": 188, "p4": 141, "p5": 113}},
+  {"ref": "KUL-03", "validTo": "2027-12-31", "base": {"p2": 300, "p3": 200, "p4": 150, "p5": 120}}
+ ]
+}

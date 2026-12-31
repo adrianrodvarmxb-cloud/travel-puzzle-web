@@ -75,7 +75,7 @@ export function correoDatos(p: { proveedorId: string; saludo?: string | null; tr
   const t = p.idioma === "en" ? T.en : trato === "tu" ? T.tu : T.usted;
   const valores = Object.values(p.datos).filter((v): v is string => !!v);
   if (!valores.length) return null;
-  const lineas = (Object.keys(p.datos) as DatoReserva[]).map((k) => `${ETIQUETAS[k][p.idioma]}: ${p.datos[k]}`);
+  const lineas = (Object.keys(p.datos) as DatoReserva[]).map((k) => `${ETIQUETAS[k][p.idioma]}: ${porViajero(k) ? p.datos[k] : p.datos[k]!.replace(/\r?\n+/g, "\n> ") /* REQ-12267: texto del viajero marcado */}`);
   const asunto = `Re: [${p.folio}] ${t.asunto} · ${p.viaje}`;
   const cuerpo = `${saludoDe({ saludo: p.saludo ?? null, idioma: p.idioma, trato })}\n\n${t.intro(p.folio)}\n\n${lineas.join("\n")}\n\n${t.cierre}`;
   const firma = firmaSeguimiento(p.proveedorId, p.idioma);

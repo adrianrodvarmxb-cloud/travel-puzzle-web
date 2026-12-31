@@ -42,7 +42,7 @@ export async function POST(request: NextRequest) {
                     ),
             }, { reason }),
     });
-    console.log(`[rechazo] ${typeof body?.refNumber === 'string' ? body.refNumber : '?'} → ${result}`);
+    console.log(`[rechazo] ${JSON.stringify(String(body?.refNumber ?? '?').slice(0, 40)) /* REQ-12267 */} → ${result}`);
     // 200 si el aviso se entendió; 503 si no pudimos confirmarlo con Freetour, para que lo reintente.
     const status = result === 'invalid' ? 400 : result === 'retry' ? 503 : 200;
     return NextResponse.json({ ok: result !== 'invalid' && result !== 'retry', result }, { status });

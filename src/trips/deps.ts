@@ -3,6 +3,7 @@ import { cacheKvText } from "@/cache/kv-binding";
 import { linkSecret } from "@/ops/lib/purpose-key";
 /** Arma las dependencias reales del gestor (D1 y R2) para rutas y páginas. */
 import { getCloudflareContext } from "@opennextjs/cloudflare";
+import { backgroundOf } from "@/cache/edge";
 import { headers } from "next/headers";
 import { getPrisma } from "@/lib/prisma";
 import { auth } from "@/lib/auth";
@@ -47,6 +48,7 @@ export async function passwordDeps(): Promise<import("./password").PasswordDeps>
     secret: linkSecret(process.env as Record<string, string | undefined>, "password-link"), // REQ-11021
     siteUrl: process.env.SITE_URL ?? "",
     permitir: (email) => dentroDelTope(cacheKvText(), `clave:${email}`, 5, 3600),
+    despues: backgroundOf(), // REQ-12267
     findUser: (email) => prisma.user.findUnique({ where: { email }, select: { email: true, name: true, role: true, password: true } }),
     savePassword: async (email, hash) => { await prisma.user.update({ where: { email }, data: { password: hash } }); },
     hash: (p) => bcrypt.hash(p, 10),

@@ -5,8 +5,10 @@
  */
 import type { Resultado } from "../run";
 
+/** REQ-11995: marca de una publicación que salió pero no quedó en el registro; deja el issue abierto. */
+export const SIN_REGISTRO = "publicado sin registro";
 const LISTAS = ["publicado"];
-const YA_SALIO = (x: Resultado | undefined) => !!x && (LISTAS.includes(x.estado) || (x.estado === "manual" && /ya se publicó/.test(x.detalle)));
+const YA_SALIO = (x: Resultado | undefined) => !!x && !x.detalle.includes(SIN_REGISTRO) && (LISTAS.includes(x.estado) || (x.estado === "manual" && /ya se publicó/.test(x.detalle)));
 
 export function decidirIssue(resultados: Resultado[]): "cerrar" | "actualizar" {
   const fb = resultados.find((x) => x.red === "facebook");
