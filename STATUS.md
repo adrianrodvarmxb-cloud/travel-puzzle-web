@@ -6,7 +6,6 @@
 |---|---|---|---|---|---|
 | REQ-12443 | Notas de adicionales y «Desayuno Buffet» en el idioma de la ficha | NUEVO, cita REQ-12431 | `src/ficha/lib/{notas-adicionales,trip-input,trip-addons,correccion-agencia}.ts` | `src/ficha/lib/notas-adicionales.test.ts` | CUMPLIDO (30-12-2026: PR 1935 en producción; 42 fichas sin notas en español en /en ni «Desayuno» en /pt) |
 | REQ-12451 | La burbuja de WhatsApp no tapa «Aceptar» en escritorio | NUEVO | `src/components/home/v2/WhatsAppBubble.tsx` | `src/components/home/v2/WhatsAppBubble.test.ts` | EN CURSO (falta OK visual) |
-| REQ-12443 | Notas de adicionales y «Desayuno Buffet» en el idioma de la ficha | NUEVO, cita REQ-12431 | `src/ficha/lib/{notas-adicionales,trip-input,trip-addons,correccion-agencia}.ts` | `src/ficha/lib/notas-adicionales.test.ts` | EN CURSO (falta publicar) |
 ## 30-12-2026: FREETOUR, comunicación con viajeros y no-shows
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
