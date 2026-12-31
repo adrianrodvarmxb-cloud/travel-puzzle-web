@@ -1,10 +1,5 @@
 # STATUS — travel-puzzle-web
 
-## REQ-10934: recorrido de compra con capturas (31-12-2026)
-| ID | Requisito | Origen | Archivo(s) | Test | Estado |
-|----|-----------|--------|------------|------|--------|
-| REQ-10934 | Recorrido completo por plantilla en preview con capturas 390/1366, sin escribir a proveedores ni cobrar | NUEVO (anexo 4.9) | `src/booking/lib/recorrido.ts`, `src/scripts/recorrido.ts`, `.github/workflows/prueba-humo.yml` | `src/booking/lib/recorrido.test.ts` | EN CURSO (solo Tangol; faltan FREETOUR, viaje y Big Bus) |
-
 ## 30-12-2026 (constructora): notas de adicionales y desayuno en el idioma de la visita
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
