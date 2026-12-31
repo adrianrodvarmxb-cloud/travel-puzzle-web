@@ -5,6 +5,8 @@
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-12443 | Notas de adicionales y «Desayuno Buffet» en el idioma de la ficha | NUEVO, cita REQ-12431 | `src/ficha/lib/{notas-adicionales,trip-input,trip-addons,correccion-agencia}.ts` | `src/ficha/lib/notas-adicionales.test.ts` | CUMPLIDO (30-12-2026: PR 1935 en producción; 42 fichas sin notas en español en /en ni «Desayuno» en /pt) |
+| REQ-12451 | La burbuja de WhatsApp no tapa «Aceptar» en escritorio | NUEVO | `src/components/home/v2/WhatsAppBubble.tsx` | `src/components/home/v2/WhatsAppBubble.test.ts` | EN CURSO (falta OK visual) |
+| REQ-12443 | Notas de adicionales y «Desayuno Buffet» en el idioma de la ficha | NUEVO, cita REQ-12431 | `src/ficha/lib/{notas-adicionales,trip-input,trip-addons,correccion-agencia}.ts` | `src/ficha/lib/notas-adicionales.test.ts` | EN CURSO (falta publicar) |
 ## 30-12-2026: FREETOUR, comunicación con viajeros y no-shows
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
@@ -12,6 +14,8 @@
 | REQ-12445 | Contexto y respuesta a FREETOUR | PO 30-12 | — (correo) | — | EN CURSO |
 | REQ-12446 | Monitorear no-shows y su causa | PO 30-12 | — | — | PENDIENTE |
 | REQ-12447 | Confirmar asistencia, cambiar fecha, avisar al guía | PO 30-12 | — | — | PENDIENTE |
+| REQ-12448 | Conversación viajero-guía abierta a todas las reservas | PO 30-12, amplía REQ-12275 | `src/agente/lib/conversacion.ts` | `src/agente/lib/conversacion.test.ts` | EN CURSO (falta publicar) |
+| REQ-12456 | Cuándo y cuánto se devuelve, en /terminos (6 idiomas) | PO 30-12, cita REQ-11213 | `src/legal/lib/{terminos,prestadores}.ts`, `traducciones/` | `src/legal/lib/terminos-reembolsos.test.ts` | EN CURSO (falta OK visual y publicar) |
 
 ## Al 23-12-2026 (paquete D, tarifas y calendario)
 - REQ-11695 y REQ-11703: CUMPLIDO (en producción, pruebas verdes en la sesión).
@@ -178,7 +182,7 @@ REQ-11962 a 12003, todos PENDIENTE. Informes en el Proyecto: `auditorias/accesib
 | REQ-11993 | P3 · Un 4xx o 5xx cuenta como «enviado» | NUEVO | — | — | PENDIENTE |
 | REQ-11994 | P3 · Un adjunto que no se sube solo se registra en el log; fallidos no lo lee nadie y el mensaje queda como procesado | NUEVO | src/proveedores/entrante.ts | src/proveedores/entrante-aviso.test.ts | EN CURSO (prueba verde 23-12; falta publicar) |
 | REQ-11995 | P3 · Publicación correcta y fallo de registrar se reportan como «fallo» | NUEVO | — | — | PENDIENTE |
-| REQ-11996 | P3 · Corridas con errores parciales terminan en verde (los errores internos del resumen no cuentan; Gmail solo pone ::warning::) | NUEVO | api/cron/proveedores, scripts/gmail-proveedores.ts, src/ops/lib/fallo-total.ts | src/ops/lib/fallo-total.test.ts | EN CURSO (prueba verde 23-12; falta publicar) |
+| REQ-11996 | P3 · Corridas con errores parciales terminan en verde (los errores internos del resumen no cuentan; Gmail solo pone ::warning::) | NUEVO | api/cron/proveedores, scripts/gmail-proveedores.ts, src/ops/lib/fallo-total.ts | src/ops/lib/fallo-total.test.ts | EN CURSO (publicado en #1835; el 30-12 marcó en rojo una corrida sana: corregido, falta publicar) |
 | REQ-10916 | Cupo máximo y reglas de niños en la ficha | RETRO | `src/ficha/adapters/trip.ts`, `src/ficha/lib/key-facts.ts` | `src/ficha/adapters/trip.test.ts` | EN CURSO (solo cupo máximo; falta publicar) |
 | REQ-10917 | Fila «Se paga en destino» | RETRO | `src/ficha/lib/trip-addons.ts`, `src/trips/lib/addon-pick.ts`, `src/trips/schemas/trip.ts` | `src/ficha/adapters/trip.test.ts`, `src/trips/lib/addon-pick.test.ts` | EN CURSO (falta cargar datos y publicar) |
 | REQ-12299 | Aliado de asesoría de visa antes de encender VISA_ENABLED | NUEVO | — | — (sin código todavía) | EN CURSO (lista corta entregada) |
@@ -2980,8 +2984,8 @@ Plan firmado en `docs/plan-ficha-unica-2026-11.md`; 52 decisiones firmadas en `d
 | REQ-11165 | Lista de espera: WhatsApp y correo, 2 h para pagar | NUEVO | `src/waitlist/lib/queue.ts` | `src/waitlist/lib/queue.test.ts` | EN CURSO (4 de 4 PRs; falta encender con OK del PO) |
 | REQ-11407 | Lista de espera: tabla `WaitlistEntry` (migración 0044) | NUEVO | `migrations/0044_lista_espera.sql` | `src/waitlist/migration-0044.test.ts` | CUMPLIDO |
 | REQ-11408 | Lista de espera: formulario «Avísame si se libera» en el evento lleno, tras su bandera | NUEVO | `src/waitlist/join.ts`, `src/waitlist/lib/flag.ts`, `src/waitlist/lib/signup.ts`, `src/waitlist/lib/messages.ts`, `src/app/api/lista-espera/route.ts`, `src/components/waitlist/WaitlistForm.tsx` | `src/waitlist/join.test.ts`, `src/waitlist/lib/{flag,signup,messages}.test.ts`, `src/app/api/lista-espera/route.test.ts` | CUMPLIDO |
-| REQ-11409 | Lista de espera: ronda cada 5 min, correo «Se liberó un lugar» con enlace de 2 h, vencimiento y baja | NUEVO | `src/waitlist/round.ts`, `src/waitlist/lib/offer-email.ts`, `src/waitlist/lib/link.ts`, `src/waitlist/lib/token.ts`, `src/app/lista-de-espera/[token]/page.tsx`, `src/app/api/lista-espera/baja/route.ts` | `src/waitlist/round.test.ts`, `src/waitlist/lib/{offer-email,link,token}.test.ts`, `src/app/api/lista-espera/baja/route.test.ts` | CUMPLIDO (código; encender con OK del PO) |
-| REQ-11420 | Lista de espera: aviso de lugar libre por WhatsApp a través de Mila (con `lista-espera-whatsapp`) | NUEVO | `src/waitlist/lib/mila.ts`, `src/waitlist/deps.ts`, `src/waitlist/round.ts` | `src/waitlist/lib/mila.test.ts`, `src/waitlist/round.test.ts` | CUMPLIDO (código; encender con OK del PO tras Meta) |
+| REQ-11409 | Lista de espera: ronda cada 5 min, correo «Se liberó un lugar» con enlace de 2 h, vencimiento y baja | NUEVO | `src/waitlist/round.ts`, `src/waitlist/lib/offer-email.ts`, `src/waitlist/lib/link.ts`, `src/waitlist/lib/token.ts`, `src/app/lista-de-espera/[token]/page.tsx`, `src/app/api/lista-espera/baja/route.ts` | `src/waitlist/round.test.ts`, `src/waitlist/lib/{offer-email,link,token}.test.ts`, `src/app/api/lista-espera/baja/route.test.ts` | CUMPLIDO (encendida) |
+| REQ-11420 | Lista de espera: aviso de lugar libre por WhatsApp a través de Mila (con `lista-espera-whatsapp`) | NUEVO | `src/waitlist/lib/mila.ts`, `src/waitlist/deps.ts`, `src/waitlist/round.ts` | `src/waitlist/lib/mila.test.ts`, `src/waitlist/round.test.ts`, `src/booking/flag-adult-contact.test.ts` | CUMPLIDO (encendido 30-12-2026, OK del PO) |
 | REQ-11425 | Webhook de Stripe registra solo reembolsos totales (`charge.refunded` → pago «refunded») y retenciones canceladas (`payment_intent.canceled` → «released»); idempotente, sin dinero, correos ni cambio de la solicitud (construye REQ-10613) | NUEVO (frente #1256) | `src/payments/lib/webhook.ts`, `src/payments/service.ts`, `src/payments/deps.ts` | `src/payments/lib/webhook.test.ts`, `src/payments/service.test.ts` | CUMPLIDO (falta suscribir los eventos en Stripe) |
 | REQ-11424 | Lista de espera encendida en producción, solo correo | NUEVO | `wrangler.jsonc` | `src/waitlist/lib/flag.test.ts` | EN CURSO (fusionar tras aplicar 0044) |
 | REQ-11216 | /terminos: condiciones de cada prestador (FREETOUR, Tangol) sin nombrar al operador; se actualiza con cada proveedor o acuerdo | NUEVO | `src/legal/lib/prestadores.ts`, `src/legal/lib/terminos.ts` | `src/legal/lib/prestadores.test.ts` | EN CURSO (falta OK del PO al texto) |
