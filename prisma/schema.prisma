@@ -528,3 +528,12 @@ model CarritoCargo {
 
   @@id([folio, itemId])
 }
+
+/// REQ-12446 (migración 0063): respuesta a «¿Fuiste a tu tour?», una por reserva.
+model AsistenciaTour {
+  refNumber String   @id
+  asistio   Boolean
+  motivo    String?
+  nota      String?
+  createdAt DateTime @default(now())
+}

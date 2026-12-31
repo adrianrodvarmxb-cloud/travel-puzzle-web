@@ -8,6 +8,8 @@ import { mapsUrlFor, meetingPointText, calendarLinks, daysUntil } from '@/notifi
 import { whatsappUrl } from '@/notifications/lib/email-layout';
 import { getPrisma } from '@/lib/prisma';
 import { BookingPageView } from './BookingPageView';
+import { Asistencia } from './Asistencia';
+import { puedeResponder } from '@/booking/lib/asistencia';
 import { cartFlags } from '@/cart/lib/flags';
 import { tripUrl } from '@/cart/lib/links';
 import { cancelNotice } from '@/booking/lib/cancel-policy';
@@ -72,8 +74,12 @@ export default async function ManageBookingPage({ params, searchParams }: { para
     const paid = (pay.fullPrice ?? 0) > 0 || record.price > 0;
     const payHref = process.env.PAID_TOURS_ENABLED === 'true' && pay.paymentStatus === 'pending' && ['pending_payment', 'unpaid'].includes(status) ? `/reserva/${encodeURIComponent(token)}/pago/continuar` : null;
     const { notice, extras, rows } = pageParts({ lang, token, ref: record.refNumber, title, provider: tour?.provider ?? null, duration: tour?.duration ?? null, when, people, tourLang, meeting, paid, free: isFreeBooking(pay), eventUtcDate: record.eventUtcDate, whatsapp: contact.whatsapp });
+    // REQ-12446: ya terminó el tour y aún no contesta.
+    const preguntar = puedeResponder({ status, eventUtcDate: record.eventUtcDate }, tour?.duration, new Date())
+        && !(await getPrisma().asistenciaTour.findUnique({ where: { refNumber: record.refNumber } }).catch(() => true));
     return (
         <BookingPageView
+            asistencia={preguntar ? <Asistencia token={token} lang={lang} wa={wa} /> : null}
             token={token} title={title} firstName={record.firstName} refNumber={record.refNumber}
             status={status} canCancel={canCancel} canEdit={canEdit} changed={changed} offline={offline} days={days}
             imageUrl={tour?.imageUrl ?? null} rows={rows} when={when} people={people} tourLang={tourLang}
