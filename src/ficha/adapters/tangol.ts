@@ -78,12 +78,12 @@ interface Rule { code?: unknown; startTime?: unknown; hoursBooking?: unknown; ho
 const rules = (v: unknown): Rule[] => (v && typeof v === "object" && Array.isArray((v as { options?: unknown }).options) ? ((v as { options: Rule[] }).options) : []);
 
 const TRASLADO = /traslad|transfer|transporte|transportation|pick-?up|recogida/i;
-const SOLO_CON: Record<string, string> = { es: "solo en las opciones con traslado", en: "only in options with transfer", pt: "só nas opções com traslado", fr: "uniquement avec les options transfert", de: "nur bei Optionen mit Transfer", it: "solo nelle opzioni con trasferimento" };
+const SIN_TRASLADO: Record<string, string> = { es: "no incluido en las opciones sin traslado", en: "not included in options without transfer", pt: "não incluído nas opções sem traslado", fr: "non inclus dans les options sans transfert", de: "nicht bei Optionen ohne Transfer", it: "non incluso nelle opzioni senza trasferimento" };
 
-// REQ-11925: si hay opciones con y sin traslado, «Incluye» dice a cuáles aplica.
+// REQ-11925: si alguna opción va sin traslado y otra no, «Incluye» lo aclara; Tangol deja sin marcar (null) la opción que sí lo trae.
 function inclusiones(lines: string[], options: readonly FichaOption[], lang: string): string[] {
-  const mixto = options.some((o) => o.transferIncluded === true) && options.some((o) => o.transferIncluded === false);
-  return mixto ? lines.map((l) => (TRASLADO.test(l) ? `${l.replace(/[.\s]+$/, "")} (${SOLO_CON[lang] ?? SOLO_CON.en})` : l)) : lines;
+  const mixto = options.some((o) => o.transferIncluded === false) && options.some((o) => o.transferIncluded !== false);
+  return mixto ? lines.map((l) => (TRASLADO.test(l) ? `${l.replace(/[.\s]+$/, "")} (${SIN_TRASLADO[lang] ?? SIN_TRASLADO.en})` : l)) : lines;
 }
 
 // REQ-10777
