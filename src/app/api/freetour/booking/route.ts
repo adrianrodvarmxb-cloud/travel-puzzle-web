@@ -91,6 +91,8 @@ export async function POST(request: NextRequest) {
                 fetch,
             }),
         });
+        // REQ-12267: repetir la misma petición devuelve una reserva ya registrada: no se anula ni se avisa a nadie.
+        if (await Promise.resolve().then(() => repo.findByRef(booking.refNumber)).catch(() => null)) return NextResponse.json({ error: 'already_booked' }, { status: 409 });
         // REQ-11540: idioma en que compra (se guarda con la reserva; sus correos salen en ese idioma).
         const compraLang = await getPreferredLanguage().catch(() => 'es' as const);
         const record = await recordBooking(

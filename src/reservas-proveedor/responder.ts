@@ -55,11 +55,13 @@ async function abrir(token: string, d: DepsResponder) {
   const s = folio ? await d.repo.porFolio(folio) : null;
   const idioma: Idioma = s?.detalle.idioma === "en" ? "en" : "es";
   if (!s) return { ok: false as const, pagina: { status: 404, html: paginaInvalida(idioma, "formato") } };
+  // REQ-12267: primero la firma; un enlace inventado no revela el estado ni mueve la solicitud.
+  const v = await verificarToken(d.secreto, token, { ahora: d.ahora.getTime(), hashGuardado: s.tokenHash });
+  if (!v.ok && v.motivo !== "vencido" && v.motivo !== "usado") return { ok: false as const, pagina: { status: 404, html: paginaInvalida(idioma, v.motivo) } };
   // REQ-11348: el viajero canceló (por Mila o el viaje quedó cerrado): «ya no está vigente», 410, sin tocar nada.
   if (s.detalle.canceladaPorCliente || s.detalle.reemplazadaPorCambio) return { ok: false as const, pagina: { status: 410, html: paginaInvalida(idioma, "cancelada") } };
   const cerrado = d.viaje ? await d.viaje.estado(s.ref).then((e) => e === "closed").catch(() => false) : false;
   if (cerrado) return { ok: false as const, cerrado: s, pagina: { status: 410, html: paginaInvalida(idioma, "cancelada") } };
-  const v = await verificarToken(d.secreto, token, { ahora: d.ahora.getTime(), hashGuardado: s.tokenHash });
   if (!v.ok) return { ok: false as const, pagina: { status: v.motivo === "vencido" || v.motivo === "usado" ? 410 : 404, html: paginaInvalida(idioma, v.motivo) } };
   return { ok: true as const, s, accion: v.accion, idioma };
 }

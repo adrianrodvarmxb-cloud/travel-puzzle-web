@@ -110,7 +110,7 @@ export async function cambiarFechaConProveedor(ref: string, p: DatosGestion & { 
   }
   await borradoresPendientes(filas, `pidió cambiar la fecha al ${p.nueva.fecha}`, d);
   const hilo = filas.find((r) => proveedorLaConoce(r.estado) && r.messageId)?.messageId ?? null;
-  if (d.solicitar) {
+  if (d.solicitar && (p.status === "paid" || p.status === "held")) { // REQ-12267: sin pagar no sale reserva al proveedor
     const r = await d.solicitar(ref, { ...p.nueva, inReplyTo: hilo });
     if (PIDIO.has(r)) return { ...out, proveedor: "pedido" };
     if (YA_AVISO.has(r)) return { ...out, proveedor: "error", motivo: r };

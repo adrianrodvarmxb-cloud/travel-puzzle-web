@@ -1,5 +1,7 @@
 import { VerifyLogin } from '@/components/account/VerifyLogin';
 import { safeReturnTo } from '@/accounts/lib/booking-identity';
+import { peekLoginLink } from '@/accounts/login';
+import { loginDeps } from '@/accounts/deps';
 
 import { signInCopy } from '@/accounts/lib/sign-in-copy';
 import { getRouteLanguage } from '@/i18n/server';
@@ -10,7 +12,8 @@ export const dynamic = 'force-dynamic';
 /** REQ-1591: confirma la entrada con el enlace del correo. */
 export default async function VerifyLoginPage({ searchParams }: { searchParams: Promise<{ email?: string; exp?: string; sig?: string; volver?: string }> }) {
     const q = await searchParams;
-    const ok = !!(q.email && q.exp && q.sig);
+    // REQ-12267: el correo de la URL solo se muestra si la firma es nuestra.
+    const ok = !!(q.email && q.exp && q.sig) && (await loginDeps().then((d) => peekLoginLink({ email: q.email!, exp: Number(q.exp), sig: q.sig! }, d)).catch(() => false));
     const c = signInCopy(await getRouteLanguage()); // REQ-11930
     return (
         <>
@@ -21,7 +24,7 @@ export default async function VerifyLoginPage({ searchParams }: { searchParams: 
                     <p className="font-data mb-2.5 text-xs uppercase tracking-[0.3em] text-[#008DFF]">{c.kicker}</p>
                     <h1 className="font-display text-3xl font-bold text-white">{c.enter}</h1>
                     {ok ? <VerifyLogin email={q.email!} exp={q.exp!} sig={q.sig!} returnTo={safeReturnTo(q.volver)} c={c} /> : (
-                        <p className="mt-6 text-sm text-[#D5DCEE]">{c.incomplete} <a href="/mi-cuenta/entrar" className="underline">{c.askNew}</a>.</p>
+                        <p className="mt-6 text-sm text-[#D5DCEE]">{q.sig ? c.expired : c.incomplete} <a href="/mi-cuenta/entrar" className="underline">{q.sig ? c.askAnother : c.askNew}</a>.</p>
                     )}
                 </div>
                 </section>
