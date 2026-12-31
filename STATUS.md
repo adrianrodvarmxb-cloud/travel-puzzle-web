@@ -4,6 +4,8 @@
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
+| REQ-12460 | Eurowelcome: salidas y precio público en vivo | NUEVO (PO 30-12) | `src/eurowelcome/lib/salidas.ts` | `src/eurowelcome/lib/salidas.test.ts` | EN CURSO (falta pantalla) |
+| REQ-12461 | Eurowelcome: no se reserva sin cobro, folio, alta y mismo precio | NUEVO (PO 30-12) | `src/eurowelcome/lib/candado-reserva.ts` | `src/eurowelcome/lib/candado-reserva.test.ts` | EN CURSO (falta conectarlo) |
 | REQ-12457 | Eurowelcome: campos extra, suplementos, datos de pasajero y referencia en el checkout | NUEVO (PO 30-12) | `src/eurowelcome/lib/{extras,flujo,detalle}.ts` | `src/eurowelcome/lib/extras.test.ts` | EN CURSO (falta pantalla y prueba en desarrollo) |
 | REQ-12458 | Eurowelcome: penalidad de cancelación de circuitos | NUEVO (PO 30-12) | `src/eurowelcome/lib/cancelacion.ts` | `src/eurowelcome/lib/cancelacion.test.ts` | EN CURSO (falta conectarla) |
 | REQ-12459 | Fecha límite de pago al proveedor (35 días antes o 24 h) | NUEVO (PO 30-12) | `src/reservas-proveedor/lib/pago-limite.ts` | `src/reservas-proveedor/lib/pago-limite.test.ts` | EN CURSO (falta el aviso) |
