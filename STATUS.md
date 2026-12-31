@@ -111,6 +111,7 @@
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
+| REQ-12363 | Compra: horarios y «Continuar» a la vista, panel fijo que cabe, un solo formulario (auditoría 24-12, compra 3 a 6) | NUEVO | `src/components/reserva/{TangolSteps,FocoAlPaso}.tsx`, `src/components/ficha/{FichaView,panel/AddToTripForm}.tsx`, `src/cart/lib/add-form.ts` | `src/cart/compra-un-formulario.test.ts`, `src/cart/eleccion-ficha.test.ts`, `TangolSteps.test.ts` | EN CURSO (falta OK visual y publicar) |
 | REQ-12457 | Eurowelcome: campos extra, suplementos, datos de pasajero y referencia en el checkout | NUEVO (PO 30-12) | `src/eurowelcome/lib/{extras,flujo,detalle}.ts` | `src/eurowelcome/lib/extras.test.ts` | EN CURSO (falta pantalla y prueba en desarrollo) |
 | REQ-12458 | Eurowelcome: penalidad de cancelación de circuitos | NUEVO (PO 30-12) | `src/eurowelcome/lib/cancelacion.ts` | `src/eurowelcome/lib/cancelacion.test.ts` | EN CURSO (falta conectarla) |
 | REQ-12459 | Fecha límite de pago al proveedor (35 días antes o 24 h) | NUEVO (PO 30-12) | `src/reservas-proveedor/lib/pago-limite.ts` | `src/reservas-proveedor/lib/pago-limite.test.ts` | EN CURSO (falta el aviso) |

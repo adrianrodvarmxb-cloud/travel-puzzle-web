@@ -6,6 +6,8 @@ import { useEffect } from 'react';
 export function FocoAlPaso() {
     useEffect(() => {
         if (document.activeElement === document.body) document.querySelector<HTMLElement>('[data-cuerpo]')?.focus({ preventScroll: true });
+        // REQ-12363: al elegir fecha la página recarga arriba y los horarios quedaban fuera de la pantalla.
+        document.querySelector('[data-horarios]')?.scrollIntoView({ block: 'nearest' });
     }, []);
     return null;
 }

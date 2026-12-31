@@ -71,7 +71,7 @@ export function TangolDateTimeBody({ page, lang }: FlowStepBodyProps) {
         </div>
       )}
       {t.date && (
-        <div className="space-y-3">
+        <div data-horarios="" className="scroll-mt-20 space-y-3">{/* REQ-12363: FocoAlPaso baja hasta aquí */}
           <h3 className="font-semibold text-white">{c.optionsOf} {longDayIn(t.date, lang)}</h3>{/* REQ-11748 */}
           {t.options.length === 0 && <p className="text-sm text-white/80">{c.noOptions}</p>}
           <ul className="space-y-2">
@@ -149,8 +149,14 @@ export function TangolPeopleBody({ page, lang }: FlowStepBodyProps) {
       )}
       {q && !q.ok && q.reason && <p data-motivo={q.reason} className="text-sm text-white/80">{q.reason === 'no-range' && t.group ? GRUPO_COPY[lang].excede(t.group) /* REQ-12334 */ : c.reason[q.reason]}</p>}
       {t.adultsOnlyHref && <a data-solo-adultos="" href={t.adultsOnlyHref} className={boton}>{c.adultsOnly}</a>}{/* REQ-11775 */}
-      {t.nextHref && <a data-siguiente="" href={t.nextHref} className={boton}>{c.next}</a>}
       </div>
+      {/* REQ-12363: en celular el total y «Continuar» quedan a la vista sin bajar; va fuera del bloque de arriba para poder pegarse. */}
+      {t.nextHref && (
+        <div data-barra-continuar="" className="peer-data-[pendiente=true]:pointer-events-none peer-data-[pendiente=true]:invisible max-sm:sticky max-sm:bottom-0 max-sm:z-10 max-sm:-mx-4 max-sm:border-t max-sm:border-white/15 max-sm:bg-[#070D24] max-sm:px-4 max-sm:py-3">
+          {v && q?.ok && <p className="mb-2 flex justify-between text-base font-bold sm:hidden"><span>{c.total}</span><span>{v.total}</span></p>}
+          <a data-siguiente="" href={t.nextHref} className={boton}>{c.next}</a>
+        </div>
+      )}
     </div>
   );
 }
