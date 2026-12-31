@@ -16,7 +16,7 @@ export const PERSONA_BOTS: readonly string[] = ["ChatGPT-User", "Claude-User"];
  * Viator, se bloquea solo lo que no sirve para buscar: lo técnico, la cuenta del cliente, las confirmaciones, el paso de
  * reserva, el carrito y los parámetros de seguimiento. Fichas, destinos, listados, blog y guías siguen abiertos (REQ-585).
  */
-const BLOQUEADAS = ["/api/", "/admin/", "/mi-cuenta", "/reserva/", "/reservar", "/events/", "/arma-tu-viaje"];
+const BLOQUEADAS = ["/api/", "/admin/", "/mi-cuenta", "/reserva/", "/itinerario/", "/reservar", "/events/", "/arma-tu-viaje"];
 const PARAMETROS = ["utm_", "gclid=", "fbclid="];
 
 /**
@@ -64,7 +64,7 @@ export function llmsTxt({ siteUrl, destinations, pages = [], blog = [], english 
     // REQ-11162: catálogo completo para asistentes de IA.
     ...secciones.map((s) => `- [${s.name}](${s.url})`), // REQ-11918
     `- [Catálogo completo](${site}/llms-full.txt): todas las experiencias por país y ciudad, con tipo, duración, precio «Desde» y el enlace a su ficha, y las páginas de cada atracción y actividad.`,
-    `- [Mapa del sitio](${site}/sitemap.xml): todas las páginas, con su fecha de actualización.`, // REQ-11754
+    `- [Mapa del sitio](${site}/sitemap-index.xml): todas las páginas, con su fecha de actualización.`, // REQ-11754 REQ-12462
     "",
     ...(regions.length ? ["## Regiones", "", ...regions.map((r) => `- [${r.name}](${r.url})`), ""] : []), // REQ-11754
     ...(destinations.length ? ["## Destinos", "", ...destinations.map((d) => `- [${d.name}](${d.url})`), ""] : []),

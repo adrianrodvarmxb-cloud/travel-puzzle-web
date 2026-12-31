@@ -1,13 +1,15 @@
 /** Precios en pesos con la moneda original (gate E) y tipo de cambio FIX de Banxico (gate N). Puro. */
-export interface FxRates { USD: number; EUR: number; date: string }
-type Cur = "MXN" | "USD" | "EUR";
+// REQ-12452: la libra es opcional; sin su serie de Banxico no se convierte ni se cobra en libras.
+export interface FxRates { USD: number; EUR: number; GBP?: number; date: string }
+type Cur = "MXN" | "USD" | "EUR" | "GBP";
 
-const SYMBOL: Record<Cur, string> = { MXN: "$", USD: "$", EUR: "€" };
+const SYMBOL: Record<Cur, string> = { MXN: "$", USD: "$", EUR: "€", GBP: "£" };
 
 export function toMXN(amount: number, currency: Cur, rates: FxRates | null): number | null {
   if (currency === "MXN") return Math.ceil(amount);
-  if (!rates) return null;
-  return Math.ceil(amount * rates[currency]);
+  const rate = rates?.[currency];
+  if (!rate) return null;
+  return Math.ceil(amount * rate);
 }
 
 /**
@@ -26,8 +28,9 @@ export function fxCushionPct(raw: unknown): number {
 /** REQ-11211: pesos finales = monto × FIX × (1 + colchón), hacia arriba. La MISMA fórmula que cobra Stripe (chargeAmount). */
 export function finalMXN(amount: number, currency: Cur, rates: FxRates | null, cushionPct = FX_CUSHION_PCT_DEFAULT): number | null {
   if (currency === "MXN") return Math.ceil(amount);
-  if (!rates) return null;
-  return Math.ceil(Number((amount * rates[currency] * (1 + cushionPct / 100)).toFixed(6)));
+  const rate = rates?.[currency];
+  if (!rate) return null; // REQ-12452
+  return Math.ceil(Number((amount * rate * (1 + cushionPct / 100)).toFixed(6)));
 }
 
 // REQ-11233: un formateador por idioma y tipo de monto, reutilizado (crear uno por llamada costaba segundos de CPU al

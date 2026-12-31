@@ -4,6 +4,7 @@
  */
 import type { Post } from "@/blog/lib/schema";
 import { decidirPublicacion } from "./lib/tope";
+import { SIN_REGISTRO } from "./lib/cierre";
 import { postPath } from "@/blog/lib/registry";
 import { plainText } from "@/blog/lib/inline";
 import { socialPack, socialProblems, utmUrl, type SocialPack } from "./lib/textos";
@@ -71,7 +72,12 @@ export async function runRedes(o: ({ post: Post; suelta?: undefined } | { suelta
       const d = decidirPublicacion({ yaPublicadoEnRed: await o.historial.yaPublicadoEnRed(red) });
       if (!d.publicar) return out.push({ red, estado: "manual", detalle: d.motivo });
     } catch (e) { return out.push({ red, estado: "fallo", detalle: `no se pudo leer el registro: ${(e as Error).message}` }); }
-    try { const detalle = await go(); await o.historial.registrar(red); out.push({ red, estado: "publicado", detalle }); } catch (e) { out.push({ red, estado: "fallo", detalle: (e as Error).message }); }
+   
+    let detalle: string;
+    try { detalle = await go(); } catch (e) { return out.push({ red, estado: "fallo", detalle: (e as Error).message }); }
+    // REQ-11995: ya salió; si el registro falla, se avisa en vez de decir «fallo» (no republicar).
+    try { await o.historial.registrar(red); } catch (e) { detalle += ` · ${SIN_REGISTRO} (${(e as Error).message}); no republicar a mano`; }
+    out.push({ red, estado: "publicado", detalle });
   };
 
   await tryRed("linkedin", o.config.linkedin, async () => {
