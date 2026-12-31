@@ -369,20 +369,13 @@ REQ-11945 a 11951, todos PENDIENTE. AUDITA: 8,426 pruebas REQ en verde; 202 CUMP
 | REQ-12432 | «Habla hispana» en «Incluye» cuenta como guía en español | hallazgo, corrige REQ-11969 | src/ficha/lib/promesas.ts | src/ficha/lib/promesas.test.ts | CUMPLIDO: 30-12-2026, PR 1903 (en el paquete 1929) en producción; las 36 fichas de China revisadas dicen guía en español |
 | REQ-11932 | Títulos de inicio, traslados y blog en pt, fr, de e it | auditoría UX/UI 23-12 | src/i18n/lib/copy.ts, src/app/blog/page.tsx | src/i18n/lib/paginas-idiomas.test.ts | CUMPLIDO (31-12-2026) |
 | REQ-11931 | Contacto, Asesores y Nosotros en pt, fr, de e it | auditoría UX/UI 23-12 | src/contact/lib/copy.ts, src/advisors/lib/copy.ts, src/about/lib/content.ts | src/i18n/lib/paginas-idiomas.test.ts | EN CURSO (falta OK visual) |
-| REQ-11925 | Precio «Desde» con opciones de distinto precio; «Incluye» aclara el traslado | auditoría UX/UI 23-12 | src/ficha/lib/panel-view.ts, local-price.ts, src/ficha/adapters/tangol.ts | src/ficha/lib/precio-desde.test.ts | EN CURSO (31-12-2026) |
+| REQ-11925 | Precio «Desde» con opciones de distinto precio; «Incluye» aclara el traslado | auditoría UX/UI 23-12 | src/ficha/lib/panel-view.ts, local-price.ts, src/ficha/adapters/tangol.ts | src/ficha/lib/precio-desde.test.ts | EN CURSO (31-12: «salvo en las opciones sin traslado», OK del PO; falta publicar) |
 | REQ-11933 | html lang = idioma pintado | auditoría UX/UI 23-12 | src/i18n/lib/locales.ts | src/i18n/lib/guias-idioma.test.ts | CUMPLIDO (31-12-2026) |
 | REQ-11929 | Guías en pt/fr/de/it va a /en/guias, sin 404 | auditoría UX/UI 23-12 | src/i18n/lib/path.ts | src/i18n/lib/guias-idioma.test.ts | CUMPLIDO (31-12-2026) |
 | REQ-11928 | Aviso de cookies en 6 idiomas, con lang correcto | auditoría UX/UI 23-12 | src/legal/lib/cookies-banner.ts, CookiesAviso.tsx | src/legal/lib/cookies-banner-idiomas.test.ts | CUMPLIDO (31-12-2026) |
 | REQ-11927 | Fallo de fechas avisa y reintenta | auditoría UX/UI 23-12 | `FreetourCalendar.tsx`, `TourSidebar.tsx`, `ficha/lib/calendar-state.ts` | `calendar-state.test.ts` | CUMPLIDO (31-12-2026) |
 | REQ-11926 | «Entrar» visible en el menú del celular | auditoría UX/UI 23-12 | `src/components/layout/Navbar.tsx` | `navbar-menu.test.ts` | CUMPLIDO (31-12-2026) |
 | REQ-11935 | Menú cierra con Escape y nombre traducido | auditoría UX/UI 23-12 | `Navbar.tsx`, `src/lib/translations/` | `navbar-menu.test.ts` | CUMPLIDO (31-12-2026) |
-| REQ-11925 | Precio «Desde» con opciones de distinto precio; «Incluye» aclara el traslado | auditoría UX/UI 23-12 | src/ficha/lib/panel-view.ts, local-price.ts, src/ficha/adapters/tangol.ts | src/ficha/lib/precio-desde.test.ts | EN CURSO (30-12: en vivo Big Ice seguía prometiendo traslado, la opción que lo trae llega sin marca; corregido en código, falta OK visual y publicar) |
-| REQ-11933 | html lang = idioma pintado | auditoría UX/UI 23-12 | src/i18n/lib/locales.ts | src/i18n/lib/guias-idioma.test.ts | EN CURSO (falta OK visual) |
-| REQ-11929 | Guías en pt/fr/de/it va a /en/guias, sin 404 | auditoría UX/UI 23-12 | src/i18n/lib/path.ts | src/i18n/lib/guias-idioma.test.ts | EN CURSO (falta OK visual) |
-| REQ-11928 | Aviso de cookies en 6 idiomas, con lang correcto | auditoría UX/UI 23-12 | src/legal/lib/cookies-banner.ts, CookiesAviso.tsx | src/legal/lib/cookies-banner-idiomas.test.ts | EN CURSO (falta OK visual) |
-| REQ-11927 | Fallo de fechas avisa y reintenta | auditoría UX/UI 23-12 | `FreetourCalendar.tsx`, `TourSidebar.tsx`, `ficha/lib/calendar-state.ts` | `calendar-state.test.ts` | EN CURSO (falta OK visual) |
-| REQ-11926 | «Entrar» visible en el menú del celular | auditoría UX/UI 23-12 | `src/components/layout/Navbar.tsx` | `navbar-menu.test.ts` | EN CURSO (falta OK visual) |
-| REQ-11935 | Menú cierra con Escape y nombre traducido | auditoría UX/UI 23-12 | `Navbar.tsx`, `src/lib/translations/` | `navbar-menu.test.ts` | EN CURSO (falta OK visual) |
 ## Al 22-12-2026 (constructora 08:38 CDMX)
 - REQ-11278: acciones de GitHub al día (grupo de Dependabot #1189, fijadas a SHA); dos pruebas dejaban fija la versión v4 y ahora aceptan cualquier versión fijada. Suite 8745/8745 y tsc 0.
 | REQ-11942 | /guias con buscador y países plegados | auditoría UX/UI 23-12 | GuiasList.tsx, guias-filtro.ts | guias-filtro.test.ts | CUMPLIDO (31-12-2026) |
