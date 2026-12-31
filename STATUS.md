@@ -10,6 +10,13 @@
 | REQ-11995 | Publicado sin registro no se reporta como fallo y el issue sigue abierto | NUEVO | `src/redes/run.ts`, `src/redes/lib/cierre.ts` | `src/redes/run.test.ts` | EN CURSO (falta publicar) |
 | REQ-11047 | Cada /login de FREETOUR queda en el registro | NUEVO | `src/freetour/api.ts` | `src/freetour/api.test.ts` | EN CURSO (falta contar un día) |
 
+## 31-12-2026: dos lecturas de D1 que se podían evitar
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-12469 | La muestra de la clasificación guardada elige los ids antes de unir (antes 59,422 filas por corrida) | NUEVO | `src/taxonomy/store-repository.ts` | `src/taxonomy/store-sample.test.ts` | CUMPLIDO en código (sin publicar) |
+| REQ-12470 | El cron de traducciones lee las páginas de viajes por llave (antes ~500 mil filas al día) | NUEVO | `src/traducciones/viajes-lector.ts`, `src/traducciones/deps.ts` | `src/traducciones/viajes-lector.test.ts` | CUMPLIDO en código (sin publicar) |
+
 ## 30-12-2026: revisar todo antes de responder a un proveedor
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
