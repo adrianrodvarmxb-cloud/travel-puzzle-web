@@ -5,6 +5,8 @@
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-11945 | Reservar pinta la cancelación en el idioma de la página | NUEVO | `src/ficha/lib/readers/common.ts` | `src/booking/lib/flow-page.test.ts` | PENDIENTE (cambio visible: falta OK del PO) |
+| REQ-10684 | Tope del 20 % para aplicar una tarifa (regla pura) | NUEVO | `src/proveedores/lib/cambios-regla.ts` | `cambios-regla.test.ts` | EN CURSO (falta entrada y guardado) |
+| REQ-10680 | Correo de aplicación de tarifas al proveedor (texto, no envía) | NUEVO | `src/proveedores/lib/cambios-correo.ts` | `cambios-correo.test.ts` | EN CURSO (falta borrador y reversión) |
 | REQ-11988 | «Enviar ya» no dice ok si el correo no salió | NUEVO | `src/app/api/admin/borradores/[id]/route.ts` | `route.test.ts` (misma carpeta) | EN CURSO (falta publicar) |
 | REQ-11993 | Un 4xx/5xx de IndexNow no cuenta como enviado | NUEVO | `src/seo/lib/indexnow.ts` | `src/seo/lib/indexnow.test.ts` | EN CURSO (falta publicar) |
 | REQ-11995 | Publicado sin registro no se reporta como fallo y el issue sigue abierto | NUEVO | `src/redes/run.ts`, `src/redes/lib/cierre.ts` | `src/redes/run.test.ts` | EN CURSO (falta publicar) |
@@ -289,14 +291,11 @@ REQ-11962 a 12003, todos PENDIENTE. Informes en el Proyecto: `auditorias/accesib
 | REQ-11984 | P2 · La fila pasa a «offered» antes de avisar. Si el correo falla solo queda logAviso; a las 2 h vence y no vuelve a la fila. El cron responde success:true | NUEVO | — | — | PENDIENTE |
 | REQ-11985 | P2 · El error de cancelByToken se traga y redirige a ?hecho=1 | NUEVO | src/app/api/lista-espera/baja/route.ts | src/app/api/lista-espera/baja/route.test.ts | EN CURSO |
 | REQ-11987 | P2 · Negocio cliente sin la plantilla aviso_equipo aprobada: el aviso al equipo sale como texto libre y se registra delivered:true aunque Meta lo descarte | NUEVO | — | — | PENDIENTE |
-| REQ-11988 | P3 · «Enviar ya» responde ok:true aunque salida.errores traiga el fallo | NUEVO | — | — | PENDIENTE |
 | REQ-11989 | P3 · No se revisa res.ok | NUEVO | `lib/pedir.ts`, `RequestStatusControl.tsx`, `TranslationEditor.tsx` | `lib/pedir.test.ts` | CUMPLIDO (31-12-2026) |
 | REQ-11990 | P3 · Un 500 o fallo de red se muestra como enlace no válido | NUEVO | `ModerateButtons.tsx` | `lib/pedir.test.ts` | CUMPLIDO (31-12-2026) |
 | REQ-11991 | P3 · Cualquier fallo (500, red) se muestra como dato mal escrito | NUEVO | `lib/pedir.ts`, `AccountSettings.tsx`, `AccountSignIn.tsx`, `AdminSignIn.tsx` | `lib/pedir.test.ts` | CUMPLIDO (31-12-2026) |
 | REQ-11992 | P3 · fetch sin catch | NUEVO | `lib/pedir.ts`, `components/admin/*` | `lib/pedir.test.ts` | CUMPLIDO (31-12-2026) |
-| REQ-11993 | P3 · Un 4xx o 5xx cuenta como «enviado» | NUEVO | — | — | PENDIENTE |
 | REQ-11994 | P3 · Un adjunto que no se sube solo se registra en el log; fallidos no lo lee nadie y el mensaje queda como procesado | NUEVO | src/proveedores/entrante.ts | src/proveedores/entrante-aviso.test.ts | CUMPLIDO (31-12-2026) |
-| REQ-11995 | P3 · Publicación correcta y fallo de registrar se reportan como «fallo» | NUEVO | — | — | PENDIENTE |
 | REQ-11996 | P3 · Corridas con errores parciales terminan en verde (los errores internos del resumen no cuentan; Gmail solo pone ::warning::) | NUEVO | api/cron/proveedores, scripts/gmail-proveedores.ts, src/ops/lib/fallo-total.ts | src/ops/lib/fallo-total.test.ts | CUMPLIDO (31-12-2026) |
 | REQ-10916 | Cupo máximo y reglas de niños en la ficha | RETRO | `src/ficha/adapters/trip.ts`, `src/ficha/lib/key-facts.ts` | `src/ficha/adapters/trip.test.ts` | EN CURSO (solo cupo máximo; falta publicar) |
 | REQ-10917 | Fila «Se paga en destino» | RETRO | `src/ficha/lib/trip-addons.ts`, `src/trips/lib/addon-pick.ts`, `src/trips/schemas/trip.ts` | `src/ficha/adapters/trip.test.ts`, `src/trips/lib/addon-pick.test.ts` | EN CURSO (falta cargar datos y publicar) |
@@ -3503,7 +3502,7 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-11483 | Candado proveedor: 8 pasos con evidencia antes de cada correo | NUEVO (PO, 17-12-2026; libro H-34) | `docs/requisitos.md` | `src/proveedores/lib/candado-proveedor.test.ts` | CUMPLIDO (22-12-2026: PR #1382 fusionado el 18-12; el workflow de correo de Mila corre el candado; prueba en `src/proveedores/lib/candado-proveedor.test.ts`) |
 | REQ-11482 | Todo acuerdo pasa por Consulta Legal desde la v1 | NUEVO (PO, 17-12-2026; libro H-30) | `docs/requisitos.md` | sin prueba unitaria (DEFINICIÓN) | CUMPLIDO |
 | REQ-11484 | ALTO TOTAL a proveedores hasta firmar el flujo | NUEVO (PO, 17-12-2026; libro —) | `docs/requisitos.md` | sin prueba unitaria (VALIDACIÓN) | CUMPLIDO |
-| REQ-11485 | Mila envía todo correo a proveedor con firma y copia | NUEVO (PO, 17-12-2026; libro H-20) | `src/proveedores/lib/correo-puntual.ts`, `src/scripts/correo-mila-proveedor.ts` | `proveedores/lib/correo-puntual.test.ts` (REQ-11485: adjuntos privados desde R2 y todos los destinatarios) | EN CURSO: falta probar un envío real con adjunto |
+| REQ-11485 | Mila envía todo correo a proveedor con firma y copia | NUEVO (PO, 17-12-2026; libro H-20) | `src/proveedores/lib/correo-puntual.ts`, `src/scripts/correo-mila-proveedor.ts` | `proveedores/lib/correo-puntual.test.ts` (REQ-11485: adjuntos privados desde R2 y todos los destinatarios) | EN CURSO: falta probar un envío real con adjunto · 31-12: la lista de revisión queda en la nota del borrador |
 | REQ-11486 | Plugin code-review en cada PR | NUEVO (PO, 17-12-2026; libro H-19a) | `docs/requisitos.md` | sin prueba unitaria (TAREA) | PENDIENTE |
 | REQ-11487 | Plugin dishonest-code-audit sobre sync y cobro | NUEVO (PO, 17-12-2026; libro H-19b) | `docs/requisitos.md` | sin prueba unitaria (TAREA): informe auditorias/dishonest-code-2026-12-22 en el Proyecto | CUMPLIDO |
 | REQ-11488 | Plugin spec-security-review con Claude Security | NUEVO (PO, 17-12-2026; libro H-19c) | `docs/requisitos.md` | sin prueba unitaria (TAREA) | PENDIENTE |
@@ -3929,7 +3928,7 @@ Depende de #1739 (REQ-11812).
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |----|-----------|--------|------------|------|--------|
-| REQ-11641 | Webhook de Stripe, aviso al PO, voucher y detalle de Tangol no fallan callados | NUEVO | `payments/service.ts`, `notifications/whatsapp-po.ts`, `tangol/booking.ts`, `tangol/sync.ts` | sus `*.test.ts` | EN CURSO (falta fusionar) |
+| REQ-11641 | Webhook de Stripe, aviso al PO, voucher y detalle de Tangol no fallan callados | NUEVO | `payments/service.ts`, `notifications/whatsapp-po.ts`, `tangol/booking.ts`, `tangol/sync.ts` | sus `*.test.ts` | EN CURSO (falta publicar; hallazgos revisados el 31-12) |
 
 REQ-11914, 11915 y 11916: REEMPLAZADOS por REQ-12266. REQ-307 (workflows) no entró en este paquete.
 
