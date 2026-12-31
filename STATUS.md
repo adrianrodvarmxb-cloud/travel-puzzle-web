@@ -115,6 +115,12 @@
 | REQ-12458 | Eurowelcome: penalidad de cancelación de circuitos | NUEVO (PO 30-12) | `src/eurowelcome/lib/cancelacion.ts` | `src/eurowelcome/lib/cancelacion.test.ts` | EN CURSO (falta conectarla) |
 | REQ-12459 | Fecha límite de pago al proveedor (35 días antes o 24 h) | NUEVO (PO 30-12) | `src/reservas-proveedor/lib/pago-limite.ts` | `src/reservas-proveedor/lib/pago-limite.test.ts` | EN CURSO (falta el aviso) |
 | REQ-12455 | Eurowelcome: detalle de actividad para la ficha, sin publicar | NUEVO (PO 30-12) | `src/eurowelcome/lib/detalle.ts`, `src/eurowelcome/api.ts`, `src/scripts/eurowelcome-produccion-lectura.ts` | `src/eurowelcome/lib/detalle.test.ts` | EN CURSO (falta corrida en producción y la ficha) |
+| REQ-12460 | Eurowelcome: salidas y precio público en vivo | NUEVO (PO 30-12) | `src/eurowelcome/lib/salidas.ts` | `src/eurowelcome/lib/salidas.test.ts` | EN CURSO (falta pantalla) |
+| REQ-12461 | Eurowelcome: no se reserva sin cobro, folio, alta y mismo precio | NUEVO (PO 30-12) | `src/eurowelcome/lib/candado-reserva.ts` | `src/eurowelcome/lib/candado-reserva.test.ts` | EN CURSO (falta conectarlo) |
+| REQ-12457 | Eurowelcome: campos extra, suplementos, datos de pasajero y referencia en el checkout | NUEVO (PO 30-12) | `src/eurowelcome/lib/{extras,flujo,detalle}.ts` | `src/eurowelcome/lib/extras.test.ts` | EN CURSO (falta pantalla y prueba en desarrollo) |
+| REQ-12458 | Eurowelcome: penalidad de cancelación de circuitos | NUEVO (PO 30-12) | `src/eurowelcome/lib/cancelacion.ts` | `src/eurowelcome/lib/cancelacion.test.ts` | EN CURSO (falta conectarla) |
+| REQ-12459 | Fecha límite de pago al proveedor (35 días antes o 24 h) | NUEVO (PO 30-12) | `src/reservas-proveedor/lib/pago-limite.ts` | `src/reservas-proveedor/lib/pago-limite.test.ts` | EN CURSO (falta el aviso) |
+| REQ-12455 | Eurowelcome: detalle de actividad para la ficha, sin publicar | NUEVO (PO 30-12) | `src/eurowelcome/lib/detalle.ts`, `src/eurowelcome/api.ts`, `src/scripts/eurowelcome-produccion-lectura.ts` | `src/eurowelcome/lib/detalle.test.ts` | EN CURSO (verificado en producción, corrida 52879160320; falta la ficha) |
 | REQ-12452 | Precios en libras: mismos pesos en el sitio y en Stripe | NUEVO (PO 30-12) | `src/trips/lib/money.ts`, `src/trips/fx.ts`, `src/payments/lib/checkout.ts`, `src/ficha/lib/local-price.ts`, `src/fx/lib/frankfurter.ts` | `src/trips/money-libras.test.ts` | EN CURSO (falta ver la serie de la libra en producción) |
 | REQ-12453 | Aviso a Claudia para pagar al proveedor (35 días antes; 24 h si reserva tarde) | NUEVO (PO 30-12) | — | — | PENDIENTE |
 | REQ-12451 | La burbuja de WhatsApp no tapa «Aceptar» en escritorio | NUEVO | `src/components/home/v2/WhatsAppBubble.tsx` | `src/components/home/v2/WhatsAppBubble.test.ts` | EN CURSO (falta OK visual) |
@@ -122,6 +128,8 @@
 | REQ-12443 | Notas de adicionales y «Desayuno Buffet» en el idioma de la ficha | NUEVO, cita REQ-12431 | `src/ficha/lib/{notas-adicionales,trip-input,trip-addons,correccion-agencia}.ts` | `src/ficha/lib/notas-adicionales.test.ts` | CUMPLIDO (30-12-2026: PR 1935 en producción; 42 fichas sin notas en español en /en ni «Desayuno» en /pt) |
 | REQ-12451 | La burbuja de WhatsApp no tapa «Aceptar» en escritorio | NUEVO | `src/components/home/v2/WhatsAppBubble.tsx` | `src/components/home/v2/WhatsAppBubble.test.ts` | CUMPLIDO (31-12-2026) |
 | REQ-12443 | Notas de adicionales y «Desayuno Buffet» en el idioma de la ficha | NUEVO, cita REQ-12431 | `src/ficha/lib/{notas-adicionales,trip-input,trip-addons,correccion-agencia}.ts` | `src/ficha/lib/notas-adicionales.test.ts` | CUMPLIDO (31-12-2026) |
+| REQ-12443 | Notas de adicionales y «Desayuno Buffet» en el idioma de la ficha | NUEVO, cita REQ-12431 | `src/ficha/lib/{notas-adicionales,trip-input,trip-addons,correccion-agencia}.ts` | `src/ficha/lib/notas-adicionales.test.ts` | CUMPLIDO (30-12-2026: PR 1935 en producción; 42 fichas sin notas en español en /en ni «Desayuno» en /pt) |
+| REQ-12451 | La burbuja de WhatsApp no tapa «Aceptar» en escritorio | NUEVO | `src/components/home/v2/WhatsAppBubble.tsx` | `src/components/home/v2/WhatsAppBubble.test.ts` | EN CURSO (falta OK visual) |
 ## 30-12-2026: FREETOUR, comunicación con viajeros y no-shows
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
@@ -158,6 +166,7 @@
 |---|---|---|---|---|---|
 | REQ-12439 | Aviso de privacidad cubre a firmantes de acuerdos; 5 traducciones al día | NUEVO (cita REQ-12438) | `src/legal/lib/privacidad.ts`, `src/legal/lib/traducciones/{en,pt,fr,de,it}.ts` | `src/legal/lib/privacidad-firmantes.test.ts` | CUMPLIDO |
 | REQ-12440 | El encabezado no se desborda 2 px en celular | NUEVO (parte de REQ-12439) | `src/components/layout/Navbar.tsx` | `src/components/layout/navbar-ancho.test.ts` | CUMPLIDO |
+| REQ-12471 | La prueba del canal 3930 puede cancelar una reserva de prueba por su referencia | NUEVO, cita REQ-12435 | `src/tourcms/lib/booking-flow.ts`, `src/scripts/tourcms-prueba.ts`, `.github/workflows/tourcms-prueba.yml` | `src/tourcms/lib/booking-flow.test.ts` | EN CURSO: falta correrla desde main |
 | REQ-12435 | La prueba del canal 3930 puede dejar la reserva confirmada, sin cancelar | NUEVO, cita REQ-11174 | `src/tourcms/lib/booking-flow.ts`, `src/scripts/tourcms-prueba.ts`, `.github/workflows/tourcms-prueba.yml` | `src/tourcms/lib/booking-flow.test.ts` | CUMPLIDO en código |
 
 ## 27-12-2026: la limpieza diaria del sync deja de recorrer toda la tabla

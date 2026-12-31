@@ -54,6 +54,8 @@ const canastaSchema = ok(
   z.object({
     id: z.number(),
     credit_suitable: z.boolean().optional(),
+    gross_total_price: z.number().optional().catch(undefined),
+    currency: z.string().optional().catch(undefined),
     requires_confirmation: z.boolean().optional(),
     items: z.array(
       z.object({
@@ -75,6 +77,9 @@ export interface Canasta {
   extras: { basketElementId: number; campos: CampoExtra[] }[];
   lugares: { basketElementId: number; band: string }[];
   requeridos: string[];
+  /** Total público de la canasta y su moneda (REQ-12461); null si no vienen. */
+  total: number | null;
+  moneda: "GBP" | "EUR" | null;
 }
 
 // REQ-11562
@@ -92,6 +97,8 @@ export function leerCanasta(resp: unknown): Canasta | null {
     extras: d.items.map((it) => ({ basketElementId: it.basket_element_id, campos: leerExtras(it.extra_fields) })).filter((e) => e.campos.length),
     lugares,
     requeridos: [...new Set(d.items.flatMap((it) => it.pax_information_required))],
+    total: d.gross_total_price ?? null,
+    moneda: d.currency === "£" || d.currency === "GBP" ? "GBP" : d.currency === "€" || d.currency === "EUR" ? "EUR" : null,
   };
 }
 
