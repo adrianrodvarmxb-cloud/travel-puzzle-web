@@ -1,5 +1,6 @@
 'use client';
 
+import { cabecerasTurnstile } from '@/ops/lib/turnstile-client';
 import { useState } from 'react';
 import { Input } from '@/components/ui/Input';
 import { PhoneField } from '@/components/forms/PhoneField';
@@ -45,7 +46,7 @@ export function WaitlistForm({ eventId, tourId, date, time, eventLanguage, adult
         try {
             const res = await fetch('/api/lista-espera', {
                 method: 'POST',
-                headers: { 'content-type': 'application/json' },
+                headers: { 'content-type': 'application/json', ...(await cabecerasTurnstile()) },
                 // REQ-11673: el aviso sale en el idioma del sitio en que se anotó.
                 body: JSON.stringify({
                     proveedor: 'freetour', producto: eventId, tour: tourId || null, fecha: date, hora: time || null, lenguaTour: eventLanguage,
