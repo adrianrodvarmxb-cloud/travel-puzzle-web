@@ -15,6 +15,7 @@
 | REQ-12447 | Confirmar asistencia, cambiar fecha, avisar al guía | PO 30-12 | — | — | PENDIENTE |
 | REQ-12448 | Conversación viajero-guía abierta a todas las reservas | PO 30-12, amplía REQ-12275 | `src/agente/lib/conversacion.ts` | `src/agente/lib/conversacion.test.ts` | EN CURSO (falta publicar) |
 | REQ-12456 | Cuándo y cuánto se devuelve, en /terminos (6 idiomas) | PO 30-12, cita REQ-11213 | `src/legal/lib/{terminos,prestadores}.ts`, `traducciones/` | `src/legal/lib/terminos-reembolsos.test.ts` | CUMPLIDO |
+| REQ-12456 | Cuándo y cuánto se devuelve, en /terminos (6 idiomas) | PO 30-12, cita REQ-11213 | `src/legal/lib/{terminos,prestadores}.ts`, `traducciones/` | `src/legal/lib/terminos-reembolsos.test.ts` | EN CURSO (falta OK visual y publicar) |
 
 ## Al 23-12-2026 (paquete D, tarifas y calendario)
 - REQ-11695 y REQ-11703: CUMPLIDO (en producción, pruebas verdes en la sesión).
