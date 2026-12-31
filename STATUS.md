@@ -31,6 +31,7 @@
 |---|---|---|---|---|---|
 | REQ-10914 | El calendario dice vigencia, aviso mínimo y por qué un día no sale | RETRO (Anexo 3.2) | `src/trips/lib/{day-price,trip-calendar}.ts`, `src/tours/lib/calendar-view.ts`, `ProviderDateCalendar.tsx` | `src/trips/lib/trip-calendar.test.ts` | CUMPLIDO (30-12-2026: en producción con OK visual de Adri, PR #1772 y #1841; suite 9517/9517) |
 | REQ-11921 | Vigencias del calendario, tanda 2 | NUEVO (cita REQ-3454) | `imports/calendario/{destinocolombia,incaworld,turismoasiatico}-2027.json` | `src/trips/lib/calendario-vigencias.test.ts` | CUMPLIDO (D1 20/20; runs 51251360299, 51303763209, 51306798773) |
+| REQ-12444 | 39 viajes cierran su calendario el 31-12-2027 | NUEVO | imports/calendario/*-abiertos.json | src/trips/lib/calendario-vigencias.test.ts | CUMPLIDO |
 ## 29-12-2026 (constructora): la fecha de una imagen no es vigencia de tarifa
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
