@@ -27,7 +27,7 @@ describe("Precio «Desde» cuando las opciones cuestan distinto", () => {
   });
   it("REQ-11925: «Incluye» no promete traslado a la opción que no lo trae", () => {
     const linea = ficha(true).includes.find((s) => /transporte/i.test(s));
-    expect(linea).toBe("Servicio de transporte (no incluido en las opciones sin traslado)");
+    expect(linea).toBe("Servicio de transporte (salvo en las opciones sin traslado)");
     expect(ficha(false).includes).toContain("Servicio de transporte.");
   });
   // Caso real de Big Ice (D1, 30-12-2026): la opción 142 llega sin marca de traslado y la 54718 «Sin Traslados».
@@ -38,6 +38,6 @@ describe("Precio «Desde» cuando las opciones cuestan distinto", () => {
       taxonomy: { tipo: { slug: "x", label: "x" }, temas: [], atributos: [] }, map: null,
       optionRecords: [rec("38", 652, null), rec("53673", 569, false)],
     } as TangolInput);
-    expect(real.includes).toContain("Servicio de transporte (no incluido en las opciones sin traslado)");
+    expect(real.includes).toContain("Servicio de transporte (salvo en las opciones sin traslado)");
   });
 });

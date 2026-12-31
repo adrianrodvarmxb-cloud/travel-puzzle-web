@@ -78,7 +78,7 @@ interface Rule { code?: unknown; startTime?: unknown; hoursBooking?: unknown; ho
 const rules = (v: unknown): Rule[] => (v && typeof v === "object" && Array.isArray((v as { options?: unknown }).options) ? ((v as { options: Rule[] }).options) : []);
 
 const TRASLADO = /traslad|transfer|transporte|transportation|pick-?up|recogida/i;
-const SIN_TRASLADO: Record<string, string> = { es: "no incluido en las opciones sin traslado", en: "not included in options without transfer", pt: "não incluído nas opções sem traslado", fr: "non inclus dans les options sans transfert", de: "nicht bei Optionen ohne Transfer", it: "non incluso nelle opzioni senza trasferimento" };
+const SIN_TRASLADO: Record<string, string> = { es: "salvo en las opciones sin traslado", en: "except in options without transfer", pt: "exceto nas opções sem traslado", fr: "sauf avec les options sans transfert", de: "außer bei Optionen ohne Transfer", it: "tranne nelle opzioni senza trasferimento" };
 
 // REQ-11925: si alguna opción va sin traslado y otra no, «Incluye» lo aclara; Tangol deja sin marcar (null) la opción que sí lo trae.
 function inclusiones(lines: string[], options: readonly FichaOption[], lang: string): string[] {
