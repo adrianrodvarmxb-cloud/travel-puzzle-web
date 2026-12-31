@@ -4,6 +4,9 @@
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
+| REQ-12364 | Menores de accesibilidad y uso (auditoría 24-12) | NUEVO | `ExperienceCard`, `aria-menores-copy.ts`, `CookiesAviso`, `TeArmamosTuViaje`, `not-found`, `title-normalize` | `src/lib/menores-req12364.test.ts` | EN CURSO (falta PR, humo y OK visual) |
+| REQ-12463 | El total de la ciudad explica los circuitos | NUEVO | `secciones-copy.ts`, página de ciudad | `src/lib/menores-ux.test.ts` | EN CURSO (falta PR, humo y OK visual) |
+| REQ-12464 | /tours sin «Última actualización»; «Todos los países» | NUEVO | `ToursHeader.tsx`, `translations` | `src/lib/menores-ux.test.ts` | EN CURSO (falta PR, humo y OK visual) |
 | REQ-12451 | La burbuja de WhatsApp no tapa «Aceptar» en escritorio | NUEVO | `src/components/home/v2/WhatsAppBubble.tsx` | `src/components/home/v2/WhatsAppBubble.test.ts` | EN CURSO (falta OK visual) |
 | REQ-12443 | Notas de adicionales y «Desayuno Buffet» en el idioma de la ficha | NUEVO, cita REQ-12431 | `src/ficha/lib/{notas-adicionales,trip-input,trip-addons,correccion-agencia}.ts` | `src/ficha/lib/notas-adicionales.test.ts` | EN CURSO (falta publicar) |
 ## 30-12-2026: FREETOUR, comunicación con viajeros y no-shows
@@ -3740,7 +3743,6 @@ Solo el tour de prueba 6782 (`CONVERSACION_SOLO_PRUEBA`) hasta la prueba de Mpik
 | REQ-12361 | Menú, carrusel y paginación nombrados en el idioma del sitio | Auditoría 24-12 | src/i18n/lib/aria-copy.ts, Navbar.tsx, SiteFooter.tsx, CardRail.tsx | src/lib/a11y-teclado.test.ts | EN CURSO |
 | REQ-12362 | La ficha traducida muestra incluye/no incluye, punto de encuentro y cancelación en el idioma elegido; alemán sin «bei der Veranstalter» ni mezcla de tú y usted (idiomas 2, 4, 8, 9, 14) | Auditoría 24-12 | — | — | PENDIENTE |
 | REQ-12363 | Compra en celular y escritorio: horarios visibles al tocar fecha, «Continuar» a la vista, panel fijo que quepa y un solo formulario (compra 3 a 6). Necesita diseño y OK del PO | Auditoría 24-12 | — | — | PENDIENTE |
-| REQ-12364 | Menores de accesibilidad y uso: nombres cortos en tarjetas, región del aviso de cookies, migas y fotos en 6 idiomas, mapa enlazado en Arma tu viaje, «Lo quiero» claro, botones de 44 px, horario de contacto con días y zona, título de la 404, «13 días» (compra 9 a 14, accesibilidad 10, idiomas 11 y 12) | Auditoría 24-12 | — | — | PENDIENTE |
 | REQ-12365 | SEO e idioma: hreflang de la ficha en es y en, título del inicio y formato de números por idioma (idiomas 5, 7, 13) | Auditoría 24-12 | — | — | PENDIENTE |
 | REQ-12336 | Una sola página por ciudad aunque los proveedores la nombren distinto | NUEVO | `src/destinations/lib/{ciudades-unidas,ciudad-nombre,catalog}.ts`, `src/destinations/server.ts`, ficha de `/destinos`, `src/catalog/lib/{tour-rows,query}.ts`, `src/map/`, `src/search/`, `src/tangol/lib/`, `src/geo/data/city-aliases.csv` | `src/destinations/lib/ciudades-unidas.test.ts` | EN CURSO |
 | REQ-12335 | Una ciudad sin viajes publicados redirige a su gemela o a su país, no da 404 | NUEVO | `src/destinations/lib/catalog.ts`, `src/destinations/server.ts`, `src/app/destinos/[pais]/[ciudad]/page.tsx` | `src/destinations/lib/ciudad-sin-tours.test.ts` | CUMPLIDO (24-12-2026: en producción con el PR #1850, 67c453fd7, humo de producción verde) |
