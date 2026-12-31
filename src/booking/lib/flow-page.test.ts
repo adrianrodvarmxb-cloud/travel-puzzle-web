@@ -88,3 +88,10 @@ describe("REQ-10958: página del paso de reserva único (ola 8, PR 2)", () => {
     expect(m.unified).toBe(true);
   });
 });
+
+describe("REQ-11945: la cancelación de Reservar sale en el idioma de la página", () => {
+  it.each([["pt", "Cancelamento"], ["fr", "Annulation"], ["de", "Stornierung"], ["it", "Cancellazione"]] as const)("REQ-11945: %s", (lang, palabra) => {
+    const f = { ...fichaEjemplo(), lang, cancellation: { hours: 48, text: null } };
+    expect(readBooking(f, { path, flags, query: {} }).common.cancellation).toContain(palabra);
+  });
+});
