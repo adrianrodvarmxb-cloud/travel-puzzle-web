@@ -3,6 +3,7 @@
  * cada pieza que falta o no cuadra sale vacía. Todo sale como texto plano: el HTML del proveedor nunca llega a la página.
  */
 import { z } from "zod";
+import { leerExtras } from "./extras";
 
 const ENTIDADES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', nbsp: " ", "#39": "'" };
 const texto = (html: unknown): string =>
@@ -30,6 +31,7 @@ const detalleSchema = z.object({
     pickups: lista(z.object({ id: z.number().int(), name: z.string().min(1) })),
     hotels: lista(z.object({ name: z.string().min(1), rating: z.coerce.number().catch(0), city_name: z.string().catch("") })),
     tour_cities: lista(z.object({ city_name: z.string().min(1) })),
+    extra_fields: z.unknown().optional(),
   }),
 });
 
@@ -50,5 +52,6 @@ export function leerDetalle(resp: unknown) {
     recogidas: d.pickups.map((x) => ({ id: x.id, nombre: x.name })),
     hoteles: d.hotels.map((h) => ({ nombre: h.name, estrellas: h.rating, ciudad: h.city_name })),
     ciudades: d.tour_cities.map((c) => c.city_name),
+    extras: leerExtras(d.extra_fields), // REQ-12457
   };
 }

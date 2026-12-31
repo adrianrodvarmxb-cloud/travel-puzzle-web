@@ -33,6 +33,7 @@ describe("REQ-12455: detalle de actividad de Travelzee para la ficha", () => {
       recogidas: [{ id: 7, nombre: "Hotel Uno" }],
       hoteles: [{ nombre: "Grand", estrellas: 4, ciudad: "Bath" }],
       ciudades: ["Bath"],
+      extras: [],
     });
   });
   it("REQ-12455: lo que falta sale vacío y una respuesta que no es un detalle da null", () => {
