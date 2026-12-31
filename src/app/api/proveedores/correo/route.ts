@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { fechaRecibida } from '@/proveedores/lib/fecha-recibida';
 import PostalMime from 'postal-mime';
 import { proveedoresDeps, proveedoresEncendido } from '@/proveedores/deps';
 import { procesarEntrante } from '@/proveedores/entrante';
@@ -53,7 +54,7 @@ export async function POST(request: Request) {
     }
     const r = await procesarEntrante({
         messageId: m.messageId ?? `sin-id-${Date.now()}`,
-        fecha: m.date ? new Date(m.date).toISOString() : new Date().toISOString(),
+        fecha: fechaRecibida(m.date), // REQ-12468
         de: m.from?.address ?? '',
         para: direcciones(m.to),
         cc: direcciones(m.cc),

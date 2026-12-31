@@ -8,6 +8,7 @@ const LIMITED = new Set([
   "/api/cuenta/enlace", "/api/admin/contrasena", "/api/admin/contrasena/enlace",
   "/api/auth/callback/credentials", "/api/auth/callback/enlace",
   "/api/reviews", "/api/reviews/viaje", "/api/arma-tu-viaje/carrito", // REQ-12262
+  "/api/arma-tu-viaje/autorizar", // REQ-12468
 ]);
 const LIMITED_TOKEN = /^\/api\/reserva\/[^/]+\/(modificar|cancelar)$/; // REQ-12262: la ruta lleva el token de la reserva
 
