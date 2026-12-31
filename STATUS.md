@@ -4,15 +4,21 @@
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
+| REQ-12451 | La burbuja de WhatsApp no tapa «Aceptar» en escritorio | NUEVO | `src/components/home/v2/WhatsAppBubble.tsx` | `src/components/home/v2/WhatsAppBubble.test.ts` | EN CURSO (falta OK visual) |
 | REQ-12443 | Notas de adicionales y «Desayuno Buffet» en el idioma de la ficha | NUEVO, cita REQ-12431 | `src/ficha/lib/{notas-adicionales,trip-input,trip-addons,correccion-agencia}.ts` | `src/ficha/lib/notas-adicionales.test.ts` | EN CURSO (falta publicar) |
 ## 30-12-2026: FREETOUR, comunicación con viajeros y no-shows
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-12445 | Contexto y respuesta a FREETOUR | PO 30-12 | — (correo) | — | EN CURSO |
-| REQ-12446 | Monitorear no-shows y su causa | PO 30-12 | — | — | PENDIENTE |
+| REQ-12446 | Monitorear no-shows y su causa | PO 30-12 | `src/booking/{asistencia,lib/asistencia}.ts`, `src/app/reserva/[token]/Asistencia.tsx`, migración 0063 | `src/booking/asistencia.test.ts`, `src/booking/lib/asistencia.test.ts`, `src/notifications/lib/asistencia-correo.test.ts` | EN CURSO |
 | REQ-12447 | Confirmar asistencia, cambiar fecha, avisar al guía | PO 30-12 | — | — | PENDIENTE |
 | REQ-12448 | Conversación viajero-guía abierta a todas las reservas | PO 30-12, amplía REQ-12275 | `src/agente/lib/conversacion.ts` | `src/agente/lib/conversacion.test.ts` | EN CURSO (falta publicar) |
+| REQ-12456 | Cuándo y cuánto se devuelve, en /terminos (6 idiomas) | PO 30-12, cita REQ-11213 | `src/legal/lib/{terminos,prestadores}.ts`, `traducciones/` | `src/legal/lib/terminos-reembolsos.test.ts` | EN CURSO (falta OK visual y publicar) |
+| REQ-12462 | llms.txt enlaza el índice de mapas sin redirección | NUEVO (30-12), cita REQ-11754 | `src/seo/lib/robots.ts` | `src/seo/lib/robots.test.ts` | CUMPLIDO |
+| REQ-12465 | Plan de implementación para que las IA recomienden el sitio | NUEVO (30-12) | — | — | CUMPLIDO |
+| REQ-12466 | Medición semanal en asistentes de IA | NUEVO (30-12) | — | — | PENDIENTE |
+| REQ-12467 | Cómo verificar RNT y Profeco en fuentes oficiales | NUEVO (30-12) | — | — | PENDIENTE |
 
 ## Al 23-12-2026 (paquete D, tarifas y calendario)
 - REQ-11695 y REQ-11703: CUMPLIDO (en producción, pruebas verdes en la sesión).
@@ -176,7 +182,7 @@ REQ-11962 a 12003, todos PENDIENTE. Informes en el Proyecto: `auditorias/accesib
 | REQ-11990 | P3 · Un 500 o fallo de red se muestra como enlace no válido | NUEVO | `ModerateButtons.tsx` | `lib/pedir.test.ts` | EN CURSO (23-12: código y prueba en verde; falta publicar y ver en producción) |
 | REQ-11991 | P3 · Cualquier fallo (500, red) se muestra como dato mal escrito | NUEVO | `lib/pedir.ts`, `AccountSettings.tsx`, `AccountSignIn.tsx`, `AdminSignIn.tsx` | `lib/pedir.test.ts` | EN CURSO (23-12: código y prueba en verde; falta publicar y ver en producción) |
 | REQ-11992 | P3 · fetch sin catch | NUEVO | `lib/pedir.ts`, `components/admin/*` | `lib/pedir.test.ts` | EN CURSO (23-12: código y prueba en verde; falta publicar y ver en producción) |
-| REQ-11993 | P3 · Un 4xx o 5xx cuenta como «enviado» | NUEVO | — | — | PENDIENTE |
+| REQ-11993 | P3 · Un 4xx o 5xx cuenta como «enviado» | NUEVO | `src/seo/lib/indexnow.ts` | `src/seo/lib/indexnow.test.ts` | CUMPLIDO |
 | REQ-11994 | P3 · Un adjunto que no se sube solo se registra en el log; fallidos no lo lee nadie y el mensaje queda como procesado | NUEVO | src/proveedores/entrante.ts | src/proveedores/entrante-aviso.test.ts | EN CURSO (prueba verde 23-12; falta publicar) |
 | REQ-11995 | P3 · Publicación correcta y fallo de registrar se reportan como «fallo» | NUEVO | — | — | PENDIENTE |
 | REQ-11996 | P3 · Corridas con errores parciales terminan en verde (los errores internos del resumen no cuentan; Gmail solo pone ::warning::) | NUEVO | api/cron/proveedores, scripts/gmail-proveedores.ts, src/ops/lib/fallo-total.ts | src/ops/lib/fallo-total.test.ts | EN CURSO (publicado en #1835; el 30-12 marcó en rojo una corrida sana: corregido, falta publicar) |
@@ -192,6 +198,7 @@ REQ-11962 a 12003, todos PENDIENTE. Informes en el Proyecto: `auditorias/accesib
 | REQ-12001 | P3 · Paginación con <button> | NUEVO | `ToursPageClient.tsx` | `components/tours/paginacion-enlaces.test.ts` | EN CURSO (23-12: código y prueba en verde; falta publicar y ver en producción) |
 | REQ-12002 | P3 · Sin metadata ni noindex; un id inexistente responde 200 | NUEVO | `app/events/[id]/page.tsx` | `components/tours/paginacion-enlaces.test.ts` | EN CURSO (23-12: código y prueba en verde; falta publicar y ver en producción) |
 | REQ-12302 | Nivel de confort por opción de hotel (tras `TAXONOMY_CIRCUIT_EXTRA_ENABLED="false"`) | NUEVO | `ficha/lib/confort.ts` · `ficha/lib/practical-view.ts` · `components/trips/TripDetailView.tsx` | `ficha/lib/confort.test.ts` | EN CURSO (23-12: código y prueba en verde; apagado; falta OK visual) |
+| REQ-12450 | Big Bus sin «sin reembolso» en las descripciones (6 idiomas) | NUEVO | `ficha/lib/descripciones-propias.ts` | `ficha/lib/descripciones-bigbus.test.ts` | EN CURSO (30-12: código y prueba en verde; falta publicar) |
 | REQ-12003 | P3 · Sin meta noindex; solo robots | NUEVO | — | — | PENDIENTE |
 | REQ-11999 | P3 · openGraph.url: "/" se hereda | NUEVO | — | — | PENDIENTE |
 | REQ-12001 | P3 · Paginación con <button> | NUEVO | — | — | PENDIENTE |
@@ -1004,6 +1011,8 @@ Actualizado: 11 dic 2026, 19:45 UTC (13:45 CDMX): hilo «Garantizar publicación
 | REQ-11776 | La búsqueda de Mila no arma el índice mientras el cliente espera (#1648) | NUEVO (alerta 22-12) | `src/agente/catalogo.ts`, `src/cache/edge.ts`, `src/cache/lib/tiered-l2.ts` | `src/agente/buscar.test.ts` | CUMPLIDO |
 | REQ-11783 | El resumen de la compra de Tangol dice «Desde» | NUEVO | `src/booking/lib/tangol-money.ts` | `src/booking/lib/tangol-money.test.ts` | CUMPLIDO (23-12, ver requisitos) |
 | REQ-11788 | Botón «Lo quiero» en todas las fichas con compra en línea y ayuda discreta | NUEVO (PO 22-12) | `src/ficha/lib/lo-quiero.ts`, `src/ficha/lib/mobile-bar.ts`, `src/ficha/lib/reserve-link.ts`, `src/tours/lib/booking-cta.ts`, `src/tours/lib/calendar-slot.ts`, `src/components/tours/one/TourAvailabilityCalendar.tsx`, `src/components/ficha/panel/AdvisorLink.tsx`, `src/ficha/lib/panel-view.ts`, `src/ficha/lib/page-views.ts`, `src/ficha/page.ts` | `src/ficha/lib/lo-quiero.test.ts`, `src/tours/lib/calendar-slot.test.ts`, `src/components/tours/one/TourAvailabilityCalendar.reservar.test.ts`, `src/ficha/lib/panel-view.test.ts`, `src/components/ficha/panel/panel.test.ts` | EN CURSO |
+| REQ-11807 | Segundo botón «Mila arma mi viaje» en la ficha, tras `MILA_ARMA_ON` | NUEVO (PO 22-12) | `src/booking/lib/mila-arma.ts`, `src/booking/mila-arma.ts`, `src/components/reserva/MilaChat.tsx`, `src/components/ficha/FichaPanel.tsx`, `src/components/trips/TripFichaUnica.tsx`, `src/app/destinos/[pais]/[ciudad]/[slug]/page.tsx`, `wrangler.jsonc` | `src/booking/mila-arma.test.ts` | EN CURSO |
+| REQ-11808 | Mila ofrece armar el resto del viaje al confirmar la reserva, una vez y sin ventana | NUEVO (PO 22-12) | `src/booking/lib/mila-arma.ts`, `src/booking/mila-arma.ts`, `src/app/viajes/gracias/page.tsx` | `src/booking/mila-arma.test.ts` | EN CURSO |
 | REQ-11868 | La retención no promete un aviso previo que no existe | NUEVO (PO 22-12) | `src/payments/lib/email.ts` | `src/payments/lote-d.test.ts` | CUMPLIDO: en vivo 24-12-2026 (PR #1745, publicación 51681256213 con humo verde) |
 | REQ-11869 | Recordatorios con los días que faltan de verdad | NUEVO (PO 22-12) | `src/reservas-proveedor/lib/recordatorio-viaje.ts`, `src/reservas-proveedor/recordatorios-viaje.ts` | `src/reservas-proveedor/lib/recordatorio-dias-reales.test.ts`, `src/reservas-proveedor/lote-d.test.ts` | CUMPLIDO: en vivo 24-12-2026 (PR #1745, publicación 51681256213 con humo verde) |
 | REQ-11870 | «Quiero otra fecha» y «Lo quiero de nuevo» en los correos | NUEVO (PO 22-12) | `src/notifications/lib/status-emails.ts` | `src/notifications/lib/status-emails.test.ts` | CUMPLIDO: en vivo 24-12-2026 (PR #1745, publicación 51681256213 con humo verde) |
@@ -3135,7 +3144,7 @@ Registro de los 23 puntos (corrida Opus 19-11 8:38). Textos literales en el Proy
 | REQ-11115 | El agente de guías elige primero ciudades con `providerIds`; validador, CLI y prompt alineados en el mismo PR | NUEVO (PO 5-12) | `src/destinations/lib/guias-catalog.ts`, `src/destinations/guias-run.ts`, `src/scripts/guias-tema.ts`, `docs/guias/agente-guias.md` | `src/destinations/guias-run.test.ts`, `src/destinations/lib/guias-catalog.test.ts`, `src/destinations/agente-guias-doc.test.ts` | CUMPLIDO en código (5-12; rojo → verde) |
 | REQ-11028 | Dependencias sin uso fuera, yaml y sharp declaradas; 20 archivos sin importador ocultos en `src/_legacy/` (sin borrar) | NUEVO | `package.json`, `package-lock.json`, `src/_legacy/**`, `src/freetour/lib/cumplimiento.test.ts` (rutas nuevas) | `src/ops/dependencias.test.ts`, `src/ops/legacy-oculto.test.ts` | CUMPLIDO (11-12-2026) |
 | REQ-11116 | Regla A: dentro de cada ciudad y categoría, primero lo no FREETOUR en /tours, búsqueda, autocompletado, mapa, listas de ciudad y /guias, tras `ORDEN_NO_FREETOUR_PRIMERO` | NUEVO (PO 5-12) | `src/tours/lib/orden-origen.ts`, `src/catalog/lib/query.ts`, `src/search/lib/suggest.ts`, `src/map/load.ts`, `src/destinations/lib/catalog.ts`, `src/destinations/lib/guias-index.ts`, `src/app/guias/page.tsx` | `src/tours/lib/orden-origen.test.ts`, `src/catalog/lib/query-orden-origen.test.ts`, `src/search/lib/suggest-orden-origen.test.ts`, `src/map/load-orden-origen.test.ts`, `src/destinations/lib/orden-origen-tree.test.ts`, `src/destinations/lib/guias-index-orden.test.ts`, `src/destinations/lib/orden-seccion-tours.test.ts` | CUMPLIDO, verificado en producción (6-12-2026: bandera desde #936; la sección «Tours» de ciudades con viajes desde #943; Cusco, Lima, Río, El Calafate y /tours?search=lima revisados a 390 y 1366) |
-| REQ-11043 | /arma-tu-viaje dice «Ver experiencias» (falta carrusel 60/40 y header 64 px) | NUEVO | `src/app/arma-tu-viaje/page.tsx` | `src/app/arma-tu-viaje/arma-tu-viaje-copy.test.ts` | EN CURSO (conciliación 11-12-2026: 1 tests verdes; falta: copy en main (#959) y carrusel 60/40 en main (#1089, REQ-11142); falta prueba del header ≤ 64 px a 390 y de los `alt`.) |
+| REQ-11043 | /arma-tu-viaje dice «Ver experiencias» (falta carrusel 60/40 y header 64 px) | NUEVO | `src/app/arma-tu-viaje/page.tsx` | `src/app/arma-tu-viaje/arma-tu-viaje-copy.test.ts` | CUMPLIDO |
 | REQ-11117 | Encender `ORDEN_NO_FREETOUR_PRIMERO` tras humo verde con la bandera encendida | NUEVO (PO 5-12) | `wrangler.jsonc` | humo del PR de la bandera | CUMPLIDO (6-12-2026: #936 fusionado con humo verde y la bandera encendida en el preview, run 47593778500; publicado d66fc66f; en producción /tours, la búsqueda y Río ya ordenan con la regla) |
 | REQ-11022 | Correo entrante con SPF/DKIM fallido fuera de hilo propio queda sospechoso, sin aviso de tarifa | NUEVO | `src/proveedores/entrante.ts`, `src/proveedores/lib/clasificar.ts` | `src/proveedores/proveedores-io.test.ts` | CUMPLIDO |
 | REQ-11118 | «Operado por {operador}» / «Operated by {operator}» en tarjetas y fichas de proveedores no FREETOUR; FREETOUR sin cambio | NUEVO (PO 5-12) | `src/ficha/lib/operator.ts`, `src/ficha/lib/conditions-view.ts`, `src/tours/lib/experience-card.ts`, `src/tours/lib/card-sources.ts`, `src/home/load.ts`, `src/lib/db/tour-transformer.ts`, `src/lib/translations/{es,en}.ts` | `src/ficha/lib/operado-por.test.ts`, `src/tours/lib/card-sources-operado.test.ts` | REEMPLAZADO por REQ-11188 (tarjetas) y REQ-11189 (ficha) |
@@ -3521,7 +3530,7 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-11682 | Causa raíz de INC-030 con el stack del próximo 5xx de /en | NUEVO | docs/incidentes/INC-030.md | (al reproducirse) | PENDIENTE |
 | REQ-11683 | Regla «Antes de preguntarle al PO» | NUEVO | CLAUDE.md | — (DEFINICIÓN) | CUMPLIDO |
 | REQ-11771 | Las decisiones de UX/UI salen de la guía de referentes | NUEVO (PO 22-12) | `docs/guia-ux-ui-referentes.md`, `CLAUDE.md` | — (DEFINICIÓN) | CUMPLIDO |
-| REQ-12430 | El encabezado no desborda 2 px a 390 px | NUEVO | `src/components/layout/Navbar.tsx` | `src/components/layout/navbar-ancho.test.ts` | EN CURSO |
+| REQ-12430 | El encabezado no desborda 2 px a 390 px | NUEVO | `src/components/layout/Navbar.tsx` | `src/components/layout/navbar-ancho.test.ts` | CUMPLIDO |
 | REQ-11687 | Ficha con ≥10 reseñas indexable aunque su ciudad esté en noindex | NUEVO | src/destinations/lib/indexing.ts, locale.ts, page-model.ts, src/seo/lib/sitemaps.ts | src/destinations/lib/ficha-indexable-sola.test.ts | CUMPLIDO |
 | REQ-11688 | Descripción larga propia de cada ficha con reseñas de API y fuentes externas del proveedor | NUEVO | — | — | REEMPLAZADO por REQ-11744 (23-12) |
 | REQ-11744 | Descripción propia a partir de temas de foros y reseñas; tanda 1 (10 de Tangol, #1665) publicada; tanda 2 (3 FREETOUR y 7 de agencia) en revisión; las 20 suman al texto del proveedor sin copiar frases | NUEVO | src/ficha/lib/descripciones-propias.ts, src/ficha/adapters/{tangol,trip,freetour}.ts | src/ficha/lib/descripciones-propias.test.ts, src/ficha/adapters/tangol.test.ts, src/ficha/lib/descripciones-originales.test.ts | EN CURSO |
@@ -3786,3 +3795,9 @@ NO CUMPLIDO: estos folios están marcados CUMPLIDO en docs/requisitos.md, pero n
 | REQ-11959 | 395 recorridos y 40 viajes toman el formato aprobado; «N noches» no pone Noche y espectáculos | NUEVO (PO 23-12) | `taxonomy/data/revision-catalogo.json`, `taxonomy/lib/revision-catalogo.ts`, `format.ts`, `themes.ts`, `formato-firmado.ts`, `dictionary.json` | `taxonomy/lib/revision-catalogo.test.ts` | CUMPLIDO en código, sin publicar. Falta: OK del PO, humo y verificación en producción |
 
 Depende de #1739 (REQ-11812).
+
+## 30-12-2026: paquete completo antes de contestar a un proveedor (REQ-12449)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-12449 | Todo agente completa LP-021 antes de contestar a un proveedor | PO 30-12 | `CLAUDE.md` | sin código en este repo (la guarda vive en `revisar-candado.py`, carpeta del proyecto) | EN CURSO |
