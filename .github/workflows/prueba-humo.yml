@@ -133,6 +133,10 @@ jobs:
       - name: Capturas para el OK visual
         continue-on-error: true
         run: npx tsx src/scripts/capturas.ts "${{ steps.version.outputs.url }}" smoke-evidencia/capturas
+      # REQ-10934: recorrido de compra por pasos (sin enviar nada), con captura. No decide nada.
+      - name: Recorrido de compra
+        continue-on-error: true
+        run: npx tsx src/scripts/recorrido.ts "${{ steps.version.outputs.url }}" smoke-evidencia/recorrido
       - name: Cerrar el sitio local
         if: always()
         run: |
