@@ -1,4 +1,5 @@
 /** Pagos con Stripe: enlace de pago y webhook. Dependencias por parámetro (I/O fuera). */
+import { conReintentos, FALLO } from "./settle";
 import type { FxRates } from "@/trips/lib/money";
 import { chargeAmount, buildCheckoutParams, sessionExpiry, type PayCurrency, type PaymentKind } from "./lib/checkout";
 import { parsePaymentEvent } from "./lib/webhook";
@@ -95,6 +96,8 @@ const origen = (p: { originalAmount?: number | null; originalCurrency?: string |
   p.originalAmount != null && p.originalCurrency ? { amount: Number(p.originalAmount), currency: p.originalCurrency } : null;
 
 export interface WebhookDeps {
+  /** REQ-11641: espera entre reintentos de D1 (inyectable en pruebas). */
+  sleep?: (ms: number) => Promise<void>;
   enabled: boolean; secret: string; now: Date; siteUrl: string; logoUrl: string;
   /** REQ-11178 REQ-11389: WhatsApp del sitio (WHATSAPP_NUMBER) para el botón de Mila en los correos al cliente. */
   whatsapp?: string;
@@ -141,6 +144,23 @@ export interface WebhookDeps {
   markRefundedByStripe?(ref: { paymentId: string | null; paymentIntent: string }): Promise<{ id: string; requestId: string } | null>;
   /** REQ-11425 (REQ-10613): igual, para la retención cancelada en Stripe: de «held» a «released». */
   markReleasedByStripe?(ref: { paymentId: string | null; paymentIntent: string }): Promise<{ id: string; requestId: string } | null>;
+}
+
+/**
+ * REQ-11641: ya marcado el pago, el reintento de Stripe sale como «duplicate»; por eso una falla de la base aquí no se
+ * deja subir. Se reintenta, se avisa al equipo con el identificador del pago y se sigue con lo que se pueda.
+ */
+async function trasMarcarPago(d: WebhookDeps, p: { id: string; requestId: string }, status: "held" | "paid") {
+  const avisar = (subject: string, detalle: string) =>
+    d.sendTeam({ subject, text: `${detalle}\nPago ${p.id} · solicitud ${p.requestId} · revisa ${d.siteUrl}/admin/solicitudes`, html: `<p>${detalle}</p><p>Pago ${p.id} · solicitud ${p.requestId}</p>` })
+      .catch((e) => console.error(`[pagos] aviso sin anotar ${p.id}:`, (e as Error).message));
+  if ((await conReintentos(() => d.setRequestStatus(p.requestId, status), d.sleep)) === FALLO) {
+    await avisar("Pago sin anotar en la solicitud", `Stripe avisó «${status}» y la solicitud no se pudo actualizar; corrige su estado a mano.`);
+  }
+  const req = await conReintentos(() => d.findRequest(p.requestId), d.sleep);
+  if (req !== FALLO) return req;
+  await avisar("Pago sin anotar: no se pudo leer la solicitud", `Stripe avisó «${status}» y no se pudo leer la solicitud: el cliente no recibió correo y no se pidió nada al proveedor.`);
+  return null;
 }
 
 export type WebhookResult = "disabled" | "invalid" | "ignored" | "paid" | "held" | "authorized" | "duplicate" | "expired" | "refunded" | "refund_partial" | "released";
@@ -191,12 +211,11 @@ export async function handleStripeWebhook(payload: string, signature: string | n
     if (!d.markHeld) return "ignored";
     const heldNow = await d.markHeld(ev.paymentId, { sessionId: ev.sessionId, paymentIntent: ev.paymentIntent, amountCentavos: ev.amountCentavos, heldAt: d.now });
     if (!heldNow) return "duplicate";
-    await d.setRequestStatus(heldNow.requestId, "held");
     // REQ-11701 (PR 3b): solo si el pago salió de una cuenta con sesión (metadata user_id que pone el sitio).
     if (ev.customer && ev.userId && d.guardarClienteStripe) {
       await d.guardarClienteStripe(ev.userId, ev.customer).catch((e) => console.error(`[pagos] guardar cliente de Stripe:`, (e as Error).message));
     }
-    const hreq = await d.findRequest(heldNow.requestId);
+    const hreq = await trasMarcarPago(d, heldNow, "held");
     if (hreq) {
       const info = { ref: hreq.ref, tripTitle: hreq.tripTitle, firstName: hreq.firstName, kind: heldNow.kind, centavos: heldNow.amountCentavos, original: origen(heldNow) /* REQ-11458 */, logoUrl: d.logoUrl, whatsapp: d.whatsapp /* REQ-11178 */, avisos: hreq.avisos /* REQ-11331 */, operador: hreq.operador ?? null /* REQ-10794 */, idioma: hreq.language /* REQ-11475 */, vueloInterno: hreq.vueloInterno /* REQ-11553 */ };
       // REQ-10566; REQ-11336: la reserva en línea va PRIMERO. Si Tangol confirmó y se cobró, el voucher (REQ-11325) es el único
@@ -221,10 +240,9 @@ export async function handleStripeWebhook(payload: string, signature: string | n
 
   const changed = await d.markPaid(ev.paymentId, { sessionId: ev.sessionId, paymentIntent: ev.paymentIntent, amountCentavos: ev.amountCentavos, paidAt: d.now });
   if (!changed) return "duplicate";
-  await d.setRequestStatus(changed.requestId, "paid");
+  const req = await trasMarcarPago(d, changed, "paid");
   // REQ-3419: la compra directa confirma con el operador y manda el boleto.
   const handled = d.afterPaid ? await d.afterPaid(changed.requestId).catch((e) => { console.error(`[pagos] compra directa ${changed.requestId}:`, (e as Error).message); return false; }) : false;
-  const req = await d.findRequest(changed.requestId);
   if (req) {
     // REQ-3523 (REQ-3388): constancia de contratación con los datos vigentes de la agencia (términos publicados).
     const personas = [req.adults && `${req.adults} adulto${req.adults === 1 ? "" : "s"}`, req.children && `${req.children} niño${req.children === 1 ? "" : "s"}`, req.infants && `${req.infants} infante${req.infants === 1 ? "" : "s"}`].filter(Boolean).join(", ");

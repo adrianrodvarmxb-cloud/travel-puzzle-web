@@ -17,8 +17,8 @@ export interface JoinDeps {
   title(tourId: string | null | undefined): Promise<string | null>;
   now: Date;
   id(): string;
-  /** REQ-12262: tope de anotaciones por correo, antes de preguntarle al proveedor. */
-  permitir?(email: string): Promise<boolean>;
+  /** REQ-12262: tope de anotaciones por correo (y número, REQ-12267), antes de preguntarle al proveedor. */
+  permitir?(clave: string): Promise<boolean>;
 }
 
 export type JoinResult =
@@ -32,7 +32,7 @@ export async function joinWaitlist(raw: unknown, d: JoinDeps): Promise<JoinResul
   const s = p.data;
   if (s.sitio) return { ok: true, status: "created" }; // honeypot: no se guarda y no se le dice al bot
   if (d.permitir && !(await d.permitir(s.email))) return { ok: false, status: 409, code: "closed" }; // REQ-12262
-  // REQ-12468: el mismo tope por número, que también lo escribe quien se anota.
+  // REQ-12267 (F79): el número no está verificado; también tiene tope para que no se le escriba sin fin a un tercero.
   if (d.permitir && s.whatsappNorm && !(await d.permitir(`wa:${s.whatsappNorm}`))) return { ok: false, status: 409, code: "closed" };
   const ev = await d.event(s.producto);
   if (!ev) return { ok: false, status: 404, code: "not_found" };

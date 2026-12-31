@@ -1,4 +1,5 @@
 import { VerifyLogin } from '@/components/account/VerifyLogin';
+import { primaryBtn } from '@/components/account/styles';
 import { safeReturnTo } from '@/accounts/lib/booking-identity';
 import { peekLoginLink } from '@/accounts/login';
 import { loginDeps } from '@/accounts/deps';
@@ -24,7 +25,11 @@ export default async function VerifyLoginPage({ searchParams }: { searchParams: 
                     <p className="font-data mb-2.5 text-xs uppercase tracking-[0.3em] text-[#008DFF]">{c.kicker}</p>
                     <h1 className="font-display text-3xl font-bold text-white">{c.enter}</h1>
                     {ok ? <VerifyLogin email={q.email!} exp={q.exp!} sig={q.sig!} returnTo={safeReturnTo(q.volver)} c={c} /> : (
-                        <p className="mt-6 text-sm text-[#D5DCEE]">{q.sig ? c.expired : c.incomplete} <a href="/mi-cuenta/entrar" className="underline">{q.sig ? c.askAnother : c.askNew}</a>.</p>
+                        <div className="mt-6 space-y-4">
+                            <p className="text-sm text-[#D5DCEE]">{c.incomplete}</p>
+                            {/* REQ-12267: zona de toque de 44 px o más (UX-01). */}
+                            <a href="/mi-cuenta/entrar" className={`${primaryBtn} block min-h-11 text-center`}>{c.askNew}</a>
+                        </div>
                     )}
                 </div>
                 </section>

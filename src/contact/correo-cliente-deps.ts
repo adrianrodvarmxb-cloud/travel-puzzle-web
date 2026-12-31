@@ -2,6 +2,9 @@
  * REQ-11697: dependencias reales del correo del cliente del formulario (D1, Mila por el puente de avisos, Resend, aviso al PO).
  * Sin variables nuevas: MILA_AVISOS_URL + MILA_AVISOS_SECRET (los mismos de los avisos de reserva) y RESEND_API_KEY.
  */
+import { dentroDelTope } from "@/ops/lib/tope";
+import { cacheKvText } from "@/cache/kv-binding";
+import { TOPE_DIARIO } from "./lib/correo-cliente";
 import type { CorreoClienteDeps } from "./correo-cliente";
 import { CORREO_CLIENTE_ON } from "./lib/correo-cliente";
 
@@ -23,6 +26,7 @@ export async function correoClienteDeps(env: Record<string, string | undefined>,
   const apiKey = env.RESEND_API_KEY ?? "";
   return {
     enabled: CORREO_CLIENTE_ON && !!url && !!env.MILA_AVISOS_SECRET && !!apiKey,
+    permitirRemitente: async (email) => (await dentroDelTope(cacheKvText(), `correo-cliente:${email}`, TOPE_DIARIO)) && dentroDelTope(cacheKvText(), "correo-cliente:total", 200), // REQ-12267
     repo: createSeguimientoRepo(await seguimientoDb()),
     pedirAMila: async (c) => {
       const r = await fetch(url!, { method: "POST", headers: { authorization: `Bearer ${env.MILA_AVISOS_SECRET ?? ""}`, "content-type": "application/json" },

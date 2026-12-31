@@ -8,6 +8,7 @@ import { toTrip } from "@/trips/repository";
 import { sourceStrings, type Translations } from "@/trips/lib/translation";
 import { traduccionesModo } from "./lib/modo";
 import { cached, cacheKey } from "@/cache/edge";
+import { lectorViajes } from "./viajes-lector"; // REQ-12470
 import { LOTE_SIN_INGLES } from "./lib/plan";
 import { SQL_COLUMNA_HUELLA, SQL_CONTAR_TOURS, SQL_GUARDAR, SQL_IDS_FALTANTES, SQL_IDS_SIN_INGLES, SQL_PAGINA_TOURS, SQL_TOURS_DE_LISTA, tourDeFila } from "./lib/tangol";
 import type { CronTraduccionesDeps } from "./cron";
@@ -30,16 +31,17 @@ export async function traduccionesDeps(env: Record<string, string | undefined>, 
       async () => (await todas(sql, LOTE_SIN_INGLES)).map((r) => String(r.id)));
     return ids.length ? (await todas(SQL_TOURS_DE_LISTA, JSON.stringify(ids), soloIngles)).slice(0, limit).map(tourDeFila) : [];
   };
+  // REQ-12470: páginas por llave desde la lista de ids de la hora.
+  const lector = lectorViajes(prisma, (load) => cached(cacheKey("viajesPublicados", { v: 2 }), HORA, load));
   return {
     now,
     modo: traduccionesModo(env),
     reloj: () => Date.now(),
     ai: tdeps.ai,
     viajes: {
-      // REQ-11454: solo reparte las páginas entre corridas; con una hora de atraso alcanza (279 filas × 480 corridas al día).
-      contar: () => cached(cacheKey("viajesPublicados", { v: 1 }), HORA, () => prisma.trip.count({ where: { status: "published" } })),
+      contar: lector.contar,
       async pagina(offset, limit) {
-        const rows = await prisma.trip.findMany({ where: { status: "published" }, orderBy: { id: "asc" }, skip: offset, take: limit });
+        const rows = await lector.filas(offset, limit);
         return rows.map((r) => ({ id: r.id, source: sourceStrings(toTrip(r)), translations: (r.translations ?? {}) as Translations }));
       },
       load: tdeps.load,

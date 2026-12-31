@@ -1,7 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { limitPost } from "@/ops/lib/limite-post";
 import { joinWaitlist } from "@/waitlist/join";
-import { fechaRecibida } from "@/proveedores/lib/fecha-recibida";
+import { fechaRecibida } from "@/proveedores/entrante";
 
 const fetchEventDetailById = vi.fn(async () => ({ data: { id: 1 }, status: 200 }));
 vi.mock("@/lib/api/freetour-client", () => ({ freeTourClient: { fetchEventDetailById } }));

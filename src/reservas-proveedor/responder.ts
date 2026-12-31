@@ -19,7 +19,7 @@ import { avisarCliente, resolverDinero, type DepsResolucion } from "./resolucion
 import type { ResultadoDinero } from "./lib/dinero";
 
 export interface DepsResponder {
-  repo: Pick<ReservasRepo, "porFolio" | "usarEnlace" | "porEstado" | "cambiar">;
+  repo: Pick<ReservasRepo, "porFolio" | "usarEnlace" | "porEstado" | "cambiar" | "todasDe">;
   ahora: Date;
   secreto: string;
   avisarPO: (asunto: string, texto: string) => Promise<unknown>;
@@ -111,12 +111,15 @@ export async function responderEnlace(token: string, form: Record<string, string
     // REQ-11317: primero el dinero (si toca), luego un solo aviso al PO con lo que pasó.
     // REQ-11349: un cambio de fecha no mueve dinero (eso ya se resolvió con la reserva original); se graba la fecha nueva.
     const dinero = estado === "confirmada" && !cambio ? await cobrarOLiberar(d, resuelta, "confirmada") : undefined;
+    // REQ-12267 (F96): si la original nunca se confirmó, su retención sigue sin cobrar; el dinero no se mueve solo, se avisa.
+    const sinCobrar = cambio && estado === "confirmada" && !(await d.repo.todasDe(s.ref)).some((r) => r.id !== s.id && r.estado === "confirmada")
+      ? "\nOjo: la fecha original nunca se confirmó. Si la tarjeta sigue retenida, cóbrala en /admin/solicitudes." : "";
     const aplicado = estado === "confirmada" && cambio && d.viaje
       ? await d.viaje.aplicarCambio(s.ref, { fecha: s.detalle.fecha, hora: s.detalle.hora ?? null, endDate: cambio.endDate ?? null,
         nota: `Cambio de fecha confirmado por el proveedor (${f.confirmacion.numeroConfirmacion}): ${cambio.desde} → ${s.detalle.fecha}.` }, ahora).catch(() => false)
       : null;
     const aviso = avisoRespuestaEnlace(ref(s), { estado, numero: f.confirmacion.numeroConfirmacion, quien: f.confirmacion.confirmadoPor, motivos: r.motivos, nota: f.nota, cancelacion: f.cancelacion }, dinero);
-    await avisar(d, cambio ? { ...aviso, texto: `${aviso.texto}\nCambio de fecha (${cambio.desde} → ${s.detalle.fecha}): ${aplicado ? "la nueva fecha ya quedó en la solicitud." : estado === "confirmada" ? "aplica la nueva fecha en /admin/solicitudes (no se pudo grabar sola)." : "revisa antes de aplicarla; la fecha original sigue."}` } : aviso);
+    await avisar(d, cambio ? { ...aviso, texto: `${aviso.texto}\nCambio de fecha (${cambio.desde} → ${s.detalle.fecha}): ${aplicado ? "la nueva fecha ya quedó en la solicitud." : estado === "confirmada" ? "aplica la nueva fecha en /admin/solicitudes (no se pudo grabar sola)." : "revisa antes de aplicarla; la fecha original sigue."}${sinCobrar}` } : aviso);
     if (estado === "confirmada") {
       await alCliente(d, resuelta, "confirmada", { cobrado: dinero?.tipo === "cobrado" }); // REQ-11319
       await resolver(d, s.ref, "confirmada");
@@ -143,6 +146,16 @@ export async function responderEnlace(token: string, form: Record<string, string
 }
 
 const EN_CURSO: EstadoSolicitud[] = ["enviada", "recordada", "revision"];
+const CORREO_GRATUITO = /^(gmail|hotmail|outlook|yahoo|live|icloud|proton(mail)?)\./;
+
+// REQ-12267: la misma dirección a la que se envió, o su dominio si es propio. Sin direcciones guardadas no hay con qué comparar.
+export function deLaSolicitud(de: string, detalle: { para?: string[]; cc?: string[] }): boolean {
+  const limpio = (x: string) => (/<([^<>]*)>/.exec(x)?.[1] ?? x).trim().toLowerCase();
+  const pedidos = [...(detalle.para ?? []), ...(detalle.cc ?? [])].map(limpio);
+  if (!pedidos.length) return true;
+  const quien = limpio(de), dominio = quien.split("@")[1] ?? "";
+  return pedidos.includes(quien) || (!CORREO_GRATUITO.test(dominio) && pedidos.some((p) => p.split("@")[1] === dominio));
+}
 
 /**
  * REQ-11266: un correo que llega a comercial@. Si es de una solicitud abierta (por hilo o por [TP-…] en el asunto):
@@ -150,12 +163,17 @@ const EN_CURSO: EstadoSolicitud[] = ["enviada", "recordada", "revision"];
  * REQ-11318 (gate D): un rechazo claro por correo ya no la deja 'rechazada' ni libera: queda 'revision' con un aviso al PO
  * de que parece no haber lugar (un correo es menos certero que el enlace). Devuelve el folio tocado o null.
  */
-export async function procesarRespuestaCorreo(c: { asunto: string; texto: string; inReplyTo?: string | null; references?: string[] | null }, d: DepsResponder): Promise<{ folio: string; estado: "rechazada" | "revision" } | null> {
+export async function procesarRespuestaCorreo(c: { asunto: string; texto: string; inReplyTo?: string | null; references?: string[] | null; de?: string }, d: DepsResponder): Promise<{ folio: string; estado: "rechazada" | "revision" } | null> {
   const abiertas = await d.repo.porEstado(EN_CURSO);
   const porFolio = new Map(abiertas.map((s) => [ref(s).folio, s]));
   const cl = clasificarRespuesta(c, abiertas.map((s) => ({ folio: ref(s).folio, messageId: s.messageId })));
   const s = cl ? porFolio.get(cl.folio) : undefined;
   if (!cl || !s) return null;
+  // REQ-12267: el folio lo conoce también el viajero; de una dirección ajena no se mueve nada y se dice de quién llegó.
+  if (c.de && !deLaSolicitud(c.de, s.detalle)) {
+    await avisar(d, { asunto: `Reserva ${cl.folio}: correo de una dirección que no es la del proveedor`, texto: `Llegó de ${c.de} y no cambié nada. Si sí es del proveedor, confírmalo en /admin/solicitudes.\nDice: «${textoPropio(c.texto).slice(0, 400)}»` });
+    return null;
+  }
   const rechazo = cl.estado === "rechazada"; // REQ-11318: se anota, pero no cierra
   const t = transitar(s.estado, "revision");
   if (!t.ok) return null;

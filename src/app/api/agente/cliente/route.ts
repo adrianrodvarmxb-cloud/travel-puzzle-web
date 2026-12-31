@@ -1,10 +1,11 @@
 // REQ-11175 (REQ-3356, REQ-3357): reservas y pagos del titular para el servicio de Mila. Detrás de AGENTE_CLIENTES_ON.
 import { leerLiquidaciones, type D1Devolucion } from '@/agente/devolucion-store';
 import { NextRequest, NextResponse } from 'next/server';
-import { clientesEncendido, verificarTitular, mismoTelefono, resumenReserva, datosServicio, type PagoCliente, type SolicitudCliente, type ReservaOperador, type PuntoEncuentro, puntoDeTour } from '@/agente/lib/cliente';
+import { clientesEncendido, verificarTitular, resumenReserva, datosServicio, type PagoCliente, type SolicitudCliente, type ReservaOperador, type PuntoEncuentro, puntoDeTour } from '@/agente/lib/cliente';
 import { puerta, sinCache } from '../respuesta';
 import { politicaDeFicha } from '@/agente/lib/estado-proveedor'; // REQ-11835
 import { zonasDeViajes, type D1Zonas } from '@/agente/zonas'; // REQ-12341
+import { candidatasPorTelefono } from '@/agente/candidatas';
 
 export const dynamic = 'force-dynamic';
 
@@ -34,15 +35,9 @@ async function respuestaBase(req: NextRequest) {
         const { getPrisma } = await import('@/lib/prisma');
         const prisma = getPrisma();
         const select = { id: true, ref: true, tripTitle: true, kind: true, status: true, date: true, endDate: true, optionName: true, adults: true, children: true, infants: true, email: true, phone: true, tripId: true, time: true, notes: true, minorGuardian: true /* REQ-11411 */ } as const;
-        // REQ-12267: por teléfono se busca en todas las solicitudes (solo id y número); un tope previo escondía las antiguas.
-        const porTelefono = async (telefono: string) => {
-            const todas = await prisma.tripRequest.findMany({ orderBy: { createdAt: 'desc' }, select: { id: true, phone: true } });
-            const ids = todas.filter((s: { phone: string }) => mismoTelefono(telefono, s.phone)).slice(0, 90).map((s: { id: string }) => s.id); // 90: límite de parámetros de D1
-            return ids.length ? prisma.tripRequest.findMany({ where: { id: { in: ids } }, select }) : [];
-        };
         const candidatas: SolicitudCliente[] = q.folio
             ? await prisma.tripRequest.findMany({ where: { ref: q.folio.trim().toUpperCase() }, select })
-            : q.telefono ? await porTelefono(q.telefono) : [];
+            : await candidatasPorTelefono<SolicitudCliente>(prisma, q.telefono, select); // REQ-12267
         const v = verificarTitular(q, candidatas);
         if (!v.ok) return NextResponse.json(v, sinCache);
         const pagos = (await prisma.payment.findMany({ where: { requestId: { in: v.ids } } })) as PagoCliente[];

@@ -26,6 +26,8 @@ export interface CorreoClienteDeps {
   log: (line: string) => void;
   /** REQ-12255: el remitente es nuestro o de un proveedor; no pasa al flujo de clientes. */
   esDeCasaOProveedor?: (de: string) => Promise<boolean>;
+  /** REQ-12267: tope por remitente; el de la fila del cliente se reinicia mandando otro formulario. */
+  permitirRemitente?: (email: string) => Promise<boolean>;
 }
 
 export type ResultadoCorreoCliente =
@@ -43,7 +45,7 @@ export async function atenderCorreoCliente(c: CorreoEntrante, d: CorreoClienteDe
   await d.repo.marcarInicio(lead.id, now); // contestó por correo: ya no sale el recordatorio
   const texto = quitarCitado(c.texto);
   if (!texto) return { estado: "vacio" };
-  if (!(await d.repo.contarRespuesta(lead.id, diaUTC(now), TOPE_DIARIO))) {
+  if ((d.permitirRemitente && !(await d.permitirRemitente(lead.email))) || !(await d.repo.contarRespuesta(lead.id, diaUTC(now), TOPE_DIARIO))) {
     await d.avisar("Cliente del formulario: más de 5 correos hoy", `Un cliente del formulario del sitio (${lead.email}) ya mandó más de ${TOPE_DIARIO} correos hoy a comercial@. Mila dejó de contestarle por hoy; revisa el hilo en comercial@.`)
       .catch((e) => d.log(`[correo-cliente] aviso de tope: ${(e as Error).message}`));
     return { estado: "tope" };

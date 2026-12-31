@@ -1,7 +1,7 @@
 /** Cobro con Stripe Checkout (gates A, B1, C1 — docs/gates-stripe-2026-11.md). Puro. */
 import { finalMXN, type FxRates } from "@/trips/lib/money";
 
-export type PayCurrency = "MXN" | "USD" | "EUR";
+export type PayCurrency = "MXN" | "USD" | "EUR" | "GBP";
 export type PaymentKind = "anticipo" | "liquidacion" | "total";
 export const PAYMENT_KINDS = ["anticipo", "liquidacion", "total"] as const;
 
@@ -17,7 +17,7 @@ export function isStripeEnabled(value: string | undefined): boolean {
   return value === "true";
 }
 
-// REQ-115: siempre en pesos; USD/EUR con FIX Banxico + colchón, hacia arriba al peso.
+// REQ-115: siempre en pesos; USD/EUR/GBP con FIX Banxico + colchón, hacia arriba al peso.
 export function chargeAmount(amount: number, currency: PayCurrency, rates: FxRates | null, cushionPct: number): { centavos: number; fxRate: number | null } | null {
   if (!Number.isFinite(amount) || amount <= 0) return null;
   let centavos: number;
@@ -26,8 +26,9 @@ export function chargeAmount(amount: number, currency: PayCurrency, rates: FxRat
     centavos = Math.round(amount * 100);
   } else {
     if (!rates) return null;
-    fxRate = rates[currency];
-    const pesos = finalMXN(amount, currency, rates, cushionPct) as number; // REQ-11211: la misma fórmula que ve el cliente
+    const pesos = finalMXN(amount, currency, rates, cushionPct); // REQ-11211: la misma fórmula que ve el cliente
+    fxRate = rates[currency] ?? null;
+    if (pesos === null) return null; // REQ-12452
     centavos = pesos * 100;
   }
   if (centavos < MIN_CENTAVOS) return null;

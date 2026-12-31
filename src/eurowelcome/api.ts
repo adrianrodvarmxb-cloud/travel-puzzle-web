@@ -64,6 +64,7 @@ export function createTravelzeeApi({ usuario, password, fetch: fetchImpl, idioma
   const seg = (s: string) => encodeURIComponent(s);
   return {
     actividades: () => call("GET", "/activities/"),
+    detalle: (url: string) => call("GET", `/activities/${seg(url)}`),
     tarifas: (url: string) => call("GET", `/activities/${seg(url)}/rates`),
     agregarACanasta: (cuerpo: unknown) => call("POST", "/basket", cuerpo),
     canasta: (id: number) => call("GET", `/basket/${id}`),
