@@ -4,7 +4,7 @@
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
-| REQ-11945 | Reservar pinta la cancelación en el idioma de la página | NUEVO | `src/ficha/lib/readers/common.ts` | `src/booking/lib/flow-page.test.ts` | PENDIENTE (cambio visible: falta OK del PO) |
+| REQ-11945 | Reservar pinta la cancelación en el idioma de la página | NUEVO | `src/ficha/lib/readers/common.ts` | `src/booking/lib/flow-page.test.ts` | EN CURSO (probado; falta OK visual del PO y publicar) |
 | REQ-10684 | Tope del 20 % para aplicar una tarifa (regla pura) | NUEVO | `src/proveedores/lib/cambios-regla.ts` | `cambios-regla.test.ts` | EN CURSO (falta entrada y guardado) |
 | REQ-10680 | Correo de aplicación de tarifas al proveedor (texto, no envía) | NUEVO | `src/proveedores/lib/cambios-correo.ts` | `cambios-correo.test.ts` | EN CURSO (falta borrador y reversión) |
 | REQ-11988 | «Enviar ya» no dice ok si el correo no salió | NUEVO | `src/app/api/admin/borradores/[id]/route.ts` | `route.test.ts` (misma carpeta) | EN CURSO (falta publicar) |
@@ -124,11 +124,7 @@
 | REQ-12452 | Precios en libras: mismos pesos en el sitio y en Stripe | NUEVO (PO 30-12) | `src/trips/lib/money.ts`, `src/trips/fx.ts`, `src/payments/lib/checkout.ts`, `src/ficha/lib/local-price.ts`, `src/fx/lib/frankfurter.ts` | `src/trips/money-libras.test.ts` | EN CURSO (falta ver la serie de la libra en producción) |
 | REQ-12453 | Aviso a Claudia para pagar al proveedor (35 días antes; 24 h si reserva tarde) | NUEVO (PO 30-12) | — | — | PENDIENTE |
 | REQ-12451 | La burbuja de WhatsApp no tapa «Aceptar» en escritorio | NUEVO | `src/components/home/v2/WhatsAppBubble.tsx` | `src/components/home/v2/WhatsAppBubble.test.ts` | EN CURSO (falta OK visual) |
-| REQ-12443 | Notas de adicionales y «Desayuno Buffet» en el idioma de la ficha | NUEVO, cita REQ-12431 | `src/ficha/lib/{notas-adicionales,trip-input,trip-addons,correccion-agencia}.ts` | `src/ficha/lib/notas-adicionales.test.ts` | EN CURSO (falta publicar) |
-| REQ-12443 | Notas de adicionales y «Desayuno Buffet» en el idioma de la ficha | NUEVO, cita REQ-12431 | `src/ficha/lib/{notas-adicionales,trip-input,trip-addons,correccion-agencia}.ts` | `src/ficha/lib/notas-adicionales.test.ts` | CUMPLIDO (30-12-2026: PR 1935 en producción; 42 fichas sin notas en español en /en ni «Desayuno» en /pt) |
 | REQ-12451 | La burbuja de WhatsApp no tapa «Aceptar» en escritorio | NUEVO | `src/components/home/v2/WhatsAppBubble.tsx` | `src/components/home/v2/WhatsAppBubble.test.ts` | CUMPLIDO (31-12-2026) |
-| REQ-12443 | Notas de adicionales y «Desayuno Buffet» en el idioma de la ficha | NUEVO, cita REQ-12431 | `src/ficha/lib/{notas-adicionales,trip-input,trip-addons,correccion-agencia}.ts` | `src/ficha/lib/notas-adicionales.test.ts` | CUMPLIDO (31-12-2026) |
-| REQ-12443 | Notas de adicionales y «Desayuno Buffet» en el idioma de la ficha | NUEVO, cita REQ-12431 | `src/ficha/lib/{notas-adicionales,trip-input,trip-addons,correccion-agencia}.ts` | `src/ficha/lib/notas-adicionales.test.ts` | CUMPLIDO (30-12-2026: PR 1935 en producción; 42 fichas sin notas en español en /en ni «Desayuno» en /pt) |
 | REQ-12451 | La burbuja de WhatsApp no tapa «Aceptar» en escritorio | NUEVO | `src/components/home/v2/WhatsAppBubble.tsx` | `src/components/home/v2/WhatsAppBubble.test.ts` | EN CURSO (falta OK visual) |
 ## 30-12-2026: FREETOUR, comunicación con viajeros y no-shows
 
@@ -136,7 +132,7 @@
 |---|---|---|---|---|---|
 | REQ-12445 | Contexto y respuesta a FREETOUR | PO 30-12 | — (correo) | — | EN CURSO |
 | REQ-12446 | Monitorear no-shows y su causa | PO 30-12 | `src/booking/{asistencia,lib/asistencia}.ts`, `src/app/reserva/[token]/Asistencia.tsx`, migración 0063 | `src/booking/asistencia.test.ts`, `src/booking/lib/asistencia.test.ts`, `src/notifications/lib/asistencia-correo.test.ts` | EN CURSO |
-| REQ-12447 | Confirmar asistencia, cambiar fecha, avisar al guía | PO 30-12 | — | — | PENDIENTE |
+| REQ-12447 | Confirmar asistencia, cambiar fecha, avisar al guía | PO 30-12 | `src/booking/{voy,lib/voy}.ts`, `src/app/reserva/[token]/Voy.tsx` | `src/booking/voy.test.ts`, `src/notifications/lib/voy-correo.test.ts` | EN CURSO |
 | REQ-12448 | Conversación viajero-guía abierta a todas las reservas | PO 30-12, amplía REQ-12275 | `src/agente/lib/conversacion.ts` | `src/agente/lib/conversacion.test.ts` | EN CURSO (falta publicar) |
 | REQ-12456 | Cuándo y cuánto se devuelve, en /terminos (6 idiomas) | PO 30-12, cita REQ-11213 | `src/legal/lib/{terminos,prestadores}.ts`, `traducciones/` | `src/legal/lib/terminos-reembolsos.test.ts` | CUMPLIDO |
 | REQ-12456 | Cuándo y cuánto se devuelve, en /terminos (6 idiomas) | PO 30-12, cita REQ-11213 | `src/legal/lib/{terminos,prestadores}.ts`, `traducciones/` | `src/legal/lib/terminos-reembolsos.test.ts` | CUMPLIDO (31-12-2026) |
@@ -373,7 +369,12 @@ REQ-11945 a 11951, todos PENDIENTE. AUDITA: 8,426 pruebas REQ en verde; 202 CUMP
 | REQ-12432 | «Habla hispana» en «Incluye» cuenta como guía en español | hallazgo, corrige REQ-11969 | src/ficha/lib/promesas.ts | src/ficha/lib/promesas.test.ts | CUMPLIDO: 30-12-2026, PR 1903 (en el paquete 1929) en producción; las 36 fichas de China revisadas dicen guía en español |
 | REQ-11932 | Títulos de inicio, traslados y blog en pt, fr, de e it | auditoría UX/UI 23-12 | src/i18n/lib/copy.ts, src/app/blog/page.tsx | src/i18n/lib/paginas-idiomas.test.ts | CUMPLIDO (31-12-2026) |
 | REQ-11931 | Contacto, Asesores y Nosotros en pt, fr, de e it | auditoría UX/UI 23-12 | src/contact/lib/copy.ts, src/advisors/lib/copy.ts, src/about/lib/content.ts | src/i18n/lib/paginas-idiomas.test.ts | EN CURSO (falta OK visual) |
-| REQ-11925 | Precio «Desde» con opciones de distinto precio; «Incluye» aclara el traslado | auditoría UX/UI 23-12 | src/ficha/lib/panel-view.ts, local-price.ts, src/ficha/adapters/tangol.ts | src/ficha/lib/precio-desde.test.ts | EN CURSO (31-12-2026) |
+| REQ-11925 | Precio «Desde» con opciones de distinto precio; «Incluye» aclara el traslado | auditoría UX/UI 23-12 | src/ficha/lib/panel-view.ts, local-price.ts, src/ficha/adapters/tangol.ts | src/ficha/lib/precio-desde.test.ts | EN CURSO (31-12: «salvo en las opciones sin traslado», OK del PO; falta publicar) |
+| REQ-12480 | Correo de mención al colegio con charla de 30 min | PO 31-12 | — | — | PENDIENTE (borrador y OK del PO) |
+| REQ-12481 | Nota de Machu Picchu a la lista de 17 medios (N-31) y siguientes | PO 31-12 | — | — | PENDIENTE (OK del PO) |
+| REQ-12482 | Toda presentación menciona el número de experiencias | PO 31-12 | — | — | PENDIENTE |
+| REQ-12483 | Una sola cifra de experiencias en el sitio y en el catálogo para asistentes de IA | coordinador 31-12 | — | — | PENDIENTE |
+| REQ-12484 | El marcado de la ficha dice el mismo precio que la página tras un sync | coordinador 31-12 | src/destinations/lib/page-model.ts, meta-detail.ts, ficha de /destinos | page-model.test.ts | EN CURSO |
 | REQ-11933 | html lang = idioma pintado | auditoría UX/UI 23-12 | src/i18n/lib/locales.ts | src/i18n/lib/guias-idioma.test.ts | CUMPLIDO (31-12-2026) |
 | REQ-11929 | Guías en pt/fr/de/it va a /en/guias, sin 404 | auditoría UX/UI 23-12 | src/i18n/lib/path.ts | src/i18n/lib/guias-idioma.test.ts | CUMPLIDO (31-12-2026) |
 | REQ-11928 | Aviso de cookies en 6 idiomas, con lang correcto | auditoría UX/UI 23-12 | src/legal/lib/cookies-banner.ts, CookiesAviso.tsx | src/legal/lib/cookies-banner-idiomas.test.ts | CUMPLIDO (31-12-2026) |
@@ -3725,11 +3726,8 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-11663 | Consolidar las banderas actuales sin cambiar valores | NUEVO | `src/site/lib/banderas.ts` | `src/site/lib/banderas.test.ts` | CUMPLIDO (PR 2: wrangler 104 → 24 variables, FLAGS) |
 | REQ-11704 | «Incluye», punto de encuentro e información importante de Tangol traducidos | NUEVO (PO, 20-12-2026) | `src/traducciones/lib/practica.ts`, `src/traducciones/lib/tangol.ts`, `src/traducciones/cron.ts`, `src/traducciones/deps.ts`, `src/ficha/lib/tour-input.ts`, `src/ficha/source-tour.ts` | `src/traducciones/lib/practica.test.ts`, `src/traducciones/cron.test.ts`, `src/ficha/page.test.ts` | CUMPLIDO (23-12) |
 | REQ-11880 | Nota del 3 % de cambio en el idioma de la visita | NUEVO (hallazgo 22-12) | `src/components/precio/MonedaVisitante.tsx` | `src/components/precio/MonedaVisitante.idioma.test.ts` | REEMPLAZADO por REQ-11906 (30-12-2026: Adri pidió que ningún precio mencione el 3 %; en producción /traslados en los 6 idiomas ya no muestra la nota) |
-| REQ-11784 | /traslados en los 6 idiomas | NUEVO (hallazgo 22-12) | `src/transfers/lib/hub-copy.ts`, `src/app/traslados/page.tsx`, `src/components/companions/ComplementsHub.tsx`, `src/destinations/lib/transport-copy.ts` | `src/transfers/lib/hub-copy.test.ts` | CUMPLIDO (23-12-2026) |
-| REQ-11784 | /traslados en los 6 idiomas | NUEVO (hallazgo 22-12) | `src/transfers/lib/hub-copy.ts`, `src/app/traslados/page.tsx`, `src/components/companions/ComplementsHub.tsx`, `src/destinations/lib/transport-copy.ts` | `src/transfers/lib/hub-copy.test.ts` | CUMPLIDO (31-12-2026) |
 | REQ-11880 | Nota del 3 % de cambio en el idioma de la visita | NUEVO (hallazgo 22-12) | `src/components/precio/MonedaVisitante.tsx` | `src/components/precio/MonedaVisitante.idioma.test.ts` | REEMPLAZADO (31-12-2026) |
 | REQ-11694 | Traducciones de Tangol: el inglés primero | NUEVO | src/traducciones/cron.ts, deps.ts, lib/tangol.ts | src/traducciones/cron.test.ts, lecturas-d1.test.ts Revisión en producción (20-12-2026, 21:31-21:58 UTC): el inglés se quedó en 98 tours porque la lista empezaba siempre por tours largos que la IA no termina; la ventana de 5 tours ahora avanza con el reloj sobre un lote de 60 (prueba «un tour que siempre falla no atora el inglés de los demás»). | EN CURSO |
-| REQ-11784 | /traslados en los 6 idiomas | NUEVO (hallazgo 22-12) | `src/transfers/lib/hub-copy.ts`, `src/app/traslados/page.tsx`, `src/components/companions/ComplementsHub.tsx`, `src/destinations/lib/transport-copy.ts` | `src/transfers/lib/hub-copy.test.ts` | CUMPLIDO (30-12: títulos en 6 idiomas en producción) |
 
 ## TRASPASO 19 dic — Complementos Travelpayouts
 
@@ -3847,6 +3845,8 @@ CUMPLIDO: REQ-774, 11577. NO CUMPLIDO con medición de producción: REQ-11308, 1
 | REQ-12255 | Correo de proveedores y Mila: remitente autenticado, rebotes citados, teléfono completo y retención confirmada | NUEVO (escaneo 23-12) | `src/proveedores/entrante.ts`, `lib/clasificar.ts`, `lib/identificar.ts`, `lib/gmail.ts`, `src/contact/correo-cliente.ts`, `src/app/api/proveedores/correo/route.ts`, `src/agente/lib/cliente.ts`, `lib/gestion.ts`, `gestion-deps.ts` | `src/proveedores/seguridad-correo.test.ts` | CUMPLIDO |
 | REQ-12262 | Topes por IP, correo y reserva: correos, lista de espera, carrito, reservas, contraseñas | NUEVO (escaneo 23-12) | `src/ops/lib/limite-post.ts`, `tope.ts`, `src/accounts/`, `src/contact/`, `src/waitlist/`, `src/reviews/`, `src/booking/service.ts`, `src/trips/` | `src/ops/limites.seguridad.test.ts` | CUMPLIDO |
 | REQ-12263 | Teléfono del guía fuera de respuestas públicas, datos de un folio solo para quien lo creó, sin analítica en enlaces privados | NUEVO (escaneo 23-12) | `src/tours/lib/provider-text.ts`, `src/trips/lib/folio-cookie.ts`, `src/app/viajes/gracias/page.tsx`, `src/analitica/` | `src/trips/datos.seguridad.test.ts`, `src/trips/lib/admin-routes.test.ts` | CUMPLIDO |
+| REQ-12267 | Hallazgos bajos del escaneo (tanda 1: entradas hostiles, caché de búsqueda e idioma, páginas de cuenta) | NUEVO (escaneo 23-12) | `src/search/`, `src/app/api/search/`, `src/perf/lib/worker-cache.ts`, `src/ficha/lib/text.ts`, `src/ops/lib/`, `src/proveedores/lib/gmail.ts`, `src/accounts/`, `src/app/mi-cuenta/` | `src/ops/bajos.seguridad.test.ts`, `src/ops/bajos-rutas.seguridad.test.ts`, `src/booking/manage.test.ts`, `src/contact/seguimiento.test.ts`, `src/octo/purchase.test.ts` | EN CURSO |
+| REQ-12468 | Superficie pública: tope en «Autorizar y pagar», detalle de fecha compartido 1 min, fecha del correo entrante, tope por número en lista de espera | NUEVO (auditoría 31-12) | `src/ops/lib/limite-post.ts`, `src/app/api/freetour/event/[id]/route.ts`, `src/proveedores/lib/fecha-recibida.ts`, `src/waitlist/join.ts` | `src/ops/superficie.seguridad.test.ts` | EN CURSO |
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
