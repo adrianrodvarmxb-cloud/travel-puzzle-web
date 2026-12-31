@@ -21,8 +21,8 @@ export function totalesPorDiaD1(resp: unknown): DiaD1[] {
   return [...por].sort(([a], [b]) => a.localeCompare(b)).map(([date, rowsRead]) => ({ date, rowsRead }));
 }
 
-/** Valores iniciales: se ajustan con las primeras corridas (el tope gratuito diario de D1 es 5,000,000 filas). */
-export const PRESUPUESTO_D1 = { filasPorEjecucion: 20_000, filasDelDia: 3_500_000 };
+// REQ-12420 (PO, 25-12-2026): 10 M al día; el tráfico normal lee ~6 M y Workers Paid incluye 25 mil millones al mes.
+export const PRESUPUESTO_D1 = { filasPorEjecucion: 20_000, filasDelDia: 10_000_000 };
 
 /**
  * REQ-11454 (PO, 20-12-2026, tarjeta «Excepción escrita»): armados programados que tienen que leer todo el catálogo

@@ -16,17 +16,18 @@ const BOTONES = [
 ];
 
 describe("REQ-11596: botones de texto blanco con contraste AA", () => {
-  it("REQ-11596: ningún botón sólido usa bg-sky-500 (2.7:1 con blanco); usan el token bg-tp-cta", () => {
+  it("REQ-11596: ningún botón sólido usa bg-sky-500 (2.7:1 con blanco); usan el token bg-tp-cta o el rojo de marca (REQ-11815, UX-02)", () => {
     for (const f of BOTONES) {
       const src = read(f);
       expect(src, f).not.toMatch(/\bbg-sky-500\b(?!\/)/);
-      expect(src, f).toMatch(/bg-tp-cta\b/);
+      expect(src, f).toMatch(/bg-(tp-cta\b|\[#C12909\])/);
     }
   });
   it("REQ-11596: blanco sobre el token y sobre su hover pasa 4.5:1", () => {
     expect(contrastRatio("#FFFFFF", "#00A6F4")).toBeLessThan(4.5); // el de antes
-    expect(contrastRatio("#FFFFFF", TOKEN("tp-cta-blue"))).toBeGreaterThanOrEqual(4.5);
-    expect(contrastRatio("#FFFFFF", TOKEN("tp-cta-blue-hover"))).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio("#FFFFFF", TOKEN("tp-cta"))).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio("#FFFFFF", TOKEN("tp-cta-hover"))).toBeGreaterThanOrEqual(4.5);
+    for (const rojo of ["#C12909", "#A32207"]) expect(contrastRatio("#FFFFFF", rojo), rojo).toBeGreaterThanOrEqual(4.5); // REQ-11815
   });
 });
 
@@ -77,6 +78,12 @@ describe("REQ-11601: encabezados sin saltos (h1 → h2 → h3)", () => {
     expect(read("src/components/tours/TourFiltersPanel.tsx")).toMatch(/<CardTitle as="h2">/);
     expect(read("src/components/tours/ToursPageClient.tsx")).toMatch(/<h2 className="sr-only">\{t\('tours\.resultsHeading'/);
     for (const lang of ["es", "en", "pt", "fr", "it", "de"]) expect(read(`src/lib/translations/${lang}.ts`), lang).toContain("'tours.resultsHeading':");
+  });
+  it("REQ-12274: en /tours el h2 va antes de los viajes propios, que son las primeras tarjetas", () => {
+    const src = read("src/components/tours/ToursPageClient.tsx");
+    const h2 = src.indexOf("<h2 className=\"sr-only\">{t('tours.resultsHeading'");
+    expect(h2).toBeGreaterThan(-1);
+    expect(h2).toBeLessThan(src.indexOf("<OwnTripsInTours "));
   });
   it("REQ-11601: /arma-tu-viaje pone un h2 antes del carrusel de sugerencias", () => {
     expect(read("src/app/arma-tu-viaje/page.tsx")).toMatch(/<h2 className="sr-only">\{t\.startRail\}<\/h2>/);

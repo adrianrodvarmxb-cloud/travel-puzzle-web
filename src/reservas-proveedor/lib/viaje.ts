@@ -10,6 +10,7 @@ export interface ViajeSolicitado {
   adults: number; children: number; infants: number; firstName: string; lastName: string; hotel: string;
   /** REQ-11370: edades de los menores y comentarios del cliente (los comentarios se limpian antes de salir). */
   childAges?: unknown; comments?: string | null;
+  tripId?: string; // REQ-11871
 }
 
 const DIA = 86_400_000;

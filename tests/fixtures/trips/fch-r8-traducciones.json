@@ -1,0 +1,849 @@
+{
+ "row": {
+  "itinerary": [
+   {
+    "title": "Día 1 · Beijing",
+    "text": "Llegada a Beijing, capital de la República Popular China. Traslado al hotel. Resto del día libre , almuerzo no incluido. Alojamiento."
+   },
+   {
+    "title": "Día 2 · Beijing (Ciudad Prohibida + Palacio de Verano)",
+    "text": "Desayuno Buffet. Durante este dí a visitaremos: el Palacio Imperial, conocido como “la Ciudad Prohibida”, la Plaza Tian An Men, una de las mayores del mundo, y el Palacio de Verano que era un jardí n veraniego para la casa imperial de la Dinastía Qing. Almuerzo incluido. OPCIÓN: Por la noche asistencia a un Espectáculo de Acrobacia, con un costo adicional que le cotizamos aparte del paquete, como abajo mencionado. Alojamiento."
+   },
+   {
+    "title": "Día 3 · Beijing (Gran Muralla + Parque Olí mpico)",
+    "text": "Desayuno Buffet. Excursión a la Gran Muralla (Paso Juyongguan o Badaling según la operativa concreta de Fantástica China), espectacular y grandiosa obra arquitectónica, cuyos añales cubren más de 2.000 años. Almuerzo incluido. Por la tarde vuelta a la ciudad y hacemos una parada cerca del “Nido del Pájaro”(Estadio Nacional) y el “Cubo del Agua”(Centro Nacional de Natación) para tomar fotos (sin entrar en los estadios). Terminaremos con la cena de bienvenida degustando el delicioso Pato Laqueado de Beijing. Alojamiento."
+   },
+   {
+    "title": "Día 4 · Beijing – Shanghai",
+    "text": "Desayuno Buffet. Visita del Templo del Cielo, construido en 1420 con una superficie de 267 ha, donde los emperadores rezaban por las buenas cosechas. Almuerzo incluido. Por la tarde, salida en avión hacia Shanghai (O EN TREN DE ALTA VELOCIDAD EN CLASE TURISTA PARA DICHO TRAYECTO BJS-SHA), uno de los municipios directamente subordinados al Poder Central, cuenta con más de 15 millones de habitantes, es el mayor puerto, centro comercialy la metrópoli más internacional de China.Traslado al hotel. Alojamiento."
+   },
+   {
+    "title": "Día 5 · Shanghai (Visita Ciudad)",
+    "text": "Desayuno Buffet. Un tour del día completo del Jardín Yuyuan, el Barrio Antiguo, el Templo del Buda de Jade y el Malecón de la Ciudad. Almuerzo incluido. Alojamiento."
+   },
+   {
+    "title": "Día 6 · Shanghai",
+    "text": "Desayuno Buffet. A la hora citada traslado al aeropuerto y fin de nuestros servicios."
+   }
+  ],
+  "includes": [
+   "Traslados aeropuerto–hotel–aeropuerto",
+   "Hoteles con desayuno buffet (hoteles previstos o de categoría similar)",
+   "Almuerzos indicados en el itinerario (comida china o buffet mixto)",
+   "Cena de Pato Laqueado en Beijing (en los programas que pasan por Beijing)",
+   "Vuelos domésticos con tasas de aeropuerto",
+   "Trenes en clase turista indicados en el itinerario",
+   "Visitas con guías locales de habla hispana en Beijing, Xi'an, Shanghai, Suzhou, Hangzhou, Guangzhou, Guilin y Luoyang; en el resto, en inglés",
+   "Crucero por el río Li en Guilin (en los programas que lo incluyen)"
+  ],
+  "excludes": [
+   "Vuelos internacionales",
+   "Propinas: guía y chofer 7 USD por persona por día; maletero 2 USD por maleta (se pagan en destino)",
+   "Espectáculo de acrobacia en Beijing (opcional)",
+   "Comidas y servicios no mencionados en el itinerario",
+   "Visa de China"
+  ],
+  "highlights": [
+   "Ciudad Prohibida",
+   "Palacio de Verano",
+   "Gran Muralla",
+   "Parque Olí mpico"
+  ],
+  "options": [
+   {
+    "id": "v0",
+    "name": "Tour regular con vuelo Bjs-Sha del Día4",
+    "mode": "group",
+    "adult": 1224,
+    "child": null,
+    "infant": null,
+    "childAgeMin": 3,
+    "childAgeMax": 11
+   },
+   {
+    "id": "v1",
+    "name": "Tour regular con tren de alta velocidad Bjs-Sha del Día4",
+    "mode": "group",
+    "adult": 1050,
+    "child": null,
+    "infant": null,
+    "childAgeMin": 3,
+    "childAgeMax": 11
+   }
+  ],
+  "extras": [
+   {
+    "id": "individual",
+    "kind": "single-room",
+    "name": "Habitación individual",
+    "price": 408,
+    "perPerson": true,
+    "from": true,
+    "note": "Suplemento por persona; varía por temporada y día de salida."
+   },
+   {
+    "id": "acrobacia",
+    "kind": "optional",
+    "name": "Espectáculo de acrobacia en Beijing",
+    "price": 60,
+    "perPerson": true
+   },
+   {
+    "id": "noche-extra",
+    "kind": "extra-night",
+    "name": "Noche extra en Beijing o Shanghai con desayuno",
+    "price": 144,
+    "perPerson": true,
+    "condition": "Antes o después del circuito, máximo 2 noches",
+    "note": "Precio por persona en habitación doble; incluye el traslado adicional."
+   },
+   {
+    "id": "disney",
+    "kind": "extension",
+    "name": "Noches extra en Shanghai con entrada a Disneyland",
+    "price": 420,
+    "perPerson": true,
+    "from": true,
+    "condition": "2 o 3 noches al terminar el circuito, desde 2 viajeros",
+    "note": "Traslados al parque aparte; en festivos de mayo y octubre se consulta.",
+    "season": {
+     "from": "2027-03-29",
+     "to": "2028-03-28"
+    }
+   },
+   {
+    "id": "reserva-28",
+    "kind": "date-surcharge",
+    "name": "Suplemento por reserva con menos de 28 días",
+    "price": 0,
+    "perPerson": true,
+    "required": true,
+    "quote": true,
+    "condition": "Reservas a menos de 28 días de la llegada, sobre todo de junio a octubre"
+   }
+  ],
+  "meetingPoints": [
+   {
+    "name": "Aeropuerto de Beijing (llegada)",
+    "address": "",
+    "lat": 40.0799,
+    "lng": 116.6031,
+    "instructions": "Traslado del aeropuerto al hotel incluido; la hora se coordina con tu vuelo.",
+    "photoKey": null
+   }
+  ],
+  "whatToBring": "",
+  "accessibility": "",
+  "priceNote": "Precio por persona en USD en habitación doble, desde (varía por temporada). Suplemento habitación sencilla: a consultar.",
+  "languages": [
+   "es",
+   "en"
+  ],
+  "cities": [
+   "Beijing",
+   "Shanghai"
+  ],
+  "countries": [
+   "CN"
+  ],
+  "importantInfo": "Operador local: Fantástica China (Beijing).\nHoteles previstos o de categoría similar; el operador puede cambiar el orden de las visitas en destino.\nEl operador puede ajustar el precio hasta 30 días antes de la salida por el tipo de cambio USD-RMB; te confirmamos el precio final de tu fecha antes de cobrar.\nReservas dentro de 28 días antes de la llegada pueden llevar un suplemento por tarifas aéreas y hoteleras; lo confirmamos antes de cobrar.\nPara confirmar se necesitan copias de los pasaportes.\nPropinas en destino: guía y chofer 7 USD por persona por día; maletero 2 USD por maleta.\nHabitación triple: es una habitación doble con una cama plegable, más pequeña que una cama normal.\nSi puedes, evita los vuelos que llegan al aeropuerto Daxing de Beijing (PKX): queda a entre 1.5 y 2 horas de los hoteles.\nParadas en talleres: el programa puede incluir visitas de 30 a 40 minutos a talleres o fábricas donde también venden (en Beijing, perlas, cloisonné y medicina tradicional china; en Shanghai, seda), con explicación en español. Comprar es opcional."
+ },
+ "translations": {
+  "en": {
+   "title": {
+    "text": "China: Beijing-Shanghai 6 days",
+    "src": "1r0aek7",
+    "manual": false
+   },
+   "summary": {
+    "text": "6 days through Beijing, Shanghai: Forbidden City, Summer Palace.",
+    "src": "5gd4ah",
+    "manual": false
+   },
+   "description": {
+    "text": "Regular tour with guaranteed departures from 2 people operated by Fantástica China. Route: Beijing (3n) –Shanghai (2n).",
+    "src": "r23dts",
+    "manual": false
+   },
+   "importantInfo": {
+    "text": "Local operator: Fantástica China (Beijing).\nScheduled hotels or similar category; the operator can change the order of visits at destination.\nThe operator can adjust the price up to 30 days before departure due to the USD-RMB exchange rate; we confirm the final price for your date before charging.\nBookings within 28 days before arrival may carry a supplement for air and hotel rates; we confirm before charging.\nPassport copies are required to confirm.\nTips at destination: guide and driver 7 USD per person per day; porter 2 USD per suitcase.\nTriple room: it is a double room with a folding bed, smaller than a normal bed.\nIf possible, avoid flights arriving at Beijing's Daxing airport (PKX): it is between 1.5 and 2 hours from the hotels.\nWorkshop stops: the program may include 30 to 40 minute visits to workshops or factories where they also sell (in Beijing, pearls, cloisonné and traditional Chinese medicine; in Shanghai, silk), with explanation in Spanish. Buying is optional.",
+    "src": "ryuvlo",
+    "manual": false
+   },
+   "visaInfo": {
+    "text": "Visa: Mexicans have an exemption of up to 240 hours (10 days) that has conditions; for stays of more than 10 days a visa is required. Check the requirements with the Chinese consulate before traveling.",
+    "src": "1jqdag6",
+    "manual": false
+   },
+   "priceNote": {
+    "text": "Price per person in USD in double room, from (varies by season). Single room supplement: to consult.",
+    "src": "143brmw",
+    "manual": false
+   },
+   "highlights.0": {
+    "text": "Forbidden City",
+    "src": "6iwnnb",
+    "manual": false
+   },
+   "highlights.1": {
+    "text": "Summer Palace",
+    "src": "4du60",
+    "manual": false
+   },
+   "highlights.2": {
+    "text": "Great Wall",
+    "src": "117zssl",
+    "manual": false
+   },
+   "highlights.3": {
+    "text": "Olympic Park",
+    "src": "1ii7nyh",
+    "manual": false
+   },
+   "includes.0": {
+    "text": "Airport–hotel–airport transfers",
+    "src": "8om6io",
+    "manual": false
+   },
+   "includes.1": {
+    "text": "Hotels with buffet breakfast (scheduled hotels or similar category)",
+    "src": "1feu717",
+    "manual": false
+   },
+   "includes.2": {
+    "text": "Lunches indicated in the itinerary (Chinese food or mixed buffet)",
+    "src": "1na4xl6",
+    "manual": false
+   },
+   "includes.3": {
+    "text": "Peking Duck dinner in Beijing (in programs that pass through Beijing)",
+    "src": "5fcsbf",
+    "manual": false
+   },
+   "includes.4": {
+    "text": "Domestic flights with airport taxes",
+    "src": "1xqxdmy",
+    "manual": false
+   },
+   "includes.5": {
+    "text": "Trains in tourist class indicated in the itinerary",
+    "src": "lciiq7",
+    "manual": false
+   },
+   "includes.6": {
+    "text": "Visits with local Spanish-speaking guides in Beijing, Xi'an, Shanghai, Suzhou, Hangzhou, Guangzhou, Guilin and Luoyang; in the rest, in English",
+    "src": "10lcbcl",
+    "manual": false
+   },
+   "includes.7": {
+    "text": "Cruise on the Li River in Guilin (in programs that include it)",
+    "src": "1aldyg1",
+    "manual": false
+   },
+   "excludes.0": {
+    "text": "International flights",
+    "src": "f74ua4",
+    "manual": false
+   },
+   "excludes.1": {
+    "text": "Tips: guide and driver 7 USD per person per day; porter 2 USD per suitcase (paid at destination)",
+    "src": "1p38ia",
+    "manual": false
+   },
+   "excludes.2": {
+    "text": "Acrobatic show in Beijing (optional)",
+    "src": "1r5oqo4",
+    "manual": false
+   },
+   "excludes.3": {
+    "text": "Meals and services not mentioned in the itinerary",
+    "src": "1x3flrs",
+    "manual": false
+   },
+   "excludes.4": {
+    "text": "China visa",
+    "src": "19xc478",
+    "manual": false
+   },
+   "itinerary.0.title": {
+    "text": "Day 1 · Beijing",
+    "src": "1ix12sd",
+    "manual": false
+   },
+   "itinerary.0.text": {
+    "text": "Arrival in Beijing, capital of the People's Republic of China. Transfer to the hotel. Rest of the day free, lunch not included. Accommodation.",
+    "src": "j8sc9b",
+    "manual": false
+   },
+   "itinerary.1.title": {
+    "text": "Day 2 · Beijing (Forbidden City + Summer Palace)",
+    "src": "3ccxwf",
+    "manual": false
+   },
+   "itinerary.1.text": {
+    "text": "Buffet breakfast. During this day we will visit: the Imperial Palace, known as the “Forbidden City”, Tian An Men Square, one of the largest in the world, and the Summer Palace which was a summer garden for the imperial house of the Qing Dynasty. Lunch included. OPTION: At night, attendance at an Acrobatic Show, with an additional cost that we quote separately from the package, as mentioned below. Accommodation.",
+    "src": "1lf8tln",
+    "manual": false
+   },
+   "itinerary.2.title": {
+    "text": "Day 3 · Beijing (Great Wall + Olympic Park)",
+    "src": "2f5d3x",
+    "manual": false
+   },
+   "itinerary.2.text": {
+    "text": "Buffet breakfast. Excursion to the Great Wall (Juyongguan or Badaling pass depending on the specific operation of Fantástica China), a spectacular and grand architectural work, whose walls cover more than 2,000 years. Lunch included. In the afternoon, return to the city and we make a stop near the “Bird's Nest” (National Stadium) and the “Water Cube” (National Swimming Center) to take photos (without entering the stadiums). We will end with a welcome dinner tasting the delicious Beijing Roast Duck. Accommodation.",
+    "src": "1ji8w2z",
+    "manual": false
+   },
+   "itinerary.3.title": {
+    "text": "Day 4 · Beijing – Shanghai",
+    "src": "199hk1g",
+    "manual": false
+   },
+   "itinerary.3.text": {
+    "text": "Buffet Breakfast. Visit the Temple of Heaven, built in 1420 with an area of 267 ha, where emperors prayed for good harvests. Lunch included. In the afternoon, flight to Shanghai (OR HIGH-SPEED TRAIN IN TOURIST CLASS FOR THIS BJS-SHA ROUTE), one of the municipalities directly subordinated to the Central Power, with more than 15 million inhabitants, it is the largest port, commercial center and the most international metropolis in China. Transfer to the hotel. Accommodation.",
+    "src": "f693hz",
+    "manual": false
+   },
+   "itinerary.4.title": {
+    "text": "Day 5 · Shanghai (City Tour)",
+    "src": "1hjlhj5",
+    "manual": false
+   },
+   "itinerary.4.text": {
+    "text": "Buffet Breakfast. A full-day tour of the Yuyuan Garden, the Old Town, the Jade Buddha Temple and the City Promenade. Lunch included. Accommodation.",
+    "src": "1xcjx7b",
+    "manual": false
+   },
+   "itinerary.5.title": {
+    "text": "Day 6 · Shanghai",
+    "src": "o7rde7",
+    "manual": false
+   },
+   "itinerary.5.text": {
+    "text": "Buffet Breakfast. At the appointed time, transfer to the airport and end of our services.",
+    "src": "xf8b47",
+    "manual": false
+   },
+   "options.v0.name": {
+    "text": "Regular tour with Bjs-Sha flight on Day 4",
+    "src": "mol5rh",
+    "manual": false
+   },
+   "options.v1.name": {
+    "text": "Regular tour with high-speed train Bjs-Sha on Day 4",
+    "src": "n9q2ld",
+    "manual": false
+   },
+   "extras.0.name": {
+    "text": "Single room",
+    "src": "y9f8v0",
+    "manual": false
+   },
+   "extras.1.name": {
+    "text": "Acrobatics show in Beijing",
+    "src": "1s6h3ta",
+    "manual": false
+   },
+   "extras.2.name": {
+    "text": "Extra night in Beijing or Shanghai with breakfast",
+    "src": "clnlin",
+    "manual": false
+   },
+   "extras.2.condition": {
+    "text": "Before or after the circuit, maximum 2 nights",
+    "src": "4f28ss",
+    "manual": false
+   },
+   "extras.3.name": {
+    "text": "Extra nights in Shanghai with entrance to Disneyland",
+    "src": "1bo7ysc",
+    "manual": false
+   },
+   "extras.3.condition": {
+    "text": "2 or 3 nights at the end of the circuit, from 2 travelers",
+    "src": "1u6f59x",
+    "manual": false
+   },
+   "extras.4.name": {
+    "text": "Supplement for booking with less than 28 days",
+    "src": "1qjn8mc",
+    "manual": false
+   },
+   "extras.4.condition": {
+    "text": "Bookings less than 28 days from arrival, especially from June to October",
+    "src": "1ci203d",
+    "manual": false
+   },
+   "meetingPoints.0.instructions": {
+    "text": "Airport transfer to the hotel included; the time is coordinated with your flight.",
+    "src": "15c6k3b",
+    "manual": false
+   }
+  },
+  "fr": {
+   "title": {
+    "text": "Chine: Beijing-Shanghai 6 jours",
+    "src": "1r0aek7",
+    "manual": false
+   },
+   "summary": {
+    "text": "6 jours à Beijing, Shanghai: Cité Interdite, Palais d'Été.",
+    "src": "5gd4ah",
+    "manual": false
+   },
+   "description": {
+    "text": "Circuit en tour régulier avec départs garantis à partir de 2 personnes opéré par Fantástica China. Itinéraire: Beijing (3n) –Shanghai (2n).",
+    "src": "r23dts",
+    "manual": false
+   },
+   "importantInfo": {
+    "text": "Opérateur local: Fantástica China (Beijing).\nHôtels prévus ou de catégorie similaire; l'opérateur peut changer l'ordre des visites sur place.\nL'opérateur peut ajuster le prix jusqu'à 30 jours avant le départ en fonction du taux de change USD-RMB; nous vous confirmons le prix final de votre date avant de facturer.\nRéservations dans les 28 jours avant l'arrivée peuvent entraîner un supplément pour les tarifs aériens et hôteliers; nous vous le confirmons avant de facturer.\nPour confirmer, des copies des passeports sont nécessaires.\nPourboires sur place: guide et chauffeur 7 USD par personne par jour; bagagiste 2 USD par valise.\nChambre triple: c'est une chambre double avec un lit pliant, plus petit qu'un lit normal.\nSi possible, évitez les vols qui arrivent à l'aéroport Daxing de Beijing (PKX): il est à entre 1,5 et 2 heures des hôtels.\nArrêts dans des ateliers: le programme peut inclure des visites de 30 à 40 minutes dans des ateliers ou des usines où l'on vend également (à Beijing, perles, cloisonné et médecine traditionnelle chinoise; à Shanghai, soie), avec explication en espagnol. Acheter est facultatif.",
+    "src": "ryuvlo",
+    "manual": false
+   },
+   "visaInfo": {
+    "text": "Visa: les Mexicains bénéficient d'une exemption de jusqu'à 240 heures (10 jours) qui a des conditions; pour les séjours de plus de 10 jours, un visa est requis. Vérifiez les exigences avec le consulat de Chine avant de voyager.",
+    "src": "1jqdag6",
+    "manual": false
+   },
+   "priceNote": {
+    "text": "Prix par personne en USD en chambre double, à partir de (varie en fonction de la saison). Supplément chambre simple: à consulter.",
+    "src": "143brmw",
+    "manual": false
+   },
+   "highlights.0": {
+    "text": "Cité Interdite",
+    "src": "6iwnnb",
+    "manual": false
+   },
+   "highlights.1": {
+    "text": "Palais d'Été",
+    "src": "4du60",
+    "manual": false
+   },
+   "highlights.2": {
+    "text": "Grande Muraille",
+    "src": "117zssl",
+    "manual": false
+   },
+   "highlights.3": {
+    "text": "Parc Olympique",
+    "src": "1ii7nyh",
+    "manual": false
+   },
+   "includes.0": {
+    "text": "Transferts aéroport-hôtel-aéroport",
+    "src": "8om6io",
+    "manual": false
+   },
+   "includes.1": {
+    "text": "Hôtels avec petit-déjeuner buffet (hôtels prévus ou de catégorie similaire)",
+    "src": "1feu717",
+    "manual": false
+   },
+   "includes.2": {
+    "text": "Déjeuners indiqués dans l'itinéraire (cuisine chinoise ou buffet mixte)",
+    "src": "1na4xl6",
+    "manual": false
+   },
+   "includes.3": {
+    "text": "Dîner de Canard Laqué à Beijing (dans les programmes qui passent par Beijing)",
+    "src": "5fcsbf",
+    "manual": false
+   },
+   "includes.4": {
+    "text": "Vols intérieurs avec taxes d'aéroport",
+    "src": "1xqxdmy",
+    "manual": false
+   },
+   "includes.5": {
+    "text": "Trains en classe touriste indiqués dans l'itinéraire",
+    "src": "lciiq7",
+    "manual": false
+   },
+   "includes.6": {
+    "text": "Visites avec guides locaux hispanophones à Beijing, Xi'an, Shanghai, Suzhou, Hangzhou, Guangzhou, Guilin et Luoyang ; dans le reste, en anglais",
+    "src": "10lcbcl",
+    "manual": false
+   },
+   "includes.7": {
+    "text": "Croisière sur la rivière Li à Guilin (dans les programmes qui l'incluent)",
+    "src": "1aldyg1",
+    "manual": false
+   },
+   "excludes.0": {
+    "text": "Vols internationaux",
+    "src": "f74ua4",
+    "manual": false
+   },
+   "excludes.1": {
+    "text": "Pourboires : guide et chauffeur 7 USD par personne par jour ; bagagiste 2 USD par valise (à payer sur place)",
+    "src": "1p38ia",
+    "manual": false
+   },
+   "excludes.2": {
+    "text": "Spectacle d'acrobatie à Beijing (optionnel)",
+    "src": "1r5oqo4",
+    "manual": false
+   },
+   "excludes.3": {
+    "text": "Repas et services non mentionnés dans l'itinéraire",
+    "src": "1x3flrs",
+    "manual": false
+   },
+   "excludes.4": {
+    "text": "Visa de Chine",
+    "src": "19xc478",
+    "manual": false
+   },
+   "itinerary.0.title": {
+    "text": "Jour 1 · Beijing",
+    "src": "1ix12sd",
+    "manual": false
+   },
+   "itinerary.0.text": {
+    "text": "Arrivée à Beijing, capitale de la République populaire de Chine. Transfert à l'hôtel. Reste de la journée libre, déjeuner non inclus. Hébergement.",
+    "src": "j8sc9b",
+    "manual": false
+   },
+   "itinerary.1.title": {
+    "text": "Jour 2 · Beijing (Cité interdite + Palais d'été)",
+    "src": "3ccxwf",
+    "manual": false
+   },
+   "itinerary.1.text": {
+    "text": "Petit déjeuner buffet. Au cours de cette journée, nous visiterons : le Palais impérial, connu sous le nom de « Cité interdite », la place Tian An Men, l'une des plus grandes du monde, et le Palais d'été qui était un jardin d'été pour la maison impériale de la dynastie Qing. Déjeuner inclus. OPTION : Le soir, assistance à un Spectacle d'acrobatie, avec un coût supplémentaire que nous vous facturons à part du forfait, comme mentionné ci-dessous. Hébergement.",
+    "src": "1lf8tln",
+    "manual": false
+   },
+   "itinerary.2.title": {
+    "text": "Jour 3 · Beijing (Grande Muraille + Parc olympique)",
+    "src": "2f5d3x",
+    "manual": false
+   },
+   "itinerary.2.text": {
+    "text": "Petit déjeuner buffet. Excursion à la Grande Muraille (Paso Juyongguan ou Badaling selon l'opération concrète de Fantástica China), œuvre architecturale spectaculaire et grandiose, dont les annales couvrent plus de 2 000 ans. Déjeuner inclus. L'après-midi, retour en ville et nous faisons une pause près du « Nid de l'oiseau » (Stade national) et du « Cube de l'eau » (Centre national de natation) pour prendre des photos (sans entrer dans les stades). Nous terminerons par le dîner de bienvenue dégustant le délicieux Canard laqué de Beijing. Hébergement.",
+    "src": "1ji8w2z",
+    "manual": false
+   },
+   "itinerary.3.title": {
+    "text": "Jour 4 · Beijing – Shanghai",
+    "src": "199hk1g",
+    "manual": false
+   },
+   "itinerary.3.text": {
+    "text": "Petit déjeuner buffet. Visite du Temple du Ciel, construit en 1420 avec une superficie de 267 ha, où les empereurs priaient pour de bonnes récoltes. Déjeuner inclus. L'après-midi, départ en avion pour Shanghai (Ou EN TRAIN À GRANDE VITESSE EN CLASSE TOURISTE POUR CETTE ÉTAPE BJS-SHA), l'un des municipalités directement subordonnées au Pouvoir central, compte plus de 15 millions d'habitants, c'est le plus grand port, centre commercial et la métropole la plus internationale de Chine. Transfert à l'hôtel. Hébergement.",
+    "src": "f693hz",
+    "manual": false
+   },
+   "itinerary.4.title": {
+    "text": "Jour 5 · Shanghai (Visite de la ville)",
+    "src": "1hjlhj5",
+    "manual": false
+   },
+   "itinerary.4.text": {
+    "text": "Petit déjeuner buffet. Une visite d'une journée complète du Jardin Yuyuan, du Vieux Quartier, du Temple du Bouddha de Jade et du Bund de la ville. Déjeuner inclus. Hébergement.",
+    "src": "1xcjx7b",
+    "manual": false
+   },
+   "itinerary.5.title": {
+    "text": "Jour 6 · Shanghai",
+    "src": "o7rde7",
+    "manual": false
+   },
+   "itinerary.5.text": {
+    "text": "Petit déjeuner buffet. À l'heure convenue, transfert à l'aéroport et fin de nos services.",
+    "src": "xf8b47",
+    "manual": false
+   },
+   "options.v0.name": {
+    "text": "Tour régulier avec vol Bjs-Sha du Jour 4",
+    "src": "mol5rh",
+    "manual": false
+   },
+   "options.v1.name": {
+    "text": "Tour régulier avec train à grande vitesse Bjs-Sha du Jour 4",
+    "src": "n9q2ld",
+    "manual": false
+   },
+   "extras.0.name": {
+    "text": "Chambre individuelle",
+    "src": "y9f8v0",
+    "manual": false
+   },
+   "extras.1.name": {
+    "text": "Spectacle d'acrobatie à Beijing",
+    "src": "1s6h3ta",
+    "manual": false
+   },
+   "extras.2.name": {
+    "text": "Nuit supplémentaire à Beijing ou Shanghai avec petit déjeuner",
+    "src": "clnlin",
+    "manual": false
+   },
+   "extras.2.condition": {
+    "text": "Avant ou après le circuit, maximum 2 nuits",
+    "src": "4f28ss",
+    "manual": false
+   },
+   "extras.3.name": {
+    "text": "Nuits supplémentaires à Shanghai avec entrée à Disneyland",
+    "src": "1bo7ysc",
+    "manual": false
+   },
+   "extras.3.condition": {
+    "text": "2 ou 3 nuits à la fin du circuit, à partir de 2 voyageurs",
+    "src": "1u6f59x",
+    "manual": false
+   },
+   "extras.4.name": {
+    "text": "Supplément pour réservation à moins de 28 jours",
+    "src": "1qjn8mc",
+    "manual": false
+   },
+   "extras.4.condition": {
+    "text": "Réservations à moins de 28 jours de l'arrivée, surtout de juin à octobre",
+    "src": "1ci203d",
+    "manual": false
+   },
+   "meetingPoints.0.instructions": {
+    "text": "Transfert de l'aéroport à l'hôtel inclus ; l'heure est coordonnée avec votre vol.",
+    "src": "15c6k3b",
+    "manual": false
+   }
+  },
+  "de": {
+   "title": {
+    "text": "China: Beijing-Shanghai 6 Tage",
+    "src": "1r0aek7",
+    "manual": false
+   },
+   "summary": {
+    "text": "6 Tage durch Beijing, Shanghai: Verbotene Stadt, Sommerpalast.",
+    "src": "5gd4ah",
+    "manual": false
+   },
+   "description": {
+    "text": "Rundreise im regulären Tourverkehr mit garantierten Abfahrten ab 2 Personen, betrieben von Fantástica China. Route: Beijing (3N) – Shanghai (2N).",
+    "src": "r23dts",
+    "manual": false
+   },
+   "importantInfo": {
+    "text": "Lokaler Anbieter: Fantástica China (Beijing).\nVoraussichtliche Hotels oder ähnliche Kategorien; der Anbieter kann die Reihenfolge der Besuche am Zielort ändern.\nDer Anbieter kann den Preis bis zu 30 Tagen vor der Abreise aufgrund des Wechselkurses USD-RMB anpassen; wir bestätigen den endgültigen Preis für Ihr Datum vor der Zahlung.\nBuchungen innerhalb von 28 Tagen vor der Ankunft können einen Zuschlag für Flug- und Hotelgebühren mit sich bringen; wir bestätigen dies vor der Zahlung.\nUm zu bestätigen, sind Kopien der Pässe erforderlich.\nTrinkgelder am Zielort: Reiseleiter und Fahrer 7 USD pro Person pro Tag; Gepäckträger 2 USD pro Koffer.\nDreierzimmer: ein Doppelzimmer mit einem Klappbett, das kleiner ist als ein normales Bett.\nWenn möglich, vermeiden Sie Flüge, die am Flughafen Daxing in Beijing (PKX) ankommen: er liegt zwischen 1,5 und 2 Stunden von den Hotels entfernt.\nHaltestellen in Werkstätten: das Programm kann Besuche von 30 bis 40 Minuten in Werkstätten oder Fabriken beinhalten, in denen auch verkauft wird (in Beijing, Perlen, Cloisonné und traditionelle chinesische Medizin; in Shanghai, Seide), mit Erklärung in spanischer Sprache. Der Kauf ist optional.",
+    "src": "ryuvlo",
+    "manual": false
+   },
+   "visaInfo": {
+    "text": "Visum: Mexikaner haben eine Befreiung von bis zu 240 Stunden (10 Tagen), die bestimmte Bedingungen hat; für Aufenthalte von mehr als 10 Tagen ist ein Visum erforderlich. Überprüfen Sie die Anforderungen mit dem chinesischen Konsulat vor der Reise.",
+    "src": "1jqdag6",
+    "manual": false
+   },
+   "priceNote": {
+    "text": "Preis pro Person in USD im Doppelzimmer, ab (variiert je nach Saison). Zuschlag für Einzelzimmer: auf Anfrage.",
+    "src": "143brmw",
+    "manual": false
+   },
+   "highlights.0": {
+    "text": "Verbotene Stadt",
+    "src": "6iwnnb",
+    "manual": false
+   },
+   "highlights.1": {
+    "text": "Sommerpalast",
+    "src": "4du60",
+    "manual": false
+   },
+   "highlights.2": {
+    "text": "Große Mauer",
+    "src": "117zssl",
+    "manual": false
+   },
+   "highlights.3": {
+    "text": "Olympiapark",
+    "src": "1ii7nyh",
+    "manual": false
+   },
+   "includes.0": {
+    "text": "Transfers Flughafen–Hotel–Flughafen",
+    "src": "8om6io",
+    "manual": false
+   },
+   "includes.1": {
+    "text": "Hotels mit Frühstücksbuffet (voraussichtliche Hotels oder ähnliche Kategorien)",
+    "src": "1feu717",
+    "manual": false
+   },
+   "includes.2": {
+    "text": "Mittagessen, wie im Reiseverlauf angegeben (chinesisches Essen oder gemischtes Buffet)",
+    "src": "1na4xl6",
+    "manual": false
+   },
+   "includes.3": {
+    "text": "Abendessen mit glasiertem Enten in Beijing (in den Programmen, die durch Beijing führen)",
+    "src": "5fcsbf",
+    "manual": false
+   },
+   "includes.4": {
+    "text": "Inlandsflüge mit Flughafengebühren",
+    "src": "1xqxdmy",
+    "manual": false
+   },
+   "includes.5": {
+    "text": "Züge in der Touristenklasse, wie im Reiseplan angegeben",
+    "src": "lciiq7",
+    "manual": false
+   },
+   "includes.6": {
+    "text": "Besuche mit lokalen spanischsprachigen Reiseführern in Beijing, Xi'an, Shanghai, Suzhou, Hangzhou, Guangzhou, Guilin und Luoyang; ansonsten auf Englisch",
+    "src": "10lcbcl",
+    "manual": false
+   },
+   "includes.7": {
+    "text": "Schifffahrt auf dem Li-Fluss in Guilin (in den Programmen, die dies beinhalten)",
+    "src": "1aldyg1",
+    "manual": false
+   },
+   "excludes.0": {
+    "text": "Internationale Flüge",
+    "src": "f74ua4",
+    "manual": false
+   },
+   "excludes.1": {
+    "text": "Trinkgelder: Reiseführer und Fahrer 7 USD pro Person pro Tag; Gepäckträger 2 USD pro Koffer (zahlen Sie am Zielort)",
+    "src": "1p38ia",
+    "manual": false
+   },
+   "excludes.2": {
+    "text": "Akrobatikshow in Beijing (optional)",
+    "src": "1r5oqo4",
+    "manual": false
+   },
+   "excludes.3": {
+    "text": "Mahlzeiten und Dienstleistungen, die nicht im Reiseplan erwähnt sind",
+    "src": "1x3flrs",
+    "manual": false
+   },
+   "excludes.4": {
+    "text": "Visum für China",
+    "src": "19xc478",
+    "manual": false
+   },
+   "itinerary.0.title": {
+    "text": "Tag 1 · Beijing",
+    "src": "1ix12sd",
+    "manual": false
+   },
+   "itinerary.0.text": {
+    "text": "Ankunft in Beijing, der Hauptstadt der Volksrepublik China. Transfer zum Hotel. Rest des Tages frei, Mittagessen nicht inbegriffen. Unterkunft.",
+    "src": "j8sc9b",
+    "manual": false
+   },
+   "itinerary.1.title": {
+    "text": "Tag 2 · Beijing (Verbotene Stadt + Sommerpalast)",
+    "src": "3ccxwf",
+    "manual": false
+   },
+   "itinerary.1.text": {
+    "text": "Frühstücksbuffet. An diesem Tag besuchen wir: den Kaiserpalast, auch bekannt als „Verbotene Stadt“, den Tian-An-Men-Platz, einen der größten der Welt, und den Sommerpalast, der einst ein Sommergarten für das Kaiserhaus der Qing-Dynastie war. Mittagessen inbegriffen. OPTION: Am Abend Besuch einer Akrobatikshow, die gegen einen Aufpreis berechnet wird, der außerhalb des Pauschalpreises liegt, wie unten angegeben. Unterkunft.",
+    "src": "1lf8tln",
+    "manual": false
+   },
+   "itinerary.2.title": {
+    "text": "Tag 3 · Beijing (Große Mauer + Olympiapark)",
+    "src": "2f5d3x",
+    "manual": false
+   },
+   "itinerary.2.text": {
+    "text": "Frühstücksbuffet. Ausflug zur Großen Mauer (Paso Juyongguan oder Badaling, je nach Betriebsablauf von Fantástica China), einer spektakulären und grandiosen architektonischen Leistung, deren Geschichte über 2.000 Jahre zurückreicht. Mittagessen inbegriffen. Am Nachmittag Rückkehr in die Stadt und Besuch des „Vogelnests“ (Nationales Stadion) und des „Wasserkubus“ (Nationales Schwimmbad) für Fotos (ohne den Eintritt in die Stadien). Abschluss mit dem Willkommensessen, bei dem wir den leckeren Peking-Enten genießen. Unterkunft.",
+    "src": "1ji8w2z",
+    "manual": false
+   },
+   "itinerary.3.title": {
+    "text": "Tag 4 · Beijing – Shanghai",
+    "src": "199hk1g",
+    "manual": false
+   },
+   "itinerary.3.text": {
+    "text": "Frühstücksbuffet. Besuch des Tempels des Himmels, erbaut 1420 mit einer Fläche von 267 ha, wo die Kaiser für gute Ernten beteten. Mittagessen inklusive. Am Nachmittag Abflug nach Shanghai (ODER MIT DEM HOCHGESCHWINDIGKEITSZUG IN DER TURISTENKLASSE FÜR DIE STECKE BJS-SHA), einer der direkt dem Zentralen Macht untergeordneten Städte, mit über 15 Millionen Einwohnern, dem größten Hafen, dem Handelszentrum und der internationalsten Metropole Chinas. Transfer zum Hotel. Unterkunft.",
+    "src": "f693hz",
+    "manual": false
+   },
+   "itinerary.4.title": {
+    "text": "Tag 5 · Shanghai (Stadtbesichtigung)",
+    "src": "1hjlhj5",
+    "manual": false
+   },
+   "itinerary.4.text": {
+    "text": "Frühstücksbuffet. Ein ganztägiger Rundgang durch den Yuyuan-Garten, das Altstadtviertel, den Jade-Buddha-Tempel und die Uferpromenade der Stadt. Mittagessen inklusive. Unterkunft.",
+    "src": "1xcjx7b",
+    "manual": false
+   },
+   "itinerary.5.title": {
+    "text": "Tag 6 · Shanghai",
+    "src": "o7rde7",
+    "manual": false
+   },
+   "itinerary.5.text": {
+    "text": "Frühstücksbuffet. Zum angegebenen Zeitpunkt Transfer zum Flughafen und Ende unserer Leistungen.",
+    "src": "xf8b47",
+    "manual": false
+   },
+   "options.v0.name": {
+    "text": "Reguläre Tour mit Flug Bjs-Sha am Tag 4",
+    "src": "mol5rh",
+    "manual": false
+   },
+   "options.v1.name": {
+    "text": "Reguläre Tour mit Hochgeschwindigkeitszug Bjs-Sha am Tag 4",
+    "src": "n9q2ld",
+    "manual": false
+   },
+   "extras.0.name": {
+    "text": "Einzelzimmer",
+    "src": "y9f8v0",
+    "manual": false
+   },
+   "extras.1.name": {
+    "text": "Akrobatikshow in Beijing",
+    "src": "1s6h3ta",
+    "manual": false
+   },
+   "extras.2.name": {
+    "text": "Zusätzliche Nacht in Beijing oder Shanghai mit Frühstück",
+    "src": "clnlin",
+    "manual": false
+   },
+   "extras.2.condition": {
+    "text": "Vor oder nach der Rundreise, maximal 2 Nächte",
+    "src": "4f28ss",
+    "manual": false
+   },
+   "extras.3.name": {
+    "text": "Zusätzliche Nächte in Shanghai mit Eintritt in Disneyland",
+    "src": "1bo7ysc",
+    "manual": false
+   },
+   "extras.3.condition": {
+    "text": "2 oder 3 Nächte am Ende der Rundreise, ab 2 Reisenden",
+    "src": "1u6f59x",
+    "manual": false
+   },
+   "extras.4.name": {
+    "text": "Zuschlag für Buchungen unter 28 Tagen",
+    "src": "1qjn8mc",
+    "manual": false
+   },
+   "extras.4.condition": {
+    "text": "Buchungen unter 28 Tagen vor der Ankunft, insbesondere von Juni bis Oktober",
+    "src": "1ci203d",
+    "manual": false
+   },
+   "meetingPoints.0.instructions": {
+    "text": "Transfer vom Flughafen zum Hotel inklusive; die Uhrzeit wird mit Ihrem Flug koordiniert.",
+    "src": "15c6k3b",
+    "manual": false
+   }
+  }
+ }
+}

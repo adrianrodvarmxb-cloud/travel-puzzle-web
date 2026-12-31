@@ -114,6 +114,9 @@ export function tarifaDeps(env: Record<string, string | undefined>, hoy = new Da
       aprobacion: { contexto: "Avisó un cambio de tarifa y falta un dato para aplicarlo.", idioma: p.idioma } }),
     rates: leerRates(env.MARKUP_RATES), nuevoId: () => crypto.randomUUID(), log: console.log,
     avisarPO: env.MILA_AVISOS_URL ? (texto: string) => base.avisarPO("Aviso de tarifa de proveedor", texto) : undefined, // REQ-11234
+    // REQ-10535: código del proveedor (ProviderRecord.externalId) de cada viaje de su agencia.
+    codigos: (proveedorId) => prisma.$queryRawUnsafe<{ codigo: string; tripId: string }[]>(
+      `SELECT DISTINCT r."externalId" AS "codigo", r."experienceId" AS "tripId" FROM "ProviderRecord" r JOIN "Trip" t ON t."id"=r."experienceId" JOIN "Proveedor" p ON p."agencyId"=t."agencyId" WHERE r."experienceKind"='trip' AND p."id"=?`, proveedorId),
     async precioOpcion(tripId, optionId) {
       const t = await prisma.trip.findUnique({ where: { id: tripId }, select: { currency: true, options: true } });
       const o = ((t?.options ?? []) as OpcionGuardada[]).find((x) => x.id === optionId);

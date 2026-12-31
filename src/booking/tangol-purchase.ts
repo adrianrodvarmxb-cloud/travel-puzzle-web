@@ -12,7 +12,6 @@
  * `MakeBooking` por la pasarela (tras el aviso «held» del webhook) es el PR 4a. Todas las dependencias entran por
  * parámetro (DIP, como `src/octo/purchase.ts`); `tangol-purchase-deps.ts` arma las reales.
  */
-import { esPrecioPorGrupo } from "@/tangol/lib/por-grupo";
 import { guardarConFolioUnico } from "@/trips/lib/request";
 import type { TangolRates } from "@/tangol/lib/schemas";
 import { transferFromDescription } from "@/tangol/lib/option-transfer";
@@ -54,7 +53,6 @@ export async function startTangolPurchase(input: TangolDetailsInput, seen: numbe
   try {
     tour = await d.findTour(input.slug);
     if (!tour) return falla("not-found");
-    if (esPrecioPorGrupo(tour.externalId)) return falla("disabled"); // REQ-12333: el total multiplicaría el precio del grupo
     rates = await d.loadRates(tour.externalId);
   } catch (e) {
     d.log(`[reserva tangol] ${input.slug}`, e);

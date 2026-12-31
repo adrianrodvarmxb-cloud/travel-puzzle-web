@@ -28,7 +28,7 @@ export interface SitemapInput {
   /** REQ-11112: false = /la-primera-pieza no es indexable (muestra contenido de FREETOUR) y no entra. Sin el campo, entra como antes. */
   primeraPieza?: boolean;
   /** REQ-584: fichas /viajes canónicas (ver sitemaps-viajes.ts), con el updatedAt del viaje. */
-  trips?: { path: string; updatedAt: string }[];
+  trips?: ({ path: string; updatedAt: string } & Langs)[];
   /** REQ-11198: tope de <url> por archivo de fichas (por omisión SITEMAP_MAX_URLS). */
   maxUrlsPerFile?: number;
   /**
@@ -79,10 +79,17 @@ function catalogState({ countries, cities, tours }: CatalogInput) {
   // REQ-11687 REQ-11753: o una ficha que se indexa sola; no cuenta para el lastmod de su ciudad.
   const live = tours.filter((t): t is typeof t & { slug: string } => !!t.slug && t.status !== "removed" && (cityOk.has(cityKey(t.countrySlug, t.citySlug)) || !!t.standalone));
   const cityLastmod = new Map<string, string | null>();
+  // REQ-12264: una pasada por los tours, no una por ciudad.
+  const byCity = new Map<string, (typeof live)[number]["contentUpdatedAt"][]>();
+  for (const t of live) {
+    const k = cityKey(t.countrySlug, t.citySlug);
+    const list = byCity.get(k);
+    if (list) list.push(t.contentUpdatedAt); else byCity.set(k, [t.contentUpdatedAt]);
+  }
   for (const c of cities) {
     const k = cityKey(c.countrySlug, c.slug);
     if (!cityOk.has(k)) continue;
-    cityLastmod.set(k, latest([c.guideUpdatedAt, ...live.filter((t) => cityKey(t.countrySlug, t.citySlug) === k).map((t) => t.contentUpdatedAt)]));
+    cityLastmod.set(k, latest([c.guideUpdatedAt, ...(byCity.get(k) ?? [])]));
   }
   return { countryOk, live, cityLastmod, all: latest([...cityLastmod.values()]) };
 }
@@ -168,7 +175,7 @@ export function buildSitemaps({ siteUrl, countries, cities, tours, atracciones =
   }
   // REQ-584: viajes con ficha canónica en /viajes, lastmod = updatedAt del viaje.
   const viajes = trips.filter((t) => !seen.has(abs(t.path)));
-  const viajesUrls = withoutRepeatedLocs(seen, viajes.map((t) => ({ loc: abs(t.path), lastmod: day(t.updatedAt) })));
+  const viajesUrls = withoutRepeatedLocs(seen, viajes.flatMap((t) => expand(t.path, day(t.updatedAt), t.langs)) /* REQ-12000 */);
   if (viajesUrls.length) {
     files["sitemap-viajes.xml"] = urlsetXml(viajesUrls);
     index.push({ loc: abs("/sitemap-viajes.xml"), lastmod: day(latest(viajes.map((t) => t.updatedAt))) });

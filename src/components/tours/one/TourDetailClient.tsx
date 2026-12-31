@@ -33,6 +33,7 @@ import type { PracticalView } from '@/tours/lib/practical-info';
 import { TourMeetingPoint } from './TourMeetingPoint';
 import type { FichaMapView } from '@/map/lib/city-pin';
 import { TourSidebar } from './TourSidebar';
+import { cupoDelGrupo } from '@/tangol/lib/por-grupo';
 import { TourMobileBar } from './TourMobileBar';
 import { sidebarPlan } from '@/tours/lib/sidebar-plan'; // REQ-10573
 import { freetourSourceId } from '@/tours/lib/provider-source'; // REQ-10578
@@ -146,7 +147,7 @@ export function TourDetailClient({
         if (href) window.open(href, '_blank', 'noopener,noreferrer');
     };
 
-    const { data: eventsFTData, isLoading: isLoadingEvents } = useEventsByTourFTData(freetourSourceId((tourMockData as { providerId?: string | null } | null | undefined)?.providerId, tour?.externalId ?? null)?.toString() ?? null); // REQ-10578
+    const { data: eventsFTData, isLoading: isLoadingEvents, error: eventsError, refetch: refetchEvents } = useEventsByTourFTData(freetourSourceId((tourMockData as { providerId?: string | null } | null | undefined)?.providerId, tour?.externalId ?? null)?.toString() ?? null); // REQ-10578
 
     if (isLoading && !tour) {
         return (
@@ -170,7 +171,7 @@ export function TourDetailClient({
         <div className="min-h-screen bg-background">
             <Navbar />
 
-            <div className="tp-dark">
+            <main className="tp-dark">
             {/* .container del sitio no trae padding: el margen lateral va explícito */}
             <div className="mx-auto w-full max-w-7xl px-4 pb-28 pt-8 lg:pb-8">
                 {/* REQ-100: en /destinos, migas visibles en lugar del botón de regreso */}
@@ -230,6 +231,8 @@ export function TourDetailClient({
                             providerCalendar={providerCalendar}
                             events={eventsFTData || []}
                             isLoadingEvents={isLoadingEvents}
+                            eventsError={eventsError}
+                            onRetryEvents={() => void refetchEvents()}
                             mode={plan.mode}
                             whatsapp={whatsapp}
                             paidPolicy={plan.freetourPaidPolicy ? paidPolicyConfirmed(null, language) : null}
@@ -245,13 +248,13 @@ export function TourDetailClient({
                     </div>
                 </div>
             </div>
-            <TourMobileBar tour={tour} priceLabel={priceLabel} mode={plan.mode} whatsapp={whatsapp} onAdvisorClick={onAdvisorClick} />
+            <TourMobileBar tour={tour} priceLabel={priceLabel} mode={plan.mode} whatsapp={whatsapp} onAdvisorClick={onAdvisorClick} cupo={(initialTourData as { providerId?: string | null } | null)?.providerId === 'tangol' ? cupoDelGrupo(Number(tour.externalId)) : null /* REQ-12334 */} />
             {sheetOpen && crossSell && (
                 <SectionBoundary name="ventana-completa-tu-viaje">
                     <CompleteTripSheet city={crossSell.city} items={csItems} copy={csCopy} onDone={onSheetDone} />
                 </SectionBoundary>
             )}
-            </div>
+            </main>
         </div>
     );
 }

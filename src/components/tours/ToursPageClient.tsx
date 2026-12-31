@@ -419,10 +419,11 @@ export function ToursPageClient({
     // REQ-11307: los filtros de los viajes propios en un solo objeto; la vista se calcula una vez (antes, 3 filtrados por render).
     const ownCountryCode = uiFilters.countryId ? countryCodeById[uiFilters.countryId] ?? null : null;
     const ownCityName = uiFilters.cityId ? cities.find((x) => x.id === uiFilters.cityId)?.name ?? null : null;
-    const ownQueryKey = JSON.stringify([ownCountryCode, kind, uiFilters.search, ownCityName, uiFilters.minPrice, uiFilters.maxPrice, extra, taxonomy]);
+    const ownSearch = (currentToursData as { busqueda?: string } | undefined)?.busqueda ?? uiFilters.search; // REQ-11825: corregido, igual que los tours
+    const ownQueryKey = JSON.stringify([ownCountryCode, kind, ownSearch, ownCityName, uiFilters.minPrice, uiFilters.maxPrice, extra, taxonomy]);
     const ownView: OwnTripsView = useMemo(
         // Sin la lista completa todavía, se queda la primera pintura del servidor (idéntica al hidratar).
-        () => (ownTrips ? ownTripsView(ownTrips, { countryCode: ownCountryCode, kind, search: uiFilters.search, cityName: ownCityName, minPrice: uiFilters.minPrice, maxPrice: uiFilters.maxPrice, extra, taxonomy }) : firstView!),
+        () => (ownTrips ? ownTripsView(ownTrips, { countryCode: ownCountryCode, kind, search: ownSearch, cityName: ownCityName, minPrice: uiFilters.minPrice, maxPrice: uiFilters.maxPrice, extra, taxonomy }) : firstView!),
         // eslint-disable-next-line react-hooks/exhaustive-deps
         [ownTrips, firstView, ownQueryKey],
     );
@@ -454,6 +455,17 @@ export function ToursPageClient({
 
     const handlePaginationChange = (newPage: number) => {
         setPagination(prev => ({ ...prev, page: newPage }));
+    };
+    // REQ-12001: la paginación son enlaces que un buscador puede seguir.
+    const pageHref = (n: number) => {
+        const q = new URLSearchParams(searchParams.toString());
+        if (n > 1) q.set('page', String(n)); else q.delete('page');
+        return localize(`${pathname}${q.toString() ? `?${q}` : ''}`);
+    };
+    const goToPage = (n: number) => (e: React.MouseEvent) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey) return; // abrir en otra pestaña
+        e.preventDefault();
+        handlePaginationChange(n);
     };
 
     const pageInfo = currentToursData?.pagination;
@@ -506,6 +518,7 @@ export function ToursPageClient({
                         {taxonomy
                             ? <FormatChips ariaLabel={filtersCopy(language).experienceType /* REQ-11426 REQ-11528 */} chips={formatChips(formatCounts, language, formatDefs)} value={extra.formatos.length === 1 ? extra.formatos[0] : null} onChange={(slug) => changeExtra({ ...extra, formatos: slug ? [slug] : [] })} />
                             : ownView.total > 0 && <ToursKindChips value={kind} onChange={changeKind} lang={language} kinds={ownView.kinds} />}
+                        <h2 className="sr-only">{t('tours.resultsHeading', 'Results')}</h2>{/* REQ-11601, REQ-12274: sin salto h1 → h3; va antes de los viajes propios */}
                         {ownView.total > 0 && (pagination.page ?? 1) === 1 && (
                             <SectionBoundary name="viajes-en-tours"><OwnTripsInTours trips={ownMatches} matched={{ list: ownMatches, total: ownView.matchCount }} onMore={needAllTrips} kind={taxonomy ? 'all' : kind} lang={language} countryCode={uiFilters.countryId ? countryCodeById[uiFilters.countryId] ?? null : null} search={uiFilters.search} extra={extra} cityName={uiFilters.cityId ? cities.find((x) => x.id === uiFilters.cityId)?.name ?? null : null} minPrice={uiFilters.minPrice} maxPrice={uiFilters.maxPrice} /></SectionBoundary>
                         )}
@@ -525,7 +538,6 @@ export function ToursPageClient({
                                 {showSuggest && uiFilters.search && (
                                     <SectionBoundary name="busqueda-nota"><SearchNote q={uiFilters.search} language={language} recoveredFrom={recoveredFrom} /></SectionBoundary>
                                 )}
-                                <h2 className="sr-only">{t('tours.resultsHeading', 'Results')}</h2>{/* REQ-11601: sin salto h1 → h3 */}
                                 <div className="grid grid-cols-[repeat(auto-fill,minmax(280px,1fr))] gap-5">
                                     {tours.map((tour, i) => (
                                         <div key={tour.id} onMouseEnter={() => setActiveId(tour.id)} onMouseLeave={() => setActiveId(null)}
@@ -538,23 +550,19 @@ export function ToursPageClient({
 
                                 {pageInfo && pageInfo.totalPages > 1 && (
                                     <nav aria-label={ariaCopy(language).paginacion /* REQ-12361 */} className="mt-10 flex items-center justify-center gap-3">
-                                        <button
-                                            onClick={() => handlePaginationChange(Math.max(1, (pagination.page || 1) - 1))}
-                                            disabled={pagination.page === 1}
-                                            className="rounded-xl border border-white/20 px-5 py-3 font-semibold text-white hover:border-[#008DFF] disabled:cursor-not-allowed disabled:opacity-40"
-                                        >
-                                            ← {t('pagination.previous')}
-                                        </button>
+                                        {(pagination.page || 1) <= 1 ? (
+                                            <span aria-disabled="true" className="whitespace-nowrap rounded-xl border border-white/20 px-4 py-3 font-semibold text-white cursor-not-allowed opacity-40">← {t('pagination.previous')}</span>
+                                        ) : (
+                                            <a href={pageHref((pagination.page || 1) - 1)} onClick={goToPage((pagination.page || 1) - 1)} className="whitespace-nowrap rounded-xl border border-white/20 px-4 py-3 font-semibold text-white hover:border-[#008DFF]">← {t('pagination.previous')}</a>
+                                        )}
                                         <span className="font-data px-2 text-xs uppercase tracking-[0.2em] text-[#A9B6D6]">
                                             {t('pagination.pageOf', 'Page {current} of {total}').replace('{current}', String(pageInfo.currentPage)).replace('{total}', String(pageInfo.totalPages))}
                                         </span>
-                                        <button
-                                            onClick={() => handlePaginationChange((pagination.page || 1) + 1)}
-                                            disabled={pagination.page === pageInfo.totalPages}
-                                            className="rounded-xl border border-white/20 px-5 py-3 font-semibold text-white hover:border-[#008DFF] disabled:cursor-not-allowed disabled:opacity-40"
-                                        >
-                                            {t('pagination.next')} →
-                                        </button>
+                                        {(pagination.page || 1) >= pageInfo.totalPages ? (
+                                            <span aria-disabled="true" className="whitespace-nowrap rounded-xl border border-white/20 px-4 py-3 font-semibold text-white cursor-not-allowed opacity-40">{t('pagination.next')} →</span>
+                                        ) : (
+                                            <a href={pageHref((pagination.page || 1) + 1)} onClick={goToPage((pagination.page || 1) + 1)} className="whitespace-nowrap rounded-xl border border-white/20 px-4 py-3 font-semibold text-white hover:border-[#008DFF]">{t('pagination.next')} →</a>
+                                        )}
                                     </nav>
                                 )}
                             </>

@@ -13,6 +13,14 @@ describe("datos clave de la ficha única", () => {
     expect(rows.every((r) => r.label && r.value && !/N\/D/.test(r.value))).toBe(true);
   });
 
+  it("REQ-12344: sin plazo gratis pero con tramos, el renglón «Cancelación» dice su resumen en lugar de desaparecer", () => {
+    const f = fichaEjemplo().facts;
+    const cancela = (extra: Parameters<typeof keyFactsRows>[2]) => keyFactsRows(f, "es", extra).find((r) => r.id === "cancelacion")?.value;
+    expect(cancela({ cancellationHours: null, cancellationTiers: "Reembolso parcial según anticipación" })).toBe("Reembolso parcial según anticipación");
+    expect(cancela({ cancellationHours: 24, cancellationTiers: null })).toBe("Gratis hasta 24 h antes");
+    expect(cancela({})).toBeUndefined();
+  });
+
   it("REQ-10815: en inglés, con temporada; sin datos, sin filas", () => {
     const rows = keyFactsRows({ durationMinutes: 150, schedule: null, languages: [], season: "Oct–Apr", difficulty: 3, ages: null }, "en");
     expect(rows).toEqual([
@@ -56,5 +64,22 @@ describe("REQ-11065 (pedido de ficha M1 y C2): datos clave en una fila con ícon
   it("REQ-11065: la dificultad se llama «Esfuerzo físico» (M1)", () => {
     expect(keyFactsRows(fichaEjemplo().facts, "es").find((r) => r.id === "dificultad")?.label).toBe("Esfuerzo físico");
     expect(keyFactsRows(fichaEjemplo().facts, "en").find((r) => r.id === "dificultad")?.label).toBe("Physical effort");
+  });
+});
+
+describe("REQ-10935: máximo y tipo de grupo, solo con dato", () => {
+  const vacio = { durationMinutes: null, schedule: null, languages: [], season: null, difficulty: null, ages: null };
+
+  it("REQ-10935: máximo de personas y grupo privado salen en el idioma", () => {
+    expect(keyFactsRows({ ...vacio, maxPax: 15, group: "private" }, "es")).toEqual([
+      { id: "maximo", label: "Máximo de personas", value: "15 personas" },
+      { id: "grupo", label: "Tipo de grupo", value: "Privado" },
+    ]);
+    expect(keyFactsRows({ ...vacio, group: "mixed" }, "en")).toEqual([{ id: "grupo", label: "Group type", value: "Private or shared" }]);
+    for (const l of ["pt", "fr", "de", "it"] as const) expect(keyFactsRows({ ...vacio, maxPax: 8, group: "private" }, l)).toHaveLength(2);
+  });
+
+  it("REQ-10935: sin dato, sin casilla", () => {
+    expect(keyFactsRows({ ...vacio, maxPax: null, group: null }, "es")).toEqual([]);
   });
 });

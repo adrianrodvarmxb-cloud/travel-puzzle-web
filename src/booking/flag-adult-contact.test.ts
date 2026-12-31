@@ -1,6 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
 import { checkAdultContact, isAdultContactCheckEnabled } from "./lib/adult-contact";
+import { waitlistOn, waitlistWhatsappOn } from "@/waitlist/lib/flag";
 
 import { expandirWrangler } from "@/site/lib/banderas";
 describe("REQ-3310: casilla «soy mayor de edad» encendida en producción (REQ-083)", () => {
@@ -22,5 +23,13 @@ describe("REQ-3310: casilla «soy mayor de edad» encendida en producción (REQ-
     const form = readFileSync("src/components/events/Contexts/BookingFormContext.tsx", "utf8");
     expect(form).toMatch(/fetch\('\/api\/freetour\/booking'/);
     expect(form).toMatch(/adultContactCheck && \{ contactIsAdult \}/);
+  });
+});
+
+describe("REQ-11420: aviso de lugar libre por WhatsApp encendido (PO, tarjeta 30-12-2026)", () => {
+  it("REQ-11420: wrangler.jsonc trae lista-espera y lista-espera-whatsapp", () => {
+    const valor = expandirWrangler(readFileSync("wrangler.jsonc", "utf8")).match(/"ADULT_CONTACT_CHECK_ENABLED":\s*"([^"]*)"/)?.[1];
+    expect(waitlistOn(valor, "travelpuzzle.com.mx")).toBe(true);
+    expect(waitlistWhatsappOn(valor)).toBe(true);
   });
 });

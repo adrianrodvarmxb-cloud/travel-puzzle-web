@@ -2,6 +2,8 @@
 # Sale desde comercial@ en el hilo del proveedor (hiloId de D1), con la firma de su método, y queda registrado en la bandeja
 # (ProveedorBorrador «enviado»), en ProveedorMensaje y en hiloId. El texto vive en docs/proveedores/correos/ (público: nunca
 # netos, comisiones, cuentas ni datos personales; el script lo bloquea). Sin confirmar=SI solo muestra la vista previa.
+# REQ-11485: adjuntos privados con `adjuntos: <proveedor>/<archivo>.pdf` en el encabezado; el archivo se sube antes a R2,
+# travel-puzzle-raw/correo-adjuntos/<proveedor>/ (nunca al repo).
 name: Correo puntual de Mila a proveedor
 on:
   workflow_dispatch:
@@ -30,8 +32,8 @@ jobs:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: 8f59d128de3553d7b9b929aaa9be920f
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - name: Pruebas del correo puntual

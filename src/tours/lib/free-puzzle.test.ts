@@ -57,8 +57,8 @@ describe("REQ-1103: la categoría de los free tours en inglés (y pt/de/fr/it) e
 
   it("REQ-1103 (3/4 ciudad): sección e intro de la ciudad en inglés con «Free Puzzle»; «La Primera Pieza» no cambia", () => {
     expect(hubCopy("en").freeSection).toBe("Free Puzzle (La Primera Pieza)");
-    expect(hubCopy("en").cityFreeIntro("Mexico City", 38, 39)).toBe("38 in Free Puzzle and 39 tours with local guides in Mexico City.");
-    expect(hubCopy("en").cityFreeIntro("Lima", 1, 1)).toBe("1 in Free Puzzle and 1 tour with local guides in Lima.");
+    expect(hubCopy("en").cityFreeIntro("Mexico City", 38, 39)).toBe("39 tours and 38 in Free Puzzle with local guides in Mexico City.");
+    expect(hubCopy("en").cityFreeIntro("Lima", 1, 1)).toBe("1 tour and 1 in Free Puzzle with local guides in Lima.");
     expect(fallbackTourTitle(123, "en")).toBe("Free Puzzle 123");
   });
 
@@ -85,7 +85,7 @@ describe("REQ-1103: la categoría de los free tours en inglés (y pt/de/fr/it) e
     expect(categoryLabel("pieza-libre", "es")).toBe("Pieza libre");
     expect(tripCopy("es").filterFree).toBe("Pieza libre");
     expect(hubCopy("es").freeSection).toBe("Pieza libre (La Primera Pieza)");
-    expect(hubCopy("es").cityFreeIntro("Barcelona", 67, 35)).toBe("67 en Pieza libre y 35 tours con guías locales en Barcelona.");
+    expect(hubCopy("es").cityFreeIntro("Barcelona", 67, 35)).toBe("35 tours y 67 en Pieza libre con guías locales en Barcelona.");
     expect(homeCopy("es").freeBadge).toBe("Pieza libre");
     expect(fallbackTourTitle(9, "es")).toBe("Pieza libre 9");
     expect(CATEGORY_GROUPS.find((g) => g.id === "visitas")!.label.es).toBe("Visitas guiadas y Pieza libre");

@@ -19,6 +19,8 @@ import { localizedUrl } from '@/i18n/lib/alternates';
 
 export const dynamic = 'force-dynamic';
 
+const TITLE: Record<string, string> = { es: 'Blog de viajes desde México', en: 'Travel blog', pt: 'Blog de viagens', fr: 'Blog voyage', de: 'Reiseblog', it: 'Blog di viaggi' };
+
 export async function generateMetadata(): Promise<Metadata> {
   const { visible, siteUrl } = blogState();
   const l = await blogLanguage();
@@ -28,7 +30,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const a = localeAlternates({ siteUrl, path: '/blog', lang: l.lang, langs: blogLangs(visible) });
   const canonical = l.lang === 'es' ? '/blog' : a.canonical;
   const description = blogLabels(l.lang).indexDescription;
-  const title = l.lang === 'es' ? 'Blog de viajes desde México' : 'Travel blog'; // REQ-11758
+  const title = TITLE[l.lang] ?? TITLE.en; // REQ-11758, REQ-11932
   return {
     title,
     description,
@@ -47,7 +49,7 @@ export default async function BlogIndex() {
   if (!flags.enabled || !l || !visible.length) notFound();
   const L = blogLabels(l.lang);
   const [first, ...rest] = visible.map((p) => cardModel(p, l.lang));
-  const pillars = pillarsWithPosts(visible).map((p) => pillarIn(p, l.lang));
+  const pillars = pillarsWithPosts(visible, l.lang).map((p) => pillarIn(p, l.lang));
   const crumbs = [{ name: L.home, href: '/' }, { name: 'Blog', href: '/blog' }]; // REQ-11274
   return (
     <BlogShell>
@@ -61,8 +63,9 @@ export default async function BlogIndex() {
         )}
       </PageHeader>
       <section className="mx-auto max-w-5xl space-y-6 px-4 pb-16">
-        <PostCard p={first} featured />
-        {rest.length > 0 && <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{rest.map((p) => <PostCard key={p.href} p={p} />)}</div>}
+        <h2 className="sr-only">{L.all.replace("← ", "")}</h2>{/* REQ-11920: las tarjetas son h3; sin h2 el orden saltaba */}
+        <PostCard p={first} featured heading="h2" />
+        {rest.length > 0 && <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{rest.map((p) => <PostCard key={p.href} p={p} heading="h2" />)}</div>}
       </section>
     </BlogShell>
   );

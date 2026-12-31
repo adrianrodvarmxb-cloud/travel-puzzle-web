@@ -212,7 +212,9 @@ export function countryPage(country: CountryNode, siteUrl: string, lang: Support
 // REQ-100: 3 a 5 preguntas con datos reales de la ciudad (sin prometer lo que no existe).
 // REQ-665: las mismas preguntas en el idioma de la página (hub-copy.ts).
 export function cityFaq(city: CityNode, lang: SupportedLanguage = "es"): { q: string; a: string }[] {
-  return hubCopy(lang).faq(city.name, city.freeTours.length, city.paidTours.length + city.ownTrips.length);
+  const faq = hubCopy(lang).faq(city.name, city.freeTours.length, city.paidTours.length + city.ownTrips.length);
+  // REQ-12200: la primera es «¿Qué es un free tour?» solo si la ciudad tiene free tours; va al final.
+  return city.freeTours.length ? [...faq.slice(1), faq[0]] : faq;
 }
 
 // REQ-088 REQ-089 REQ-099 REQ-100 REQ-101
@@ -335,7 +337,7 @@ export function tourPage({ country, city, tour: rawTour, siteUrl, lang, image, l
   // REQ-588 (auditoría FREETOUR #212 y PO 22:29): sin enriquecimiento, ni idiomas ni punto de encuentro en el marcado,
   // y el idioma del guía no sale del servidor (la ficha lo pinta en el cliente con data-nosnippet).
   const langs = enrichment ? guideLanguagesLabel(detail?.guideLanguages, lang) : [];
-  const clasificable = { proveedor: provider, categoriaId: detail?.categoryId ?? null, precio: tour.isFreeTour ? 0 : tour.price, durationMinutes: detail?.durationMinutes ?? null, titulo: tour.title };
+  const clasificable = { id: tour.id, proveedor: provider, categoriaId: detail?.categoryId ?? null, precio: tour.isFreeTour ? 0 : tour.price, durationMinutes: detail?.durationMinutes ?? null, titulo: tour.title };
   // REQ-10686 (bloque único, tras TAXONOMY_BLOCK_ENABLED): un solo bloque para chips y marcado. Con enriquecimiento se
   // clasifica en vivo (como fichaFacets); sin él (FREETOUR), el bloque sale del formato y los atributos publicados y la
   // decisión 10 lo deja en tipo + dos facetas. Apagado: fichaFacets y tourLabels, como hoy.
@@ -494,6 +496,6 @@ export function atraccionPage(p: AtraccionPagina, lugar: { country: string; city
     crumbs,
     conCosto: tours.filter((t) => !t.isFreeTour),
     libres: tours.filter((t) => t.isFreeTour),
-    jsonLd: present([touristAttractionJsonLd({ name: nombre, url: urlIn(siteUrl, p.href, lang), description: copy.intro, city: lugar.city, countryCode: p.country.iso2 }) /* REQ-11755 */, crumbsLd(siteUrl, crumbs, lang), listLd(siteUrl, copy.h1, tours, lang)]),
+    jsonLd: present([p.atraccion.actividad ? null : touristAttractionJsonLd({ name: nombre, url: urlIn(siteUrl, p.href, lang), description: copy.intro, city: lugar.city, countryCode: p.country.iso2 }) /* REQ-11755 */, crumbsLd(siteUrl, crumbs, lang), listLd(siteUrl, copy.h1, tours, lang)]),
   };
 }

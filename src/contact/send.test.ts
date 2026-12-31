@@ -48,3 +48,15 @@ describe("envío del formulario", () => {
     expect(e.subject).toBe("Contacto desde el sitio · Tengo una reserva · Ana <b>López</b>".replace(/<[^>]+>/g, ""));
   });
 });
+
+describe("mensajes con muchos enlaces", () => {
+  it("REQ-11997: llegan al equipo marcados para revisión, sin acuse, en vez de descartarse", async () => {
+    const d = deps({ acuse: { logoUrl: "https://x/l.png" } });
+    const links = "mira https://a.com https://b.com https://c.com por favor";
+    expect(await submitContact({ ...msg, message: links }, d)).toEqual({ ok: true });
+    expect(d.send).toHaveBeenCalledTimes(1);
+    const mail = (d.send as ReturnType<typeof vi.fn>).mock.calls[0][0];
+    expect(mail.to).toBe("info@travelpuzzle.com.mx");
+    expect(mail.subject).toMatch(/^\[Revisar: enlaces\]/);
+  });
+});

@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { pedir } from '@/lib/pedir';
 import { useRouter } from 'next/navigation';
 import { fingerprint, keyLabel, type Entry, type TargetLang } from '@/trips/lib/translation';
 import { TextArea, smallBtn } from './fields';
@@ -12,15 +13,15 @@ export function TranslationEditor({ id, lang, source, entries }: { id: string; l
 
     async function translateNow(force = false) {
         setBusy(force ? '__force' : '__all');
-        const res = await fetch(`/api/admin/viajes/${id}/traducir`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang, force }) });
-        const j = await res.json().catch(() => ({}));
-        setMsg(res.ok ? `Traducidos: ${j.translated}` : `No se pudo traducir todo (${j.pending ?? '?'} pendientes)`);
+        const res = await pedir<{ translated: number; pending: number }>(`/api/admin/viajes/${id}/traducir`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang, force }) });
+        setMsg(res.ok ? `Traducidos: ${res.data.translated}` : `No se pudo traducir todo (${res.data.pending ?? '?'} pendientes)`);
         setBusy(null);
         router.refresh();
     }
     async function save(key: string, text: string) {
         setBusy(key);
-        await fetch(`/api/admin/viajes/${id}/traducciones`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang, key, text }) });
+        const res = await pedir<{ error: string }>(`/api/admin/viajes/${id}/traducciones`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ lang, key, text }) });
+        setMsg(res.ok ? null : res.data.error ?? 'No se pudo guardar');
         setBusy(null);
         router.refresh();
     }

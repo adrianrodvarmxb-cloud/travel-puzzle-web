@@ -9,7 +9,7 @@ const FUENTES = [
 ];
 
 describe("REQ-11882: los textos para Google y la IA nombran a Mila", () => {
-  it.each(FUENTES)("REQ-11882: %s no promete un asesor, en ningún idioma", (f) => {
-    expect(readFileSync(f, "utf8")).not.toMatch(/\basesor\b|travel advisor|\ban? (\w+ )*advisor\b|assessor|consultor de viagem|conseiller (de voyage|Travel|sur|hispano)|[Bb]erater\b|consulente/);
+  it("REQ-11882: ninguna fuente promete un asesor, en ningún idioma", () => {
+    for (const f of FUENTES) expect(readFileSync(f, "utf8"), f).not.toMatch(/\basesor\b|travel advisor|\ban? (\w+ )*advisor\b|assessor|consultor de viagem|conseiller (de voyage|Travel|sur|hispano)|[Bb]erater\b|consulente/);
   });
 });

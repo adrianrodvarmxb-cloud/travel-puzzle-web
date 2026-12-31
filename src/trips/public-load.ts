@@ -6,6 +6,7 @@ import { cache } from "react";
 import { displayTitle } from "@/ficha/lib/title-normalize";
 import { getPrisma } from "@/lib/prisma";
 import { withRetry } from "@/tours/lib/d1-load";
+import { corregirViaje } from "@/ficha/lib/correccion-agencia"; // REQ-12401
 import { createTripBySlugLoader, loadPublishedTripBySlug } from "./lib/trip-by-slug";
 import { createTripRepo, toTrip } from "./repository";
 import { PUBLISHED_ROWS_PAGE, readAllPages, rowsToTrips } from "./lib/published-pages"; // REQ-11454
@@ -29,6 +30,8 @@ import { isDayTripTrip } from "@/home/lib/experience-format";
 import { tripFormat } from "@/tours/lib/card-format";
 import { tripCardSourcesMemo } from "./card-sources-cache"; // REQ-11454
 import { esHopOn } from "./lib/equivalentes"; // REQ-11674
+
+import { sinPrecioVencido } from "./lib/compra-vencida"; // REQ-11963
 
 export const isOwnToursEnabled = (v: string | undefined) => v === "true";
 /** Interruptores leídos del entorno (viajes propios y transporte por separado). */
@@ -93,8 +96,11 @@ async function publishedRows() {
   }), PUBLISHED_ROWS_PAGE); // REQ-11454
 }
 
-export function toCard(t: StoredTrip & { translations?: unknown; createdAt?: Date | string; agencyName?: string | null }, lang: string, fx: FxRates | null, now: Date = new Date()): TripCard {
-  const tr = (t.translations ?? {}) as Translations;
+export function toCard(guardado: StoredTrip & { translations?: unknown; createdAt?: Date | string; agencyName?: string | null }, lang: string, fx: FxRates | null, now: Date = new Date()): TripCard {
+  // REQ-12401: la tarjeta de un viaje de agencia sale con los mismos textos corregidos que su ficha.
+  const c = (guardado as { agencyId?: string | null }).agencyId ? corregirViaje({ trip: guardado, translations: (guardado.translations ?? {}) as Translations }) : null;
+  const t = c?.trip ?? guardado;
+  const tr = (c?.translations ?? guardado.translations ?? {}) as Translations;
   const today = now.toISOString().slice(0, 10);
   const titles = [t.titleEs, localized(tr, "en", "title", t.titleEs)];
   const dayTrip = isDayTripTrip({ kind: t.kind, durationDays: t.durationDays, titles });
@@ -154,10 +160,10 @@ export async function loadTripCards(lang: string): Promise<TripCard[]> {
     // T4: v5 = las tarjetas llevan formato (la copia v4 de producción no lo trae). REQ-524: v6 = también el proveedor.
     // REQ-268: con la caché fría no hay copia anterior que servir; si D1 está saturada (N+2 consultas), se reintenta
     // con espera (como el catálogo, REQ-029) en vez de pintar /tours y el inicio sin viajes propios.
-    return await cached(cacheKey("tripCards", { lang, own: String(vis.own), transport: String(vis.transport), v: "12" /* REQ-11211 precio final en pesos con el colchón; REQ-3526 las tarjetas llevan mapPoint (la copia v10 no lo trae); REQ-1344 todos los publicados (sin tope de 200); REQ-1250 Tour / Visita guiada / Caminata; REQ-524 con proveedor; REQ-535/540…545 formato con el criterio del PO */ }), POLICY.toursList, () => withRetry(async () => {
+    return await cached(cacheKey("tripCards", { lang, own: String(vis.own), transport: String(vis.transport), v: "13" /* REQ-12401 textos de agencia corregidos; REQ-11211 precio final en pesos con el colchón; REQ-3526 las tarjetas llevan mapPoint (la copia v10 no lo trae); REQ-1344 todos los publicados (sin tope de 200); REQ-1250 Tour / Visita guiada / Caminata; REQ-524 con proveedor; REQ-535/540…545 formato con el criterio del PO */ }), POLICY.toursList, () => withRetry(async () => {
       // REQ-11454: las filas se leen una vez para los 6 idiomas; aquí solo se arma la tarjeta en el idioma pedido.
       const [sources, fx] = await Promise.all([loadCardSources(vis, tripCardSourcesMemo), loadFx()]);
-      return sources.map((s) => toCard(s, lang, fx));
+      return sources.map((s) => toCard(sinPrecioVencido(s), lang, fx)); // REQ-11963
     }));
   } catch (error) {
     console.error("[viajes] no se cargaron las tarjetas:", (error as Error).message);
@@ -195,7 +201,8 @@ export const loadTripBySlug = cache(async (slug: string) => {
   if (!anyVisible(vis)) return null;
   const data = await tripBySlug(slug);
   if (!data) return null;
-  return { ...data, fx: await loadFx() };
+  const c = corregirViaje(data); // REQ-12401: ficha, meta y JSON-LD leen el texto corregido
+  return { ...c, trip: sinPrecioVencido(c.trip), fx: await loadFx() }; // REQ-11963
 });
 
 
@@ -215,7 +222,7 @@ export async function requestDeps(): Promise<import("./requests").RequestDeps> {
     fx: loadFx, // REQ-11458
     async findTrip(id) {
       const t = await repo.findById(id);
-      return t && t.status === "published" && isKindVisible(t.kind, siteVisibility()) ? { ...t, path: tripPath(t) } : null;
+      return t && t.status === "published" && isKindVisible(t.kind, siteVisibility()) ? { ...sinPrecioVencido(t), path: tripPath(t) } : null; // REQ-11963
     },
     async save(row) { await prisma.tripRequest.create({ data: row as unknown as import("@prisma/client").Prisma.TripRequestUncheckedCreateInput }); },
     sendCustomer: send,

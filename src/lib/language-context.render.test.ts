@@ -99,7 +99,8 @@ describe("REQ-10884: LanguageProvider sin repintar a sus consumidores", () => {
     const setLanguage = api!.setLanguage;
     await act(async () => {
       api!.setLanguage("en");
-      await sleep(50);
+      // el diccionario se importa al vuelo: con la suite completa tarda más de 50 ms
+      for (let i = 0; i < 80 && api!.language !== "en"; i++) await sleep(50);
     });
     expect(api!.language).toBe("en");
     expect(document.getElementById("probe")?.textContent).toBe("Home");

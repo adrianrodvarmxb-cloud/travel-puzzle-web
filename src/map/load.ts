@@ -1,3 +1,4 @@
+import { nombresVisibles } from "@/destinations/lib/ciudad-nombre"; // REQ-12336
 import { nonFreetourFirst } from "@/tours/lib/orden-origen"; // REQ-11116
 import { publicRating } from "@/ficha/lib/rating-visibility"; // REQ-10652
 import type { PrismaClient } from "@prisma/client";
@@ -5,6 +6,7 @@ import { cardTours } from "./lib/cities";
 import { cityLatLng, cityPinFallbackEnabled, cityPointsWithFallback, type GeoFlagsEnv } from "./lib/city-pin"; // REQ-10735, REQ-10737
 import { placeTrips, toMapTrip, tripCardTour, type MapTrip, type MapCityRef } from "./lib/trips";
 import { imageUrl } from "@/trips/lib/image";
+import { sinPrecioVencido } from "@/trips/lib/compra-vencida"; // REQ-11963
 import { isKindVisible, type Visibility } from "@/trips/lib/visibility";
 import { visibleProvidersJson, type ProviderVisibilityEnv } from "@/catalog/lib/provider-visibility"; // REQ-3311, REQ-11437
 
@@ -58,9 +60,9 @@ async function loadMapTrips(prisma: PrismaClient, vis: Visibility): Promise<{ tr
   try {
     const rows = await prisma.trip.findMany({
       where: { status: "published" },
-      select: { id: true, slug: true, kind: true, titleEs: true, images: true, priceFrom: true, currency: true, countries: true, cities: true, meetingPoints: true },
+      select: { id: true, slug: true, kind: true, titleEs: true, images: true, priceFrom: true, currency: true, countries: true, cities: true, meetingPoints: true, importantInfo: true },
     });
-    const trips = rows.filter((r) => r.kind !== "transporte" && isKindVisible(r.kind, vis)).map((r) => toMapTrip(r, imageUrl));
+    const trips = rows.filter((r) => r.kind !== "transporte" && isKindVisible(r.kind, vis)).map((r) => toMapTrip(sinPrecioVencido(r), imageUrl)); // REQ-11963
     const iso = [...new Set(trips.flatMap((t) => t.countries))];
     if (!iso.length) return { trips, cities: [] };
     const rowsC = await prisma.city.findMany({ where: { country: { iso2: { in: iso } } }, select: { id: true, translations: true, country: { select: { iso2: true } } } });
@@ -89,7 +91,7 @@ export async function loadMapCities({ prisma, vis, env = process.env as GeoFlags
       // REQ-10735: viajes sin punto de encuentro en una ciudad del catálogo → pin en las coordenadas de la ciudad (con la bandera).
       const fallback = pts.length ? null : cityPinFallbackEnabled(env) ? cityLatLng(r) : null;
       if (!pts.length && !fallback) continue;
-      out.push({ cityId: r.id, countryId: r.countryId, names: asNames(r.translations), lat: pts.length ? pts[0].lat! : fallback!.lat, lng: pts.length ? pts[0].lng! : fallback!.lng, tours: here.length });
+      out.push({ cityId: r.id, countryId: r.countryId, names: nombresVisibles(asNames(r.translations), r.id), lat: pts.length ? pts[0].lat! : fallback!.lat, lng: pts.length ? pts[0].lng! : fallback!.lng, tours: here.length });
     }
   }
   for (const p of places) out.push({ cityId: 0, place: p.key, countryId: 0, names: { es: p.name }, lat: p.lat, lng: p.lng, tours: p.trips.length });
@@ -112,7 +114,7 @@ async function loadTourCities(prisma: PrismaClient, env: GeoFlagsEnv = process.e
     const points = cityPointsWithFallback(tourRows, byId, env); // REQ-10735, REQ-10737: con la bandera apagada = cityPoints de siempre
     return points.flatMap((p) => {
       const c = byId.get(p.cityId);
-      return c ? [{ cityId: p.cityId, countryId: c.countryId, names: asNames(c.translations), lat: p.lat, lng: p.lng, tours: p.tours }] : [];
+      return c ? [{ cityId: p.cityId, countryId: c.countryId, names: nombresVisibles(asNames(c.translations), c.id), lat: p.lat, lng: p.lng, tours: p.tours }] : [];
     });
   } catch (error) {
     console.error("[map] sin ciudades:", error);
@@ -158,7 +160,7 @@ export async function loadCityCard(cityId: number, { prisma, includePaid, vis, o
     }));
     const tripItems = tripsHere.map(tripCardTour);
     const top = cardTours([...tripItems, ...tourItems(paid)], tourItems(free), includePaid || tripItems.length > 0);
-    return { cityId: city.id, countryId: city.countryId, names: asNames(city.translations), tours: count + tripsHere.length, top };
+    return { cityId: city.id, countryId: city.countryId, names: nombresVisibles(asNames(city.translations), city.id), tours: count + tripsHere.length, top };
   } catch (error) {
     console.error(`[map] sin tarjeta para la ciudad ${cityId}:`, error);
     return null;

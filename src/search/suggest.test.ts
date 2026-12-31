@@ -1,5 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 import type { CatalogEntry } from "@/catalog/lib/query";
+import { guiasDe } from "./guias";
+import { sugerirGuias } from "./lib/guias";
+import { repartir } from "./lib/suggest";
 import { isSearchSuggest, recoverFor, suggestFor, type SuggestDeps } from "./suggest";
 
 let n = 0;
@@ -87,24 +90,32 @@ describe("REQ-1615: los viajes de agencia salen en el autocompletado", () => {
     { id: "t2", title: "Barcelona gastronómica", path: "/viajes/espana/barcelona-gastro", countries: ["ES"], cities: ["Barcelona"], places: "España" },
   ];
 
-  it("REQ-1615: un viaje que solo existe como viaje (Kuélap) aparece en el grupo «trip» con su ficha", async () => {
+  it("REQ-1615: un viaje que solo existe como viaje (Kuélap) aparece con los tours (REQ-11820: un solo grupo) con su ficha", async () => {
     const r = (await suggestFor(deps(ON, { loadTrips: async () => trips }), "kuelap", "es"))!;
-    const t = r.items.filter((x) => x.group === "trip");
-    expect(t).toEqual([{ group: "trip", label: "Fortaleza de Kuélap", href: "/viajes/peru/kuelap" }]);
+    const t = r.items.filter((x) => x.group === "tour");
+    expect(t).toEqual([{ group: "tour", label: "Fortaleza de Kuélap", href: "/viajes/peru/kuelap", hint: "Perú" }]);
   });
 
   it("REQ-1615, REQ-11218: los viajes (con costo) van antes de los tours y de los tipos de actividad; sin loadTrips todo sigue igual", async () => {
     const con = (await suggestFor(deps(ON, { loadTrips: async () => trips }), "barcelona", "es"))!;
-    const groups = con.items.map((x) => x.group);
-    expect(groups.lastIndexOf("trip")).toBeLessThan(groups.indexOf("tour"));
+    expect(con.items.filter((x) => x.group === "tour").map((x) => x.href)).toEqual(["/viajes/espana/barcelona-gastro", "/tours/T1", "/tours/T2"]);
     const sin = (await suggestFor(deps(ON), "barcelona", "es"))!;
-    expect(sin.items.some((x) => x.group === "trip")).toBe(false);
+    expect(sin.items.some((x) => x.href.startsWith("/viajes/"))).toBe(false);
   });
 
   it("REQ-1615: si cargar los viajes falla, las sugerencias de tours siguen saliendo", async () => {
     const r = (await suggestFor(deps(ON, { loadTrips: async () => { throw new Error("D1 caída"); } }), "barcelona", "es"))!;
     expect(r.items.some((x) => x.group === "tour" || x.group === "destination")).toBe(true);
-    expect(r.items.some((x) => x.group === "trip")).toBe(false);
+    expect(r.items.some((x) => x.href.startsWith("/viajes/"))).toBe(false);
+  });
+});
+
+describe("REQ-11820: cada tour dice de dónde es (UX-84)", () => {
+  const loadPages = async () => ({ hrefs: new Map([["ciudad:1", { href: "/destinos/es/barcelona", count: 2, nombre: "Barcelona" }]]), attractions: [] });
+  it("REQ-11820: con la ciudad al lado, salvo que el título ya la diga", async () => {
+    const de = async (title: string) => (await suggestFor(deps(ON, { loadPages, tourTitles: async (ids, language) => ids.map((tourId) => ({ tourId, language, title })) }), "barcelona", "es"))!.items.find((x) => x.group === "tour")!.hint;
+    expect(await de("Cena con flamenco")).toBe("Barcelona");
+    expect(await de("Barcelona en bici")).toBeUndefined();
   });
 });
 
@@ -124,5 +135,41 @@ describe("REQ-11759: el buscador lleva a la página del destino y de la atracci�
     const r = (await suggestFor(deps(ON, { loadPages: async () => { throw new Error("D1"); } }), "barc", "es"))!;
     expect(r.items[0].href).toBe("/tours?search=Barcelona");
     err.mockRestore();
+  });
+});
+
+describe("REQ-11820: todas las páginas en el buscador, con las reglas UX-80…86", () => {
+  const pages = {
+    hrefs: new Map([["ciudad:1", { href: "/destinos/es/barcelona", count: 40, donde: "España" }]]),
+    attractions: [
+      ...["Sagrada Familia", "Parque Güell", "Casa Batlló", "Camp Nou"].map((n, i) => ({ label: `${n}, Barcelona`, href: `/destinos/es/barcelona/a${i}`, count: 9 })),
+      { label: "Tours gastronómicos en Barcelona", href: "/destinos/es/barcelona/gastronomia", count: 7, actividad: true },
+    ],
+  };
+  const guias = [1, 2, 3].map((i) => ({ label: `Guía ${i} de Barcelona`, href: `/blog/europa/g${i}` }));
+  it("REQ-11820: destino, atracción, actividad, tours y guías salen agrupados en ese orden y con tope de 10", async () => {
+    const r = (await suggestFor(deps(ON, { loadPages: async () => pages, loadGuides: async () => guias }), "barcelona", "es"))!;
+    expect([...new Set(r.items.map((x) => x.group))]).toEqual(["destination", "attraction", "activity", "tour", "guide"]);
+    expect(r.items).toHaveLength(10);
+    expect(r.items[0].hint).toBe("España · 40 tours");
+  });
+  it("REQ-11820: si las guías fallan, lo demás sigue saliendo", async () => {
+    const err = vi.spyOn(console, "error").mockImplementation(() => {});
+    const r = (await suggestFor(deps(ON, { loadGuides: async () => { throw new Error("x"); } }), "barcelona", "es"))!;
+    expect(r.items.length).toBeGreaterThan(0);
+    err.mockRestore();
+  });
+  it("REQ-11820: el recorte de celular conserva un elemento de cada grupo y el orden", () => {
+    const l = ["d", "a", "a", "a", "a", "t", "t", "t", "g", "g"].map((group, i) => ({ group, i }));
+    expect(repartir(l, 6).map((x) => x.group)).toEqual(["d", "a", "a", "t", "t", "g"]);
+  });
+  it("REQ-11820: las guías reales salen por país, ciudad o tema, sin abrir borradores", () => {
+    vi.stubEnv("BLOG_ENABLED", "true"); vi.stubEnv("PRIMERA_PIEZA_ENABLED", "true");
+    const todas = guiasDe("es");
+    expect(sugerirGuias(todas, "guía de china")[0]?.href).toBe("/blog/china");
+    expect(sugerirGuias(todas, "visa china")[0]?.href).toBe("/blog/china");
+    expect(todas.some((g) => g.href.startsWith("/destinos/"))).toBe(true);
+    expect(sugerirGuias(todas, "tours")).toEqual([]);
+    vi.unstubAllEnvs();
   });
 });

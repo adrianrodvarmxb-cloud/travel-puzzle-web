@@ -1,5 +1,6 @@
 'use client';
 import { useState } from 'react';
+import { pedir } from '@/lib/pedir';
 import { useRouter } from 'next/navigation';
 import { REQUEST_STATUSES, REQUEST_STATUS_LABEL } from '@/trips/lib/request';
 import { inputCls } from './trips/fields';
@@ -9,9 +10,11 @@ export function RequestStatusControl({ id, status, notes }: { id: string; status
     const router = useRouter();
     const [busy, setBusy] = useState(false);
     const [open, setOpen] = useState(false);
+    const [error, setError] = useState('');
     async function save(data: { status?: string; notes?: string }) {
         setBusy(true);
-        await fetch(`/api/admin/solicitudes/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+        const res = await pedir<{ error: string }>(`/api/admin/solicitudes/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+        setError(res.ok ? '' : res.data.error ?? 'No se pudo guardar');
         setBusy(false);
         router.refresh();
     }
@@ -21,6 +24,7 @@ export function RequestStatusControl({ id, status, notes }: { id: string; status
                 {REQUEST_STATUSES.map((s) => <option key={s} value={s}>{REQUEST_STATUS_LABEL[s]}</option>)}
             </select>
             <button type="button" onClick={() => setOpen(!open)} className="text-xs text-[#9AAEE0] underline">Notas{notes ? ' ✎' : ''}</button>
+            {error && <span role="alert" className="text-xs text-[#FF8A73]">{error}</span>}
             {open && (
                 <form className="w-full" onSubmit={(e) => { e.preventDefault(); save({ notes: String(new FormData(e.currentTarget).get('n') ?? '') }); }}>
                     <textarea name="n" rows={2} defaultValue={notes} className={inputCls} />

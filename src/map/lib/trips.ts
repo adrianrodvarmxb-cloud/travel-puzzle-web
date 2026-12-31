@@ -1,4 +1,5 @@
 /** Viajes propios y de agencia en el mapa (REQ-1575, REQ-1578). Puro. */
+import { ciudadQueQueda } from "@/destinations/lib/ciudades-unidas";
 import { tripCityMatch } from "@/destinations/lib/catalog";
 import { tripPath } from "@/trips/lib/public";
 
@@ -65,6 +66,7 @@ export function placeTrips(trips: MapTrip[], cities: MapCityRef[]) {
       if (cityId !== null) break;
     }
     if (cityId !== null) {
+      cityId = ciudadQueQueda(cityId); // REQ-12336
       byCity.set(cityId, [...(byCity.get(cityId) ?? []), t]);
       continue;
     }

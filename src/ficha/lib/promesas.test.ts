@@ -36,6 +36,14 @@ describe("Promesas de ficha", () => {
     expect(idiomasSegunIncluye(["es", "en"], ["Guía bilingüe", "Audioguía en inglés"])).toEqual(["es", "en"]);
   });
 
+  it("REQ-12432: «guías de habla hispana … en el resto, en inglés» es guía en español e inglés (todas las fichas FCH que lo dicen)", () => {
+    const con = fch.filter((t) => t.trip.includes.some((l) => /gu[ií]as? .*habla hispana/i.test(l)));
+    expect(con.length).toBeGreaterThan(0);
+    for (const t of con) expect(idiomasSegunIncluye(["es", "en"], t.trip.includes)).toContain("es");
+    expect(idiomasSegunIncluye(["es", "en"], viaje("FCH-R9").includes)).toEqual(["es", "en"]);
+    expect(idiomasSegunIncluye(["en"], ["Guía de habla inglesa"])).toEqual(["en"]);
+  });
+
   it("REQ-11970: el traslado de Ilha Grande dice que sale del muelle de Abraão", () => {
     const t = tituloCorregido("transfer-hotel-de-ilha-grande-a-aeropuerto-de-rio-de-janeiro", "es", "Transfer Hotel de Ilha Grande a Aeropuerto de Río de Janeiro");
     expect(t).toContain("muelle de Abraão");

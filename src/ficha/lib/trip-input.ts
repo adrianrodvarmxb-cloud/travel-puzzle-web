@@ -12,6 +12,7 @@
  *   coordenadas de ciudad, que un viaje no trae: null).
  * Puro: sin Prisma, sin `fetch`, sin `process.env` (las banderas llegan por parámetro).
  */
+import { notaAdicional } from "./notas-adicionales";
 import { tripToFicha, type TripInput } from "../adapters/trip";
 import { displayTitle } from "./title-normalize";
 import type { FichaLang, FichaModel } from "./model";
@@ -75,8 +76,10 @@ export function tripFichaInput(s: TripFichaSource, o: TripFichaOptions): TripInp
       extras: (t.extras ?? []).map((x, i) => ({
         name: localized(tr, o.lang, `extras.${i}.name`, x.name),
         condition: localized(tr, o.lang, `extras.${i}.condition`, (x as { condition?: string | null }).condition ?? ""),
+        note: notaAdicional((x as { note?: string | null }).note ?? "", o.lang), // REQ-12443
       })),
     },
+    traducir: (key, es) => localized(tr, o.lang, key, es), // REQ-12431
     gallery: t.images.map((im) => ({ url: absoluteUrl(o.siteUrl, imageUrl(im.key)), alt: im.alt?.trim() || null })),
     city: { slug: slugify(cityName), name: cityName },
     country: { code, name: code ? countryName(code, o.lang) : "" },

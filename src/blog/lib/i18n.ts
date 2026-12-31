@@ -64,7 +64,7 @@ const PILLAR_EN: PillarCopy = {
   chile: { name: "Chile from Mexico", h1: "Traveling to Chile from Mexico", term: "travel to chile from mexico", intro: "Guides to prepare your trip to Chile from Mexico: requirements, Santiago, Atacama and Patagonia.", commercial: "See experiences in Chile" },
   ecuador: { name: "Ecuador and Galapagos", h1: "Traveling to Ecuador from Mexico", term: "travel to ecuador from mexico", intro: "Guides to prepare your trip to Ecuador from Mexico: requirements, Quito, Galapagos and altitude.", commercial: "See experiences in Ecuador" },
   "caribe-mexicano": { name: "Mexican Caribbean", h1: "What to do in Cancun and the Mexican Caribbean", term: "what to do in cancun", intro: "Guides to Cancun, Tulum and Cozumel: tours, cenotes, archaeological sites and how to choose.", commercial: "See experiences in Cancun" },
-  "free-tours": { name: "Free tours", h1: "What a free tour is and how it works", term: "what is a free tour", intro: "How free tours work: booking, tipping the guide and what to expect.", commercial: "See Free Puzzle" },
+  "free-tours": { name: "Free tours", h1: "What a free tour is and how it works", term: "what is a free tour", intro: "How free tours work: booking, tipping the guide and what to expect.", commercial: "See guided tours" },
 };
 
 // REQ-11520
@@ -79,7 +79,7 @@ const PILLAR_PT: PillarCopy = {
   chile: { name: "Chile a partir do México", h1: "Viajar para o Chile a partir do México", term: "viajar para o chile a partir do mexico", intro: "Guias para preparar sua viagem ao Chile a partir do México: requisitos, Santiago, Atacama e Patagônia.", commercial: "Ver experiências no Chile" },
   ecuador: { name: "Equador e Galápagos", h1: "Viajar para o Equador a partir do México", term: "viajar para o equador a partir do mexico", intro: "Guias para preparar sua viagem ao Equador a partir do México: requisitos, Quito, Galápagos e altitude.", commercial: "Ver experiências no Equador" },
   "caribe-mexicano": { name: "Caribe mexicano", h1: "O que fazer em Cancún e no Caribe mexicano", term: "o que fazer em cancun", intro: "Guias de Cancún, Tulum e Cozumel: passeios, cenotes, sítios arqueológicos e como escolher.", commercial: "Ver experiências em Cancún" },
-  "free-tours": { name: "Free tours", h1: "O que é um free tour e como funciona", term: "o que e um free tour", intro: "Como funcionam os free tours: reserva, gorjeta ao guia e o que esperar.", commercial: "Ver Free Puzzle" },
+  "free-tours": { name: "Free tours", h1: "O que é um free tour e como funciona", term: "o que e um free tour", intro: "Como funcionam os free tours: reserva, gorjeta ao guia e o que esperar.", commercial: "Ver visitas guiadas" },
 };
 const PILLAR_FR: PillarCopy = {
   china: { name: "La Chine depuis le Mexique", h1: "Voyager en Chine depuis le Mexique", term: "voyager en chine depuis le mexique", intro: "Guides pour préparer votre voyage en Chine depuis le Mexique : documents, paiements, connexion, itinéraires et saisons.", commercial: "Voir les voyages en Chine" },
@@ -92,7 +92,7 @@ const PILLAR_FR: PillarCopy = {
   chile: { name: "Le Chili depuis le Mexique", h1: "Voyager au Chili depuis le Mexique", term: "voyager au chili depuis le mexique", intro: "Guides pour préparer votre voyage au Chili depuis le Mexique : formalités, Santiago, Atacama et Patagonie.", commercial: "Voir les expériences au Chili" },
   ecuador: { name: "Équateur et Galápagos", h1: "Voyager en Équateur depuis le Mexique", term: "voyager en equateur depuis le mexique", intro: "Guides pour préparer votre voyage en Équateur depuis le Mexique : formalités, Quito, Galápagos et altitude.", commercial: "Voir les expériences en Équateur" },
   "caribe-mexicano": { name: "Caraïbes mexicaines", h1: "Que faire à Cancún et dans les Caraïbes mexicaines", term: "que faire a cancun", intro: "Guides de Cancún, Tulum et Cozumel : excursions, cénotes, sites archéologiques et comment choisir.", commercial: "Voir les expériences à Cancún" },
-  "free-tours": { name: "Free tours", h1: "Qu'est-ce qu'un free tour et comment ça marche", term: "qu est ce qu un free tour", intro: "Comment fonctionnent les free tours : réservation, pourboire au guide et à quoi s'attendre.", commercial: "Voir Free Puzzle" },
+  "free-tours": { name: "Free tours", h1: "Qu'est-ce qu'un free tour et comment ça marche", term: "qu est ce qu un free tour", intro: "Comment fonctionnent les free tours : réservation, pourboire au guide et à quoi s'attendre.", commercial: "Voir les visites guidées" },
 };
 const PILLAR_DE: PillarCopy = {
   china: { name: "China ab Mexiko", h1: "Reisen nach China ab Mexiko", term: "reise nach china ab mexiko", intro: "Ratgeber für Ihre Reise nach China ab Mexiko: Dokumente, Zahlungen, Internet, Routen und Reisezeiten.", commercial: "Reisen nach China ansehen" },
@@ -105,7 +105,7 @@ const PILLAR_DE: PillarCopy = {
   chile: { name: "Chile ab Mexiko", h1: "Reisen nach Chile ab Mexiko", term: "reise nach chile ab mexiko", intro: "Ratgeber für Ihre Reise nach Chile ab Mexiko: Einreise, Santiago, Atacama und Patagonien.", commercial: "Erlebnisse in Chile ansehen" },
   ecuador: { name: "Ecuador und Galápagos", h1: "Reisen nach Ecuador ab Mexiko", term: "reise nach ecuador ab mexiko", intro: "Ratgeber für Ihre Reise nach Ecuador ab Mexiko: Einreise, Quito, Galápagos und Höhe.", commercial: "Erlebnisse in Ecuador ansehen" },
   "caribe-mexicano": { name: "Mexikanische Karibik", h1: "Was man in Cancún und der mexikanischen Karibik unternehmen kann", term: "was tun in cancun", intro: "Ratgeber zu Cancún, Tulum und Cozumel: Touren, Cenoten, archäologische Stätten und wie Sie wählen.", commercial: "Erlebnisse in Cancún ansehen" },
-  "free-tours": { name: "Free Tours", h1: "Was ist eine Free Tour und wie funktioniert sie", term: "was ist eine free tour", intro: "Wie Free Tours funktionieren: Buchung, Trinkgeld für den Guide und was Sie erwartet.", commercial: "Free Puzzle ansehen" },
+  "free-tours": { name: "Free Tours", h1: "Was ist eine Free Tour und wie funktioniert sie", term: "was ist eine free tour", intro: "Wie Free Tours funktionieren: Buchung, Trinkgeld für den Guide und was Sie erwartet.", commercial: "Führungen ansehen" },
 };
 const PILLAR_IT: PillarCopy = {
   china: { name: "La Cina dal Messico", h1: "Viaggiare in Cina dal Messico", term: "viaggiare in cina dal messico", intro: "Guide per preparare il tuo viaggio in Cina dal Messico: documenti, pagamenti, connessione, itinerari e stagioni.", commercial: "Vedi i viaggi in Cina" },
@@ -118,7 +118,7 @@ const PILLAR_IT: PillarCopy = {
   chile: { name: "Il Cile dal Messico", h1: "Viaggiare in Cile dal Messico", term: "viaggiare in cile dal messico", intro: "Guide per preparare il tuo viaggio in Cile dal Messico: requisiti, Santiago, Atacama e Patagonia.", commercial: "Vedi le esperienze in Cile" },
   ecuador: { name: "Ecuador e Galápagos", h1: "Viaggiare in Ecuador dal Messico", term: "viaggiare in ecuador dal messico", intro: "Guide per preparare il tuo viaggio in Ecuador dal Messico: requisiti, Quito, Galápagos e altitudine.", commercial: "Vedi le esperienze in Ecuador" },
   "caribe-mexicano": { name: "Caraibi messicani", h1: "Cosa fare a Cancún e nei Caraibi messicani", term: "cosa fare a cancun", intro: "Guide su Cancún, Tulum e Cozumel: tour, cenote, siti archeologici e come scegliere.", commercial: "Vedi le esperienze a Cancún" },
-  "free-tours": { name: "Free tour", h1: "Cos'è un free tour e come funziona", term: "cos e un free tour", intro: "Come funzionano i free tour: prenotazione, mancia alla guida e cosa aspettarsi.", commercial: "Vedi Free Puzzle" },
+  "free-tours": { name: "Free tour", h1: "Cos'è un free tour e come funziona", term: "cos e un free tour", intro: "Come funzionano i free tour: prenotazione, mancia alla guida e cosa aspettarsi.", commercial: "Vedi le visite guidate" },
 };
 const PILLAR_COPY: Record<BlogTranslation, PillarCopy> = { en: PILLAR_EN, pt: PILLAR_PT, fr: PILLAR_FR, de: PILLAR_DE, it: PILLAR_IT };
 
@@ -222,3 +222,5 @@ export function blogLangs(posts: Post[]): BlogLang[] {
   if (!posts.length) return [];
   return ["es", ...BLOG_TRANSLATIONS.filter((l) => posts.some((p) => p[l]))];
 }
+/** REQ-12050: un pilar siempre existe en español: tiene artículos o su guía. */
+export const pilarLangs = (posts: Post[]): BlogLang[] => (posts.length ? blogLangs(posts) : ["es"]);

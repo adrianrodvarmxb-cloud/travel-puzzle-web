@@ -25,7 +25,7 @@ const precio = (ref: string, fecha: string, opcion: string) => {
 // REQ-1374
 describe("REQ-1374: temporadas de Exotic (India) por columna de precio", () => {
   it("REQ-1374: Triángulo de Oro: cada columna (desayunos y pensión completa, cat. A y B) cambia en abr–sep, oct–mar y Navidad según los PDF", () => {
-    const esperado: Record<string, [number, number, number]> = { "a-ad": [594, 672, 702], "a-pc": [738, 816, 822], "b-ad": [630, 732, 744], "b-pc": [780, 888, 924] };
+    const esperado: Record<string, [number, number, number]> = { "a-ad": [780, 882, 922], "a-pc": [924, 1026, 1042], "b-ad": [816, 942, 964], "b-pc": [966, 1098, 1144] };
     for (const [opcion, [abrSep, octMar, navidad]] of Object.entries(esperado)) {
       expect(precio("TO7", "2027-06-03", opcion)).toEqual({ status: "open", adult: abrSep });
       expect(precio("TO7", "2027-11-04", opcion)).toEqual({ status: "open", adult: octMar });

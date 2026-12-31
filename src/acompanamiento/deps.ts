@@ -1,3 +1,4 @@
+import { sinCodigoPais } from "@/destinations/lib/ciudad-nombre"; // REQ-12336
 import type { DetalleLang } from "./lib/detalle"; // REQ-11539
 import { idiomaCompra } from "@/i18n/lib/locales"; // REQ-11537
 /**
@@ -78,10 +79,10 @@ async function solicitudesConfirmadasDe(refs: string[]): Promise<Map<string, Non
       .bind(...tanda)
       .all<{ ref: string; proveedorId: string; confirmacionProveedor: string | null; detalle: string }>();
     for (const x of r.results ?? []) {
-      let det: { proveedor?: string; zonaHoraria?: string; canceladaPorCliente?: string } = {};
+      let det: { proveedor?: string; zonaHoraria?: string; canceladaPorCliente?: string; emergencia?: { telefono: string } } = {};
       try { det = JSON.parse(x.detalle || "{}"); } catch { /* fila mala: detalle vacío */ }
       if (det.canceladaPorCliente) out.delete(x.ref);
-      else out.set(x.ref, { proveedorId: x.proveedorId, proveedor: det.proveedor ?? null, confirmacion: x.confirmacionProveedor, zona: det.zonaHoraria || null });
+      else out.set(x.ref, { proveedorId: x.proveedorId, proveedor: det.proveedor ?? null, confirmacion: x.confirmacionProveedor, zona: det.zonaHoraria || null, emergencia: det.emergencia });
     }
   }
   return out;
@@ -258,7 +259,7 @@ export function alternativasDepsFromEnv(e: Env = process.env as Env): Alternativ
       const t = await prisma.tour.findUnique({ where: { id }, select: { id: true, slug: true, cityId: true, city: { select: { translations: true } }, country: { select: { iso2: true } } } });
       if (!t) return null;
       const tr = (t.city?.translations ?? {}) as Record<string, string>;
-      return { id: t.id, slug: t.slug, cityId: t.cityId, cityName: tr.es ?? tr.en ?? null, country: t.country?.iso2 ?? null };
+      return { id: t.id, slug: t.slug, cityId: t.cityId, cityName: sinCodigoPais(tr.es ?? tr.en ?? "") || null, country: t.country?.iso2 ?? null };
     },
     async trip(id) {
       const t = await prisma.trip.findUnique({ where: { id }, select: { id: true, slug: true, countries: true, cities: true } });
