@@ -52,18 +52,19 @@ const ENTRADA = {
   ver_tour: z.strictObject({ slug: z.string().trim().min(1).max(200).describe("Identificador `slug` de un resultado de buscar_tours.") }),
 };
 const esquema = (s: z.ZodType) => { const { $schema: _, ...resto } = z.toJSONSchema(s); return resto; };
-const annotations = { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false };
+// REQ-12476: los directorios muestran annotations.title.
+const anotaciones = (title: string) => ({ title, readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false });
 
 export const HERRAMIENTAS = [
   {
     name: "buscar_tours", title: "Buscar tours y viajes",
     description: "Busca en el catálogo de Travel Puzzle tours, excursiones y viajes de varios días por destino, atracción o tipo de viaje. Devuelve hasta 5 resultados con precio, duración, próximas fechas y el enlace a su página, y si las hay, las páginas de la atracción o actividad para comparar. No reserva ni cobra.",
-    inputSchema: esquema(ENTRADA.buscar_tours), annotations,
+    inputSchema: esquema(ENTRADA.buscar_tours), annotations: anotaciones("Buscar tours y viajes"),
   },
   {
     name: "ver_tour", title: "Ver un tour o viaje",
     description: "Devuelve la información de un tour o viaje de Travel Puzzle: precio, qué incluye y qué no, itinerario, punto de encuentro, cancelación, opciones y el enlace a su página, donde se reserva. No reserva ni cobra.",
-    inputSchema: esquema(ENTRADA.ver_tour), annotations,
+    inputSchema: esquema(ENTRADA.ver_tour), annotations: anotaciones("Ver un tour o viaje"),
   },
 ];
 
