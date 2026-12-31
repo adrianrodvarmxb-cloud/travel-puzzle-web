@@ -25,7 +25,7 @@ export const authConfig: NextAuthConfig = {
         email: { label: 'Email', type: 'email' },
         password: { label: 'Password', type: 'password' },
       },
-      async authorize(credentials) {
+      async authorize(credentials, request) {
         // Validate input
         const parsed = loginSchema.safeParse(credentials);
         if (!parsed.success) return null;
@@ -53,7 +53,7 @@ export const authConfig: NextAuthConfig = {
         if (!passwordLoginAllowed(user.role)) return null;
 
         // Verify password
-        const isValid = await checkWithLock(email, cacheKvText(), () => bcrypt.compare(password, user.password!)); // REQ-11005
+        const isValid = await checkWithLock(email, cacheKvText(), () => bcrypt.compare(password, user.password!), request?.headers.get('cf-connecting-ip')); // REQ-11005, REQ-12267
         if (!isValid) return null;
 
         // Return user (without password)
