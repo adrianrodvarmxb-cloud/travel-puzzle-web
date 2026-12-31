@@ -176,6 +176,18 @@ describe("cancelación del cliente", () => {
     expect(api.cancel).not.toHaveBeenCalled();
   });
 
+  it("REQ-12266: si la base falla tras cancelar en Big Bus, el reintento termina y pide la devolución", async () => {
+    const { d, api, requests } = await confirmed();
+    const real = d.setRequestStatus;
+    d.setRequestStatus = vi.fn().mockRejectedValueOnce(new Error("D1")).mockImplementation(real);
+    const p = { ref: "SOL-20261112-AB12", email: "ana@example.test" };
+    await expect(cancelPurchase(p, d)).rejects.toThrow();
+    api.getBooking.mockResolvedValueOnce(bookingSchema.parse(sampleBooking({ status: "CANCELLED", cancellable: false })));
+    expect(await cancelPurchase(p, d)).toBe("cancelled");
+    expect(api.cancel).toHaveBeenCalledTimes(1);
+    expect([...requests.values()][0].status).toBe("cancel_refund_pending");
+  });
+
   it("REQ-3421: con otro correo no encuentra la compra", async () => {
     const { d } = await confirmed();
     expect(await cancelPurchase({ ref: "SOL-20261112-AB12", email: "otro@example.test" }, d)).toBe("not_found");
