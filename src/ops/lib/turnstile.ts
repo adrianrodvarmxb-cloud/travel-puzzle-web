@@ -1,8 +1,8 @@
 // REQ-12472 (PO, 31-12-2026, tarjeta «Sí, invisible»): Turnstile en los formularios públicos.
 // Apagado mientras falte la llave pública (abajo) o el secreto TURNSTILE_SECRET_KEY del Worker.
 
-/** Llave pública del widget de Cloudflare (no es secreto). Vacía = apagado. */
-export const TURNSTILE_SITE_KEY: string = '';
+/** Llave pública del widget de Cloudflare (no es secreto). Vacía = apagado. Widget «Travel Puzzle» (Managed, travelpuzzle.com.mx). */
+export const TURNSTILE_SITE_KEY: string = '0x4AAAAAAHLMKgOaI1tcf9OW';
 
 export const RUTAS_TURNSTILE = ['/api/contacto', '/api/lista-espera', '/api/cuenta/enlace', '/api/arma-tu-viaje/autorizar'];
 
