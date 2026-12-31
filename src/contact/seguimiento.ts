@@ -53,8 +53,9 @@ export function createSeguimientoRepo(db: DbSeguimiento) {
     /** REQ-11697: cuenta una respuesta de Mila de hoy; false si ya van TOPE (no se cuenta). */
     async contarRespuesta(id: string, dia: string, tope: number): Promise<boolean> {
       return (await db.run(
-        `UPDATE ${T} SET "respuestas"=CASE WHEN "respuestasDia"=? THEN "respuestas"+1 ELSE 1 END, "respuestasDia"=? WHERE "id"=? AND ("respuestasDia" IS NULL OR "respuestasDia"<>? OR "respuestas"<?)`,
-        dia, dia, id, dia, tope)) === 1;
+        `UPDATE ${T} SET "respuestas"=CASE WHEN "respuestasDia"=? THEN "respuestas"+1 ELSE 1 END, "respuestasDia"=? WHERE "id"=?
+         AND (SELECT COALESCE(SUM("respuestas"),0) FROM ${T} WHERE "respuestasDia"=? AND lower("email")=(SELECT lower("email") FROM ${T} WHERE "id"=?))<?`, // REQ-12267: el tope es por correo, no por fila
+        dia, dia, id, dia, id, tope)) === 1;
     },
     // REQ-11690
     async borrarViejos(now: Date): Promise<number> {

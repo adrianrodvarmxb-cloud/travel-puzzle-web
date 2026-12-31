@@ -119,12 +119,17 @@ export type StartResult =
 const log = (msg: string, e: unknown) => console.error(`[bigbus-octo] ${msg}:`, (e as Error)?.message ?? e);
 
 /** Aparta en Big Bus y abre el cobro. Si algo falla después de apartar, libera el apartado por API. */
+let avisadoModoPrueba = "";
 // REQ-3418
 export async function startPurchase(i: PurchaseInput, d: PurchaseDeps): Promise<StartResult> {
   if (!d.api || !d.stripeEnabled) return { ok: false, code: "disabled" };
   // REQ-11366: boletos de prueba con cobro real, nunca. Se avisa al equipo para corregir la configuración.
   if (d.modoPruebaConCobroReal) {
-    if (d.permitirAvisoPrueba && !(await d.permitirAvisoPrueba())) return { ok: false, code: "disabled" }; // REQ-12267
+    // REQ-12267: solo ante una compra válida, una vez al día por isolate y con el tope compartido.
+    const dia = d.now?.toISOString().slice(0, 10) ?? "";
+    if (d.loadPlan && !checkAgainstPlan(i, await d.loadPlan(), dia).ok) return { ok: false, code: "disabled" };
+    if ((dia && avisadoModoPrueba === dia) || (d.permitirAvisoPrueba && !(await d.permitirAvisoPrueba()))) return { ok: false, code: "disabled" };
+    avisadoModoPrueba = dia;
     await d
       .sendTeam(buildOctoTeamEmail("Big Bus en modo de prueba con Stripe real: compra bloqueada", [
         "Alguien intentó comprar Big Bus con BIGBUS_OCTO_ENV distinto de \"live\" y una llave de Stripe real.",
