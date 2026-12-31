@@ -131,7 +131,7 @@ describe('REQ-12359: «Agregar a mi viaje» no pierde el foco', () => {
     const { el } = await pinta(createElement(AddToTripForm, { view: { label: 'Agregar a mi viaje', ref: 'x', quote: false, note: null } as never, locator: { lang: 'es' } as never }));
     await act(async () => { el.querySelector('button')!.click(); });
     expect((document.activeElement as HTMLInputElement).type).toBe('date');
-    await act(async () => { el.querySelector<HTMLButtonElement>('form button[type=button]')!.click(); });
+    await act(async () => { [...el.querySelectorAll<HTMLButtonElement>('form button[type=button]')].at(-1)!.click(); });
     expect(document.activeElement?.textContent).toBe('Agregar a mi viaje');
   });
 });
@@ -148,7 +148,8 @@ describe('REQ-12360: el calendario se entiende sin verlo', () => {
 
 describe('REQ-12361: nombres en el idioma del sitio', () => {
   it('REQ-12361: menú, carrusel y paginación en los 6 idiomas', () => {
-    expect(ariaCopy('de')).toEqual({ destinos: 'Reiseziele', anterior: 'zurück', siguiente: 'weiter', paginacion: 'Seitennavigation' });
+    expect(ariaCopy('de')).toEqual({ destinos: 'Reiseziele', anterior: 'zurück', siguiente: 'weiter', paginacion: 'Seitennavigation', sinResultados: 'Keine Ergebnisse' });
+    expect(readFileSync('src/components/forms/SearchDropdown.tsx', 'utf8')).not.toContain('No results found');
     for (const l of ['es', 'en', 'pt', 'de', 'fr', 'it']) expect(Object.values(ariaCopy(l)).every(Boolean)).toBe(true);
     for (const f of ['src/components/layout/Navbar.tsx', 'src/components/home/v2/SiteFooter.tsx']) {
       expect(readFileSync(f, 'utf8')).toContain('destinos: ariaCopy(language).destinos');

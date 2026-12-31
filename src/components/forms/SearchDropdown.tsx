@@ -3,6 +3,8 @@
 import { useState, useEffect, useRef, useId, ReactNode } from 'react';
 import { Input } from '../ui/Input';
 import { Loading } from '../ui/Loading';
+import { useIdioma } from '@/lib/language-context';
+import { ariaCopy } from '@/i18n/lib/aria-copy';
 
 export interface SearchDropdownProps<T> {
   placeholder?: string;
@@ -42,6 +44,7 @@ export function SearchDropdown<T>({
   const [searchValue, setSearchValue] = useState(controlledValue || '');
   const [items, setItems] = useState<T[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const idioma = useIdioma(); // REQ-12361
   const [error, setError] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -201,7 +204,7 @@ export function SearchDropdown<T>({
             </div>
           ) : filteredItems.length === 0 ? (
             <div className="p-4 text-sm text-muted-foreground text-center">
-              No results found
+              {ariaCopy(idioma).sinResultados}
             </div>
           ) : (
             filteredItems.map((item, index) => (
