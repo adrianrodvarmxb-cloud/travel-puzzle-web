@@ -3680,6 +3680,12 @@ CUMPLIDO: REQ-774, 11577. NO CUMPLIDO con medición de producción: REQ-11308, 1
 | Corridas exitosas en 30 días | 100 % (30 de 30) | ≥ 95 % | Sí |
 | Ciudades que cambiaron de indexación en 7 días | 109 (66 entran, 43 salen) | ≤ 5 | No |
 | Tasa de agregado por categoría | Sin dato: solo vive en los registros del Worker | — | — |
+## 23-12-2026: píxel de Meta y API de conversiones (frente #1782)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11952 | Píxel y API de conversiones con permiso, apagados | NUEVO (PO 23-12) | `src/analitica/lib/meta.ts`, `src/analitica/meta-cliente.ts`, `src/app/api/meta/route.ts` | `src/analitica/lib/meta.test.ts` | EN CURSO (apagado; falta publicar) |
+| REQ-11953 | Texto legal que nombra a Meta y encendido | NUEVO (PO 23-12) | `docs/legal/borrador-cookies-meta-2026-12-23.md` | — | PENDIENTE (Consulta Legal y OK del PO) |
 | REQ-11866 | Precio mal cargado de Tangol (Sian Ka'an) no se publica | NUEVO | `src/tangol/lib/tour-rows.ts` | `src/tangol/lib/tour-rows.test.ts` | EN CURSO |
 | REQ-11866 | Precio mal cargado de Tangol (Sian Ka'an) no se publica | NUEVO | `src/tangol/lib/tour-rows.ts` | `src/tangol/lib/tour-rows.test.ts` | CUMPLIDO (23-12, ver requisitos) |
 | REQ-12231 | Cada pantalla de /admin exige sesión vigente | NUEVO (escaneo 23-12) | `src/trips/lib/admin-routes.ts`, `src/middleware.ts`, `src/app/admin/**/page.tsx` | `src/trips/lib/admin-routes.test.ts` | CUMPLIDO |
