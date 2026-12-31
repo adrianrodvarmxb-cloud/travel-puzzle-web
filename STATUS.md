@@ -373,6 +373,7 @@ REQ-11945 a 11951, todos PENDIENTE. AUDITA: 8,426 pruebas REQ en verde; 202 CUMP
 | REQ-12480 | Correo de mención al colegio con charla de 30 min | PO 31-12 | — | — | PENDIENTE (borrador y OK del PO) |
 | REQ-12481 | Nota de Machu Picchu a la lista de 17 medios (N-31) y siguientes | PO 31-12 | — | — | PENDIENTE (OK del PO) |
 | REQ-12482 | Toda presentación menciona el número de experiencias | PO 31-12 | — | — | PENDIENTE |
+| REQ-12483 | Una sola cifra de experiencias en el sitio y en el catálogo para asistentes de IA | coordinador 31-12 | — | — | PENDIENTE |
 | REQ-11933 | html lang = idioma pintado | auditoría UX/UI 23-12 | src/i18n/lib/locales.ts | src/i18n/lib/guias-idioma.test.ts | CUMPLIDO (31-12-2026) |
 | REQ-11929 | Guías en pt/fr/de/it va a /en/guias, sin 404 | auditoría UX/UI 23-12 | src/i18n/lib/path.ts | src/i18n/lib/guias-idioma.test.ts | CUMPLIDO (31-12-2026) |
 | REQ-11928 | Aviso de cookies en 6 idiomas, con lang correcto | auditoría UX/UI 23-12 | src/legal/lib/cookies-banner.ts, CookiesAviso.tsx | src/legal/lib/cookies-banner-idiomas.test.ts | CUMPLIDO (31-12-2026) |
