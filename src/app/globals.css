@@ -118,7 +118,8 @@ body {
 
 /* REQ-11767 (UX-30 y UX-53): con Mila abierta en escritorio, la compra se recorre y su resumen no queda tapado. */
 @media (min-width: 1280px) {
-  body:has([data-mila-chat][open]) main { padding-right: 404px; }
+  body:has([data-mila-chat][open]) main,
+  body:has([data-mila-chat][open]) div:has(> [data-ficha="unica"]) { padding-right: 404px; } /* REQ-11807: también la ficha */
 }
 
 @layer utilities {
