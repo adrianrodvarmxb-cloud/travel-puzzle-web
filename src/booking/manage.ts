@@ -13,7 +13,8 @@ export interface ManageDeps {
   findByToken(token: string): Promise<BookingRecord | null>;
   /** GET /booking/{ref} vía pasarela; null si no se pudo consultar. */
   getRemote(refNumber: string): Promise<{ status: string; canBeCanceled: number; canBeEdited: number } | null>;
-  setStatus(refNumber: string, status: string): Promise<void>;
+  /** false = ya estaba en ese estado (escritura condicional). */
+  setStatus(refNumber: string, status: string): Promise<boolean | void>;
 }
 
 export interface ManageView {
@@ -74,8 +75,14 @@ export async function cancelByToken(
     const action = cancelFailureAction(e as { status?: number; errorCode?: number | null });
     if (action === "too_late") return "not_allowed";
     if (action === "already") return "already";
-    await d.requestManual(record);
-    await d.setStatus(record.refNumber, "cancel_requested");
+    // REQ-12267: se aparta antes de avisar; dos envíos a la vez mandan un solo aviso.
+    if ((await d.setStatus(record.refNumber, "cancel_requested")) === false) return "requested";
+    try {
+      await d.requestManual(record);
+    } catch (x) {
+      await d.setStatus(record.refNumber, record.status);
+      throw x;
+    }
     return "requested";
   }
   await d.setStatus(record.refNumber, "canceled");

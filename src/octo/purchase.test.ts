@@ -302,3 +302,14 @@ describe("REQ-11410: Big Bus con un menor pide la confirmación del padre, madre
     expect("minorGuardian" in [...requests.values()][0]).toBe(false);
   });
 });
+
+describe("REQ-12267: el aviso de modo de prueba no se repite", () => {
+  it("REQ-12267: dos intentos el mismo día mandan un aviso, y uno con producto inventado ninguno", async () => {
+    const { d, team } = setup({ modoPruebaConCobroReal: true, now: new Date("2026-11-13T10:00:00Z") });
+    await startPurchase({ ...input, productId: "inventado" }, d);
+    expect(team).toHaveLength(0);
+    await startPurchase(input, d);
+    await startPurchase(input, d);
+    expect(team).toHaveLength(1);
+  });
+});

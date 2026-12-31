@@ -116,25 +116,32 @@ export type StartResult =
 
 const log = (msg: string, e: unknown) => console.error(`[bigbus-octo] ${msg}:`, (e as Error)?.message ?? e);
 
+let avisadoModoPrueba = "";
+
 /** Aparta en Big Bus y abre el cobro. Si algo falla después de apartar, libera el apartado por API. */
 // REQ-3418
 export async function startPurchase(i: PurchaseInput, d: PurchaseDeps): Promise<StartResult> {
   if (!d.api || !d.stripeEnabled) return { ok: false, code: "disabled" };
-  // REQ-11366: boletos de prueba con cobro real, nunca. Se avisa al equipo para corregir la configuración.
-  if (d.modoPruebaConCobroReal) {
-    await d
-      .sendTeam(buildOctoTeamEmail("Big Bus en modo de prueba con Stripe real: compra bloqueada", [
-        "Alguien intentó comprar Big Bus con BIGBUS_OCTO_ENV distinto de \"live\" y una llave de Stripe real.",
-        "No se apartó nada ni se cobró. Para vender: BIGBUS_OCTO_ENV=\"live\" (con OK del PO) o una llave de Stripe de prueba.",
-        `Producto: ${i.productId} · opción ${i.optionId} · fecha ${i.date}`,
-      ], d.logoUrl))
-      .catch((e) => log("aviso modo prueba", e));
-    return { ok: false, code: "disabled" };
-  }
   // REQ-11438 (decisión 48, REQ-10625): sin permiso de «cobrar» no se aparta ni se cobra aunque BIGBUS_OCTO_ENABLED esté encendida.
   if (!(d.permiteCobrar ?? (() => permite("big-bus-tours", "cobrar")))()) return { ok: false, code: "disabled" };
   const check = checkAgainstPlan(i, await d.loadPlan(), d.now.toISOString().slice(0, 10));
   if (!check.ok) return check;
+  // REQ-11366: boletos de prueba con cobro real, nunca. Se avisa al equipo para corregir la configuración.
+  // REQ-12267: solo ante una compra válida y una vez al día.
+  if (d.modoPruebaConCobroReal) {
+    const dia = d.now.toISOString().slice(0, 10);
+    if (avisadoModoPrueba !== dia) {
+      avisadoModoPrueba = dia; // shortcut: por isolate; marca en KV si aun así se repite
+      await d
+        .sendTeam(buildOctoTeamEmail("Big Bus en modo de prueba con Stripe real: compra bloqueada", [
+          "Alguien intentó comprar Big Bus con BIGBUS_OCTO_ENV distinto de \"live\" y una llave de Stripe real.",
+          "No se apartó nada ni se cobró. Para vender: BIGBUS_OCTO_ENV=\"live\" (con OK del PO) o una llave de Stripe de prueba.",
+          `Producto: ${i.productId} · opción ${i.optionId} · fecha ${i.date}`,
+        ], d.logoUrl))
+        .catch((e) => log("aviso modo prueba", e));
+    }
+    return { ok: false, code: "disabled" };
+  }
   // REQ-11410: con un boleto de niño o de bebé, la confirmación del padre, madre o tutor es obligatoria (antes de apartar).
   const guardian = guardianRecord(paxCounts(check.option, i.units), { confirmed: i.guardian, lang: i.language, channel: "bigbus", at: d.now });
   if (carriesMinor(paxCounts(check.option, i.units)) && !guardian) return { ok: false, code: "guardian" };
