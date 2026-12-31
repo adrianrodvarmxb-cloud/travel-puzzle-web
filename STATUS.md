@@ -3805,3 +3805,9 @@ NO CUMPLIDO: estos folios están marcados CUMPLIDO en docs/requisitos.md, pero n
 
 Depende de #1739 (REQ-11812).
 | REQ-12266 | Big Bus: catálogo sin fallos callados y cancelación que se puede terminar si falla la base (apagado hoy) | NUEVO (auditoría 22-12, puntos 3 a 5) | `src/octo/catalog-sync.ts`, `src/octo/purchase.ts`, `src/app/api/cron/bigbus-sync/route.ts` | `src/octo/bigbus.honestidad.test.ts`, `src/octo/purchase.test.ts` | CUMPLIDO |
+
+## 30-12-2026: paquete completo antes de contestar a un proveedor (REQ-12449)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-12449 | Todo agente completa LP-021 antes de contestar a un proveedor | PO 30-12 | `CLAUDE.md` | sin código en este repo (la guarda vive en `revisar-candado.py`, carpeta del proyecto) | EN CURSO |
