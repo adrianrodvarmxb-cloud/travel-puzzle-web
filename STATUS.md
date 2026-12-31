@@ -1,5 +1,15 @@
 # STATUS — travel-puzzle-web
 
+## 31-12-2026 (paquete 2, función): avisos que ya no mienten y cancelación en 6 idiomas
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11945 | Reservar pinta la cancelación en el idioma de la página | NUEVO | `src/ficha/lib/readers/common.ts` | `src/booking/lib/flow-page.test.ts` | EN CURSO (falta publicar) |
+| REQ-11988 | «Enviar ya» no dice ok si el correo no salió | NUEVO | `src/app/api/admin/borradores/[id]/route.ts` | `route.test.ts` (misma carpeta) | EN CURSO (falta publicar) |
+| REQ-11993 | Un 4xx/5xx de IndexNow no cuenta como enviado | NUEVO | `src/seo/lib/indexnow.ts` | `src/seo/lib/indexnow.test.ts` | EN CURSO (falta publicar) |
+| REQ-11995 | Publicado sin registro no se reporta como fallo y el issue sigue abierto | NUEVO | `src/redes/run.ts`, `src/redes/lib/cierre.ts` | `src/redes/run.test.ts` | EN CURSO (falta publicar) |
+| REQ-11047 | Cada /login de FREETOUR queda en el registro | NUEVO | `src/freetour/api.ts` | `src/freetour/api.test.ts` | EN CURSO (falta contar un día) |
+
 ## 30-12-2026: revisar todo antes de responder a un proveedor
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
