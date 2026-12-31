@@ -116,3 +116,15 @@ describe("REQ-11692: Mila marca que la persona abrió el WhatsApp", () => {
     expect(await marcarInicioLead({ enabled: false, repo, now }, A)).toEqual({ status: 404, body: { error: "not_found" } });
   });
 });
+
+describe("REQ-12267: el tope diario de respuestas es por correo", () => {
+  it("REQ-12267: volver a mandar el formulario no reinicia el tope", async () => {
+    const { repo } = base();
+    await repo.guardar(lead(A, "2026-12-22T10:00:00Z", "x@example.com"));
+    expect(await repo.contarRespuesta(A, "2026-12-22", 2)).toBe(true);
+    expect(await repo.contarRespuesta(A, "2026-12-22", 2)).toBe(true);
+    await repo.guardar(lead(B, "2026-12-22T11:00:00Z", "X@example.com"));
+    expect(await repo.contarRespuesta(B, "2026-12-22", 2)).toBe(false);
+    expect(await repo.contarRespuesta(B, "2026-12-23", 2)).toBe(true);
+  });
+});

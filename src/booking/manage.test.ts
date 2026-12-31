@@ -124,3 +124,19 @@ describe("REQ-066: modo 2, consultar antes de cancelar o editar", () => {
     expect((await loadManageView(TOKEN, deps({ findByToken: vi.fn(async () => arrival) })))?.canEdit).toBe(false);
   });
 });
+
+describe("REQ-12267: aviso de cancelación a mano", () => {
+  const rechaza = () => vi.fn(async () => { throw Object.assign(new Error("403"), { status: 403 }); });
+  it("REQ-12267: si otro envío ya apartó la solicitud, no se manda otro aviso", async () => {
+    const requestManual = vi.fn(async () => {});
+    const d = deps({ cancel: rechaza(), requestManual, setStatus: vi.fn(async () => false) });
+    expect(await cancelByToken(TOKEN, d)).toBe("requested");
+    expect(requestManual).not.toHaveBeenCalled();
+  });
+  it("REQ-12267: si el aviso falla, el estado regresa para poder reintentar", async () => {
+    const setStatus = vi.fn(async () => true);
+    const d = deps({ cancel: rechaza(), setStatus, requestManual: vi.fn(async () => { throw new Error("correo"); }) });
+    await expect(cancelByToken(TOKEN, d)).rejects.toThrow("correo");
+    expect(setStatus).toHaveBeenLastCalledWith(record.refNumber, "active");
+  });
+});
