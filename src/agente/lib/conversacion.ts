@@ -4,8 +4,8 @@ import { ventanaPuente } from "./puente-proveedor";
 import { durationMinutes } from "@/booking/lib/schedule";
 import { hasLink } from "@/booking/lib/provider-message";
 
-/** REQ-12275: hasta que la prueba de Mpika salga bien y el PO dé su OK, solo el tour de prueba 6782. */
-export const CONVERSACION_SOLO_PRUEBA = true;
+/** REQ-12448: abierta a todas las reservas (PO 30-12-2026). En true vuelve a quedar solo el tour de prueba 6782 (REQ-12275). */
+export const CONVERSACION_SOLO_PRUEBA = false;
 
 const REF = /^\d{1,8}-\d{6,}-\d{1,6}$/;
 export function conversacionPermitida(ref: string, soloPrueba: boolean = CONVERSACION_SOLO_PRUEBA): boolean {
