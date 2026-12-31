@@ -153,3 +153,17 @@ describe("REQ-11775: edad permitida en el paso «personas»", () => {
     expect(con(null)).toContain("No admite menores de 8 años.");
   });
 });
+
+describe("REQ-12363: el siguiente paso se ve en celular", () => {
+  it("REQ-12363: con fecha elegida, los horarios van marcados para que la página baje hasta ellos", () => {
+    expect(r(createElement(TangolDateTimeBody, { page: pagina({ fecha: "2026-12-02" }), lang: "es" }))).toContain('data-horarios=""');
+    expect(r(createElement(TangolDateTimeBody, { page: pagina({}), lang: "es" }))).not.toContain("data-horarios");
+  });
+  it("REQ-12363: en personas, el total y «Continuar» van en una barra pegada abajo en celular", () => {
+    const html = r(createElement(TangolPeopleBody, { page: pagina({ fecha: "2026-12-02", opcion: "A", adultos: "2" }), lang: "es" }));
+    const barra = html.slice(html.indexOf('data-barra-continuar'));
+    expect(html).toMatch(/data-barra-continuar="" class="[^"]*max-sm:sticky max-sm:bottom-0/);
+    expect(barra).toContain("data-siguiente");
+    expect(barra).toContain("USD 200");
+  });
+});

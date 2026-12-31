@@ -90,6 +90,7 @@ export function FichaView({ order, views, panel, mobileAdd, mobileBar, enrichmen
     };
     const top = order.filter((id) => TOP.has(id));
     const main = order.filter((id) => !TOP.has(id));
+    // REQ-12363: el panel fijo queda bajo el encabezado (64 px) y, si no cabe, se desplaza por dentro.
     return (
         <article data-ficha="unica" {...(enrichment !== undefined ? { 'data-enriquecimiento': String(enrichment) } : {})} className="mx-auto max-w-6xl px-4 pb-24 lg:pb-8">
             {top.map(render)}
@@ -104,8 +105,8 @@ export function FichaView({ order, views, panel, mobileAdd, mobileBar, enrichmen
                     ))}
                 </div>
                 {panel && (panelOnMobile
-                    ? <div data-panel-columna className="mt-8 lg:mt-0"><div className="lg:sticky lg:top-8">{panel}</div></div>
-                    : <div data-panel-columna className="hidden lg:block"><div className="sticky top-8">{panel}</div></div>)}
+                    ? <div data-panel-columna className="mt-8 lg:mt-0"><div className="lg:sticky lg:top-20 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto">{panel}</div></div>
+                    : <div data-panel-columna className="hidden lg:block"><div className="sticky top-20 max-h-[calc(100dvh-6rem)] overflow-y-auto">{panel}</div></div>)}
             </div>
             {mobileBar && <div className="lg:hidden">{mobileBar}</div>}
         </article>

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Stepper } from '@/components/ui/Stepper';
 import type { AddToTripView } from '@/ficha/lib/panel-view';
 // REQ-11396: textos y aviso sin zod; la validación de la ruta (add-request → zod) se pide al enviar, no al abrir la ficha.
-import { addFormCopy, addFormFromFicha, addResultMessage, type AddLocator } from '@/cart/lib/add-form';
+import { addFormCopy, addFormFromFicha, addResultMessage, pasoAgregar, type AddLocator } from '@/cart/lib/add-form';
 import { leerEleccion } from '@/trips/eleccion';
 import { guardianText } from '@/trips/lib/guardian';
 import { addonChoices, pickedAddons, type AddonTexts } from '@/trips/lib/addon-pick';
@@ -34,29 +34,43 @@ export function AddToTripForm({ view, locator, viaje }: { view: AddToTripView | 
     const picked = pickedAddons(choices, addonIds);
     const money = (n: number) => (viaje ? priceDisplay(n, viaje.currency, viaje.rates ?? null, viaje.lang)?.main ?? '' : '');
 
-    /** REQ-11728: abre con el boleto, la fecha, las personas y los adicionales ya elegidos en la ficha. */
-    function abrir() {
-        const e = leerEleccion();
-        if (e) {
-            const f = addFormFromFicha(e, viaje?.options.map((o) => o.id) ?? []);
-            setForm({ date: f.date, adults: f.adults, children: f.children, guardian: false });
-            if (f.optionId) setOptionId(f.optionId);
-            setAddonIds(f.addonIds);
-        }
-        setOpen(true);
+    /** REQ-11728: lo elegido en la ficha (boleto, fecha, personas y adicionales), en la forma del formulario. */
+    function deFicha(e: NonNullable<ReturnType<typeof leerEleccion>>) {
+        const f = addFormFromFicha(e, viaje?.options.map((o) => o.id) ?? []);
+        const elegidos = pickedAddons(addonChoices(viaje?.addons?.extras, { texts: viaje?.addons?.texts, date: f.date || null }).choices, f.addonIds);
+        return { date: f.date, adults: f.adults, children: f.children, optionId: f.optionId ?? optionId, addonIds: elegidos.map((a) => a.id) };
     }
 
-    async function submit() {
+    // REQ-12363: con el formulario de la ficha arriba no se vuelve a pedir fecha ni personas.
+    function abrir() {
+        const e = leerEleccion();
+        const paso = pasoAgregar(e);
+        setMsg(null);
+        if (!e) return setOpen(true);
+        if (paso === 'falta-fecha') {
+            setMsg({ ok: false, text: c.pickAbove });
+            const fecha = document.querySelector<HTMLInputElement>('#solicitar input[type="date"]');
+            fecha?.focus();
+            fecha?.reportValidity(); // el aviso sale junto al campo (UX-26)
+            return;
+        }
+        if (paso === 'tutor') { setForm({ ...form, guardian: false }); return setOpen(true); }
+        void submit(deFicha(e));
+    }
+
+    async function submit(datos: { date: string; adults: string; children: string; guardian?: boolean; optionId: string; addonIds: string[] }) {
+        setBusy(true); // REQ-12363: el botón cambia al momento y no se agrega dos veces
         let addRequestBody: typeof import('@/cart/lib/add-request').addRequestBody;
         try {
             ({ addRequestBody } = await import('@/cart/lib/add-request')); // REQ-11396
         } catch {
+            setBusy(false);
             setMsg(addResultMessage(0, null, locator.lang));
             return;
         }
-        const req = addRequestBody(locator, view!.ref, { ...form, ...(viaje && viaje.options.length > 1 ? { optionId } : {}), addonIds: picked.map((a) => a.id) });
-        if (!req.ok) { setMsg({ ok: false, text: req.error }); return; }
-        setBusy(true);
+        const { optionId: boleto, ...resto } = datos;
+        const req = addRequestBody(locator, view!.ref, { ...resto, ...(viaje && viaje.options.length > 1 ? { optionId: boleto } : {}) });
+        if (!req.ok) { setBusy(false); setMsg({ ok: false, text: req.error }); return; }
         setMsg(null);
         try {
             const res = await fetch('/api/arma-tu-viaje/carrito', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(req.body), credentials: 'same-origin' });
@@ -69,15 +83,21 @@ export function AddToTripForm({ view, locator, viaje }: { view: AddToTripView | 
         }
     }
 
+    const eleccion = open ? leerEleccion() : null; // REQ-12363: abierto con lo de la ficha, solo falta el tutor
     const field = 'mt-1 w-full rounded-lg border border-white/20 bg-white/5 px-3 py-2 text-white';
     return (
         <div data-agregar={view.quote ? 'por-cotizar' : 'con-precio'} data-carrito="servidor">
             {!open ? (
-                <button type="button" data-ref={view.ref} onClick={abrir} className="inline-flex w-full items-center justify-center rounded-xl border border-[#008DFF] px-5 py-3 font-semibold text-white hover:bg-[#008DFF]/20">
-                    {view.label}
+                <button type="button" data-ref={view.ref} onClick={abrir} disabled={busy} className="inline-flex w-full items-center justify-center rounded-xl border border-[#008DFF] px-5 py-3 font-semibold text-white hover:bg-[#008DFF]/20">
+                    {busy ? c.sending : view.label}
                 </button>
             ) : (
-                <form className="space-y-3 rounded-xl border border-white/15 p-3" onSubmit={(e) => { e.preventDefault(); void submit(); }}>
+                <form className="space-y-3 rounded-xl border border-white/15 p-3" onSubmit={(e) => {
+                    e.preventDefault();
+                    const ficha = leerEleccion(); // lo último que dice el formulario de arriba
+                    void submit(ficha ? { ...deFicha(ficha), guardian: form.guardian } : { ...form, optionId, addonIds: picked.map((a) => a.id) });
+                }}>
+                    {!eleccion && (<>
                     <label className="block text-sm text-white/80">{c.date}
                         <input type="date" required value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} className={field} />
                     </label>
@@ -102,8 +122,9 @@ export function AddToTripForm({ view, locator, viaje }: { view: AddToTripView | 
                             {notices.length > 0 && <p data-puede-aplicar className="text-xs text-[#C9D6F5]">{addonCopy(viaje.lang).mayApply}: {notices.map((n) => `${n.name}${n.condition ? ` (${n.condition})` : ''}`).join('; ')}</p>}
                         </fieldset>
                     )}
+                    </>)}
                     {/* REQ-11410: con menores, la confirmación del padre, madre o tutor (obligatoria). */}
-                    {Number(form.children) > 0 && (
+                    {(eleccion ? eleccion.children : Number(form.children)) > 0 && (
                         <label data-confirma-tutor="" className="flex items-start gap-2 text-sm text-white/80">
                             <input type="checkbox" required checked={form.guardian} onChange={(e) => setForm({ ...form, guardian: e.target.checked })} className="mt-1" />
                             <span>{guardianText(locator.lang)}</span>
