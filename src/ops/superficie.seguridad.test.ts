@@ -1,5 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { limitPost } from "@/ops/lib/limite-post";
+import { joinWaitlist } from "@/waitlist/join";
 import { fechaRecibida } from "@/proveedores/lib/fecha-recibida";
 
 const fetchEventDetailById = vi.fn(async () => ({ data: { id: 1 }, status: 200 }));
@@ -27,5 +28,16 @@ describe("REQ-12468: superficie pública", () => {
     expect(fechaRecibida("no es fecha", ahora)).toBe(ahora.toISOString());
     expect(fechaRecibida(undefined, ahora)).toBe(ahora.toISOString());
     expect(fechaRecibida("2026-12-30T10:00:00Z", ahora)).toBe("2026-12-30T10:00:00.000Z");
+  });
+
+  it("REQ-12468: la lista de espera también tiene tope por número de WhatsApp", async () => {
+    const permitir = vi.fn(async (k: string) => !k.startsWith("wa:"));
+    const insert = vi.fn();
+    const r = await joinWaitlist(
+      { proveedor: "freetour", producto: "123", fecha: "2027-01-20", idioma: "es", adultos: 1, menores: 0, nombre: "Ana", email: "ana@x.mx", aceptaWhatsapp: true, whatsapp: "+52 55 1234 5678" },
+      { repo: { insert }, permitir, event: async () => null, title: async () => null, now: new Date("2026-12-31T00:00:00Z"), id: () => "1" },
+    );
+    expect(r).toMatchObject({ ok: false, status: 409 });
+    expect(insert).not.toHaveBeenCalled();
   });
 });
