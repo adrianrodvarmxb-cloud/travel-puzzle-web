@@ -21,7 +21,7 @@ export async function metaDetailFor(tourId: string, lang: string, deps: MetaDeta
     const clean = { ...(row as object), meetingPoint: cleanMeetingPoint((row as { meetingPoint?: { title?: string | null } | null }).meetingPoint) };
     const ui = transformDBTourToUITour(clean as unknown as TourWithRelations, lang);
     const providerId = (row as { providerId?: string | null }).providerId ?? null;
-    return { providerId, brief: ui.brief ?? null, meetingPoint: ui.meetingPoint?.title ? { title: ui.meetingPoint.title } : null };
+    return { providerId, ...(ui.price > 0 && ui.currency ? { price: { amount: ui.price, currency: ui.currency } } : {}) /* REQ-12484 */, brief: ui.brief ?? null, meetingPoint: ui.meetingPoint?.title ? { title: ui.meetingPoint.title } : null };
   } catch (e) {
     console.error('[ficha] description sin destacado:', (e as Error).message);
     return null;
