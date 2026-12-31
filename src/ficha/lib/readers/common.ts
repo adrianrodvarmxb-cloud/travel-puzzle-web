@@ -72,7 +72,7 @@ export function commonFacts(f: FichaModel, ctx: ReaderContext): CommonFacts {
     meeting: f.meeting.title?.trim() || null,
     price: f.price,
     priceText: providerPriceText(f.price, f.lang),
-    cancellation: cancellationSummary(f.cancellation?.hours, f.lang === "es" ? "es" : "en"),
+    cancellation: cancellationSummary(f.cancellation?.hours, f.lang), // REQ-11945
     operator: f.operator,
     path: ctx.path,
   };

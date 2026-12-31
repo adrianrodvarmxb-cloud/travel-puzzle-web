@@ -1,3 +1,4 @@
+import { decidirIssue } from "./lib/cierre";
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { runRedes, issueRedesDelDia } from "./run";
@@ -272,5 +273,19 @@ describe("REQ-11466: Facebook nunca publica una tarjeta sin imagen", () => {
     expect(posts.some((p) => p.u.endsWith("/photos"))).toBe(true);
     expect(r.resultados.find((x) => x.red === "facebook")).toMatchObject({ estado: "publicado" });
     expect(r.resultados.find((x) => x.red === "facebook")?.detalle).toMatch(/no se pudo pedir a Facebook/);
+  });
+});
+
+describe("REQ-11995: publicado sin registro no se reporta como fallo", () => {
+  it("REQ-11995: si falla el registro, la red queda publicada y el issue sigue abierto", async () => {
+    const r = await runRedes({
+      post, siteUrl: SITE, config: redesConfig({ SOCIAL_FACEBOOK_ENABLED: "true" }, secrets), wait: async () => {},
+      historial: { yaPublicadoEnRed: async () => false, registrar: async () => { throw new Error("D1 caído"); } },
+      fetch: async () => res(200, { id: "1", access_token: "t", og_object: {} }),
+    });
+    const fb = r.resultados.find((x) => x.red === "facebook")!;
+    expect(fb.estado).toBe("publicado");
+    expect(fb.detalle).toContain("publicado sin registro (D1 caído)");
+    expect(decidirIssue([fb, { red: "instagram", estado: "publicado", detalle: "" }])).toBe("actualizar");
   });
 });

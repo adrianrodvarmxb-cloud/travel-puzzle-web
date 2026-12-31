@@ -36,3 +36,10 @@ describe("REQ-586: IndexNow tras INDEXNOW_ENABLED (apagada)", () => {
     expect(await submitIndexNow({ siteUrl: site, key: KEY, urls: [] }, ok)).toEqual({ sent: 0, status: null });
   });
 });
+
+describe("REQ-11993: un rechazo de IndexNow no cuenta como enviado", () => {
+  it.each([400, 403, 500])("REQ-11993: HTTP %i", async (status) => {
+    const fetchFn = vi.fn().mockResolvedValue(new Response(null, { status }));
+    expect(await submitIndexNow({ siteUrl: site, key: KEY, urls: [`${site}/a`] }, fetchFn)).toEqual({ sent: 0, status, error: `HTTP ${status}` });
+  });
+});
