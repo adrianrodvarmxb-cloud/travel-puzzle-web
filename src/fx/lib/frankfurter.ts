@@ -41,7 +41,7 @@ export function mergeFxTables(banxico: FxRates | null | undefined, frankfurter: 
   if (!eurPerMxn || !frankEur) return base;
   const rates: Record<string, number> = { ...base.rates };
   for (const [c, perBase] of Object.entries(frankfurter.rates)) {
-    if (c === "MXN" || c === "USD" || c === "EUR") continue; // Banxico manda
+    if (c === "MXN" || c in rates) continue; // Banxico manda (REQ-12452: también la libra cuando la trae)
     const perEur = perBase / frankEur; // C por un euro
     if (Number.isFinite(perEur) && perEur > 0) rates[c] = perEur * eurPerMxn; // C por un peso
   }

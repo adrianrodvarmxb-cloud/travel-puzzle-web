@@ -14,7 +14,8 @@ export interface SelfCancelDeps {
   cancelDeps(): Promise<CancelDeps>;
 }
 
-async function esTitular(ref: string, sessionEmail: string, d: SelfCancelDeps): Promise<boolean> {
+// REQ-12267
+export async function esTitular(ref: string, sessionEmail: string, d: SelfCancelDeps): Promise<boolean> {
   const email = sessionEmail.trim().toLowerCase();
   if (!email || !ref) return false;
   const r = await d.findOwner(ref);

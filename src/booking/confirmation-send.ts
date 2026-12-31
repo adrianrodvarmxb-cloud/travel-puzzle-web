@@ -15,6 +15,9 @@ import { freetourPromoFlags } from '@/freetour/lib/promo-policy';
 import type { BookingRecord } from '@/booking/lib/booking-record';
 import { cartFlags } from '@/cart/lib/flags';
 import { crossSellDepsFromEnv } from '@/notifications/cross-sell-deps';
+import { avisoMilaPostcompra } from '@/acompanamiento/aviso-mila';
+import { avisoFreetour } from '@/itinerario/lib/aviso-freetour';
+import { ITINERARIO_ON } from '@/itinerario/lib/link';
 
 export async function sendConfirmationFor(record: BookingRecord, lang: EmailLang /* REQ-11540 */) {
     await sendBookingConfirmation(record, {
@@ -45,4 +48,11 @@ export async function sendConfirmationFor(record: BookingRecord, lang: EmailLang
                 { replyTo: process.env.EMAIL_REPLY_TO, ...email, from: process.env.EMAIL_FROM ?? '' }
             ),
     });
+    // REQ-12283: quien solo reservó free tour recibe su itinerario por Mila (apagado con ITINERARIO_ON).
+    const mila = ITINERARIO_ON ? avisoMilaPostcompra(process.env as Record<string, string | undefined>) : undefined;
+    if (mila) {
+        const tour = record.tourExternalId ? await getTourSummary(getPrisma(), record.tourExternalId, lang).catch(() => null) : null;
+        const cuerpo = avisoFreetour(record, tour?.title ?? 'Free tour', lang);
+        if (cuerpo) await mila(cuerpo);
+    }
 }

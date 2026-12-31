@@ -16,7 +16,7 @@ export const PERSONA_BOTS: readonly string[] = ["ChatGPT-User", "Claude-User"];
  * Viator, se bloquea solo lo que no sirve para buscar: lo técnico, la cuenta del cliente, las confirmaciones, el paso de
  * reserva, el carrito y los parámetros de seguimiento. Fichas, destinos, listados, blog y guías siguen abiertos (REQ-585).
  */
-const BLOQUEADAS = ["/api/", "/admin/", "/mi-cuenta", "/reserva/", "/reservar", "/events/", "/arma-tu-viaje"];
+const BLOQUEADAS = ["/api/", "/admin/", "/mi-cuenta", "/reserva/", "/itinerario/", "/reservar", "/events/", "/arma-tu-viaje"];
 const PARAMETROS = ["utm_", "gclid=", "fbclid="];
 
 /**

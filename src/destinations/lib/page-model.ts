@@ -278,6 +278,8 @@ export interface TourDetailFacts {
   meetingPoint?: { title?: string | null; address?: string | null; lat?: number | null; lng?: number | null } | null;
   categoryId?: number | null;
   durationMinutes?: number | null;
+  /** REQ-12484: precio de la fila de la ficha; manda sobre el del árbol en caché (3 h). */
+  price?: { amount: number; currency: string } | null;
   /** REQ-10655: plazo único de cancelación sin cargo de un proveedor por API; null si no se conoce. */
   cancellationHours?: number | null;
   /** REQ-820: galería del tour (portada primero). */
@@ -315,7 +317,9 @@ export function tourPage({ country, city, tour: rawTour, siteUrl, lang, image, l
   // REQ-10995 (pedido de ficha D1): el título de Tangol se normaliza aquí también (H1, <title>, migas y marcado), el
   // mismo que arma la ficha única, para que el `name` del marcado sea el H1 (contrato del humo).
   const tangol = (detail?.providerId?.trim() || rawTour.providerId?.trim() || "").toLowerCase() === "tangol" || (detail?.providerId?.trim() || rawTour.providerId?.trim() || "").toLowerCase() === "tangol-partidos"; // REQ-11173: mismo título que la ficha
-  const tour: TourCardModel = tangol ? { ...rawTour, title: normalizeProviderTitle(rawTour.title) } : rawTour;
+  // REQ-12484: el árbol de destinos se guarda 3 h; tras un sync el marcado decía un precio y la ficha otro.
+  const vivo = !rawTour.isFreeTour && detail?.price && detail.price.amount > 0 ? { price: detail.price.amount, currency: detail.price.currency } : null;
+  const tour: TourCardModel = { ...rawTour, ...vivo, ...(tangol ? { title: normalizeProviderTitle(rawTour.title) } : {}) };
   const crumbs = [homeCrumb(L), destinosCrumb(L), { name: country.name, href: country.href }, { name: city.name, href: city.href }, { name: tour.title, href: tour.href }];
   // Dos tours con el mismo título real en la ciudad: el proveedor los distingue (title único, REQ-099).
   const twins = allTours(city).filter((t) => t.id !== tour.id && fold(t.title) === fold(tour.title)).length > 0;

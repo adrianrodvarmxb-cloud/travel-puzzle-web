@@ -62,11 +62,14 @@ export function createStoreRepo(db: StoreD1): StoreRepo {
       await run(`UPDATE "ExperienceClassPass" SET "cursor"=?,"written"="written"+?,"skipped"="skipped"+? WHERE "id"=?`, cursor, written, skipped, passId);
     },
     async sample(version, n) {
+      // REQ-12469: primero los ids (índice de versión) y luego la unión por llave; unir y sortear todo leía 59,422 filas.
+      // Se piden el doble por los tours apagados.
       return (await all(
         `SELECT ${TOUR_COLS}, ec."version", ec."inputHash", ec."sourceUpdatedAt", ec."formato", ec."seccion", ec."guiaEnPersona", ec."temas", ec."atributos"
          ${TOUR_JOINS}
          JOIN "ExperienceClass" ec ON ec."experienceKind" = 'tour' AND ec."experienceId" = t."id"
-         WHERE t."isActive" = 1 AND ec."version" = ? ORDER BY random() LIMIT ?`, version, n,
+         WHERE t."id" IN (SELECT "experienceId" FROM "ExperienceClass" WHERE "version" = ? AND "experienceKind" = 'tour' ORDER BY random() LIMIT ?)
+           AND +t."isActive" = 1 AND ec."version" = ? ORDER BY random() LIMIT ?`, version, n * 2, version, n,
       )) as unknown as SampleRow[];
     },
     async invalidate(ids) {

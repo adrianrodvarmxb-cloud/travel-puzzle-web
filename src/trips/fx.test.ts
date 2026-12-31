@@ -35,7 +35,7 @@ describe("Banxico FIX", () => {
     const cache = { get: async () => null, put: async () => {} };
     await getFxRates({ token: "t", fetch, cache, base: "http://127.0.0.1:3900" });
     await getFxRates({ token: "t", fetch, cache, base: "https://otro.example.com" });
-    expect(urls[0]).toBe("http://127.0.0.1:3900/SieAPIRest/service/v1/series/SF43718,SF46410/datos/oportuno");
+    expect(urls[0]).toBe("http://127.0.0.1:3900/SieAPIRest/service/v1/series/SF43718,SF46410,SF46407/datos/oportuno");
     expect(urls[1]).toMatch(/^https:\/\/www\.banxico\.org\.mx\/SieAPIRest\//);
   });
 });

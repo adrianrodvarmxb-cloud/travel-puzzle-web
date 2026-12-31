@@ -59,3 +59,15 @@ describe("REQ-11921: vigencias del calendario, tanda 2", () => {
     expect(dayPrice("2027-10-13", av, h4).status).toBe("closed");
   });
 });
+
+describe("REQ-12444: los 39 viajes sin fecha límite cierran el 31-12-2027", () => {
+  it.each([
+    { archivo: "incaworld-2027-abiertos.json", imports: ["incaworld-etapa1.json", "incaworld-etapa2.json"], viajes: 36 },
+    { archivo: "turismoasiatico-2027-abiertos.json", imports: ["turismoasiatico-2027.json"], viajes: 3 },
+  ])("REQ-12444: $archivo cierra sus viajes sin mover precios ni fecha de inicio", ({ archivo, imports, viajes }) => {
+    const { plan } = carga(archivo, imports);
+    expect(plan.faltan).toEqual([]);
+    expect(plan.cambios).toHaveLength(viajes);
+    expect(plan.cambios.every((c) => c.despues.validTo === "2027-12-31" && c.despues.validFrom === c.antes.validFrom && c.despues.surcharges!.length === 0)).toBe(true);
+  });
+});
