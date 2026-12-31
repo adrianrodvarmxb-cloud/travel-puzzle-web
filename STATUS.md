@@ -4,6 +4,9 @@
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
+| REQ-12364 | Menores de accesibilidad y uso (auditoría 24-12) | NUEVO | `ExperienceCard`, `aria-menores-copy.ts`, `CookiesAviso`, `TeArmamosTuViaje`, `not-found`, `title-normalize` | `src/lib/menores-req12364.test.ts` | EN CURSO (falta PR, humo y OK visual) |
+| REQ-12463 | El total de la ciudad explica los circuitos | NUEVO | `secciones-copy.ts`, página de ciudad | `src/lib/menores-ux.test.ts` | EN CURSO (falta PR, humo y OK visual) |
+| REQ-12464 | /tours sin «Última actualización»; «Todos los países» | NUEVO | `ToursHeader.tsx`, `translations` | `src/lib/menores-ux.test.ts` | EN CURSO (falta PR, humo y OK visual) |
 | REQ-12451 | La burbuja de WhatsApp no tapa «Aceptar» en escritorio | NUEVO | `src/components/home/v2/WhatsAppBubble.tsx` | `src/components/home/v2/WhatsAppBubble.test.ts` | EN CURSO (falta OK visual) |
 | REQ-12443 | Notas de adicionales y «Desayuno Buffet» en el idioma de la ficha | NUEVO, cita REQ-12431 | `src/ficha/lib/{notas-adicionales,trip-input,trip-addons,correccion-agencia}.ts` | `src/ficha/lib/notas-adicionales.test.ts` | EN CURSO (falta publicar) |
 ## 30-12-2026: FREETOUR, comunicación con viajeros y no-shows

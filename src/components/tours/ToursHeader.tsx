@@ -24,6 +24,9 @@ interface ToursHeaderProps {
 }
 
 /** Encabezado oscuro de /tours: H1 = nombre del menú (REQ-174), buscador grande, conteo real y "Ordenar por". */
+/** REQ-12464: la fecha de actualización no le sirve al viajero; oculta, se vuelve a prender aquí. */
+const MOSTRAR_ULTIMA_ACTUALIZACION = false;
+
 export function ToursHeader({ total, lastUpdated, search, onSearch, sort, onSort, suggest = false, crumbs }: ToursHeaderProps) {
   const { t, language } = useLanguage();
   const localize = useLocalizedHref();
@@ -67,7 +70,7 @@ export function ToursHeader({ total, lastUpdated, search, onSearch, sort, onSort
           {suggest && <SearchSuggestList state={s} language={language} onPick={pick} />}
         </form>
         <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
-          {lastUpdated && <p className="font-data text-[11px] uppercase tracking-[0.2em] text-[#7C8DBA]">{t('tours.lastUpdated')}: {lastUpdated}</p>}
+          {MOSTRAR_ULTIMA_ACTUALIZACION && lastUpdated && <p className="font-data text-[11px] uppercase tracking-[0.2em] text-[#7C8DBA]">{t('tours.lastUpdated')}: {lastUpdated}</p>}
           <label className="flex items-center gap-3 text-sm text-[#A9B6D6]">
             {t('tours.sort.label', 'Sort by')}
             <select

@@ -304,3 +304,6 @@ body {
 
 /* REQ-11979: con el aviso abierto, lo enfocado no queda debajo de él. */
 html[data-aviso-cookies] { scroll-padding-bottom: 12rem; }
+
+/* REQ-12364: zoom del mapa de 44 px de toque (maplibre trae 29). */
+.maplibregl-map .maplibregl-ctrl-group button { width: 44px; height: 44px; }
