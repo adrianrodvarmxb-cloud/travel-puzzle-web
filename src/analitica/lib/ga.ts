@@ -36,6 +36,7 @@ export const CONSENTIMIENTO_GOOGLE = {
 } as const;
 
 // REQ-11313: al retirar el consentimiento se borran las cookies de GA (_ga y _ga_<ID>), nunca las necesarias.
+// REQ-11952: y las del píxel de Meta (_fbp, _fbc).
 export function cookiesGaABorrar(nombres: string[]): string[] {
-  return nombres.filter((n) => n === "_ga" || n.startsWith("_ga_"));
+  return nombres.filter((n) => n === "_ga" || n.startsWith("_ga_") || n === "_fbp" || n === "_fbc");
 }

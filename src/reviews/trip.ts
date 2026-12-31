@@ -93,7 +93,7 @@ export async function submitTripReview(
     await d.notify(buildReviewAlertEmail({
       rate: saved.rate, content: saved.content, displayName: saved.displayName, consent: saved.consent,
       tourTitle: r.tripTitle, refNumber: r.ref, customerName: `${r.firstName} ${r.lastName}`.trim(), customerEmail: r.email, customerPhone: r.phone,
-      publishUrl: await moderationUrl(d, saved.id, "publish", exp), hideUrl: await moderationUrl(d, saved.id, "hide", exp),
+      publishUrl: await moderationUrl(d, saved, "publish", exp), hideUrl: await moderationUrl(d, saved, "hide", exp),
       adminUrl: await adminUrl(d), logoUrl: `${d.siteUrl.replace(/\/+$/, "")}/brand/logo-tp-oscuro.png`,
     }));
   } catch (error) {
