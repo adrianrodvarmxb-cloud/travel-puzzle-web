@@ -42,13 +42,14 @@ describe("REQ-11742: protocolo", () => {
     expect((await llama("reservar", {})).body).toMatchObject({ error: { code: -32602 } });
     expect((await pide("tools/call", null)).body).toMatchObject({ error: { code: -32602 } });
   });
-  it("REQ-11742: las dos herramientas son de solo lectura, con título, descripción y esquema (requisito de los directorios)", async () => {
+  it("REQ-11742, REQ-12476: las dos herramientas son de solo lectura, con título, descripción y esquema (requisito de los directorios)", async () => {
     const { tools } = r(await pide("tools/list", undefined, deps(), "2025-06-18"));
     expect(tools.map((t: { name: string }) => t.name)).toEqual(["buscar_tours", "ver_tour"]);
     expect(tools).toHaveLength(HERRAMIENTAS.length);
     for (const t of tools) {
       expect(t.title.length).toBeGreaterThan(3);
-      expect(t.annotations).toEqual({ readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false });
+      expect(t.annotations.title).toBe(t.title); // REQ-12476
+      expect(t.annotations).toEqual({ title: t.title, readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false });
       expect(t.inputSchema).toMatchObject({ type: "object", additionalProperties: false });
       expect(t.description).not.toMatch(/gratis|free/i);
     }
