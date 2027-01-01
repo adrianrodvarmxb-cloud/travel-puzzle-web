@@ -86,6 +86,18 @@ describe("REQ-11355: boletos de OctoBooking.delivery", () => {
   });
 });
 
+describe("REQ-11187: Mila da los pases de una reserva de Extime (TourCMS)", () => {
+  const pases = { proveedor: "TourCMS", descartados: 0, servicios: [{ servicio: "Versalles", referenciaProveedor: "TC-1", simbologia: "QR_CODE", codigos: [{ valor: "QR1" }, { valor: "QR2" }], enlaces: [] }] };
+  const de = (d: unknown) => pasesDeReservaApi({ provider: "extime-tourcms", status: "CONFIRMED", delivery: JSON.stringify(d) }, "Versalles al amanecer");
+  it("REQ-11187: entrega los códigos guardados por reserva", () => {
+    expect(de({ pases, voucherUrl: "https://v/1" })?.servicios[0]).toMatchObject({ referenciaProveedor: "TC-1", codigos: [{ valor: "QR1" }, { valor: "QR2" }] });
+  });
+  it("REQ-11187: sin códigos, queda el voucher del operador; sin nada o con voucher no https, nada", () => {
+    expect(de({ pases: null, voucherUrl: "https://v/1" })?.servicios[0]).toMatchObject({ servicio: "Versalles al amanecer", enlaces: [{ url: "https://v/1" }] });
+    expect(de({ pases: { servicios: "mal" }, voucherUrl: "http://v/1" })).toBeNull();
+  });
+});
+
 describe("REQ-11354: reservas de FREETOUR del titular", () => {
   const ft = (o: Partial<FilaFreetour> = {}): FilaFreetour => ({ refNumber: "FT-123", email: "ana@example.com", phone: "+52 55 5000 0000", eventDate: "2026-12-20", adults: 2, children: 1,
     status: "active", manageToken: "tok123", paymentStatus: null, title: "Free tour Centro Histórico", puntoDeEncuentro: "Catedral", ...o });

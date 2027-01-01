@@ -1,5 +1,10 @@
 # STATUS — travel-puzzle-web
 
+Constructora 1-1-2027 08:38: REQ-11187, Mila ya entrega los pases de Extime (PR en la fila).
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11187 | Mila da los pases guardados de una reserva de Extime | NUEVO | `src/agente/lib/estado-proveedor.ts` | `estado-proveedor.test.ts` | EN CURSO (falta revisar los correos de los demás proveedores) |
+
 Constructora 1-1-2027 02:38: CUMPLIDO con evidencia REQ-307, 11925, 12488, 12494 (publicados y prueba verde).
 Constructora 31-12 20:38 (auditoría): suite 9838/9838, tsc 0, folios bien. CUMPLIDO con evidencia: REQ-11988, 11995, 12450, 12484.
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
