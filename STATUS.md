@@ -1,5 +1,6 @@
 # STATUS — travel-puzzle-web
 
+Constructora 1-1-2027: REQ-10677, el resumen diario también sale por correo (falta publicar y confirmar que llega). | `src/proveedores/resumen-diario.ts` | `resumen-diario.test.ts` |
 Constructora 1-1-2027 02:38: CUMPLIDO con evidencia REQ-307, 11925, 12488, 12494 (publicados y prueba verde).
 Constructora 31-12 20:38 (auditoría): suite 9838/9838, tsc 0, folios bien. CUMPLIDO con evidencia: REQ-11988, 11995, 12450, 12484.
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |

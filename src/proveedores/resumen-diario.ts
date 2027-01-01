@@ -21,6 +21,8 @@ export interface DepsResumenDiario {
   consultas: ConsultasResumenDiario;
   avisar: (numero: string, texto: string) => Promise<void>;
   destinos: string[];
+  /** REQ-10677 («A tu correo») */
+  correo?: (asunto: string, texto: string) => Promise<void>;
   hoy: string;
   /** REQ-12268 */
   traducir?: (texto: string) => Promise<string>;
@@ -73,12 +75,17 @@ export async function datosResumenDiario(deps: Omit<DepsResumenDiario, "avisar" 
   return { fecha: fechaCorta(hasta), respondieron, decisiones, ventas, reservas, incidencias, hoy: hoyLista };
 }
 
+// REQ-10677: también por correo, sin el formato de WhatsApp.
 // REQ-10670: manda el mismo texto a cada número; si uno falla, los demás salen y el error se reporta.
 export async function mandarResumenDiario(deps: DepsResumenDiario): Promise<{ enviados: number; errores: string[] }> {
   const texto = textoResumenDiario(await datosResumenDiario(deps));
   const r = { enviados: 0, errores: [] as string[] };
   for (const n of deps.destinos) {
     try { await deps.avisar(n, texto); r.enviados++; } catch (e) { r.errores.push(`${n}: ${(e as Error).message}`); }
+  }
+  if (deps.correo) {
+    const plano = texto.replace(/\*/g, "");
+    try { await deps.correo(plano.split("\n")[0], plano); r.enviados++; } catch (e) { r.errores.push(`correo: ${(e as Error).message}`); }
   }
   return r;
 }
