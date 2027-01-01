@@ -48,6 +48,7 @@ function clienteDeps(env: Env, b: ReturnType<typeof base>): DepsAvisoCliente {
     ...(env.WHATSAPP_NUMBER?.trim() ? { whatsapp: env.WHATSAPP_NUMBER.trim() } : {}), // REQ-11178 REQ-11389
     log: b.log,
     empresa: TERMINOS.split("\n")[0].trim(), siteUrl: site, // REQ-11371: constancia (mismos datos que el «Recibimos tu pago»)
+    itinerario: async (ref) => (await import("@/itinerario/lib/enlace-correo")).urlItinerario(ref, env, new Date()), // REQ-12495
     // REQ-11360
     alternativas: async (ref) => {
       const [{ alternativasPara }, { alternativasDepsFromEnv }] = await Promise.all([import("@/acompanamiento/alternativas"), import("@/acompanamiento/deps")]);

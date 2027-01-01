@@ -92,6 +92,7 @@ export const ConfigReservaSchema = z
     emergencia: z.object({
       telefono: z.string().trim().regex(/^\+\d[\d ]{6,20}$/), fuente: texto(300),
       oficina: z.string().trim().regex(/^\+\d[\d ]{6,20}$/).optional(),
+      sinWhatsapp: z.boolean().optional(), // REQ-12519: el chat del viajero va por correo
     }).nullable().default(null),
     /** REQ-11872: el teléfono de emergencias 24 h lo da el operador en cada confirmación; el formulario lo pide. Sin columna en D1. */
     emergenciaAlConfirmar: z.boolean().default(false),

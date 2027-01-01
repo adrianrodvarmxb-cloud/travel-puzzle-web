@@ -19781,5 +19781,440 @@
       ],
       "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, based on the public sources linked (checked on 31 December 2026) and the site's catalog."
     }
+  },
+  {
+    "pais": "es",
+    "ciudad": "toledo",
+    "publishedAt": "2027-01-01",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "nombre": "Toledo",
+    "targetTerm": "que hacer en toledo",
+    "titulo": "Qué hacer en Toledo: catedral, judería y miradores",
+    "enBreve": "En Toledo conviene dedicar al menos un día a la catedral, el Alcázar, la judería con sus dos sinagogas y los miradores. La ciudad es Patrimonio Mundial desde 1986, según [Ciudades Patrimonio](https://ciudadespatrimonio.org/toledo.php), y en tren desde Madrid se llega en alrededor de media hora, según la [ruta oficial de turismo de España](https://www.spain.info/es/ruta/toledo/).",
+    "sections": [
+      {
+        "h2": "¿Cómo llegar a Toledo desde Madrid?",
+        "answer": "En tren desde Atocha en alrededor de media hora, según [Spain.info](https://www.spain.info/es/ruta/toledo/); en autobús desde Plaza Elíptica el viaje toma cerca de una hora, según la [página del destino](https://www.spain.info/es/destino/toledo/).",
+        "body": [
+          "La estación de tren queda a unos 2 kilómetros de la catedral, unos 25 minutos a pie, y hay autobuses urbanos hacia el centro, indica [Spain.info](https://www.spain.info/es/destino/toledo/). Si vas en coche, la ruta es por la autovía A-42, según la misma [ficha](https://www.spain.info/es/destino/toledo/).",
+          "Sal temprano: así recorres el casco antiguo antes de que lleguen los grupos de media mañana y tienes tiempo para subir y bajar las cuestas con calma."
+        ]
+      },
+      {
+        "h2": "¿Qué ver en un día en Toledo?",
+        "answer": "La catedral, el Alcázar, Santo Tomé con «El entierro del conde de Orgaz», la judería y San Juan de los Reyes, según la [ruta de un día](https://www.spain.info/es/ruta/toledo/).",
+        "body": [
+          "En la judería están la sinagoga del Tránsito, con el Museo Sefardí, y Santa María la Blanca, que [Turismo de España](https://www.spain.info/es/destino/toledo/) describe como la más antigua de la ciudad. La catedral es del siglo XIII, según la misma [fuente](https://www.spain.info/es/destino/toledo/).",
+          "Las entradas de la catedral se compran en la oficina frente a la Puerta Llana o en línea, explica la [ruta oficial](https://www.spain.info/es/ruta/toledo/). Para cerrar el día, la misma página propone ver el atardecer desde el mirador del Parador."
+        ]
+      },
+      {
+        "h2": "¿Por qué Toledo es Patrimonio Mundial?",
+        "answer": "Fue inscrita en la lista de la UNESCO el 26 de noviembre de 1986, según el [Grupo de Ciudades Patrimonio](https://ciudadespatrimonio.org/toledo.php).",
+        "body": [
+          "Fue municipio romano y capital visigoda, y en el siglo XVI fue sede del poder de Carlos V, resume esa [ficha](https://ciudadespatrimonio.org/toledo.php). El Greco llegó a la ciudad en 1577, de acuerdo con la misma [página](https://ciudadespatrimonio.org/toledo.php), y por eso su pintura aparece en varias visitas.",
+          "Muchos conventos no abren al público salvo en rutas guiadas especiales, así que confirma antes de incluirlos en tu plan."
+        ]
+      },
+      {
+        "h2": "¿Cómo reservar recorridos en Toledo?",
+        "answer": "Revisa la página de la ciudad y elige primero las experiencias de pago si buscas algo concreto; después, los recorridos a pie.",
+        "body": [
+          "En [experiencias en Toledo](/destinos/es/toledo) encuentras lo que hay disponible para reservar. En los free tours reservas sin pagar y al terminar le das al guía la cantidad que te parezca justa. También puedes revisar [viajes por España](/destinos/es) y sumar la ciudad a una ruta por [Madrid](/destinos/es/madrid).",
+          "Reserva con anticipación en fines de semana y en fiestas locales, y lleva calzado cómodo: el centro está lleno de pendientes y calles empedradas."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 1 de enero de 2027) y del catálogo del sitio.",
+    "en": {
+      "nombre": "Toledo",
+      "targetTerm": "things to do in toledo spain",
+      "titulo": "Things to do in Toledo Spain: cathedral and views",
+      "enBreve": "Give Toledo at least a day for the cathedral, the Alcázar, the Jewish quarter with its two synagogues and the viewpoints. It has been a World Heritage city since 1986, according to [Heritage Cities](https://ciudadespatrimonio.org/toledo.php), and the train from Madrid takes about half an hour, according to [Spain's tourism route](https://www.spain.info/es/ruta/toledo/).",
+      "sections": [
+        {
+          "h2": "How do you get to Toledo from Madrid?",
+          "answer": "By train from Atocha in about half an hour, according to [Spain.info](https://www.spain.info/es/ruta/toledo/); the bus from Plaza Elíptica takes around an hour, says the [destination page](https://www.spain.info/es/destino/toledo/).",
+          "body": [
+            "The train station is about 2 kilometres from the cathedral, roughly a 25 minute walk, and city buses run to the centre, notes [Spain.info](https://www.spain.info/es/destino/toledo/). Drivers take the A-42 motorway, according to the same [page](https://www.spain.info/es/destino/toledo/).",
+            "Leave early so you can walk the old town before the mid-morning groups arrive and take the hills at an easy pace."
+          ]
+        },
+        {
+          "h2": "What can you see in one day in Toledo?",
+          "answer": "The cathedral, the Alcázar, Santo Tomé with The Burial of the Count of Orgaz, the Jewish quarter and San Juan de los Reyes, following the [one day route](https://www.spain.info/es/ruta/toledo/).",
+          "body": [
+            "The Jewish quarter holds the Tránsito synagogue, home to the Sephardic Museum, and Santa María la Blanca, which [Spain's tourism board](https://www.spain.info/es/destino/toledo/) describes as the oldest in the city. The cathedral dates from the 13th century, per the same [source](https://www.spain.info/es/destino/toledo/).",
+            "Cathedral tickets are sold at the office opposite the Puerta Llana or online, explains the [official route](https://www.spain.info/es/ruta/toledo/). To end the day, that page suggests watching the sunset from the Parador viewpoint."
+          ]
+        },
+        {
+          "h2": "Why is Toledo a World Heritage city?",
+          "answer": "It was inscribed on the UNESCO list on 26 November 1986, according to the [Heritage Cities group](https://ciudadespatrimonio.org/toledo.php).",
+          "body": [
+            "It was a Roman town and the Visigothic capital, and in the 16th century a seat of power under Charles V, says that [profile](https://ciudadespatrimonio.org/toledo.php). El Greco arrived in 1577, according to the same [page](https://ciudadespatrimonio.org/toledo.php), which is why his painting shows up in several visits.",
+            "Many convents are closed to the public except on special guided routes, so check before adding them to your plan."
+          ]
+        },
+        {
+          "h2": "How do you book tours in Toledo?",
+          "answer": "Check the city page and choose paid experiences first if you want something specific, then the walking tours.",
+          "body": [
+            "The [experiences in Toledo](/destinos/es/toledo) page shows what can be booked. With a free tour you book without paying and, at the end, you give the guide whatever amount you think is fair. You can also browse [trips around Spain](/destinos/es) and pair the city with [Madrid](/destinos/es/madrid).",
+            "Book ahead for weekends and local festivals, and wear comfortable shoes: the centre is full of slopes and cobbled streets."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, using the public sources linked (checked on 1 January 2027) and the site catalogue."
+    }
+  },
+  {
+    "pais": "it",
+    "ciudad": "palermo",
+    "publishedAt": "2027-01-01",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "nombre": "Palermo",
+    "targetTerm": "que hacer en palermo",
+    "titulo": "Qué hacer en Palermo: Palacio Normando y Monreale",
+    "enBreve": "En Palermo lo principal es el itinerario árabe-normando: el Palacio de los Normandos con la Capilla Palatina, las iglesias del centro y la catedral de Monreale. La UNESCO lo inscribió en 2015, según [Italia.it](https://www.italia.it/en/sicily/palermo/things-to-do/arab-norman-palermo-churches-cefalu-monreale), y el palacio cierra el 25 de diciembre y el 1 de enero, según la [Fundación Federico II](https://www.federicosecondo.org/?p=8541).",
+    "sections": [
+      {
+        "h2": "¿Cuándo visitar la Capilla Palatina?",
+        "answer": "De lunes a sábado el último acceso es a las 16:30 y en domingos y festivos a las 12:30, según la [página de visitantes](https://www.federicosecondo.org/?p=8541).",
+        "body": [
+          "Los domingos la capilla cierra al público de 9:30 a 11:00, y pueden existir cierres sin aviso por actos institucionales o religiosos, advierte la [Fundación Federico II](https://www.federicosecondo.org/?p=8541).",
+          "La entrada completa cuesta 19 euros de jueves a lunes y en festivos, y 15,50 euros martes y miércoles, cuando cambia lo que incluye, según la misma [página](https://www.federicosecondo.org/?p=8541). La venta en línea termina 20 minutos antes del último acceso, indica la [fuente](https://www.federicosecondo.org/?p=8541)."
+        ]
+      },
+      {
+        "h2": "¿Qué es el Palermo árabe-normando?",
+        "answer": "Un conjunto de nueve edificios en Palermo, Monreale y Cefalú, levantados bajo el reino normando de Sicilia (1130-1194), según [Italia.it](https://www.italia.it/en/sicily/palermo/things-to-do/arab-norman-palermo-churches-cefalu-monreale).",
+        "body": [
+          "Incluye el Palacio de los Normandos, San Giovanni degli Eremiti, la Martorana, San Cataldo, la Zisa y el puente del Almirante, además de las catedrales de Cefalú y Monreale, según la [misma ficha](https://www.italia.it/en/sicily/palermo/things-to-do/arab-norman-palermo-churches-cefalu-monreale).",
+          "La catedral de Palermo se consagró en 1185, de acuerdo con la [página de turismo de Italia](https://www.italia.it/en/sicily/palermo/things-to-do/arab-norman-palermo-churches-cefalu-monreale). La mezcla de arte islámico, bizantino y latino es lo que distingue el recorrido, así que conviene ir sin prisa y mirar los techos."
+        ]
+      },
+      {
+        "h2": "¿Vale la pena ir a Monreale o a Cefalú?",
+        "answer": "Sí: Monreale está a unos 5 kilómetros de Palermo y Cefalú a poco más de una hora, según [Italia.it](https://www.italia.it/en/sicily/palermo/things-to-do/arab-norman-palermo-churches-cefalu-monreale).",
+        "body": [
+          "La catedral de Monreale conserva 6 340 metros cuadrados de mosaicos, según la [misma fuente](https://www.italia.it/en/sicily/palermo/things-to-do/arab-norman-palermo-churches-cefalu-monreale). Puede ser una salida de medio día.",
+          "Cefalú pide una jornada más amplia para combinar la catedral con el casco antiguo y la orilla del mar."
+        ]
+      },
+      {
+        "h2": "¿Cómo organizar los recorridos?",
+        "answer": "Reserva primero las visitas de pago con horario y deja el paseo por el centro para el resto del día.",
+        "body": [
+          "En [experiencias en Palermo](/destinos/it/palermo) está lo que hay disponible. En los free tours reservas sin pagar y al terminar le das al guía la cantidad que te parezca justa. También puedes ver [viajes por Italia](/destinos/it) y combinar con [Nápoles](/destinos/it/napoles).",
+          "Para las iglesias lleva hombros y rodillas cubiertos y ropa ligera si viajas en verano."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 1 de enero de 2027) y del catálogo del sitio.",
+    "en": {
+      "nombre": "Palermo",
+      "targetTerm": "things to do in palermo sicily",
+      "titulo": "Things to do in Palermo Sicily: Norman art route",
+      "enBreve": "The highlight in Palermo is the Arab-Norman route: the Norman Palace with the Palatine Chapel, the churches in the centre and Monreale Cathedral. UNESCO listed it in 2015, according to [Italia.it](https://www.italia.it/en/sicily/palermo/things-to-do/arab-norman-palermo-churches-cefalu-monreale), and the palace closes on 25 December and 1 January, says the [Federico II Foundation](https://www.federicosecondo.org/?p=8541).",
+      "sections": [
+        {
+          "h2": "When should you visit the Palatine Chapel?",
+          "answer": "Monday to Saturday the last admission is at 16:30, and on Sundays and holidays at 12:30, according to the [visitor page](https://www.federicosecondo.org/?p=8541).",
+          "body": [
+            "On Sundays the chapel closes to the public from 9:30 to 11:00, and there can be unannounced closures for institutional or religious events, warns the [Federico II Foundation](https://www.federicosecondo.org/?p=8541).",
+            "A full ticket costs 19 euros Thursday to Monday and on holidays, and 15.50 euros on Tuesdays and Wednesdays, when what it covers changes, per the same [page](https://www.federicosecondo.org/?p=8541). Online sales end 20 minutes before the last admission, says the [source](https://www.federicosecondo.org/?p=8541)."
+          ]
+        },
+        {
+          "h2": "What is Arab-Norman Palermo?",
+          "answer": "A set of nine buildings in Palermo, Monreale and Cefalù from the Norman Kingdom of Sicily (1130-1194), according to [Italia.it](https://www.italia.it/en/sicily/palermo/things-to-do/arab-norman-palermo-churches-cefalu-monreale).",
+          "body": [
+            "It includes the Norman Palace, San Giovanni degli Eremiti, the Martorana, San Cataldo, the Zisa and the Admiral's Bridge, plus the cathedrals of Cefalù and Monreale, per the [same page](https://www.italia.it/en/sicily/palermo/things-to-do/arab-norman-palermo-churches-cefalu-monreale).",
+            "Palermo Cathedral was consecrated in 1185, according to [Italy's tourism site](https://www.italia.it/en/sicily/palermo/things-to-do/arab-norman-palermo-churches-cefalu-monreale). The blend of Islamic, Byzantine and Latin art is what sets the route apart, so take your time and look up at the ceilings."
+          ]
+        },
+        {
+          "h2": "Are Monreale and Cefalù worth it?",
+          "answer": "Yes: Monreale is about 5 kilometres from Palermo and Cefalù is just over an hour away, says [Italia.it](https://www.italia.it/en/sicily/palermo/things-to-do/arab-norman-palermo-churches-cefalu-monreale).",
+          "body": [
+            "Monreale Cathedral keeps 6,340 square metres of mosaics, according to the [same source](https://www.italia.it/en/sicily/palermo/things-to-do/arab-norman-palermo-churches-cefalu-monreale). It works as a half day outing.",
+            "Cefalù deserves a longer day to combine the cathedral with the old town and the seafront."
+          ]
+        },
+        {
+          "h2": "How do you plan your tours?",
+          "answer": "Book the timed, paid visits first and keep the walk through the centre for the rest of the day.",
+          "body": [
+            "The [experiences in Palermo](/destinos/it/palermo) page shows what is available. With a free tour you book without paying and, at the end, you give the guide whatever amount you think is fair. You can also browse [trips around Italy](/destinos/it) and pair it with [Naples](/destinos/it/napoles).",
+            "For churches, cover shoulders and knees, and pack light clothes if you travel in summer."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, using the public sources linked (checked on 1 January 2027) and the site catalogue."
+    }
+  },
+  {
+    "pais": "lv",
+    "ciudad": "riga",
+    "publishedAt": "2027-01-01",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "nombre": "Riga",
+    "targetTerm": "que hacer en riga",
+    "titulo": "Qué hacer en Riga: Cabezas Negras y Art Nouveau",
+    "enBreve": "En Riga conviene empezar en la plaza del Ayuntamiento con la Casa de las Cabezas Negras y seguir hacia la calle Alberta para ver arquitectura modernista. La casa abre de 10:00 a 17:00 según su [página oficial](https://melngalvjunams.lv/en/visit-us/exposition-and-working-hours), y el Centro de Art Nouveau está en Alberta iela 12, según [Latvia Travel](https://www.latvia.travel/en/node/221).",
+    "sections": [
+      {
+        "h2": "¿Cómo visitar la Casa de las Cabezas Negras?",
+        "answer": "Está en Rātslaukums 7 y abre todos los días de 10:00 a 17:00, con excepciones publicadas en su [página de horarios](https://melngalvjunams.lv/en/visit-us/exposition-and-working-hours).",
+        "body": [
+          "En enero de 2027 cierra al público los días 8, 15, 23 y 30, y el 1 de enero no abre, según el [calendario oficial](https://melngalvjunams.lv/en/visit-us/exposition-and-working-hours). El 16 y el 29 de enero el horario es reducido, indica la misma [página](https://melngalvjunams.lv/en/visit-us/exposition-and-working-hours).",
+          "La entrada con café cuesta 12 euros y las visitas guiadas en inglés 55 euros, con reserva previa, de acuerdo con la [tarifa publicada](https://melngalvjunams.lv/en/visit-us/exposition-and-working-hours). La página también ofrece audioguía en 13 idiomas por 4 euros, según la [misma fuente](https://melngalvjunams.lv/en/visit-us/exposition-and-working-hours)."
+        ]
+      },
+      {
+        "h2": "¿Dónde ver el Art Nouveau de Riga?",
+        "answer": "En la calle Alberta: el Centro de Art Nouveau ocupa un departamento de un edificio terminado en 1903, según [Latvia Travel](https://www.latvia.travel/en/node/221).",
+        "body": [
+          "Ahí vivió y trabajó el arquitecto Konstantīns Pēkšēns hasta 1907, y los interiores recrean el estado de 1903, explica el [portal oficial de turismo](https://www.latvia.travel/en/node/221). Confirma horarios antes de ir, porque esa ficha no los publica.",
+          "Deja tiempo para caminar la calle y mirar las fachadas: buena parte del interés está afuera."
+        ]
+      },
+      {
+        "h2": "¿Cómo llegar al centro?",
+        "answer": "Desde la plaza de la Casa de las Cabezas Negras hay unos 900 metros a la estación de tren y 800 metros a la de autobuses, según la [propia casa](https://melngalvjunams.lv/en/visit-us/exposition-and-working-hours).",
+        "body": [
+          "El aeropuerto internacional queda a 11 kilómetros y el puerto de pasajeros a 1,8 kilómetros, indica la [misma página](https://melngalvjunams.lv/en/visit-us/exposition-and-working-hours).",
+          "El centro histórico se recorre bien a pie; lleva abrigo en invierno, cuando oscurece temprano."
+        ]
+      },
+      {
+        "h2": "¿Cómo reservar recorridos en Riga?",
+        "answer": "Mira primero las experiencias con costo disponibles y después los recorridos a pie.",
+        "body": [
+          "En [experiencias en Riga](/destinos/lv/riga) está lo que hay para reservar. En los free tours reservas sin pagar y al terminar le das al guía la cantidad que te parezca justa. Si buscas sumar más países del Báltico, revisa [viajes por Letonia](/destinos/lv).",
+          "Reserva con tiempo las visitas guiadas de los edificios, porque piden cita."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 1 de enero de 2027) y del catálogo del sitio.",
+    "en": {
+      "nombre": "Riga",
+      "targetTerm": "things to do in riga latvia",
+      "titulo": "Things to do in Riga Latvia: Blackheads and more",
+      "enBreve": "In Riga, start at Town Hall Square with the House of the Black Heads and continue to Alberta Street for Art Nouveau architecture. The house opens 10:00 to 17:00 according to its [official page](https://melngalvjunams.lv/en/visit-us/exposition-and-working-hours), and the Art Nouveau Centre is at Alberta iela 12, says [Latvia Travel](https://www.latvia.travel/en/node/221).",
+      "sections": [
+        {
+          "h2": "How do you visit the House of the Black Heads?",
+          "answer": "It is at Rātslaukums 7 and opens daily from 10:00 to 17:00, with exceptions listed on its [hours page](https://melngalvjunams.lv/en/visit-us/exposition-and-working-hours).",
+          "body": [
+            "In January 2027 it closes to visitors on the 8th, 15th, 23rd and 30th, and does not open on 1 January, per the [official calendar](https://melngalvjunams.lv/en/visit-us/exposition-and-working-hours). Hours are shorter on 16 and 29 January, says the same [page](https://melngalvjunams.lv/en/visit-us/exposition-and-working-hours).",
+            "Entry with coffee costs 12 euros and guided tours in English 55 euros, booked in advance, according to the [published prices](https://melngalvjunams.lv/en/visit-us/exposition-and-working-hours). An audio guide in 13 languages costs 4 euros, says the [same source](https://melngalvjunams.lv/en/visit-us/exposition-and-working-hours)."
+          ]
+        },
+        {
+          "h2": "Where can you see Art Nouveau in Riga?",
+          "answer": "On Alberta Street: the Art Nouveau Centre occupies an apartment in a building completed in 1903, according to [Latvia Travel](https://www.latvia.travel/en/node/221).",
+          "body": [
+            "The architect Konstantīns Pēkšēns lived and worked there until 1907, and the interiors recreate its 1903 look, explains the [official tourism portal](https://www.latvia.travel/en/node/221). Check opening hours before you go, since that page does not list them.",
+            "Leave time to walk the street and look at the facades: much of the appeal is outside."
+          ]
+        },
+        {
+          "h2": "How do you get to the centre?",
+          "answer": "From the square it is about 900 metres to the train station and 800 metres to the bus station, per the [house itself](https://melngalvjunams.lv/en/visit-us/exposition-and-working-hours).",
+          "body": [
+            "The international airport is 11 kilometres away and the passenger port 1.8 kilometres, says the [same page](https://melngalvjunams.lv/en/visit-us/exposition-and-working-hours).",
+            "The historic centre is easy to cover on foot; pack a warm coat in winter, when it gets dark early."
+          ]
+        },
+        {
+          "h2": "How do you book tours in Riga?",
+          "answer": "Look at the paid experiences first and then the walking tours.",
+          "body": [
+            "The [experiences in Riga](/destinos/lv/riga) page shows what can be booked. With a free tour you book without paying and, at the end, you give the guide whatever amount you think is fair. To add more of the country, see [trips around Latvia](/destinos/lv).",
+            "Book guided building visits early, since they require an appointment."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, using the public sources linked (checked on 1 January 2027) and the site catalogue."
+    }
+  },
+  {
+    "pais": "al",
+    "ciudad": "berat",
+    "publishedAt": "2027-01-01",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "nombre": "Berat",
+    "targetTerm": "que hacer en berat",
+    "titulo": "Qué hacer en Berat: barrios, castillo y Onufri",
+    "enBreve": "En Berat lo principal es recorrer los barrios de Mangalem, Gorica y Kalaja y visitar el Museo Nacional Onufri. La ciudad es parte del Patrimonio Mundial junto con Gjirokastra, según la [ficha del sitio](https://en.wikipedia.org/wiki/Historic_Centres_of_Berat_and_Gjirokastra), y el museo cierra los lunes, según la [alcaldía de Berat](https://bashkiaberat.gov.al/onufri-national-museum/).",
+    "sections": [
+      {
+        "h2": "¿Por qué Berat es Patrimonio Mundial?",
+        "answer": "La UNESCO reconoce los centros históricos de Berat y Gjirokastra; la referencia es la 569, con Gjirokastra inscrita en 2005 y la ampliación a Berat en 2008, según [Wikipedia](https://en.wikipedia.org/wiki/Historic_Centres_of_Berat_and_Gjirokastra).",
+        "body": [
+          "Los barrios que destacan en Berat son Mangalem, Gorica y Kalaja, además de la iglesia de la Santísima Trinidad y la mezquita de los Solteros, según esa [ficha](https://en.wikipedia.org/wiki/Historic_Centres_of_Berat_and_Gjirokastra).",
+          "Sube con calma: el barrio del castillo tiene pendientes y piso empedrado, así que conviene calzado con buena suela."
+        ]
+      },
+      {
+        "h2": "¿Cómo es el Museo Onufri?",
+        "answer": "Está en la antigua catedral de la Dormición de Santa María, del siglo XVIII, y reúne iconos de los siglos XIV al XIX, según la [alcaldía](https://bashkiaberat.gov.al/onufri-national-museum/).",
+        "body": [
+          "De octubre a abril abre de martes a sábado de 9:00 a 16:00 y los domingos hasta las 14:00; de mayo a septiembre abre de 9:00 a 13:00 y de 16:00 a 19:00, y el domingo hasta las 14:00, indica la [misma página](https://bashkiaberat.gov.al/onufri-national-museum/).",
+          "La entrada se publica en 200 lek, pero la ficha es de 2010, así que confirma precio y horario antes de ir con la [institución](https://bashkiaberat.gov.al/onufri-national-museum/)."
+        ]
+      },
+      {
+        "h2": "¿Qué historia hay detrás de la ciudad?",
+        "answer": "Berat pasó por manos bizantinas, búlgaras y otomanas; los otomanos la tomaron en 1385, según la [historia de la ciudad](https://en.wikipedia.org/wiki/Berat).",
+        "body": [
+          "El emperador Basilio II la ocupó en 1018 y el Segundo Imperio búlgaro la recuperó en 1203, relata esa [fuente](https://en.wikipedia.org/wiki/Berat). Hoy el municipio tiene 62 232 habitantes según el censo de 2023, de acuerdo con la [misma página](https://en.wikipedia.org/wiki/Berat).",
+          "Esa mezcla explica que convivan iglesias y mezquitas en distancias muy cortas."
+        ]
+      },
+      {
+        "h2": "¿Cómo armar la visita?",
+        "answer": "Empieza por el castillo y el museo por la mañana y cruza después a Gorica.",
+        "body": [
+          "En [experiencias en Berat](/destinos/al/berat) está lo que hay disponible. En los free tours reservas sin pagar y al terminar le das al guía la cantidad que te parezca justa. Puedes sumar [Tirana](/destinos/al/tirana) o revisar [viajes por Albania](/destinos/al).",
+          "Si vas en verano, evita las horas de más calor para subir."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 1 de enero de 2027) y del catálogo del sitio.",
+    "en": {
+      "nombre": "Berat",
+      "targetTerm": "things to do in berat albania",
+      "titulo": "Things to do in Berat Albania: old town and icons",
+      "enBreve": "In Berat the main thing is to walk the Mangalem, Gorica and Kalaja quarters and visit the Onufri National Museum. The city is a World Heritage site together with Gjirokastra, according to the [site profile](https://en.wikipedia.org/wiki/Historic_Centres_of_Berat_and_Gjirokastra), and the museum closes on Mondays, says [Berat town hall](https://bashkiaberat.gov.al/onufri-national-museum/).",
+      "sections": [
+        {
+          "h2": "Why is Berat a World Heritage site?",
+          "answer": "UNESCO recognizes the historic centres of Berat and Gjirokastra, reference 569, with Gjirokastra listed in 2005 and the extension to Berat in 2008, according to [Wikipedia](https://en.wikipedia.org/wiki/Historic_Centres_of_Berat_and_Gjirokastra).",
+          "body": [
+            "The highlights in Berat are the Mangalem, Gorica and Kalaja quarters, Holy Trinity Church and the Bachelors' Mosque, per that [profile](https://en.wikipedia.org/wiki/Historic_Centres_of_Berat_and_Gjirokastra).",
+            "Climb slowly: the castle quarter has steep slopes and cobbles, so wear shoes with good soles."
+          ]
+        },
+        {
+          "h2": "What is the Onufri Museum like?",
+          "answer": "It is in the former Cathedral of the Dormition of St Mary, from the 18th century, and holds icons from the 14th to the 19th century, according to [town hall](https://bashkiaberat.gov.al/onufri-national-museum/).",
+          "body": [
+            "From October to April it opens Tuesday to Saturday from 9:00 to 16:00 and Sunday until 14:00; from May to September it opens 9:00 to 13:00 and 16:00 to 19:00, and Sunday until 14:00, says the [same page](https://bashkiaberat.gov.al/onufri-national-museum/).",
+            "The ticket is listed at 200 lek, but the page dates from 2010, so confirm price and hours with the [institution](https://bashkiaberat.gov.al/onufri-national-museum/) before you go."
+          ]
+        },
+        {
+          "h2": "What is the history of the city?",
+          "answer": "Berat passed through Byzantine, Bulgarian and Ottoman hands; the Ottomans took it in 1385, according to the [city's history](https://en.wikipedia.org/wiki/Berat).",
+          "body": [
+            "Emperor Basil II occupied it in 1018 and the Second Bulgarian Empire retook it in 1203, says that [source](https://en.wikipedia.org/wiki/Berat). Today the municipality has 62,232 residents, per the 2023 census cited on the [same page](https://en.wikipedia.org/wiki/Berat).",
+            "That mix is why churches and mosques sit very close to each other."
+          ]
+        },
+        {
+          "h2": "How do you plan the visit?",
+          "answer": "Start with the castle and the museum in the morning, then cross over to Gorica.",
+          "body": [
+            "The [experiences in Berat](/destinos/al/berat) page shows what is available. With a free tour you book without paying and, at the end, you give the guide whatever amount you think is fair. You can add [Tirana](/destinos/al/tirana) or browse [trips around Albania](/destinos/al).",
+            "In summer, avoid climbing during the hottest hours."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, using the public sources linked (checked on 1 January 2027) and the site catalogue."
+    }
+  },
+  {
+    "pais": "uz",
+    "ciudad": "bujara",
+    "publishedAt": "2027-01-01",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "nombre": "Bujará",
+    "targetTerm": "que hacer en bujara",
+    "titulo": "Qué hacer en Bujará: fortaleza, plazas y mausoleo",
+    "enBreve": "En Bujará lo principal es la fortaleza del Ark, el conjunto Lyabi-Khauz, el minarete Kalyan y el mausoleo samánida. El tren rápido Afrosiyob desde Tashkent tarda cerca de 4 horas, según [Advantour](https://www.advantour.com/uzbekistan/tours/bukhara-day-tour.htm), y el Ark conserva museos en su interior, según [Wikipedia](https://en.wikipedia.org/wiki/Ark_of_Bukhara).",
+    "sections": [
+      {
+        "h2": "¿Cómo llegar a Bujará desde Tashkent?",
+        "answer": "En el tren Afrosiyob, con una salida de las 07:30 que llega a las 11:17, según un itinerario de [Advantour](https://www.advantour.com/uzbekistan/tours/bukhara-day-tour.htm).",
+        "body": [
+          "Las dos ciudades están a más de 440 kilómetros y por carretera son unos 600, según la [misma página](https://www.advantour.com/uzbekistan/tours/bukhara-day-tour.htm). Ese operador advierte que si no hay tren rápido puede usarse uno regular.",
+          "Los horarios cambian por temporada, así que compra tu boleto con el horario vigente y no con el del [itinerario publicado](https://www.advantour.com/uzbekistan/tours/bukhara-day-tour.htm)."
+        ]
+      },
+      {
+        "h2": "¿Qué es el Ark de Bujará?",
+        "answer": "Es la ciudadela de la ciudad, con origen hacia el siglo V y la estructura actual del siglo XVI, según la [ficha del Ark](https://en.wikipedia.org/wiki/Ark_of_Bukhara).",
+        "body": [
+          "Sus muros miden de 16 a 20 metros de alto y el recinto ocupa 3,96 hectáreas; en 1920 sufrió daños en la toma soviética, relata la [misma fuente](https://en.wikipedia.org/wiki/Ark_of_Bukhara).",
+          "Dentro hay museo arqueológico, sala del trono, patio de recepciones y la mezquita de la corte, según la [ficha](https://en.wikipedia.org/wiki/Ark_of_Bukhara)."
+        ]
+      },
+      {
+        "h2": "¿Qué más ver en el centro?",
+        "answer": "El conjunto Lyabi-Khauz, la madraza Chor-Minor, las cúpulas comerciales, el minarete Kalyan y la mezquita Bolo-Khauz, según el recorrido de [Advantour](https://www.advantour.com/uzbekistan/tours/bukhara-day-tour.htm).",
+        "body": [
+          "El mausoleo samánida se construyó en el siglo X para la dinastía samánida, según [Wikipedia](https://en.wikipedia.org/wiki/Samanid_Mausoleum). Sus muros tienen unos 1,8 metros de grosor, de acuerdo con la [misma ficha](https://en.wikipedia.org/wiki/Samanid_Mausoleum).",
+          "Con dos días recorres todo con calma; con uno, prioriza el centro."
+        ]
+      },
+      {
+        "h2": "¿Cómo reservar recorridos en Bujará?",
+        "answer": "Revisa la página de la ciudad y elige primero las experiencias con costo.",
+        "body": [
+          "En [experiencias en Bujará](/destinos/uz/bujara) está lo que hay para reservar. En los free tours reservas sin pagar y al terminar le das al guía la cantidad que te parezca justa. Puedes combinar con [Samarcanda](/destinos/uz/samarcanda) y [Tashkent](/destinos/uz/tashkent) o ver [viajes por Uzbekistán](/destinos/uz).",
+          "Lleva agua y protección solar si viajas en verano."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 1 de enero de 2027) y del catálogo del sitio.",
+    "en": {
+      "nombre": "Bukhara",
+      "targetTerm": "things to do in bukhara",
+      "titulo": "Things to do in Bukhara: citadel, squares, tombs",
+      "enBreve": "In Bukhara the highlights are the Ark citadel, the Lyabi-Khauz ensemble, the Kalyan Minaret and the Samanid Mausoleum. The Afrosiyob high-speed train from Tashkent takes about 4 hours, according to [Advantour](https://www.advantour.com/uzbekistan/tours/bukhara-day-tour.htm), and the Ark houses museums, per [Wikipedia](https://en.wikipedia.org/wiki/Ark_of_Bukhara). Two days let you see the city at ease.",
+      "sections": [
+        {
+          "h2": "How do you get to Bukhara from Tashkent?",
+          "answer": "By Afrosiyob train, with a 07:30 departure that arrives at 11:17, according to an [Advantour](https://www.advantour.com/uzbekistan/tours/bukhara-day-tour.htm) itinerary.",
+          "body": [
+            "The two cities are more than 440 kilometres apart and about 600 by road, says the [same page](https://www.advantour.com/uzbekistan/tours/bukhara-day-tour.htm). The operator notes that a regular train may replace the high-speed one.",
+            "Timetables change with the season, so buy your ticket with the current schedule rather than the one on the [published itinerary](https://www.advantour.com/uzbekistan/tours/bukhara-day-tour.htm)."
+          ]
+        },
+        {
+          "h2": "What is the Ark of Bukhara?",
+          "answer": "It is the city citadel, with origins around the 5th century and a present structure from the 16th century, according to the [Ark profile](https://en.wikipedia.org/wiki/Ark_of_Bukhara).",
+          "body": [
+            "Its walls are 16 to 20 metres high and the site covers 3.96 hectares; it was damaged in the Soviet takeover of 1920, says the [same source](https://en.wikipedia.org/wiki/Ark_of_Bukhara).",
+            "Inside are an archaeological museum, the throne room, a reception court and the court mosque, per the [profile](https://en.wikipedia.org/wiki/Ark_of_Bukhara)."
+          ]
+        },
+        {
+          "h2": "What else should you see in the centre?",
+          "answer": "The Lyabi-Khauz ensemble, the Chor-Minor Madrasah, the trading domes, the Kalyan Minaret and the Bolo-Khauz Mosque, following the [Advantour](https://www.advantour.com/uzbekistan/tours/bukhara-day-tour.htm) route.",
+          "body": [
+            "The Samanid Mausoleum was built in the 10th century for the Samanid dynasty, according to [Wikipedia](https://en.wikipedia.org/wiki/Samanid_Mausoleum). Its walls are about 1.8 metres thick, per the [same profile](https://en.wikipedia.org/wiki/Samanid_Mausoleum).",
+            "Two days let you see it all at ease; with one, focus on the centre."
+          ]
+        },
+        {
+          "h2": "How do you book tours in Bukhara?",
+          "answer": "Check the city page and choose paid experiences first.",
+          "body": [
+            "The [experiences in Bukhara](/destinos/uz/bujara) page shows what can be booked. With a free tour you book without paying and, at the end, you give the guide whatever amount you think is fair. You can combine it with [Samarkand](/destinos/uz/samarcanda) and [Tashkent](/destinos/uz/tashkent) or see [trips around Uzbekistan](/destinos/uz).",
+            "Bring water and sun protection if you travel in summer."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, using the public sources linked (checked on 1 January 2027) and the site catalogue."
+    }
   }
 ]

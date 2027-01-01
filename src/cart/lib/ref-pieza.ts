@@ -7,7 +7,7 @@ import type { ViajeSolicitado } from "@/reservas-proveedor/lib/viaje";
 import type { LineaAutorizada } from "./autorizacion-viaje";
 
 export interface Personas { adults: number; children: number }
-export interface PiezasAutorizadas { lineas: LineaAutorizada[]; servicios: Record<string, string>; personas?: Record<string, Personas>; titular?: { nombre: string; apellidos: string } }
+export interface PiezasAutorizadas { lineas: LineaAutorizada[]; servicios: Record<string, string>; personas?: Record<string, Personas>; titular?: { nombre: string; apellidos: string }; /** REQ-12529: ruta de la ficha por pieza. */ fichas?: Record<string, string> }
 
 // REQ-11701
 export const refDePieza = (folio: string, n: number) => `${folio}-${n}`;
