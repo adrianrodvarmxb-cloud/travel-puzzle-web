@@ -24,6 +24,9 @@ interface ToursHeaderProps {
 }
 
 /** Encabezado oscuro de /tours: H1 = nombre del menú (REQ-174), buscador grande, conteo real y "Ordenar por". */
+/** REQ-12464: la fecha de actualización no le sirve al viajero; oculta, se vuelve a prender aquí. */
+const MOSTRAR_ULTIMA_ACTUALIZACION = false;
+
 export function ToursHeader({ total, lastUpdated, search, onSearch, sort, onSort, suggest = false, crumbs }: ToursHeaderProps) {
   const { t, language } = useLanguage();
   const localize = useLocalizedHref();
@@ -46,7 +49,7 @@ export function ToursHeader({ total, lastUpdated, search, onSearch, sort, onSort
       <div className={`mx-auto max-w-[1280px] px-4 pb-10 md:px-8 ${crumbs?.length ? 'pt-8 md:pt-10' : 'pt-12 md:pt-16'}`}>
         {/* REQ-11274: migas como en destinos (mismo componente y la misma separación hasta el eyebrow). */}
         {crumbs?.length ? <div className="mb-6"><Breadcrumbs items={crumbs} /></div> : null}
-        <p className="font-data mb-3 text-xs uppercase tracking-[0.3em] text-[#EAF54F]">{t('tours.eyebrow', '{count} EXPERIENCES AVAILABLE').replace('{count}', count)}</p>
+        <p role="status" /* REQ-12357 */ className="font-data mb-3 text-xs uppercase tracking-[0.3em] text-[#EAF54F]">{t('tours.eyebrow', '{count} EXPERIENCES AVAILABLE').replace('{count}', count)}</p>
         <h1 className="font-display mb-6 text-4xl font-bold leading-[1.05] text-white md:text-6xl">{t('tours.headline', 'Experiences')}</h1>
         <SuggestBackdrop open={s.open} />
         <form
@@ -67,7 +70,7 @@ export function ToursHeader({ total, lastUpdated, search, onSearch, sort, onSort
           {suggest && <SearchSuggestList state={s} language={language} onPick={pick} />}
         </form>
         <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
-          {lastUpdated && <p className="font-data text-[11px] uppercase tracking-[0.2em] text-[#7C8DBA]">{t('tours.lastUpdated')}: {lastUpdated}</p>}
+          {MOSTRAR_ULTIMA_ACTUALIZACION && lastUpdated && <p className="font-data text-[11px] uppercase tracking-[0.2em] text-[#7C8DBA]">{t('tours.lastUpdated')}: {lastUpdated}</p>}
           <label className="flex items-center gap-3 text-sm text-[#A9B6D6]">
             {t('tours.sort.label', 'Sort by')}
             <select

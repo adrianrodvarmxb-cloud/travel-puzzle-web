@@ -1,5 +1,6 @@
 'use client';
 
+import { ariaCopy } from '@/i18n/lib/aria-copy';
 import Link from '@/components/i18n/LocalizedLink';
 import { useEffect, useState } from 'react';
 import { useLanguage } from '@/lib/language-context';
@@ -58,7 +59,7 @@ export function SiteFooter({ contact, helpEnabled = false }: { contact: FooterCo
   // REQ-1400: pie por columnas Explora · Empresa · Ayuda (reglas en src/layout/lib/nav-model.ts).
   const columns = footerColumns({
     lang: language,
-    labels: { destinos: language === 'es' ? 'Destinos' : 'Destinations', tours: t('nav.tours'), transfers: t('nav.transfers'), blog: 'Blog' },
+    labels: { destinos: ariaCopy(language).destinos, tours: t('nav.tours'), transfers: t('nav.transfers'), blog: 'Blog' },
     transfers: !!transfers,
     primeraPieza: !!primeraPieza,
     blog: !!pages?.blog,

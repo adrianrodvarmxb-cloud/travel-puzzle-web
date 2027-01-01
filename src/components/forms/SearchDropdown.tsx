@@ -1,8 +1,10 @@
 'use client';
 
-import { useState, useEffect, useRef, ReactNode } from 'react';
+import { useState, useEffect, useRef, useId, ReactNode } from 'react';
 import { Input } from '../ui/Input';
 import { Loading } from '../ui/Loading';
+import { useIdioma } from '@/lib/language-context';
+import { ariaCopy } from '@/i18n/lib/aria-copy';
 
 export interface SearchDropdownProps<T> {
   placeholder?: string;
@@ -18,6 +20,8 @@ export interface SearchDropdownProps<T> {
   dropdownClassName?: string;
   maxHeight?: string;
   isLoading?: boolean;
+  /** Para ligar el campo con su <label>. */
+  id?: string;
 }
 
 export function SearchDropdown<T>({
@@ -34,14 +38,18 @@ export function SearchDropdown<T>({
   dropdownClassName = '',
   maxHeight = 'max-h-60',
   isLoading: externalLoading,
+  id,
 }: SearchDropdownProps<T>) {
   const [isOpen, setIsOpen] = useState(false);
   const [searchValue, setSearchValue] = useState(controlledValue || '');
   const [items, setItems] = useState<T[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const idioma = useIdioma(); // REQ-12361
   const [error, setError] = useState<string | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const listId = useId();
+  const [active, setActive] = useState(-1);
 
   // Fetch data when dropdown opens
   useEffect(() => {
@@ -92,6 +100,7 @@ export function SearchDropdown<T>({
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const newValue = e.target.value;
     setSearchValue(newValue);
+    setActive(-1);
     onValueChange?.(newValue);
     
     // Keep dropdown open when typing
@@ -109,6 +118,7 @@ export function SearchDropdown<T>({
     setSearchValue(label);
     onValueChange?.(label);
     onSelect?.(item);
+    setActive(-1);
     setIsOpen(false);
   };
 
@@ -140,8 +150,31 @@ export function SearchDropdown<T>({
 
   const isReallyLoading = externalLoading !== undefined ? externalLoading : isLoading;
 
+  // REQ-12352: flechas, Enter y Escape; el foco se queda en el campo.
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    const n = filteredItems.length;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      setIsOpen(true);
+      if (n) setActive((i) => (e.key === 'ArrowDown' ? (i + 1) % n : (i <= 0 ? n : i) - 1));
+    } else if (e.key === 'Enter' && isOpen && n) {
+      const item = filteredItems[active >= 0 && active < n ? active : 0];
+      if (active < 0 && !searchValue.trim()) return;
+      e.preventDefault();
+      handleSelect(item);
+    } else if (e.key === 'Escape' && isOpen) {
+      e.stopPropagation();
+      e.nativeEvent.stopImmediatePropagation();
+      setIsOpen(false);
+    }
+  };
+
+  useEffect(() => {
+    if (active >= 0) document.getElementById(`${listId}-${active}`)?.scrollIntoView?.({ block: 'nearest' });
+  }, [active, listId]);
+
   return (
-    <div className={`relative ${className}`} ref={containerRef}>
+    <div className={`relative ${className}`} ref={containerRef} onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setIsOpen(false); }}>
       <Input
         ref={inputRef}
         type="text"
@@ -149,11 +182,19 @@ export function SearchDropdown<T>({
         value={displayValue}
         onChange={handleInputChange}
         onFocus={handleInputFocus}
+        onKeyDown={handleKeyDown}
+        id={id}
+        role="combobox"
+        autoComplete="off"
+        aria-autocomplete="list"
+        aria-expanded={isOpen}
+        aria-controls={isOpen ? listId : undefined}
+        aria-activedescendant={isOpen && active >= 0 ? `${listId}-${active}` : undefined}
         className={inputClassName}
       />
 
       {isOpen && (
-        <div className={`absolute top-full left-0 right-0 mt-1 bg-background border border-border rounded-md shadow-lg overflow-hidden z-50 ${maxHeight} overflow-y-auto ${dropdownClassName}`}>
+        <div id={listId} role="listbox" onMouseDown={(e) => e.preventDefault()} className={`absolute top-full left-0 right-0 mt-1 bg-background border border-border rounded-md shadow-lg overflow-hidden z-50 ${maxHeight} overflow-y-auto ${dropdownClassName}`}>
           {isReallyLoading ? (
             <div className="p-4 flex justify-center">
               <Loading size="sm" />
@@ -164,14 +205,17 @@ export function SearchDropdown<T>({
             </div>
           ) : filteredItems.length === 0 ? (
             <div className="p-4 text-sm text-muted-foreground text-center">
-              No results found
+              {ariaCopy(idioma).sinResultados}
             </div>
           ) : (
             filteredItems.map((item, index) => (
               <div
                 key={index}
+                id={`${listId}-${index}`}
+                role="option"
+                aria-selected={index === active}
                 onClick={() => handleSelect(item)}
-                className="px-4 py-2 hover:bg-muted cursor-pointer transition-colors"
+                className={`px-4 py-2 hover:bg-muted cursor-pointer transition-colors ${index === active ? 'bg-muted' : ''}`}
               >
                 {renderItem(item, index)}
               </div>
