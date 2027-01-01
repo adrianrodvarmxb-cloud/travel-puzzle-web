@@ -12,7 +12,7 @@ const resultado: ResultadoAgente = {
   enlace: "https://travelpuzzle.com.mx/destinos/ar/el-calafate/glaciar#solicitar",
 };
 const detalle = {
-  slug: "glaciar", codigo: "TP-43", titulo: "Glaciar Perito Moreno", proveedor: "agencia:secreto", lugar: "El Calafate, Argentina", resumen: "Con guía", duracion: "8 h",
+  slug: "glaciar", codigo: "TP-43", titulo: "Glaciar Perito Moreno", proveedor: "agencia:secreto", lugar: "El Calafate, Argentina", resumen: "Con guía", horarios: null, duracion: "8 h",
   idiomas: ["Español"], precio: { monto: 1817, moneda: "MXN", por: "person" }, precioTexto: "MXN $1,817 por persona", cancelacion: "24 h", puntoEncuentro: null,
   incluye: ["Guía"], noIncluye: ["Comida"], queLlevar: [], requisitos: [], itinerario: [], opciones: [{ id: "interno-1", nombre: "Con navegación", precio: null }], operador: "Tangol Tours",
   reserva: { modo: "request", enlace: "x" }, fotos: [{ url: "https://x/y.jpg", alt: null }], enlace: resultado.enlace, texto: "Precio (dalo así al cliente): …",

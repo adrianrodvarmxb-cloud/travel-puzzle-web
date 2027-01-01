@@ -74,7 +74,7 @@ describe("REQ-10845: Mila ve e informa sobre los tours de Tangol (decisión 40)"
 describe("REQ-11211: la ficha para Mila trae el precio final en pesos", () => {
   it("REQ-12542: la ficha que lee Mila lleva la hora de salida del proveedor; sin dato, null", () => {
     const f = tourFichaModel({ tour: row(), practical }, { lang: "es", env: {} })!;
-    const de = (schedule: string | null) => detalleAgente({ ...f, schedule }, readMila({ ...f, schedule }, { path: "/x" })!, { base: "https://travelpuzzle.com.mx", agencyId: null, proveedor: "tangol" }).horarios;
+    const de = (schedule: string | null) => detalleAgente({ ...f, facts: { ...f.facts, schedule } }, readMila(f, { path: "/x" })!, { base: "https://travelpuzzle.com.mx", agencyId: null, proveedor: "tangol" }).horarios;
     expect(de("18:00")).toBe("18:00");
     expect(de(null)).toBeNull();
   });

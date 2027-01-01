@@ -59,7 +59,7 @@ export function detalleAgente(f: FichaModel, read: MilaRead, o: { base: string; 
     lugar: v.place,
     resumen: v.summary,
     duracion: v.duration,
-    horarios: f.schedule?.trim() || null, // REQ-12542: la hora de salida que ya enseña la ficha
+    horarios: f.facts.schedule?.trim() || null, // REQ-12542: la hora de salida que ya enseña la ficha
     idiomas: v.languages,
     precio: precio(v.price),
     precioTexto: enPesos ?? read.common.priceText, // REQ-11206
