@@ -44,7 +44,7 @@ async function main() {
   for (let n = 31; !dateArg && !comps.length && n <= 365; n++) comps = await api.checkAvailability({ tourId: Number(tourArg), date: (date = dia(n)), rates });
   console.log(`4. Disponibilidad ${date}:`, comps.length, "componentes");
   const comp = pickComponent(comps) ?? comps[0];
-  if (!comp) return console.log("Sin disponibilidad ese día; prueba otra fecha.");
+  if (!comp) return console.log("Sin disponibilidad ese día; prueba otra fecha. Fechas del producto:", JSON.stringify(await api.datesAndDeals(Number(tourArg))).slice(0, 2500));
   const start = await api.startBooking({ totalCustomers: total, agentRef: `TP-PRUEBA-${Date.now()}`, components: [{ componentKey: comp.componentKey }], customers: clientesDePrueba(Object.entries(rates).flatMap(([id, n]) => Array.from({ length: n }, () => tarifasDeShowTour(tourShow).find((t) => t.rateId === id)?.agecat ?? "a"))) });
   console.log("5. Reserva temporal:", start);
   if (start.kind !== "held") return;
