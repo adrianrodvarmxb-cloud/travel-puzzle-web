@@ -4043,6 +4043,7 @@ Falta el OK visual de Adri para encenderlo. REQ-12287, 12289 y 12290 (Holafly y 
 | REQ-12531 | Sin contacto del operador en el itinerario; «Operado por» una vez | NUEVO | `itinerario/lib/sin-contacto.ts`, `lib/view.ts` | `sin-contacto.test.ts`, `view.test.ts` | EN CURSO (falta OK visual) |
 | REQ-12532 | Mila ofrece en el sitio las funciones nuevas cuando existan | NUEVO | por definir | por escribir | PENDIENTE |
 | REQ-12533 | Aviso de cambio de fecha con todos los proveedores | NUEVO | `acompanamiento/lib/lectores.ts`, `vigilancia.ts`, `deps.ts` | `lectores.test.ts`, `vigilancia.test.ts`, `responder.test.ts` | EN CURSO (olas 1 y 2; `reservas-proveedor/lib/correo-cambio.ts`, admin «Avisar al viajero»; falta prueba real y OK visual) |
+| REQ-12509 | Itinerario desde un PDF de cotización | NUEVO | `itinerario/cotizacion/lib/borrador.ts`, `api/admin/viajes/borrador-pdf`, `ItinerarioSection.tsx` | `itinerario/cotizacion/lib/borrador.test.ts` | EN CURSO (apagada) |
 | REQ-12512 | Chat de Mila en el inicio y en todas las secciones | NUEVO (PO 1-1-2027) | — | — | PENDIENTE |
 | REQ-12513 | Mila ofrece ayuda al viajero inactivo o que da vueltas | NUEVO (PO 1-1-2027) | — | — | PENDIENTE |
 | REQ-12514 | Momentos en que Mila ofrece ayuda, con guías UX/UI | NUEVO (PO 1-1-2027) | — | — | EN CURSO |
