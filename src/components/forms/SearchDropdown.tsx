@@ -118,6 +118,7 @@ export function SearchDropdown<T>({
     setSearchValue(label);
     onValueChange?.(label);
     onSelect?.(item);
+    setActive(-1);
     setIsOpen(false);
   };
 
@@ -157,7 +158,7 @@ export function SearchDropdown<T>({
       setIsOpen(true);
       if (n) setActive((i) => (e.key === 'ArrowDown' ? (i + 1) % n : (i <= 0 ? n : i) - 1));
     } else if (e.key === 'Enter' && isOpen && n) {
-      const item = filteredItems[active >= 0 ? active : 0];
+      const item = filteredItems[active >= 0 && active < n ? active : 0];
       if (active < 0 && !searchValue.trim()) return;
       e.preventDefault();
       handleSelect(item);

@@ -157,3 +157,16 @@ describe('REQ-12361: nombres en el idioma del sitio', () => {
     expect(readFileSync('src/components/tours/CardRail.tsx', 'utf8')).toContain('${a.anterior}');
   });
 });
+
+describe('REQ-12352 REQ-12353: teclado con listas cortas y paneles encimados', () => {
+  const lee = (f: string) => readFileSync(f, 'utf8');
+  it('REQ-12352: Enter nunca toma un lugar que ya no existe en la lista', () => {
+    expect(lee('src/components/forms/SearchDropdown.tsx')).toContain('active >= 0 && active < n ? active : 0');
+  });
+  it('REQ-12353: solo el panel de arriba atiende el teclado, sin contar lo oculto', () => {
+    const hook = lee('src/lib/use-modal-focus.ts');
+    expect(hook).toContain('abiertos.at(-1) !== el');
+    expect(hook).toContain('getClientRects().length > 0');
+    expect(lee('src/components/ui/Dropdown.tsx')).toContain('e.stopPropagation()');
+  });
+});

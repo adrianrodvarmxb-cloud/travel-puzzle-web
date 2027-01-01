@@ -42,6 +42,7 @@ export const Dropdown = ({
   // REQ-12358: Escape cierra y devuelve el foco al botón.
   const onKeyDown = (e: React.KeyboardEvent) => {
     if (e.key !== 'Escape' || !isOpen) return;
+    e.stopPropagation();
     setIsOpen(false);
     dropdownRef.current?.querySelector('button')?.focus();
   };
