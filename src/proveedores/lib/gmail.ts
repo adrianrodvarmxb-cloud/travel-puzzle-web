@@ -9,6 +9,11 @@ import { rutaDocumento } from "./documentos";
  * nunca vive en el repo ni en el Worker. */
 export interface GmailCredencial { client_id: string; client_secret: string; refresh_token: string }
 
+/** REQ-12536: en vez del refresh token, la dirección y la llave del puente de Apps Script (src/scripts/gmail-puente/). */
+export interface GmailPuente { url: string; llave: string }
+export type GmailAcceso = GmailCredencial | GmailPuente;
+const PUENTE = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
+
 /** REQ-11295: el scope es solo lectura. */
 export const GMAIL_SCOPE = "https://www.googleapis.com/auth/gmail.readonly";
 /** REQ-11295: topes por corrida (el workflow corre cada hora en horario de oficina). */
@@ -23,10 +28,11 @@ const INTERNO = /@(.+\.)?travelpuzzle\.com(\.mx)?$/i;
 const CORREO = /^[^\s@<>"(),;:]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
 const DOMINIO = /^[a-z0-9.-]+\.[a-z]{2,}$/i;
 
-// REQ-11295: la credencial válida o null (sin ella, la lectura de Gmail queda apagada).
-export function leerCredencial(raw?: string): GmailCredencial | null {
+// REQ-11295, REQ-12536: la credencial o el puente válidos, o null (sin ellos, la lectura de Gmail queda apagada).
+export function leerCredencial(raw?: string): GmailAcceso | null {
   try {
     const v = JSON.parse(raw ?? "");
+    if (typeof v?.url === "string" && PUENTE.test(v.url) && typeof v.llave === "string" && v.llave.length >= 32) return { url: v.url, llave: v.llave };
     const ok = ["client_id", "client_secret", "refresh_token"].every((k) => typeof v?.[k] === "string" && v[k].trim() !== "");
     return ok ? { client_id: v.client_id, client_secret: v.client_secret, refresh_token: v.refresh_token } : null;
   } catch { return null; }

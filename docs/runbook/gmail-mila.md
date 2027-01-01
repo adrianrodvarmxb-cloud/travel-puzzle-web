@@ -6,6 +6,19 @@ Mila lee, solo lectura, el buzón **travelpuzzlemexico@gmail.com** (ahí llegan 
 
 Ningún valor real va en el chat, en el repo ni en este documento. Lo carga el PO.
 
+## Puente de permiso (REQ-12536): el camino recomendado, sin token que renovar
+
+Cambiar la contraseña de Google anula el refresh token (pasos 4 y 5). Con el puente no hay token guardado: un script dentro de la cuenta presta un permiso de solo lectura de una hora. Google dice que [el cambio de contraseña no revoca lo hecho con Apps Script](https://knowledge.workspace.google.com/admin/apps/automatic-oauth-20-token-revocation-upon-password-change); la página es de cuentas de empresa y para @gmail.com falta comprobarlo.
+
+1. Con **travelpuzzlemexico@gmail.com**, entra a https://script.google.com y crea un «Proyecto nuevo».
+2. Pega en `Código.gs` el contenido de `src/scripts/gmail-puente/Code.gs`. En «Configuración del proyecto» marca «Mostrar el archivo de manifiesto appsscript.json» y pega en él `src/scripts/gmail-puente/appsscript.json`. En «Servicios» confirma que aparezca **Gmail**.
+3. En el editor elige la función `crearLlave`, dale «Ejecutar» y acepta el permiso («Configuración avanzada → Ir al proyecto»). La llave sale en el registro de ejecución.
+4. «Implementar → Nueva implementación → Aplicación web», ejecutar como **yo**, acceso **cualquier persona**. Copia la dirección que termina en `/exec`.
+5. En GitHub, en el secreto `GMAIL_TP_OAUTH`, pega en una línea `{"url":"…/exec","llave":"…"}`. La llave no va en el chat ni en el repo.
+6. Actions → «Gmail de proveedores» → «Run workflow». Debe decir `estado: "leido"`.
+
+Quien tenga la dirección y la llave puede leer el correo: si se sospecha, corre otra vez `crearLlave` y cambia el secreto. Si se cambia el script, hay que publicar una versión nueva de la implementación. Para regresar al token, sigue los pasos 1 a 6 de abajo; el lector acepta los dos formatos.
+
 ## 1. Proyecto de Google Cloud
 1. Entra a https://console.cloud.google.com con la cuenta **travelpuzzlemexico@gmail.com**.
 2. Crea un proyecto (por ejemplo «travel-puzzle-mila»).

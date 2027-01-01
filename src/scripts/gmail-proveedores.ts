@@ -15,7 +15,7 @@ async function main() {
   const env = process.env;
   const credencial = leerCredencial(env.GMAIL_TP_OAUTH);
   if (!credencial) {
-    console.log(`::warning::gmail sin credencial${env.GMAIL_TP_OAUTH ? " (el JSON no trae client_id, client_secret y refresh_token)" : ""}: no se lee nada. Guía: docs/runbook/gmail-mila.md`);
+    console.log(`::warning::gmail sin credencial${env.GMAIL_TP_OAUTH ? " (el JSON no trae url y llave, ni client_id, client_secret y refresh_token)" : ""}: no se lee nada. Guía: docs/runbook/gmail-mila.md`);
     return;
   }
   if (!env.MILA_AVISOS_SECRET) {

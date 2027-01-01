@@ -4061,3 +4061,4 @@ Falta el OK visual de Adri para encenderlo. REQ-12287, 12289 y 12290 (Holafly y 
 | REQ-12528 | Ningún pedido queda sin dueño ni seguimiento | NUEVO (rescate 1-1-2027) | — | — | EN CURSO |
 | REQ-12517 | Sitio instalable como app (manifiesto e íconos) | NUEVO (PO 1-1-2027) | `src/app/manifest.ts`, `public/brand/app-*.png` | `src/pwa/lib/instalar.test.ts` | EN CURSO |
 | REQ-12518 | Aviso «Instalar app» en 6 idiomas | NUEVO (PO 1-1-2027) | `src/pwa/lib/instalar.ts`, `src/components/pwa/AvisoInstalar.tsx` | `src/pwa/lib/instalar.test.ts` | EN CURSO |
+| REQ-12536 | Gmail de proveedores sin token que renovar (puente de Apps Script) | NUEVO, cita REQ-11299 | `src/proveedores/gmail.ts`, `src/proveedores/lib/gmail.ts`, `src/scripts/gmail-puente/` | `src/proveedores/lib/gmail.test.ts`, `src/scripts/gmail-puente/puente.test.ts` | EN CURSO |
