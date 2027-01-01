@@ -21,6 +21,8 @@ const FALLBACK: HeroSlide = { image: '/home/hero/venecia.webp', focus: '66% 50%'
 /** Hero: titular fijo, buscador, accesos a ciudades y la ciudad de la foto con sus tours reales. */
 /** Línea amarilla sobre el titular: el logo ya trae el lema (decisión del PO, 3 nov 2026). */
 const SHOW_HERO_EYEBROW = false;
+// REQ-12534: logotipo y eslogan viven en el encabezado; aquí se repetían. Reversible.
+const SHOW_HERO_BRAND = false;
 // REQ-11772: la portada va centrada como la de wtm.com; la tarjeta «En pantalla» y sus puntos quedan ocultos (reversible).
 const SHOW_HERO_CITY_CARD = false;
 // REQ-11785: «que sean solo los videos» (PO, 22-12-2026): las fotos de destinos quedan ocultas (reversible).
@@ -96,17 +98,19 @@ export function HeroSearch({ slides, quickCities, sceneHrefs, suggest = false }:
       <div className="relative mx-auto w-full max-w-[1280px] px-4 pb-20 pt-24 text-center md:px-8 md:pt-28">
         <div className="min-w-0">
           {/* REQ-11772: logotipo grande al centro, como en el video. */}
-          <div className="mb-5 flex flex-col items-center gap-2 [text-shadow:0_2px_18px_rgba(10,19,48,0.85)]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/brand/icono-tp-320.webp" alt="" width={128} height={128} className="h-24 w-auto md:h-32" />
-            <PlatformTextLogo size="xl" layout="brand" onPhoto />
-          </div>
+          {SHOW_HERO_BRAND && (
+            <div className="mb-5 flex flex-col items-center gap-2 [text-shadow:0_2px_18px_rgba(10,19,48,0.85)]">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/icono-tp-320.webp" alt="" width={128} height={128} className="h-24 w-auto md:h-32" />
+              <PlatformTextLogo size="xl" layout="brand" onPhoto />
+            </div>
+          )}
           {SHOW_HERO_EYEBROW && <p className="font-data mb-4 text-[11px] uppercase tracking-[0.3em] text-[#EAF54F] md:text-xs">{c.heroEyebrow}</p>}
           {/* REQ-11604: dos pesos como el logotipo (ligera + seminegrita) y el eslogan de marca en Caveat. */}
-          <h1 className="font-display text-[42px] leading-[1.02] tracking-[-0.02em] text-white [text-shadow:0_2px_18px_rgba(10,19,48,0.85)] md:text-6xl lg:text-7xl">
+          <h1 className="font-display mb-7 text-[42px] leading-[1.02] tracking-[-0.02em] text-white [text-shadow:0_2px_18px_rgba(10,19,48,0.85)] md:text-6xl lg:text-7xl">
             {titular.ligera && <span className="font-extralight">{titular.ligera}</span>}<span className="font-semibold">{titular.fuerte}</span>
           </h1>
-          <p className="font-slogan mb-7 mt-2 text-3xl text-[#EAF54F] md:text-4xl">{c.heroSlogan}</p>
+          {SHOW_HERO_BRAND && <p className="font-slogan mb-7 mt-2 text-3xl text-[#EAF54F] md:text-4xl">{c.heroSlogan}</p>}
           <SuggestBackdrop open={s.open} />
           <form onSubmit={submit} role="search" className="relative z-30 mx-auto flex max-w-2xl gap-2 rounded-2xl border border-white/20 bg-white/10 p-2 backdrop-blur-xl">
             <label htmlFor="home-search" className="sr-only">{c.searchPlaceholder}</label>

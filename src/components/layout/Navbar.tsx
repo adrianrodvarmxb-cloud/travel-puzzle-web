@@ -12,7 +12,7 @@ import { useLocalizedHref } from '@/components/i18n/useLocalizedHref';
 import { useSession, signOut } from 'next-auth/react';
 import { useLanguage } from '@/lib/language-context';
 import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
-import { Logo } from '@/components/layout/Logo';
+import { SLOGAN } from '@/home/lib/slogan';
 import { PlatformTextLogo } from '@/components/layout/PlatformTextLogo';
 import { Button } from '@/components/ui/Button';
 import { Dropdown } from '@/components/ui/Dropdown';
@@ -112,8 +112,13 @@ export const Navbar = ({ overHero = false }: { overHero?: boolean } = {}) => {
           {/* Left: Logo + Brand */}
           <div className="flex items-center gap-2">
             <Link href="/" className="flex items-center gap-2 hover:opacity-90 transition-opacity">
-              <Logo size="lg" shape="circle" />
-              <PlatformTextLogo size="md" color="text-white" layout="brand" onPhoto={clear} className="hidden sm:block" />
+              {/* REQ-12534: una sola marca (globo + nombre + eslogan); el logo redondo traía el nombre dibujado y lo repetía. */}
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/brand/icono-tp-320.webp" alt="" width={56} height={56} className="h-12 w-auto md:h-14" />
+              <span className="flex flex-col leading-none">
+                <PlatformTextLogo size="md" color="text-white" layout="brand" onPhoto={clear} className="max-sm:text-lg" />
+                <span className="font-slogan mt-1 whitespace-nowrap text-sm text-[#EAF54F] md:text-base">{SLOGAN[language] ?? SLOGAN.es}</span>
+              </span>
             </Link>
           </div>
 

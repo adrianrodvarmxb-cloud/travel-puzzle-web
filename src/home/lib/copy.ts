@@ -1,3 +1,4 @@
+import { SLOGAN } from "./slogan";
 import { experiencesCount } from "@/tours/lib/catalog-name";
 
 /** REQ-3381: una pieza de la franja del home. */
@@ -63,7 +64,7 @@ const es = {
   // Diseño tecnológico
   heroHeadline: "Tu próximo viaje, pieza por pieza.",
   /** REQ-11604: eslogan de marca en Caveat bajo el titular. */
-  heroSlogan: "Armamos tu viaje",
+  heroSlogan: SLOGAN.es as string,
   heroPause: "Pausar el video", // REQ-11772
   heroPlay: "Reproducir el video",
   heroEyebrow: "TRAVEL PUZZLE MÉXICO · TE ARMAMOS TU VIAJE",
@@ -158,7 +159,7 @@ const en: Copy = {
   waBubble: "Message us on WhatsApp",
   heroHeadline: "Your next trip, piece by piece.",
   /** REQ-11604: eslogan de marca en Caveat bajo el titular. */
-  heroSlogan: "We build your trip",
+  heroSlogan: SLOGAN.en,
   heroPause: "Pause video", // REQ-11772
   heroPlay: "Play video",
   heroEyebrow: "TRAVEL PUZZLE MÉXICO · TE ARMAMOS TU VIAJE",
@@ -249,7 +250,7 @@ const pt: Copy = {
   waBubble: "Fale conosco pelo WhatsApp",
   heroHeadline: "Sua próxima viagem, peça por peça.",
   /** REQ-11604: eslogan de marca en Caveat bajo el titular. */
-  heroSlogan: "Montamos sua viagem",
+  heroSlogan: SLOGAN.pt,
   onScreen: (n, total) => `NA TELA · ${String(n).padStart(2, "0")} / ${String(total).padStart(2, "0")}`,
   seeToursIn: (c) => `Ver experiências em ${c}`,
   statRatingShort: "AVALIAÇÃO MÉDIA",
@@ -332,7 +333,7 @@ const fr: Copy = {
   waBubble: "Écrivez-nous sur WhatsApp",
   heroHeadline: "Votre prochain voyage, pièce par pièce.",
   /** REQ-11604: eslogan de marca en Caveat bajo el titular. */
-  heroSlogan: "On construit votre voyage",
+  heroSlogan: SLOGAN.fr,
   onScreen: (n, total) => `À L'ÉCRAN · ${String(n).padStart(2, "0")} / ${String(total).padStart(2, "0")}`,
   seeToursIn: (c) => `Voir les expériences à ${c}`,
   statRatingShort: "NOTE MOYENNE",
@@ -415,7 +416,7 @@ const de: Copy = {
   waBubble: "Schreiben Sie uns auf WhatsApp",
   heroHeadline: "Ihre nächste Reise, Stück für Stück.",
   /** REQ-11604: eslogan de marca en Caveat bajo el titular. */
-  heroSlogan: "Wir bauen Ihre Reise",
+  heroSlogan: SLOGAN.de,
   onScreen: (n, total) => `AUF DEM BILDSCHIRM · ${String(n).padStart(2, "0")} / ${String(total).padStart(2, "0")}`,
   seeToursIn: (c) => `Erlebnisse in ${c} ansehen`,
   statRatingShort: "DURCHSCHNITTSBEWERTUNG",
@@ -498,7 +499,7 @@ const it: Copy = {
   waBubble: "Scrivici su WhatsApp",
   heroHeadline: "Il tuo prossimo viaggio, pezzo per pezzo.",
   /** REQ-11604: eslogan de marca en Caveat bajo el titular. */
-  heroSlogan: "Costruiamo il tuo viaggio",
+  heroSlogan: SLOGAN.it,
   onScreen: (n, total) => `SULLO SCHERMO · ${String(n).padStart(2, "0")} / ${String(total).padStart(2, "0")}`,
   seeToursIn: (c) => `Vedi le esperienze a ${c}`,
   statRatingShort: "VALUTAZIONE MEDIA",

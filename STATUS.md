@@ -4061,3 +4061,4 @@ Falta el OK visual de Adri para encenderlo. REQ-12287, 12289 y 12290 (Holafly y 
 | REQ-12528 | Ningún pedido queda sin dueño ni seguimiento | NUEVO (rescate 1-1-2027) | — | — | EN CURSO |
 | REQ-12517 | Sitio instalable como app (manifiesto e íconos) | NUEVO (PO 1-1-2027) | `src/app/manifest.ts`, `public/brand/app-*.png` | `src/pwa/lib/instalar.test.ts` | EN CURSO |
 | REQ-12518 | Aviso «Instalar app» en 6 idiomas | NUEVO (PO 1-1-2027) | `src/pwa/lib/instalar.ts`, `src/components/pwa/AvisoInstalar.tsx` | `src/pwa/lib/instalar.test.ts` | EN CURSO |
+| REQ-12534 | Marca y eslogan una sola vez, en el encabezado | NUEVO (PO 1-1-2027) | `src/components/layout/Navbar.tsx`, `src/components/home/v2/HeroSearch.tsx`, `src/home/lib/slogan.ts` | `src/home/lib/marca-portada.test.ts` | EN CURSO (falta OK visual) |
