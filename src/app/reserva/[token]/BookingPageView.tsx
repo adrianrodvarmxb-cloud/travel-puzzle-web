@@ -44,12 +44,14 @@ export interface BookingPageViewProps {
     lang?: ReservaLang;
     /** REQ-12446: «¿Fuiste a tu tour?» (solo cuando ya terminó). */
     asistencia?: React.ReactNode;
+    /** REQ-12447: otra reserva a la misma hora. */
+    cruce?: string | null;
     /** REQ-10642: voucher, «Antes de ir» y «¿No encuentras a tu guía?» (como GetYourGuide y Civitatis). */
     extras?: { voucherHref: string; free: boolean; guideWa: string | null } | null;
 }
 
 /** Vista de la página (solo presentación). */
-export function BookingPageView({ token, title, firstName, refNumber, status, canCancel, canEdit, changed, offline, days, imageUrl, rows, when, people, tourLang, maps, cal, wa, socials, site, tripUrl, payHref, cancelNotice, accountInvite, lang = 'es', extras = null, asistencia = null }: BookingPageViewProps) {
+export function BookingPageView({ token, title, firstName, refNumber, status, canCancel, canEdit, changed, offline, days, imageUrl, rows, when, people, tourLang, maps, cal, wa, socials, site, tripUrl, payHref, cancelNotice, accountInvite, lang = 'es', extras = null, asistencia = null, cruce = null }: BookingPageViewProps) {
     // REQ-065: el titular sale del estado; solo «active» promete el lugar. REQ-10604: en el idioma de la página.
     const st = { ...bookingHeadline(status, payHref), ...headlineIn(lang, status, payHref) };
     const active = st.active;
@@ -74,6 +76,11 @@ export function BookingPageView({ token, title, firstName, refNumber, status, ca
                     subtitle={<>{t.hello(firstName)} <span className="font-semibold text-white">{title}</span></>}
                 />
 
+                {cruce && (
+                    <section className="px-6 pt-6">
+                        <p role="alert" className="rounded-xl border border-[#F2C94C] bg-[#FFF7E0] p-4 font-semibold text-[#0A1330]">{cruce}</p>
+                    </section>
+                )}
                 {asistencia}
 
                 {payHref && (
