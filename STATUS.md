@@ -4008,12 +4008,9 @@ Falta el OK visual de Adri para encenderlo. REQ-12287, 12289 y 12290 (Holafly y 
 | REQ-12359 | «Agregar a mi viaje» no pierde el foco | Auditoría 24-12 | src/components/ficha/panel/AddToTripForm.tsx | src/lib/a11y-teclado.test.ts | EN CURSO |
 | REQ-12360 | El calendario de Reservar se entiende sin verlo | Auditoría 24-12 | src/components/tours/one/ProviderDateCalendar.tsx | src/lib/a11y-teclado.test.ts | EN CURSO |
 | REQ-12361 | Menú, carrusel y paginación nombrados en el idioma del sitio | Auditoría 24-12 | src/i18n/lib/aria-copy.ts, Navbar.tsx, SiteFooter.tsx, CardRail.tsx | src/lib/a11y-teclado.test.ts | EN CURSO |
-| REQ-12362 | La ficha traducida muestra incluye/no incluye, punto de encuentro y cancelación en el idioma elegido; alemán sin «bei der Veranstalter» ni mezcla de tú y usted (idiomas 2, 4, 8, 9, 14) | Auditoría 24-12 | — | — | PENDIENTE |
-| REQ-12365 | SEO e idioma: hreflang de la ficha en es y en, título del inicio y formato de números por idioma (idiomas 5, 7, 13) | Auditoría 24-12 | — | — | PENDIENTE |
-| REQ-12472 | Turnstile invisible en los formularios (apagado sin llaves) | NUEVO | `src/ops/lib/turnstile.ts`, `turnstile-client.ts`, `worker.ts`, formularios | `src/ops/lib/turnstile.test.ts` | CUMPLIDO |
 | REQ-12362 | Ficha traducida: lo que se compra en el idioma elegido; alemán de usted en la compra | Auditoría 24-12 | `ficha/adapters/trip.ts`, `trips/lib/translation.ts`, `ficha/lib/{visa-pais,correccion-agencia}.ts`, `components/trips/TripFichaUnica.tsx`, textos `de` | `src/ficha/lib/ficha-idiomas.req12362.test.ts` | EN CURSO (ver requisitos) |
 | REQ-12365 | hreflang es/en de la ficha de viaje y miles por idioma | Auditoría 24-12 | `destinations/repository.ts`, `components/tours/ToursHeader.tsx` | `src/ficha/lib/ficha-idiomas.req12362.test.ts` | EN CURSO (falta publicar) |
-| REQ-12472 | Turnstile invisible en los formularios (apagado sin llaves) | NUEVO | `src/ops/lib/turnstile.ts`, `turnstile-client.ts`, `worker.ts`, formularios | `src/ops/lib/turnstile.test.ts` | EN CURSO |
+| REQ-12472 | Turnstile invisible en los formularios (apagado sin llaves) | NUEVO | `src/ops/lib/turnstile.ts`, `turnstile-client.ts`, `worker.ts`, formularios | `src/ops/lib/turnstile.test.ts` | CUMPLIDO |
 
 ## Plan del itinerario digital (01-01-2027; olas 0 a 2 firmadas por el PO el 01-01-2027)
 
