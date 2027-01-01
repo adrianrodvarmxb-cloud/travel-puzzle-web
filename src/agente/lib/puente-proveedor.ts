@@ -15,7 +15,7 @@ export function ventanaPuente(salida: Date, fin: Date | null, ahora: Date): bool
 }
 
 export type ContactoPuente = { canal: "whatsapp"; telefono: string } | { canal: "correo"; correo: string } | { canal: "conversacion" }; // REQ-12276
-type ConfigContacto = { proveedorId: string; correoReservas?: string | null; emergencia?: { telefono: string } | null };
+type ConfigContacto = { proveedorId: string; correoReservas?: string | null; emergencia?: { telefono: string; sinWhatsapp?: boolean } | null };
 type Opciones = { config?: ConfigContacto[]; permisoFreetour?: boolean; encendido?: boolean };
 
 // REQ-11790: proveedores con API, sin alta en la config de reserva. Tangol: WhatsApp de la firma de Hernán Garriga (expediente §2).
@@ -31,7 +31,7 @@ export function contactoProveedor(t: { proveedorId: string; providerPhone?: stri
     return tel ? { canal: "whatsapp", telefono: tel } : null;
   }
   const c = (o.config ?? [...CONFIG_RESERVA_INICIAL, ...SIN_ALTA_RESERVA]).find((x) => x.proveedorId === t.proveedorId);
-  const tel = telefono(c?.emergencia?.telefono);
+  const tel = c?.emergencia?.sinWhatsapp ? null : telefono(c?.emergencia?.telefono); // REQ-12519
   if (tel) return { canal: "whatsapp", telefono: tel };
   return c?.correoReservas ? { canal: "correo", correo: c.correoReservas } : null;
 }

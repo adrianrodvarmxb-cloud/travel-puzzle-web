@@ -25,7 +25,8 @@ const ENTRADAS: Entrada[] = [
     contactoReservas: "Zhou Fan", saludo: "Estimado Zhou Fan, estimada Beibei:", trato: "usted",
     copiasReservas: ["zhoufan@fantasticachina.com", "beibei@fantasticachina.com"],
     // REQ-11191 REQ-11377: asistencia en destino para el voucher (cl. 2.4), correo de Zhou Fan del 16-12-2026; PO «Los dos».
-    emergencia: { telefono: "+86 131 6185 4154", oficina: "+86 10 5869 7082",
+    // REQ-12519: en China no funciona WhatsApp; el chat del viajero sale por correo. Los teléfonos siguen en el voucher.
+    emergencia: { sinWhatsapp: true, telefono: "+86 131 6185 4154", oficina: "+86 10 5869 7082",
       fuente: "Correo de Zhou Fan (zhoufan@fantasticachina.com) del 16 dic 2026 a Claudia (cl. 2.4): oficina 861058697082; solo emergencias 8613161854154" },
     // REQ-11303 (agente Reservas, 17-12-2026): la fuente pasa al convenio firmado v6 (Parte B 15-12, Parte A 16-12).
     // REQ-11665 REQ-11666: recordatorio de pago a 45 días (cl. 3.5: fecha de la factura, referencia de 30 a 45 días antes) y
