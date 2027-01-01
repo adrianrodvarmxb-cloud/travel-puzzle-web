@@ -1,5 +1,9 @@
 # STATUS — travel-puzzle-web
 
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-12494 | El humo no pide fichas pausadas (INC-045) | NUEVO | `tests/smoke/pages.json`, `capturas.json` | `src/ops/lib/smoke-pausados.test.ts` | EN CURSO (falta fusionar) |
+
 Constructora 31-12 14:38: REQ-307 (candado importación/publicación) en PR para la fila; REQ-11945 CUMPLIDO.
 
 ## 31-12-2026 (paquete 2, función): avisos que ya no mienten y cancelación en 6 idiomas
