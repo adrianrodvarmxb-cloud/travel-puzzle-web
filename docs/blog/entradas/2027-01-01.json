@@ -266,7 +266,25 @@
   },
   "cta": {
    "label": "See experiences in Mexico City"
-  }
+  },
+  "cover": {
+   "alt": "Gallery with a chequered floor and large stained glass windows"
+  },
+  "imagenes": [
+   {
+    "pie": "The National Museum of Anthropology: its central fountain and the Sun Stone.",
+    "alts": [
+     "Carved stone column under a large circular roof with falling water",
+     "Person in a hat looking at the Sun Stone in the museum"
+    ]
+   },
+   {
+    "pie": "The Palace of Fine Arts, in the historic centre.",
+    "alts": [
+     "White facade of the Palace of Fine Arts under a blue sky"
+    ]
+   }
+  ]
  },
  "pt": {
   "targetTerm": "museus da cidade do mexico com guia",
@@ -379,7 +397,25 @@
   },
   "cta": {
    "label": "Ver experiências na Cidade do México"
-  }
+  },
+  "cover": {
+   "alt": "Galeria com piso quadriculado e grandes vitrais"
+  },
+  "imagenes": [
+   {
+    "pie": "O Museu Nacional de Antropologia: a fonte central e a Pedra do Sol.",
+    "alts": [
+     "Coluna de pedra entalhada sob um grande teto circular com água caindo",
+     "Pessoa de chapéu observa a Pedra do Sol no museu"
+    ]
+   },
+   {
+    "pie": "O Palácio de Belas Artes, no Centro Histórico.",
+    "alts": [
+     "Fachada branca do Palácio de Belas Artes sob céu azul"
+    ]
+   }
+  ]
  },
  "fr": {
   "targetTerm": "musees de mexico avec guide",
@@ -492,7 +528,25 @@
   },
   "cta": {
    "label": "Voir les expériences à Mexico"
-  }
+  },
+  "cover": {
+   "alt": "Galerie au sol en damier avec de grands vitraux"
+  },
+  "imagenes": [
+   {
+    "pie": "Le musée national d'Anthropologie : sa fontaine centrale et la Pierre du Soleil.",
+    "alts": [
+     "Colonne de pierre sculptée sous un grand toit circulaire d'où tombe l'eau",
+     "Une personne en chapeau regarde la Pierre du Soleil au musée"
+    ]
+   },
+   {
+    "pie": "Le palais des Beaux-Arts, dans le centre historique.",
+    "alts": [
+     "Façade blanche du palais des Beaux-Arts sous un ciel bleu"
+    ]
+   }
+  ]
  },
  "de": {
   "targetTerm": "museen in mexiko stadt mit fuehrung",
@@ -605,7 +659,25 @@
   },
   "cta": {
    "label": "Erlebnisse in Mexiko-Stadt ansehen"
-  }
+  },
+  "cover": {
+   "alt": "Galerie mit Schachbrettboden und großen Buntglasfenstern"
+  },
+  "imagenes": [
+   {
+    "pie": "Das Nationalmuseum für Anthropologie: der zentrale Brunnen und der Sonnenstein.",
+    "alts": [
+     "Behauene Steinsäule unter einem großen runden Dach mit herabfallendem Wasser",
+     "Person mit Hut betrachtet den Sonnenstein im Museum"
+    ]
+   },
+   {
+    "pie": "Der Palast der Schönen Künste im historischen Zentrum.",
+    "alts": [
+     "Weiße Fassade des Palasts der Schönen Künste unter blauem Himmel"
+    ]
+   }
+  ]
  },
  "it": {
   "targetTerm": "musei di citta del messico con guida",
@@ -718,6 +790,104 @@
   },
   "cta": {
    "label": "Vedi le esperienze a Città del Messico"
+  },
+  "cover": {
+   "alt": "Galleria con pavimento a scacchi e grandi vetrate"
+  },
+  "imagenes": [
+   {
+    "pie": "Il Museo Nazionale di Antropologia: la fontana centrale e la Pietra del Sole.",
+    "alts": [
+     "Colonna di pietra scolpita sotto un grande tetto circolare da cui cade l'acqua",
+     "Persona con cappello osserva la Pietra del Sole nel museo"
+    ]
+   },
+   {
+    "pie": "Il Palazzo delle Belle Arti, nel centro storico.",
+    "alts": [
+     "Facciata bianca del Palazzo delle Belle Arti sotto un cielo azzurro"
+    ]
+   }
+  ]
+ },
+ "cover": {
+  "src": "/blog/img/museos-de-la-ciudad-de-mexico-con-guia/portada-castillo-vitrales",
+  "alt": "Galería con piso de cuadros y grandes vitrales",
+  "credit": "Foto: Jezael Melgoza / Unsplash",
+  "license": {
+   "name": "Unsplash License",
+   "url": "https://unsplash.com/license"
+  },
+  "origen": {
+   "banco": "unsplash",
+   "id": "FF2UnfyGAjs",
+   "pagina": "https://unsplash.com/photos/a-long-hallway-with-a-checkered-floor-and-large-stained-glass-windows-FF2UnfyGAjs",
+   "autor": "Jezael Melgoza",
+   "descarga": "https://images.unsplash.com/photo-1720029016378-850c6ba6c735"
   }
- }
+ },
+ "imagenes": [
+  {
+   "formato": "dos",
+   "despues": 2,
+   "pie": "El Museo Nacional de Antropología: su fuente central y la Piedra del Sol.",
+   "fotos": [
+    {
+     "src": "/blog/img/museos-de-la-ciudad-de-mexico-con-guia/fuente-antropologia",
+     "alt": "Columna de piedra labrada bajo un gran techo circular del que cae agua",
+     "credit": "Foto: Sebastian Monroy / Unsplash",
+     "license": {
+      "name": "Unsplash License",
+      "url": "https://unsplash.com/license"
+     },
+     "origen": {
+      "banco": "unsplash",
+      "id": "Z9FWDTAkvpg",
+      "pagina": "https://unsplash.com/photos/stone-fountain-column-with-carved-figures-Z9FWDTAkvpg",
+      "autor": "Sebastian Monroy",
+      "descarga": "https://images.unsplash.com/photo-1786461717364-53f8a2a64e01"
+     }
+    },
+    {
+     "src": "/blog/img/museos-de-la-ciudad-de-mexico-con-guia/piedra-del-sol",
+     "alt": "Persona con sombrero mira la Piedra del Sol en el museo",
+     "credit": "Foto: Florian Hahn / Unsplash",
+     "license": {
+      "name": "Unsplash License",
+      "url": "https://unsplash.com/license"
+     },
+     "origen": {
+      "banco": "unsplash",
+      "id": "i46yGnseBOQ",
+      "pagina": "https://unsplash.com/photos/aztec-sun-stone-in-museum-i46yGnseBOQ",
+      "autor": "Florian Hahn",
+      "descarga": "https://images.unsplash.com/photo-1794038880481-2150d4301c11"
+     }
+    }
+   ]
+  },
+  {
+   "formato": "ancho",
+   "despues": 4,
+   "pie": "El Palacio de Bellas Artes, en el Centro Histórico.",
+   "fotos": [
+    {
+     "src": "/blog/img/museos-de-la-ciudad-de-mexico-con-guia/palacio-bellas-artes",
+     "alt": "Fachada blanca del Palacio de Bellas Artes bajo cielo azul",
+     "credit": "Foto: Azahed / Unsplash",
+     "license": {
+      "name": "Unsplash License",
+      "url": "https://unsplash.com/license"
+     },
+     "origen": {
+      "banco": "unsplash",
+      "id": "nBF5BB13iM0",
+      "pagina": "https://unsplash.com/photos/white-concrete-building-under-blue-sky-during-daytime-nBF5BB13iM0",
+      "autor": "Azahed",
+      "descarga": "https://images.unsplash.com/photo-1584669727833-88b47506defb"
+     }
+    }
+   ]
+  }
+ ]
 }
