@@ -129,7 +129,7 @@ export async function TripFichaUnica({ data, path, query, cityId, crumbs, finTri
     const unica = await loadTripFichaPage(
         { tripBySlug: async () => ({ trip, translations: tr, agencyName: data.agencyName }), env, now: () => new Date(), log: (e) => console.warn(`[ficha] viaje descartado (${e.kind}):`, e.reason) },
         trip.slug, fichaLang,
-        { query, reviews, fx, visitorCountry: paisDirigido(h.get('cf-ipcountry')) /* REQ-11566 */, transport, kiwitaxi, others, host: h.get('host') /* REQ-11163 */ },
+        { query, reviews, fx, visitorCountry: paisDirigido(h.get('cf-ipcountry')) /* REQ-11566 */, transport, kiwitaxi, others, host: h.get('host') /* REQ-11163 */, cityName: crumbs?.at(-2)?.name /* REQ-12362 */ },
     ).catch((e) => { console.error('[viajes] ficha única:', (e as Error).message); return null; });
     if (!unica) return null;
 

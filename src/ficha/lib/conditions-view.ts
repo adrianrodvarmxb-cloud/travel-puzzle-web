@@ -93,8 +93,8 @@ export const OPERATES: Record<FichaLang, string> = { es: "Opera en destino", en:
 
 type Key = "antesDeIr" | "queLlevar" | "requisitos" | "visa" | "condiciones" | "cancelacion" | "informacion";
 const TEXT: Record<Key, Record<FichaLang, string>> = {
-  antesDeIr: { es: "Antes de ir", en: "Before you go", pt: "Antes de ir", fr: "Avant de partir", de: "Bevor du losgehst", it: "Prima di partire" },
-  queLlevar: { es: "Qué llevar", en: "What to bring", pt: "O que levar", fr: "À emporter", de: "Was du mitbringen solltest", it: "Cosa portare" },
+  antesDeIr: { es: "Antes de ir", en: "Before you go", pt: "Antes de ir", fr: "Avant de partir", de: "Bevor Sie losgehen", it: "Prima di partire" },
+  queLlevar: { es: "Qué llevar", en: "What to bring", pt: "O que levar", fr: "À emporter", de: "Was Sie mitbringen sollten", it: "Cosa portare" },
   requisitos: { es: "Requisitos", en: "Requirements", pt: "Requisitos", fr: "Conditions requises", de: "Voraussetzungen", it: "Requisiti" },
   visa: { es: "Visa y requisitos", en: "Visa & requirements", pt: "Visto e requisitos", fr: "Visa et exigences", de: "Visum & Voraussetzungen", it: "Visto e requisiti" }, // REQ-10907 (los de `tripCopy`)
   condiciones: { es: "Condiciones", en: "Conditions", pt: "Condições", fr: "Conditions", de: "Bedingungen", it: "Condizioni" },

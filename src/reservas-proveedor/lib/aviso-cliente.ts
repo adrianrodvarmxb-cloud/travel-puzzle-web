@@ -2,6 +2,7 @@
 // rechazada, vencida) el sitio le avisa a Mila (zoefel-mila POST /api/avisos/reserva, REQ-075 de ese repo) para que se lo
 // diga al viajero por WhatsApp. Si Mila no puede (fuera de la ventana de 24 h o falla), va el correo equivalente.
 // Aquí solo se arma el cuerpo (contrato estricto: un campo extra da 400) y el correo; el envío lo hace ../aviso-cliente.ts.
+import { ETIQUETA_ITINERARIO } from "@/itinerario/lib/enlace-correo";
 import { botonMila, esc, kit, renderShell, UI } from "@/notifications/lib/email-layout"; // REQ-11178
 import { BRAND as B } from "@/notifications/lib/brand";
 import { constanciaContratacion, formatMXN } from "@/payments/lib/email";
@@ -36,6 +37,8 @@ export interface DatosAviso {
   /** REQ-11895: enlace al formulario «Datos para el operador» si su convenio pide datos que la compra no trae; no va a Mila. */
   datosHref?: string | null;
   datosFaltan?: readonly DatoReserva[];
+  /** REQ-12495: enlace privado del itinerario (solo en «¡Confirmado!»); no va a Mila. */
+  itinerarioHref?: string | null;
 }
 
 // REQ-11895: en «¡Confirmado!», lo único que le toca hacer al viajero va antes que lo demás y dice qué se le pide.
@@ -387,6 +390,7 @@ export function correoRespaldo(a: DatosAviso, logoUrl: string): { to: string; su
 <p style="margin:0 0 12px;font-size:14px;line-height:1.5;color:${N9}">${esc(pide)}</p>
 ${kit().primary(a.datosHref!, dt.boton)}
 </div>` : "";
+  const it = a.estado === "confirmada" ? a.itinerarioHref : null; // REQ-12495
   const tabla = `<table role="presentation" style="margin-top:16px;width:100%;background:${SOFT};border:1px solid ${LINE};border-radius:12px;padding:10px 16px">${filas
     .map(([k, v]) => `<tr><td style="padding:6px 0;color:${B.muted};font-size:13px;width:150px">${esc(k)}</td><td style="padding:6px 0;color:${N9};font-size:14px;font-weight:600">${esc(v)}</td></tr>`)
     .join("")}</table>`;
@@ -395,12 +399,13 @@ ${kit().primary(a.datosHref!, dt.boton)}
 <p style="font-size:15px;line-height:1.55;color:${N9};margin:0">${esc(lead)}</p>
 ${datos}
 ${tabla}
+${it ? `<div style="margin-top:14px">${kit().ghost(it, ETIQUETA_ITINERARIO[l])}</div>` : ""}
 ${notas.map((x) => `<p style="font-size:13px;color:${B.muted};margin:12px 0 0">${esc(x)}</p>`).join("\n")}
 ${extra.map((x) => x.html).join("\n")}
 ${alt.html}
 </td></tr>
 ${mila.html}`;
   const html = renderShell({ lang: l, subject, preheader: lead, logoUrl, labels: t.labels, body });
-  const text = [subject, "", lead, "", ...(dt ? [dt.titulo, pide, `${dt.boton}: ${a.datosHref}`, ""] : []), ...filas.map(([k, v]) => `${k}: ${v}`), "", ...notas, ...extra.flatMap((x) => ["", ...x.text]), ...(alt.text.length ? ["", ...alt.text] : []), ...(mila.text ? ["", mila.text] : [])].join("\n");
+  const text = [subject, "", lead, "", ...(dt ? [dt.titulo, pide, `${dt.boton}: ${a.datosHref}`, ""] : []), ...filas.map(([k, v]) => `${k}: ${v}`), ...(it ? [`${ETIQUETA_ITINERARIO[l]}: ${it}`] : []), "", ...notas, ...extra.flatMap((x) => ["", ...x.text]), ...(alt.text.length ? ["", ...alt.text] : []), ...(mila.text ? ["", mila.text] : [])].join("\n");
   return { to, subject, html, text };
 }

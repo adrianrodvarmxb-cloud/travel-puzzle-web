@@ -78,6 +78,8 @@ export interface TourFichaPageExtras {
   host?: string | null;
   /** REQ-11702: descripción larga propia ya en HTML (escapado); con ella, reemplaza la del proveedor en el bloque «Descripción». */
   descripcionHtml?: string | null;
+  /** REQ-12362: ciudad en el idioma de la página (la del catálogo); el viaje solo guarda la del español. */
+  cityName?: string | null;
 }
 
 export interface TourFichaPage { ficha: FichaModel; path: string; page: FichaPageViews }
@@ -124,7 +126,7 @@ export interface TripFichaPage extends TourFichaPage {
 export async function loadTripFichaPage(deps: TripFichaDeps, slug: string, lang: FichaLang, x: TourFichaPageExtras): Promise<TripFichaPage | null> {
   const { load, path, agencyId } = await loadTripFicha(deps, slug, lang);
   if (!load.ok || !path) return null;
-  const f = load.ficha;
+  const f = x.cityName ? { ...load.ficha, city: { ...load.ficha.city, name: x.cityName } } : load.ficha; // REQ-12362
   const page = fichaPageViews({
     f,
     prefill: leerPrefill(x.query, f),

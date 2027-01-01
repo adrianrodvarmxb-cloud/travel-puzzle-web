@@ -24,12 +24,12 @@ export async function GET(request: Request) {
     }
     const env = process.env as Record<string, string | undefined>;
     if (!proveedoresEncendido(env)) return NextResponse.json({ success: true, skipped: 'proveedores_off' });
-    const { repo, enviar, avisar, destinos, contacto, borrador, borradores, avisarPO, firma, expedientes, recordatorios, guardarHilo, consultas, traducir } = proveedoresDeps(env); // REQ-11296, REQ-11291, REQ-11286
+    const { repo, enviar, avisar, destinos, contacto, borrador, borradores, avisarPO, firma, expedientes, recordatorios, guardarHilo, consultas, traducir, correoPO } = proveedoresDeps(env); // REQ-11296, REQ-11291, REQ-11286
     const hoy = new Date().toISOString();
     // REQ-10670: la llamada aislada de las 8:05 CDMX solo manda el resumen diario (la revisión corre en la hora en punto).
     if (esLlamadaResumenDiario(request.url)) {
         const errores: { etapa: string; error: string }[] = [];
-        const resumenDiario = esHoraResumenDiario(hoy) && env.MILA_AVISOS_URL ? await correrEtapa("resumen-diario", () => mandarResumenDiario({ repo, borradores, consultas, avisar, destinos, hoy, traducir }), errores) : null;
+        const resumenDiario = esHoraResumenDiario(hoy) && env.MILA_AVISOS_URL ? await correrEtapa("resumen-diario", () => mandarResumenDiario({ repo, borradores, consultas, avisar, destinos, hoy, traducir, correo: correoPO /* REQ-10677 */ }), errores) : null;
         // REQ-11996: si ningún envío salió, la llamada no termina en verde (sin números de teléfono en la respuesta).
         if (resumenDiario && falloTotal(resumenDiario.enviados, resumenDiario.errores)) errores.push({ etapa: "resumen-diario", error: "no salió a ningún destino" });
         return NextResponse.json({ success: errores.length === 0, resumenDiario, errores });

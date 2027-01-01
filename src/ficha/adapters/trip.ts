@@ -159,7 +159,10 @@ export function tripToFicha(i: TripInput): FichaModel {
     .map((d, n) => ({ day: n + 1, title: typeof d.title === "string" && d.title.trim() ? htmlToText(t(`itinerary.${n}.title`, d.title)) : null, text: htmlToText(typeof d.text === "string" ? t(`itinerary.${n}.text`, d.text) : "") }))
     .filter((d) => d.text);
   const puntos = (Array.isArray(r.meetingPoints) ? (r.meetingPoints as RawMeeting[]) : [])
-    .map((m, n) => ({ ...m, instructions: typeof m.instructions === "string" ? t(`meetingPoints.${n}.instructions`, m.instructions) : m.instructions }));
+    .map((m, n) => ({
+      name: typeof m.name === "string" ? t(`meetingPoints.${n}.name`, m.name) : m.name, // REQ-12362
+      instructions: typeof m.instructions === "string" ? t(`meetingPoints.${n}.instructions`, m.instructions) : m.instructions,
+    }));
   const first = puntos[0];
   const meetingTitle = first ? [first.name, first.instructions].filter((x): x is string => typeof x === "string" && x.trim() !== "").map(htmlToText).join(" · ") || null : null;
   // REQ-11086 (homologación del pedido C3): nombre e instrucciones de los puntos de encuentro con sus renglones, para que

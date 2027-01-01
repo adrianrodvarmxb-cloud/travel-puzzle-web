@@ -107,7 +107,7 @@ export const CONFIRMED_REFUND_TEXT: RefundText | null = {
   es: "Si cancelas hasta 24 horas antes del tour, el reembolso de tu pago es automático. También recibes el reembolso automático si el operador rechaza tu reserva.",
   en: "If you cancel up to 24 hours before the tour, your payment is refunded automatically. You are also refunded automatically if the operator rejects your booking.",
   pt: "Se você cancelar até 24 horas antes do tour, o reembolso do seu pagamento é automático. Você também recebe o reembolso automático se o operador recusar sua reserva.",
-  de: "Wenn du bis 24 Stunden vor der Tour stornierst, wird deine Zahlung automatisch erstattet. Du erhältst die Erstattung auch automatisch, wenn der Veranstalter deine Buchung ablehnt.",
+  de: "Wenn Sie bis 24 Stunden vor der Tour stornieren, wird Ihre Zahlung automatisch erstattet. Sie erhalten die Erstattung auch automatisch, wenn der Veranstalter Ihre Buchung ablehnt.",
   fr: "Si vous annulez jusqu'à 24 heures avant la visite, votre paiement est remboursé automatiquement. Vous êtes aussi remboursé automatiquement si l'opérateur refuse votre réservation.",
   it: "Se cancelli fino a 24 ore prima del tour, il pagamento ti viene rimborsato automaticamente. Ricevi il rimborso automatico anche se l'operatore rifiuta la prenotazione.",
 };

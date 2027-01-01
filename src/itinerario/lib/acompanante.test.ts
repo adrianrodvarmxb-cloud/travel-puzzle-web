@@ -27,3 +27,10 @@ describe("acompañante", () => {
     expect(await leerAcompanante(t.slice(0, -2) + (t.endsWith("AA") ? "BB" : "AA"), "s3creto", new Date("2027-03-01T00:00:00Z"))).toBeNull();
   });
 });
+
+describe("acompañante: sin acciones del comprador", () => {
+  it("REQ-12530: no lleva comprobante ni calendario (traen el folio)", () => {
+    const it0 = { nombre: "Ana", dias: [{ fecha: "2027-01-02", piezas: [{ ref: "SOL-1", voucher: "/v", calendario: { google: "g?SOL-1", outlook: "o" } } as never] }] };
+    expect(paraAcompanante(it0).dias[0].piezas[0]).toMatchObject({ ref: "", voucher: null, calendario: null });
+  });
+});

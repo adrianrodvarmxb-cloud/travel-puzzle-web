@@ -61,6 +61,13 @@ describe("autorizar el viaje (dictamen 21-12-2026)", () => {
     expect([p.success_url, p.locale]).toEqual(["https://travelpuzzle.com.mx/arma-tu-viaje?autorizado=TP-20261221-AB12&t=firma&nuevo=1", "en"]); // vuelve a su enlace firmado
   });
 
+  it("REQ-12529: guarda la ruta de la ficha de la pieza sin cambiar la huella de lo autorizado", async () => {
+    const con = deps({ carrito: async () => ({ id: "cart1", lines: [{ ...linea("a", "tangol", 1000), ficha: { path: "/tours/glaciar" } }] }) });
+    expect((await pulsar(con.d)).huella).toBe((await pulsar(deps().d)).huella);
+    await autorizarViaje(con.d, "c", await pulsar(con.d), null);
+    expect(con.guardadas[0].fichas).toEqual({ "a|2027-01-10": "/tours/glaciar" });
+  });
+
   it("REQ-11701 REQ-12398: el resumen trae solo lo que se puede pagar (con precio, sin cotizar y con alta), cada pieza con su monto, su política y su propia huella", async () => {
     const r = (await resumenAutorizacion(deps().d, "c", "es"))!;
     expect(r.piezas.map((p) => [p.itemId, p.montoMxn, p.politica])).toEqual([["a|2027-01-10", 1000, "Gratis hasta 24 h antes"], ["b|2027-01-10", 1000, "Gratis hasta 24 h antes"]]);

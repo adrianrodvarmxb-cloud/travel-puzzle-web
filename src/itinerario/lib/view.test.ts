@@ -26,10 +26,10 @@ describe("itinerario", () => {
     expect(itinerario([pieza({ proveedor: "ag-fch" })], "es")[0].piezas[0].credito).toBe("Foto: Fantástica China");
     expect(itinerario([pieza({ proveedor: "tangol" })], "es")[0].piezas[0].credito).toBeNull();
   });
-  it("REQ-12280: el operador va con el texto del abogado y el guía de free tour sin nombrar la plataforma", () => {
-    expect(itinerario([pieza({ proveedor: "tangol" })], "es")[0].piezas[0].operador).toBe("Servicio operado en destino por: Operador X");
+  it("REQ-12280: REQ-12531: el operador va discreto como «Operado por» y el guía de free tour sin nombrar la plataforma", () => {
+    expect(itinerario([pieza({ proveedor: "tangol" })], "es")[0].piezas[0].operador).toBe("Operado por Operador X");
     const [d] = itinerario([pieza({ proveedor: "freetour", operador: "Guía Ana", ficha: ficha({ operator: null }) })], "es");
-    expect(d.piezas[0].operador).toBe("Servicio operado en destino por: Guía Ana");
+    expect(d.piezas[0].operador).toBe("Operado por Guía Ana");
     expect(JSON.stringify(d)).not.toMatch(/freetour/i);
   });
 });
@@ -50,5 +50,30 @@ describe("UX del itinerario", () => {
   });
   it("REQ-12280: el crédito de la foto va en el idioma del viajero", () => {
     expect(itinerario([pieza({ proveedor: "ag-fch" })], "en")[0].piezas[0].credito).toBe("Photo: Fantástica China");
+  });
+});
+
+describe("itinerario premium: acciones de cada actividad", () => {
+  it("REQ-12502: con cambio de fecha del operador se avisa y no se ofrece el calendario viejo", () => {
+    const [d] = itinerario([pieza({ cambio: "2027-09-09" })], "es");
+    expect(d.piezas[0]).toMatchObject({ cambio: "2027-09-09", calendario: null });
+  });
+  it("REQ-12530 REQ-12496 REQ-12497 REQ-12498: confirmada lleva calendario y comprobante", () => {
+    const [d] = itinerario([pieza({ proveedor: "tangol", voucher: "/mi-cuenta/reservas/SOL-AAAA/voucher" })], "es");
+    expect(d.piezas[0].calendario?.google).toContain("calendar.google.com");
+    expect(d.piezas[0].voucher).toBe("/mi-cuenta/reservas/SOL-AAAA/voucher");
+  });
+  it("REQ-12530: cancelada o por confirmar no lleva calendario; cancelada tampoco comprobante", () => {
+    for (const estado of ["cancelada", "pendiente"] as const) expect(itinerario([pieza({ estado, proveedor: "tangol" })], "es")[0].piezas[0]).toMatchObject({ calendario: null });
+    expect(itinerario([pieza({ estado: "cancelada", voucher: "/x" })], "es")[0].piezas[0].voucher).toBeNull();
+  });
+  it("REQ-12531: ningún proveedor deja teléfono, correo ni enlace en el itinerario", () => {
+    for (const proveedor of ["tangol", "freetour", "fantastica-china", "proveedor-nuevo"]) {
+      const sucio = "Operador X, tel. +54 9 11 4991-4035, ayuda@operador.com, www.operador.com";
+      const [d] = itinerario([pieza({ proveedor, avisos: [sucio], extras: sucio, ficha: ficha({ includes: [sucio] }) })], "es");
+      const { operador, ...resto } = d.piezas[0];
+      expect(operador).toBe("Operado por Operador X");
+      expect(JSON.stringify({ ...resto, calendario: null, mapa: null })).not.toMatch(/4991|@|www\.|Operador X/);
+    }
   });
 });
