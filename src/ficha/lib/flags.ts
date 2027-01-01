@@ -27,7 +27,8 @@ export function fichaUnicaMode(value: string | undefined | null): FichaUnicaMode
 // REQ-10859
 export function isPreviewHost(host: string | null | undefined): boolean {
   const h = (host ?? "").trim().toLowerCase().split(":")[0];
-  return h.endsWith(".workers.dev") || h === "localhost" || h === "127.0.0.1";
+  // REQ-12490 (F72): `travel-puzzle-web.<cuenta>.workers.dev` es producción; las versiones de prueba llevan prefijo.
+  return (h.endsWith(".workers.dev") && !h.startsWith("travel-puzzle-web.")) || h === "localhost" || h === "127.0.0.1";
 }
 
 /** ¿Se monta la plantilla nueva para este proveedor en esta petición? */

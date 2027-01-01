@@ -17,6 +17,7 @@ describe("flags: FICHA_UNICA_*_ENABLED con modo preview (ola 7)", () => {
     expect(isPreviewHost(prev)).toBe(true);
     expect(isPreviewHost("localhost:3000")).toBe(true);
     expect(isPreviewHost(prod)).toBe(false);
+    expect(isPreviewHost("travel-puzzle-web.adrianrodvarmxb.workers.dev")).toBe(false); // REQ-12490: es producción
     expect(fichaUnicaOn({ FICHA_UNICA_TANGOL_ENABLED: "preview" }, "tangol", prev)).toBe(true);
     expect(fichaUnicaOn({ FICHA_UNICA_TANGOL_ENABLED: "preview" }, "tangol", prod)).toBe(false);
     expect(fichaUnicaOn({ FICHA_UNICA_TANGOL_ENABLED: "true" }, "tangol", prod)).toBe(true);
