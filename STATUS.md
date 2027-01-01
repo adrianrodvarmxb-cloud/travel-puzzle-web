@@ -4037,3 +4037,9 @@ Falta el OK visual de Adri para encenderlo. REQ-12287, 12289 y 12290 (Holafly y 
 | REQ-12513 | Mila ofrece ayuda al viajero inactivo o que da vueltas | NUEVO (PO 1-1-2027) | — | — | PENDIENTE |
 | REQ-12514 | Momentos en que Mila ofrece ayuda, con guías UX/UI | NUEVO (PO 1-1-2027) | — | — | EN CURSO |
 | REQ-12515 | Mezcla de propuesta de valor de Bókun y MOGU para Mila | NUEVO (PO 1-1-2027) | — | — | EN CURSO |
+
+## Fantástica China: contacto del viajero (01-01-2027)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-12519 | El chat del viajero de Fantástica China sale por correo, no por WhatsApp | NUEVO | `src/agente/lib/puente-proveedor.ts`, `src/reservas-proveedor/lib/{config,config-inicial}.ts` | `src/agente/puente-fantastica.test.ts` | EN CURSO |
