@@ -31,4 +31,8 @@ describe("pases de TourCMS", () => {
     const e = pasesTourcms(booking(`<barcode_data>B</barcode_data><components><component><tickets><ticket><value>T</value></ticket></tickets></component></components>`));
     expect(e.servicios.flatMap((s) => s.codigos.map((c) => c.valor))).toEqual(["T"]);
   });
+  it("REQ-12493: el barcode_data no borra los demás componentes con referencia del operador", () => {
+    const e = pasesTourcms(booking(`<barcode_data>B</barcode_data><components><component><component_name>Uno</component_name></component><component><component_name>Dos</component_name><operator_reference>R2</operator_reference></component></components>`));
+    expect(e.servicios.map((s) => s.servicio)).toEqual(["Uno", "Dos"]);
+  });
 });

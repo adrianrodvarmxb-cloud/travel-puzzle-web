@@ -36,7 +36,7 @@ export function pasesTourcms(booking: XmlNode, proveedor = "TourCMS"): EntregaPa
   const valor = text(booking.barcode_data);
   if (valor && !servicios.some((s) => s.codigos.length || s.enlaces.length)) {
     const base = servicios[0] ?? { servicio: "Reserva", referenciaProveedor: null, simbologia: "QR_CODE", enlaces: [] };
-    return normalizarEntrega(proveedor, [{ ...base, codigos: [{ valor, etiqueta: null, asiento: null }] }]);
+    return normalizarEntrega(proveedor, [{ ...base, codigos: [{ valor, etiqueta: null, asiento: null }] }, ...servicios.slice(1)]);
   }
   return normalizarEntrega(proveedor, servicios);
 }

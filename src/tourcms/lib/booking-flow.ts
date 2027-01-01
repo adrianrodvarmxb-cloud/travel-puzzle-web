@@ -84,7 +84,7 @@ export function startOutcome(response: XmlNode): StartOutcome {
   const error = text(response.error);
   if (error !== "OK") {
     const sub = text(response.supplier_subsystem_message); // REQ-12492
-    return { kind: "error", error: sub ? `${error}: ${sub}` : error || "Sin código de error" };
+    return { kind: "error", error: [error || "Sin código de error", sub].filter(Boolean).join(": ") };
   }
   const b = (response.booking ?? {}) as XmlNode;
   if (Number(text(b.unavailable_component_count)) > 0) return { kind: "unavailable" };
