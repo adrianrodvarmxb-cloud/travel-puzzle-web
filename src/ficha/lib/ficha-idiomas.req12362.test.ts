@@ -36,7 +36,7 @@ describe("REQ-12362: la ficha traducida no deja textos en español ni mezcla en 
 describe("REQ-12362: alemán sin tuteo y migas traducidas para Google", () => {
   it("REQ-12362: los textos alemanes revisados tratan de Sie", () => {
     const archivos = ["accounts/lib/sign-in-copy", "booking/lib/reserva-copy", "cart/lib/pago-copy", "contact/lib/copy", "home/lib/copy", "trips/lib/copy", "lib/translations/de"];
-    const tuteo = /\b(Schreib uns|schreib uns|Versuch es|Versuche eine|Warte eine|Sende uns|Aktualisiere die|Wähle (ein|eine)\b|wähle ein|helfen dir|haben dir|Zoome in|tippe auf)/;
+    const tuteo = /\b(Schreib uns|schreib uns|Versuch es|Versuche eine|Warte eine|Sende uns|Aktualisiere die|Wähle (ein|eine)\b|wähle ein|helfen dir|haben dir|Zoome in|tippe auf|stornierst)/;
     for (const a of archivos) expect(readFileSync(`src/${a}.ts`, "utf8").match(tuteo)?.[0], a).toBeUndefined();
   });
   it("REQ-12362: la miga del JSON-LD del viaje lleva el título traducido", () => {

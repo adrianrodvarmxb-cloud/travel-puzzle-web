@@ -175,7 +175,7 @@ const DE: Copy = {
   secChanges: "Änderungen", changeTitle: "Brauchen Sie ein anderes Datum oder eine andere Uhrzeit?", changeBtn: "Datum oder Personen ändern", changeWa: "Datum per WhatsApp ändern",
   secCancel: "Stornieren", cancelTitle: "Sie können nicht mehr?", freeCancel: "Stornieren Sie, damit ein anderer Reisender Ihren Platz bekommt. Es ist kostenlos.",
   paidRule: "Kostenlose Stornierung mit Erstattung bis 24 h vor der Tour; danach keine Erstattung.",
-  refundYes: "Noch mehr als 24 h: Wenn Sie jetzt stornierst, wird der gezahlte Betrag automatisch erstattet.", refundNo: "Weniger als 24 h: Wenn Sie jetzt stornierst, gibt es keine Erstattung.",
+  refundYes: "Noch mehr als 24 h: Wenn Sie jetzt stornieren, wird der gezahlte Betrag automatisch erstattet.", refundNo: "Weniger als 24 h: Wenn Sie jetzt stornieren, gibt es keine Erstattung.",
   cannotCancel: "Diese Buchung kann nicht mehr online storniert werden. Wenn Sie nicht kommen können, schreiben Sie uns.", offline: "Wir konnten den Status beim Veranstalter nicht abfragen. Versuchen Sie es in ein paar Minuten noch einmal.",
   secAccount: "Ihr Konto", accountTitle: "Speichern Sie Ihre Buchungen in Ihrem Konto", accountText: "Optional: Melden Sie sich mit der E-Mail dieser Buchung an und sehen Sie alle Buchungen zusammen. Ohne Passwort.", accountBtn: "In mein Konto einloggen",
   secSupport: "Support", supportTitle: "Fragen? Wir helfen Ihnen gern", supportText: "Tippen Sie auf den Button und schreiben Sie uns auf WhatsApp; die Nachricht enthält schon Ihre Buchungsnummer.", supportAria: "Schreiben Sie uns auf WhatsApp",
