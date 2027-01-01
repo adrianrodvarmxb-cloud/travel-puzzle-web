@@ -2,7 +2,7 @@
 // Uso (local, con la clave SOLO en tu terminal; nunca en el chat ni en el repo):
 //   EXTIME_TOURCMS_ENABLED=true TOURCMS_AGENT_ID=<id> TOURCMS_API_KEY=<clave> EXTIME_TOURCMS_CHANNEL_ID=3930 \
 //     npx tsx src/scripts/tourcms-prueba.ts [tourId=107] [fecha=YYYY-MM-DD] [rate=r1]
-// REQ-12492: TARIFAS="r1:1,r2:1" mezcla tipos de pasajero. Sin fecha dada, busca el primer día con cupo (hasta 60).
+// REQ-12492: TARIFAS="r1:1,r2:1" mezcla tipos de pasajero. Sin fecha dada, busca el primer día con cupo (hasta un año).
 // Hace: límite de llamadas → productos del canal → Show Tour → disponibilidad → reserva temporal → confirma → cancela por API.
 // REQ-12435: con DEJAR_CONFIRMADA=true la reserva confirmada NO se cancela.
 // REQ-12471: con CANCELAR_RESERVA=<referencia> solo cancela esa reserva y termina.
@@ -40,7 +40,7 @@ async function main() {
   // REQ-11174: tarifas completas (datos de demo del canal 3930) para guardarlas como fixture real (lección M4).
   console.log("3b. Tarifas (new_booking):", JSON.stringify((tourShow.tour as Record<string, unknown> | undefined)?.new_booking ?? null));
   let comps = await api.checkAvailability({ tourId: Number(tourArg), date, rates });
-  for (let n = 31; !dateArg && !comps.length && n <= 90; n++) comps = await api.checkAvailability({ tourId: Number(tourArg), date: (date = dia(n)), rates });
+  for (let n = 31; !dateArg && !comps.length && n <= 365; n++) comps = await api.checkAvailability({ tourId: Number(tourArg), date: (date = dia(n)), rates });
   console.log(`4. Disponibilidad ${date}:`, comps.length, "componentes");
   const comp = pickComponent(comps) ?? comps[0];
   if (!comp) return console.log("Sin disponibilidad ese día; prueba otra fecha.");
