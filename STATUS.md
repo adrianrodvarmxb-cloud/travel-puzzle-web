@@ -1,6 +1,9 @@
 # STATUS — travel-puzzle-web
 
 Constructora 31-12 20:38 (auditoría): suite 9838/9838, tsc 0, folios bien. CUMPLIDO con evidencia: REQ-11988, 11995, 12450, 12484.
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-12494 | El humo no pide fichas pausadas (INC-045) | NUEVO | `tests/smoke/pages.json`, `capturas.json` | `src/ops/lib/smoke-pausados.test.ts` | EN CURSO (falta fusionar) |
 
 Constructora 31-12 14:38: REQ-307 (candado importación/publicación) en PR para la fila; REQ-11945 CUMPLIDO.
 
