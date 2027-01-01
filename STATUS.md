@@ -4027,3 +4027,9 @@ Falta el OK visual de Adri para encenderlo. REQ-12287, 12289 y 12290 (Holafly y 
 | REQ-12504 | Documentos del viajero | NUEVO | por definir en su ola | por escribir | PENDIENTE |
 | REQ-12505 | Clima del destino | NUEVO | por definir en su ola | por escribir | PENDIENTE |
 | REQ-12506 | Apple y Google Wallet | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12507 | Instalar en el celular y abrir por código QR | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12508 | Video del viaje | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12509 | Itinerario desde un PDF o una cotización de la agencia | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12510 | Propuesta digital con enlace de pago | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12511 | Contacto con el guía por Mila desde el itinerario | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12516 | Itinerario y contacto con el guía en todos los proveedores | NUEVO | por definir en su ola | por escribir | PENDIENTE |
