@@ -10,6 +10,7 @@
 import { createTourcmsApi } from "../tourcms/api";
 import { TOURCMS_TEST_CHANNEL_ID, tourcmsConfig } from "../tourcms/lib/config";
 import { cancelarPrueba, cancelarReservaPrueba, clientesDePrueba, pickComponent, tarifasDePrueba } from "../tourcms/lib/booking-flow";
+import { tarifasDeShowTour } from "../tourcms/lib/compra";
 import { textoPases } from "../booking/lib/pases";
 
 // REQ-11187: 2 personas por omisión para ver un código por pasajero
@@ -44,7 +45,7 @@ async function main() {
   console.log(`4. Disponibilidad ${date}:`, comps.length, "componentes");
   const comp = pickComponent(comps) ?? comps[0];
   if (!comp) return console.log("Sin disponibilidad ese día; prueba otra fecha.");
-  const start = await api.startBooking({ totalCustomers: total, agentRef: `TP-PRUEBA-${Date.now()}`, components: [{ componentKey: comp.componentKey }], customers: clientesDePrueba(total) });
+  const start = await api.startBooking({ totalCustomers: total, agentRef: `TP-PRUEBA-${Date.now()}`, components: [{ componentKey: comp.componentKey }], customers: clientesDePrueba(Object.entries(rates).flatMap(([id, n]) => Array.from({ length: n }, () => tarifasDeShowTour(tourShow).find((t) => t.rateId === id)?.agecat ?? "a"))) });
   console.log("5. Reserva temporal:", start);
   if (start.kind !== "held") return;
   const commit = await api.commitBooking(start.bookingId);

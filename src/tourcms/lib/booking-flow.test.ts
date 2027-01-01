@@ -1,3 +1,4 @@
+import { startBookingXml } from "./xml";
 import { describe, it, expect, vi } from "vitest";
 import { availabilityPath, cancelarPrueba, cancelarReservaPrueba, clientesDePrueba, tarifasDePrueba, cancelOutcome, commitOutcome, parseAvailability, pickComponent, startOutcome } from "./booking-flow";
 import { parseTourcmsXml } from "./xml";
@@ -77,11 +78,22 @@ describe("datos de la reserva de prueba que pide Palisis", () => {
     expect(tarifasDePrueba("", { rate: "r1", pax: 2 })).toEqual({ r1: 2 });
     for (const malo of ["r1", "r1:0", "r1:x", "r 1:1", "r1:1,r1:1"]) expect(() => tarifasDePrueba(malo, { rate: "r1", pax: 2 })).toThrow("Tarifa");
   });
-  it("REQ-12492: un nombre de persona distinto por pasajero y celular solo en el titular", () => {
-    const c = clientesDePrueba(3);
+  it("REQ-12492: un nombre de persona distinto por pasajero y celular y correo solo en el titular", () => {
+    const c = clientesDePrueba(["a", "c", "s"]);
     expect(new Set(c.map((x) => `${x.firstname} ${x.surname}`)).size).toBe(3);
     expect(c.map((x) => `${x.firstname} ${x.surname}`).join()).not.toMatch(/Prueba|Travel Puzzle/);
     expect(c.map((x) => Boolean(x.telMobile))).toEqual([true, false, false]);
-    expect(() => clientesDePrueba(9)).toThrow();
+    expect(c.map((x) => Boolean(x.email))).toEqual([true, false, false]);
+    expect(() => clientesDePrueba(Array.from({ length: 9 }, () => "a"))).toThrow();
+  });
+  it("REQ-12492: fecha de nacimiento según la tarifa, nacionalidad y pasaporte, y van en el XML", () => {
+    const c = clientesDePrueba(["a", "c", "s"]);
+    expect(c.map((x) => x.dob?.slice(0, 4))).toEqual(["1988", "2019", "1955"]);
+    const xml = startBookingXml({ totalCustomers: 3, components: [{ componentKey: "k" }], customers: c });
+    expect(xml).toContain("<dob>2019-05-14</dob><nationality>MX</nationality><pass_num>TEST00002</pass_num>");
+  });
+  it("REQ-12492: el error al apartar dice el mensaje del sistema del operador", () => {
+    expect(startOutcome(parseTourcmsXml(`<response><error>SUPPLIER_SUBSYSTEM_ERROR</error><supplier_subsystem_message>Email required</supplier_subsystem_message></response>`)))
+      .toEqual({ kind: "error", error: "SUPPLIER_SUBSYSTEM_ERROR: Email required" });
   });
 });

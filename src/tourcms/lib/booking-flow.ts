@@ -82,7 +82,10 @@ export type StartOutcome =
 // REQ-11174
 export function startOutcome(response: XmlNode): StartOutcome {
   const error = text(response.error);
-  if (error !== "OK") return { kind: "error", error: error || "Sin código de error" };
+  if (error !== "OK") {
+    const sub = text(response.supplier_subsystem_message); // REQ-12492
+    return { kind: "error", error: sub ? `${error}: ${sub}` : error || "Sin código de error" };
+  }
   const b = (response.booking ?? {}) as XmlNode;
   if (Number(text(b.unavailable_component_count)) > 0) return { kind: "unavailable" };
   const bookingId = text(b.booking_id);
@@ -157,8 +160,17 @@ export function tarifasDePrueba(raw: string | undefined, porDefecto: { rate: str
 // Nombres ficticios: Palisis pide nombres de persona, no el de la empresa.
 const NOMBRES = [["Lucia", "Herrera"], ["Mateo", "Vargas"], ["Elena", "Cruz"], ["Diego", "Rios"], ["Ana", "Molina"], ["Bruno", "Salas"]] as const;
 
-// REQ-12492: nombre y apellido por pasajero y celular del titular (required_fields de Show Tour).
-export function clientesDePrueba(n: number): StartCustomer[] {
-  if (n < 1 || n > NOMBRES.length) throw new Error(`La prueba admite de 1 a ${NOMBRES.length} personas`);
-  return NOMBRES.slice(0, n).map(([firstname, surname], i) => ({ firstname, surname, ...(i === 0 && { telMobile: "+525500000000" }) }));
+const NACIMIENTO: Record<string, string> = { a: "1988-05-14", c: "2019-05-14", i: "2026-05-14", s: "1955-05-14", y: "2008-05-14" };
+
+// REQ-12492: un pasajero por agecat de la tarifa, con los required_fields de Show Tour; celular y correo del titular.
+export function clientesDePrueba(agecats: string[]): StartCustomer[] {
+  if (!agecats.length || agecats.length > NOMBRES.length) throw new Error(`La prueba admite de 1 a ${NOMBRES.length} personas`);
+  return agecats.map((cat, i) => ({
+    firstname: NOMBRES[i][0],
+    surname: NOMBRES[i][1],
+    ...(i === 0 && { email: "lucia.herrera@example.com", telMobile: "+525500000000" }),
+    dob: NACIMIENTO[cat] ?? NACIMIENTO.a,
+    nationality: "MX",
+    passNum: `TEST${String(i + 1).padStart(5, "0")}`,
+  }));
 }
