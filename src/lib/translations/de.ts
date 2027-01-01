@@ -253,7 +253,7 @@ export const de = {
   "tours.map.show": "Karte",
   "tours.map.list": "Liste",
   "tours.filters.toggle": "Filter",
-  "tours.noResultsHelp": "Versuche eine andere Stadt oder schreib uns auf WhatsApp.",
+  "tours.noResultsHelp": "Versuchen Sie eine andere Stadt oder schreiben Sie uns auf WhatsApp.",
   "pagination.pageOf": "Seite {current} von {total}",
   "tours.searchCta": "Suchen",
   "tours.tipNote": "Geben Sie dem Guide am Ende des Erlebnisses das Trinkgeld, das Sie für fair halten.",
