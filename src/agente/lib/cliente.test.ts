@@ -157,3 +157,14 @@ describe("REQ-11411: Mila ve si el tutor del menor ya confirmó (se guardó con 
     expect(resumenReserva(sol({ infants: 1 }), [], new Date("2026-12-13T21:00:00Z")).tutorMenor).toEqual({ estado: "pendiente" });
   });
 });
+describe("REQ-12488: la liga de pago no sale si solo coincide el teléfono (F89)", () => {
+  const ahora = new Date("2026-11-20T00:00:00Z");
+  it("REQ-12488: por teléfono dice el monto pendiente y cómo recibirla, sin liga", () => {
+    const r = resumenReserva(s1, pagos, ahora, null, null, undefined, undefined, "telefono");
+    expect(r.pagos[1]).toMatchObject({ estado: "pendiente", monto: "$26,000.00 MXN", comoPagar: expect.stringMatching(/correo.*folio/) });
+    expect(JSON.stringify(r)).not.toContain("https://pay/");
+  });
+  it("REQ-12488: con folio y correo la liga sí sale", () => {
+    expect(resumenReserva(s1, pagos, ahora, null, null, undefined, undefined, "folio_y_correo").pagos[1]).toMatchObject({ liga: "https://pay/y" });
+  });
+});
