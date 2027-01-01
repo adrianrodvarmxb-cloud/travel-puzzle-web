@@ -4011,11 +4011,11 @@ Falta el OK visual de Adri para encenderlo. REQ-12287, 12289 y 12290 (Holafly y 
 | REQ-12365 | SEO e idioma: hreflang de la ficha en es y en, título del inicio y formato de números por idioma (idiomas 5, 7, 13) | Auditoría 24-12 | — | — | PENDIENTE |
 | REQ-12472 | Turnstile invisible en los formularios (apagado sin llaves) | NUEVO | `src/ops/lib/turnstile.ts`, `turnstile-client.ts`, `worker.ts`, formularios | `src/ops/lib/turnstile.test.ts` | EN CURSO |
 
-## Plan del itinerario digital (01-01-2027, sin aprobar)
+## Plan del itinerario digital (01-01-2027; olas 0 a 2 firmadas por el PO el 01-01-2027)
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
-| REQ-12495 | Itinerario encendido y sin huecos | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12495 | Itinerario encendido y sin huecos | NUEVO | `src/itinerario/` (carrito, compras-carrito, enlace-correo, link, load), correos de reserva, recordatorio y free tour; zoefel-mila `postcompra.js` | `carrito.test.ts`, `compras-carrito.test.ts`, `enlace-correo.test.ts`, `link.test.ts` | EN CURSO (falta OK visual del PO y ver en producción) |
 | REQ-12496 | Comprobante en cada actividad | NUEVO | por definir en su ola | por escribir | PENDIENTE |
 | REQ-12497 | Agregar al calendario | NUEVO | por definir en su ola | por escribir | PENDIENTE |
 | REQ-12498 | Contactos del día | NUEVO | por definir en su ola | por escribir | PENDIENTE |
@@ -4032,7 +4032,7 @@ Falta el OK visual de Adri para encenderlo. REQ-12287, 12289 y 12290 (Holafly y 
 | REQ-12509 | Itinerario desde un PDF o una cotización de la agencia | NUEVO | por definir en su ola | por escribir | PENDIENTE |
 | REQ-12510 | Propuesta digital con enlace de pago | NUEVO | por definir en su ola | por escribir | PENDIENTE |
 | REQ-12511 | Contacto con el guía por Mila desde el itinerario | NUEVO | por definir en su ola | por escribir | PENDIENTE |
-| REQ-12516 | Itinerario y contacto con el guía en todos los proveedores | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12516 | Itinerario y contacto con el guía en todos los proveedores | NUEVO | `src/itinerario/load.ts` (solicitudes, carrito y free tour de cualquier proveedor) | `carrito.test.ts` | EN CURSO (itinerario hecho; el contacto con el guía va en la ola 1) |
 | REQ-12512 | Chat de Mila en el inicio y en todas las secciones | NUEVO (PO 1-1-2027) | — | — | PENDIENTE |
 | REQ-12513 | Mila ofrece ayuda al viajero inactivo o que da vueltas | NUEVO (PO 1-1-2027) | — | — | PENDIENTE |
 | REQ-12514 | Momentos en que Mila ofrece ayuda, con guías UX/UI | NUEVO (PO 1-1-2027) | — | — | EN CURSO |

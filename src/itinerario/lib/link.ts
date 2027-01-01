@@ -2,9 +2,12 @@
 import { signLink, verifyLink } from "@/reviews/lib/customer-review";
 import type { EstadoPieza } from "./view";
 
-/** Interruptor en código (el Worker está en el tope de 128 variables). Encender: OK visual del PO y turno de publicación. */
-// REQ-12281
-export const ITINERARIO_ON: boolean = false;
+/** Interruptor en código (el Worker está en el tope de 128 variables). Encendido por el PO (24-12-2026). */
+// REQ-12281 REQ-12495
+export const ITINERARIO_ON: boolean = true;
+/** El WhatsApp a quien solo reservó free tour espera la casilla de permiso (REQ-11710; dictamen del 24-12-2026). */
+// REQ-12495
+export const ITINERARIO_FREETOUR_WA_ON: boolean = false;
 
 const TTL_MS = 365 * 24 * 3600_000;
 const carga = (ref: string) => `itinerario:${ref}`;
@@ -61,4 +64,11 @@ export function estadoDeSolicitud(status: string, operador: string | undefined):
 export function estadoDeFreetour(status: string): EstadoPieza {
   if (status === "active") return "confirmada";
   return /^(cancell?ed|rejected|expired|failed|refunded)$/.test(status) ? "cancelada" : "pendiente";
+}
+
+/** «closed» es genérico: cancelada, terminada o cotización descartada (null: no es compra). */
+// REQ-12495
+export function estadoDeCerrada(notas: string, pagos: string[]): EstadoPieza | null {
+  if (/Cancelada por el titular/.test(notas) || pagos.some((p) => p === "refunded" || p === "released")) return "cancelada";
+  return pagos.includes("paid") ? "confirmada" : null;
 }
