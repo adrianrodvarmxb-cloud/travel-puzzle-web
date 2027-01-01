@@ -5,12 +5,9 @@
  */
 import { cartLang, type CartLang } from "./copy";
 
-/**
- * Paso 4 («te confirmamos cada tour»): apagado mientras Mila solo escriba a los números del PO (RESERVA_SOLICITUD_AVISOS_ON
- * = "prueba" en zoefel-mila). Constante en código: el Worker está en el tope de 128 variables.
- */
+/** REQ-12543: paso 4 encendido con el texto corregido; sin teléfonos ni correos del operador (REQ-12531). Constante en código: tope de 128 variables. */
 // REQ-11649
-export const PASO_CONFIRMA_ON = false;
+export const PASO_CONFIRMA_ON = true;
 
 export interface PasoTeArmamos { n: 1 | 2 | 3 | 4; title: string; text: string }
 export interface TeArmamosView { title: string; lead: string; steps: PasoTeArmamos[]; milaButton: string; milaLead: string; /** REQ-11650 */ visaTitle: string; /** REQ-12364 */ mapLink: string }
@@ -24,7 +21,7 @@ const COPY: Record<CartLang, Copy> = {
       ["Elige tus ciudades", "Explora cada ciudad en el mapa y agrega sus experiencias desde su ficha."],
       ["Recibe tu plan día a día", "Aquí ves tu viaje por fecha, con el precio final y los complementos de cada destino."],
       ["Revísalo con Mila y reserva", "Mila ve tu viaje por WhatsApp, resuelve tus dudas y te ayuda a reservar."],
-      ["Te confirmamos cada tour", "Antes de cada tour te mandamos el punto de encuentro y el contacto del operador."],
+      ["Te confirmamos cada tour", "Cuando cada tour queda confirmado, lo ves en tu itinerario con el punto de encuentro y el botón para hablar con tu guía."],
     ],
     milaButton: "Revisar mi viaje con Mila", milaLead: "Mila ve las piezas de tu viaje y te ayuda por WhatsApp.",
     visaTitle: "Visa y requisitos de tu viaje", mapLink: "Ver el mapa",
@@ -35,7 +32,7 @@ const COPY: Record<CartLang, Copy> = {
       ["Choose your cities", "Explore each city on the map and add its experiences from their listing."],
       ["Get your day-by-day plan", "See your trip by date here, with the final price and the extras for each destination."],
       ["Review it with Mila and book", "Mila sees your trip on WhatsApp, answers your questions and helps you book."],
-      ["We confirm every tour", "Before each tour we send you the meeting point and the operator's contact."],
+      ["We confirm every tour", "Once each tour is confirmed, you see it in your itinerary with the meeting point and a button to talk to your guide."],
     ],
     milaButton: "Review my trip with Mila", milaLead: "Mila sees the pieces of your trip and helps you on WhatsApp.",
     visaTitle: "Visa and entry requirements for your trip", mapLink: "Open the map",
@@ -46,7 +43,7 @@ const COPY: Record<CartLang, Copy> = {
       ["Escolha suas cidades", "Explore cada cidade no mapa e adicione as experiências pela página de cada uma."],
       ["Receba seu plano dia a dia", "Aqui você vê sua viagem por data, com o preço final e os complementos de cada destino."],
       ["Revise com a Mila e reserve", "A Mila vê sua viagem pelo WhatsApp, tira suas dúvidas e ajuda você a reservar."],
-      ["Confirmamos cada passeio", "Antes de cada passeio enviamos o ponto de encontro e o contato do operador."],
+      ["Confirmamos cada passeio", "Quando cada passeio é confirmado, ele aparece no seu itinerário com o ponto de encontro e o botão para falar com o guia."],
     ],
     milaButton: "Revisar minha viagem com a Mila", milaLead: "A Mila vê as peças da sua viagem e ajuda você pelo WhatsApp.",
     visaTitle: "Visto e requisitos da sua viagem", mapLink: "Ver o mapa",
@@ -57,7 +54,7 @@ const COPY: Record<CartLang, Copy> = {
       ["Choisissez vos villes", "Explorez chaque ville sur la carte et ajoutez ses expériences depuis leur fiche."],
       ["Recevez votre plan jour par jour", "Voyez ici votre voyage par date, avec le prix final et les compléments de chaque destination."],
       ["Vérifiez-le avec Mila et réservez", "Mila voit votre voyage sur WhatsApp, répond à vos questions et vous aide à réserver."],
-      ["Nous confirmons chaque visite", "Avant chaque visite, nous vous envoyons le point de rendez-vous et le contact de l'opérateur."],
+      ["Nous confirmons chaque visite", "Dès qu'une visite est confirmée, vous la voyez dans votre itinéraire avec le point de rendez-vous et le bouton pour parler à votre guide."],
     ],
     milaButton: "Vérifier mon voyage avec Mila", milaLead: "Mila voit les éléments de votre voyage et vous aide sur WhatsApp.",
     visaTitle: "Visa et conditions d'entrée de votre voyage", mapLink: "Voir la carte",
@@ -68,7 +65,7 @@ const COPY: Record<CartLang, Copy> = {
       ["Scegli le tue città", "Esplora ogni città sulla mappa e aggiungi le esperienze dalla loro scheda."],
       ["Ricevi il tuo piano giorno per giorno", "Qui vedi il tuo viaggio per data, con il prezzo finale e i servizi aggiuntivi di ogni destinazione."],
       ["Rivedilo con Mila e prenota", "Mila vede il tuo viaggio su WhatsApp, risponde ai tuoi dubbi e ti aiuta a prenotare."],
-      ["Ti confermiamo ogni tour", "Prima di ogni tour ti inviamo il punto d'incontro e il contatto dell'operatore."],
+      ["Ti confermiamo ogni tour", "Quando ogni tour è confermato, lo vedi nel tuo itinerario con il punto d'incontro e il pulsante per parlare con la guida."],
     ],
     milaButton: "Rivedi il mio viaggio con Mila", milaLead: "Mila vede le parti del tuo viaggio e ti aiuta su WhatsApp.",
     visaTitle: "Visto e requisiti d'ingresso del tuo viaggio", mapLink: "Vedi la mappa",
@@ -79,7 +76,7 @@ const COPY: Record<CartLang, Copy> = {
       ["Wählen Sie Ihre Städte", "Entdecken Sie jede Stadt auf der Karte und fügen Sie Erlebnisse auf ihrer Seite hinzu."],
       ["Erhalten Sie Ihren Tagesplan", "Hier sehen Sie Ihre Reise nach Datum, mit Endpreis und den Extras jedes Reiseziels."],
       ["Mit Mila prüfen und buchen", "Mila sieht Ihre Reise auf WhatsApp, beantwortet Ihre Fragen und hilft Ihnen beim Buchen."],
-      ["Wir bestätigen jede Tour", "Vor jeder Tour senden wir Ihnen den Treffpunkt und den Kontakt des Veranstalters."],
+      ["Wir bestätigen jede Tour", "Sobald eine Tour bestätigt ist, sehen Sie sie in Ihrem Reiseplan mit Treffpunkt und Button, um mit Ihrem Guide zu sprechen."],
     ],
     milaButton: "Meine Reise mit Mila prüfen", milaLead: "Mila sieht die Teile Ihrer Reise und hilft Ihnen auf WhatsApp.",
     visaTitle: "Visum und Einreisebestimmungen Ihrer Reise", mapLink: "Karte ansehen",
