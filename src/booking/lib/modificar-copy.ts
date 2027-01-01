@@ -64,12 +64,12 @@ const FR: ModificarCopy = {
 };
 
 const DE: ModificarCopy = {
-  meta: "Buchung ändern", status: "Buchung ändern", title: "Ändere Datum oder Personenzahl", current: "Deine aktuelle Buchung", back: "← Zurück zu meiner Buchung", privateNote: "Dieser Link ist privat. Teile ihn nicht.",
-  notOnline: "Diese Buchung kann derzeit nicht online geändert werden. Schreib uns, wir helfen dir bei der Änderung.", waBtn: "Datum per WhatsApp ändern", support: "Tippe auf den Button und schreib uns auf WhatsApp; deine Buchungsnummer ist schon drin.",
-  sec1: "Datum und Uhrzeit", h1: "Wähle deine neue Uhrzeit", noEvents: "Derzeit sind keine anderen Termine verfügbar.", currentTag: "aktuell",
+  meta: "Buchung ändern", status: "Buchung ändern", title: "Ändern Sie Datum oder Personenzahl", current: "Ihre aktuelle Buchung", back: "← Zurück zu meiner Buchung", privateNote: "Dieser Link ist privat. Teilen Sie ihn nicht.",
+  notOnline: "Diese Buchung kann derzeit nicht online geändert werden. Schreiben Sie uns, wir helfen Ihnen bei der Änderung.", waBtn: "Datum per WhatsApp ändern", support: "Tippen Sie auf den Button und schreiben Sie uns auf WhatsApp; Ihre Buchungsnummer ist schon drin.",
+  sec1: "Datum und Uhrzeit", h1: "Wählen Sie Ihre neue Uhrzeit", noEvents: "Derzeit sind keine anderen Termine verfügbar.", currentTag: "aktuell",
   sec2: "Personen", h2: "Wie viele kommen mit?", adults: "Erwachsene", children: "Kinder", less: "Weniger", more: "Mehr",
-  saving: "Wird gespeichert…", save: "Änderung speichern  →", mailNote: "Wir schicken dir die Bestätigung der Änderung per E-Mail.", genericError: "Wir konnten die Änderung nicht speichern. Versuch es noch einmal oder schreib uns auf WhatsApp.",
-  messages: { no_change: "Es gibt keine Änderungen zu speichern.", no_availability: "Zu dieser Uhrzeit sind nicht mehr genug Plätze frei. Wähle eine andere.", min_adults: "Für dieses Erlebnis braucht es mehr Erwachsene pro Buchung.", not_allowed: "Diese Buchung kann nicht mehr online geändert werden. Schreib uns auf WhatsApp.", disabled: "Änderungen laufen vorerst über WhatsApp." },
+  saving: "Wird gespeichert…", save: "Änderung speichern  →", mailNote: "Wir schicken Ihnen die Bestätigung der Änderung per E-Mail.", genericError: "Wir konnten die Änderung nicht speichern. Versuchen Sie es noch einmal oder schreiben Sie uns auf WhatsApp.",
+  messages: { no_change: "Es gibt keine Änderungen zu speichern.", no_availability: "Zu dieser Uhrzeit sind nicht mehr genug Plätze frei. Wählen Sie eine andere.", min_adults: "Für dieses Erlebnis braucht es mehr Erwachsene pro Buchung.", not_allowed: "Diese Buchung kann nicht mehr online geändert werden. Schreiben Sie uns auf WhatsApp.", disabled: "Änderungen laufen vorerst über WhatsApp." },
   weekdays: ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"],
   months: ["Januar", "Februar", "März", "April", "Mai", "Juni", "Juli", "August", "September", "Oktober", "November", "Dezember"],
   day: (w, d, m) => `${w}, ${d}. ${m}`,

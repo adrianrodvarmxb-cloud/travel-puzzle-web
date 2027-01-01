@@ -30,6 +30,7 @@ import { isTravelerFavorite } from '@/tours/lib/favorite';
 import { tourPriceLabel } from '@/tours/lib/price-label';
 import { cupoDelGrupo } from '@/tangol/lib/por-grupo';
 import { loadTripBySlug, loadFx } from '@/trips/public-load';
+import { localized } from '@/trips/lib/translation';
 import { getRouteLanguage } from '@/i18n/server';
 import { metaDetailFor } from '@/destinations/meta-detail'; // REQ-11032
 import { leerPrellenado } from '@/agente/lib/catalogo';
@@ -163,6 +164,15 @@ export default async function DestinationTourPage({ params, searchParams }: Prop
     if (tour.kind === 'own') {
         const data = await loadTripBySlug((await params).slug);
         if (!data) notFound();
+        // REQ-12362: la miga del viaje en el idioma de la página (el árbol solo trae español e inglés).
+        const miga = model.crumbs.at(-1);
+        if (miga) {
+            miga.name = localized(data.translations, lang, 'title', miga.name);
+            // El JSON-LD ya se armó con el título en español: misma miga en los datos para Google.
+            const ld = model.jsonLd.find((n) => (n as { '@type'?: string })['@type'] === 'BreadcrumbList') as { itemListElement?: { name: string }[] } | undefined;
+            const ultima = ld?.itemListElement?.at(-1);
+            if (ultima) ultima.name = miga.name;
+        }
         // REQ-10870 (ola 7, plan §7: viajes y Big Bus): con FICHA_UNICA_TRIP_ENABLED ("true", o "preview" solo en versiones sin
         // tráfico) la ficha del viaje se pinta con la plantilla única; si el modelo no se arma, sigue la de hoy. Apagar la
         // bandera devuelve la plantilla de hoy.
