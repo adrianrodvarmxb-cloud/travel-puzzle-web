@@ -3991,7 +3991,6 @@ Falta el OK visual de Adri para encenderlo. REQ-12287, 12289 y 12290 (Holafly y 
 | REQ-12282 | El itinerario solo abre con el correo de la compra | NUEVO | src/app/itinerario/[ref]/page.tsx, src/itinerario/load.ts | src/itinerario/dueno.test.ts | EN CURSO |
 | REQ-12283 | Free tour solo, mensajes del guía y todo el catálogo en el itinerario | NUEVO | src/itinerario, src/booking/confirmation-send.ts, zoefel-mila schema | src/itinerario/lib/aviso-freetour.test.ts, src/itinerario/lib/view.test.ts | EN CURSO |
 | REQ-12288 | Enlace de acompañante | NUEVO | src/itinerario, src/app/itinerario/compartido | src/itinerario/lib/acompanante.test.ts | EN CURSO |
-| REQ-12472 | Turnstile invisible en los formularios (apagado sin llaves) | NUEVO | `src/ops/lib/turnstile.ts`, `turnstile-client.ts`, `worker.ts`, formularios | `src/ops/lib/turnstile.test.ts` | EN CURSO |
 | REQ-12364 | Menores de accesibilidad y uso (auditoría 24-12) | NUEVO | `ExperienceCard`, `aria-menores-copy.ts`, `CookiesAviso`, `TeArmamosTuViaje`, `not-found`, `title-normalize` | `src/lib/menores-req12364.test.ts` | EN CURSO (falta PR, humo y OK visual) |
 | REQ-12463 | El total de la ciudad explica los circuitos | NUEVO | `secciones-copy.ts`, página de ciudad | `src/lib/menores-ux.test.ts` | EN CURSO (falta PR, humo y OK visual) |
 | REQ-12464 | /tours sin «Última actualización»; «Todos los países» | NUEVO | `ToursHeader.tsx`, `translations` | `src/lib/menores-ux.test.ts` | EN CURSO (falta PR, humo y OK visual) |
@@ -4007,3 +4006,4 @@ Falta el OK visual de Adri para encenderlo. REQ-12287, 12289 y 12290 (Holafly y 
 | REQ-12361 | Menú, carrusel y paginación nombrados en el idioma del sitio | Auditoría 24-12 | src/i18n/lib/aria-copy.ts, Navbar.tsx, SiteFooter.tsx, CardRail.tsx | src/lib/a11y-teclado.test.ts | EN CURSO |
 | REQ-12362 | La ficha traducida muestra incluye/no incluye, punto de encuentro y cancelación en el idioma elegido; alemán sin «bei der Veranstalter» ni mezcla de tú y usted (idiomas 2, 4, 8, 9, 14) | Auditoría 24-12 | — | — | PENDIENTE |
 | REQ-12365 | SEO e idioma: hreflang de la ficha en es y en, título del inicio y formato de números por idioma (idiomas 5, 7, 13) | Auditoría 24-12 | — | — | PENDIENTE |
+| REQ-12472 | Turnstile invisible en los formularios (apagado sin llaves) | NUEVO | `src/ops/lib/turnstile.ts`, `turnstile-client.ts`, `worker.ts`, formularios | `src/ops/lib/turnstile.test.ts` | EN CURSO |
