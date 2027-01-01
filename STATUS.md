@@ -1,10 +1,12 @@
 # STATUS — travel-puzzle-web
 
+Constructora 31-12 14:38: REQ-307 (candado importación/publicación) en PR para la fila; REQ-11945 CUMPLIDO.
+
 ## 31-12-2026 (paquete 2, función): avisos que ya no mienten y cancelación en 6 idiomas
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
-| REQ-11945 | Reservar pinta la cancelación en el idioma de la página | NUEVO | `src/ficha/lib/readers/common.ts` | `src/booking/lib/flow-page.test.ts` | EN CURSO (probado; falta OK visual del PO y publicar) |
+| REQ-11945 | Reservar pinta la cancelación en el idioma de la página | NUEVO | `src/ficha/lib/readers/common.ts` | `src/booking/lib/flow-page.test.ts` | CUMPLIDO (PR #1974 publicado y revisado en 5 idiomas) |
 | REQ-10684 | Tope del 20 % para aplicar una tarifa (regla pura) | NUEVO | `src/proveedores/lib/cambios-regla.ts` | `cambios-regla.test.ts` | EN CURSO (falta entrada y guardado) |
 | REQ-10680 | Correo de aplicación de tarifas al proveedor (texto, no envía) | NUEVO | `src/proveedores/lib/cambios-correo.ts` | `cambios-correo.test.ts` | EN CURSO (falta borrador y reversión) |
 | REQ-11988 | «Enviar ya» no dice ok si el correo no salió | NUEVO | `src/app/api/admin/borradores/[id]/route.ts` | `route.test.ts` (misma carpeta) | EN CURSO (falta publicar) |
@@ -111,6 +113,7 @@
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
+| REQ-12363 | Compra: horarios y «Continuar» a la vista, panel fijo que cabe, un solo formulario (auditoría 24-12, compra 3 a 6) | NUEVO | `src/components/reserva/{TangolSteps,FocoAlPaso}.tsx`, `src/components/ficha/{FichaView,panel/AddToTripForm}.tsx`, `src/cart/lib/add-form.ts` | `src/cart/compra-un-formulario.test.ts`, `src/cart/eleccion-ficha.test.ts`, `TangolSteps.test.ts` | EN CURSO (falta OK visual y publicar) |
 | REQ-12457 | Eurowelcome: campos extra, suplementos, datos de pasajero y referencia en el checkout | NUEVO (PO 30-12) | `src/eurowelcome/lib/{extras,flujo,detalle}.ts` | `src/eurowelcome/lib/extras.test.ts` | EN CURSO (falta pantalla y prueba en desarrollo) |
 | REQ-12458 | Eurowelcome: penalidad de cancelación de circuitos | NUEVO (PO 30-12) | `src/eurowelcome/lib/cancelacion.ts` | `src/eurowelcome/lib/cancelacion.test.ts` | EN CURSO (falta conectarla) |
 | REQ-12459 | Fecha límite de pago al proveedor (35 días antes o 24 h) | NUEVO (PO 30-12) | `src/reservas-proveedor/lib/pago-limite.ts` | `src/reservas-proveedor/lib/pago-limite.test.ts` | EN CURSO (falta el aviso) |
@@ -341,7 +344,7 @@ REQ-11945 a 11951, todos PENDIENTE. AUDITA: 8,426 pruebas REQ en verde; 202 CUMP
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
-| REQ-11945 | Reservar muestra la cancelación en inglés en pt, fr, de e it | NUEVO | — | — | PENDIENTE |
+| REQ-11945 | Reservar muestra la cancelación en inglés en pt, fr, de e it | NUEVO | — | — | CUMPLIDO (PR #1974 publicado y revisado en 5 idiomas) |
 | REQ-11946 | El enlace de Kiwitaxi busca «Beijing Solo» | NUEVO | src/cart/adapters/kiwitaxi.ts | src/cart/adapters/kiwitaxi.test.ts | CUMPLIDO (31-12-2026) |
 | REQ-11947 | «Solo Pekín» se traduce como persona sola («Pequim Sozinho») | NUEVO | — | — | PENDIENTE |
 | REQ-11948 | La caja de compra de Big Bus solo tiene es y en (hoy en preview) | NUEVO | — | — | CUMPLIDO (31-12-2026) |
@@ -371,7 +374,7 @@ REQ-11945 a 11951, todos PENDIENTE. AUDITA: 8,426 pruebas REQ en verde; 202 CUMP
 | REQ-11931 | Contacto, Asesores y Nosotros en pt, fr, de e it | auditoría UX/UI 23-12 | src/contact/lib/copy.ts, src/advisors/lib/copy.ts, src/about/lib/content.ts | src/i18n/lib/paginas-idiomas.test.ts | EN CURSO (falta OK visual) |
 | REQ-11925 | Precio «Desde» con opciones de distinto precio; «Incluye» aclara el traslado | auditoría UX/UI 23-12 | src/ficha/lib/panel-view.ts, local-price.ts, src/ficha/adapters/tangol.ts | src/ficha/lib/precio-desde.test.ts | EN CURSO (31-12: «salvo en las opciones sin traslado», OK del PO; falta publicar) |
 | REQ-12480 | Correo de mención al colegio con charla de 30 min | PO 31-12 | — | — | PENDIENTE (borrador y OK del PO) |
-| REQ-12481 | Nota de Machu Picchu a la lista de 17 medios (N-31) y siguientes | PO 31-12 | — | — | PENDIENTE (OK del PO) |
+| REQ-12481 | Nota de Machu Picchu a la lista de 17 medios (N-31) y siguientes | PO 31-12 | — | — | EN CURSO (13 correos programados para el 5-01) |
 | REQ-12482 | Toda presentación menciona el número de experiencias | PO 31-12 | — | — | PENDIENTE |
 | REQ-12483 | Una sola cifra de experiencias en el sitio y en el catálogo para asistentes de IA | coordinador 31-12 | — | — | PENDIENTE |
 | REQ-12484 | El marcado de la ficha dice el mismo precio que la página tras un sync | coordinador 31-12 | src/destinations/lib/page-model.ts, meta-detail.ts, ficha de /destinos | page-model.test.ts | EN CURSO |
@@ -2463,7 +2466,7 @@ Hallazgo: la pasarela ya manda refNumber, eventId, adults y children a /booking/
 | REQ-062 | Header del home con logo animado en todo el sitio público | `email-ui.tsx` (EmailFrame), `error.tsx`, `tours/error.tsx`, `global-error.tsx`, `src/layout/site-header.test.ts` | unitarias + revisión visual 390/1366 | EN CURSO |
 | REQ-068 | Menú derivado de las secciones del home (incluye viajes propios) y enlace activo en páginas internas | `src/home/lib/sections.ts`, `Navbar.tsx`, `FeatureFlags.tsx`, `app/layout.tsx`, `sections.test.ts` | unitarias + revisión visual 390/1366 | EN CURSO |
 | REQ-306 | Ficha de viaje propio con reintento ante D1 saturada, una carga por petición y caché corta | `src/trips/lib/trip-by-slug.ts`, `src/trips/public-load.ts`, `src/cache/edge.ts` | `trip-by-slug.test.ts` | CUMPLIDO |
-| REQ-307 | Importaciones grandes nunca a la par de una publicación | `docs/incidentes/OBS-2026-11-06-ficha-viaje-500.md` | regla de operación | EN CURSO (23-12-2026: el respaldo de la copia exacta ya se detiene si hay una publicación en curso (REQ-775); `importar-viajes.yml` todavía no. Falta ese candado, con OK del PO) |
+| REQ-307 | Importaciones que escriben nunca a la par de una publicación | `docs/incidentes/OBS-2026-11-06-ficha-viaje-500.md` | `.github/workflows/{importar-viajes,deploy-cloudflare}.yml` | `src/ops/importar-viajes-workflow.test.ts` | EN CURSO (probado; falta fusionar) |
 | REQ-302 | Correos con el encabezado y logo de Travel Puzzle, incluidos los avisos internos | `src/payments/lib/email.ts`, `src/notifications/lib/manual-cancel-email.ts`, `api/reserva/[token]/cancelar/route.ts` | `email.test.ts`, `manual-cancel-email.test.ts` | CUMPLIDO |
 | REQ-304 | Página 404 con el pie del home | `src/app/not-found.tsx` | `src/app/not-found.test.ts` + capturas 390/1366 | CUMPLIDO |
 | REQ-305 | Prueba de humo con La Primera Pieza: destinos, ficha real de la ciudad, sitemap y URL vieja /tours/{id} (301/410); descubrimiento obligatorio con reintentos | `tests/smoke/pages.json`, `src/ops/lib/smoke.ts`, `src/scripts/smoke.ts` | `smoke-config.test.ts`, `smoke.test.ts` + humo del PR | CUMPLIDO |
@@ -3699,7 +3702,7 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-11732 | Datos que pide el prestador, desde el viaje autorizado del carrito, sin cuenta y en 6 idiomas | NUEVO | src/reservas-proveedor/datos-operador.ts, src/reservas-proveedor/deps.ts, src/reservas-proveedor/lib/datos-copy.ts, src/cart/gestionar-viaje.ts, src/cart/viaje-deps.ts, src/components/cart/ViajeAutorizado.tsx, src/app/mi-cuenta/reservas/[ref]/datos/page.tsx, src/app/api/mi-cuenta/reservas/[ref]/datos/route.ts | reserva-pieza.test.ts, gestionar-viaje.test.ts, datos-operador.test.ts, PagoViaje.test.ts | CUMPLIDO |
 | REQ-11742 | Conector público de búsqueda para ChatGPT y Claude | NUEVO | `src/agente/lib/mcp.ts`, `src/agente/detalle.ts`, `src/agente/lib/free-tour-respaldo.ts`, `src/app/api/mcp/route.ts`, `src/ops/lib/limite-post.ts`, `src/agente/buscar.ts` | `src/agente/lib/mcp.test.ts`, `src/app/api/mcp/route.test.ts`, `src/ops/lib/limite-post.test.ts`, `src/agente/buscar.test.ts` | CUMPLIDO |
 | REQ-12395 | Aviso de privacidad: consultas desde ChatGPT y Claude | NUEVO | `src/legal/lib/privacidad.ts` | `src/legal/lib/privacidad-dictamen.test.ts` | REEMPLAZADO |
-| REQ-12473 | Aviso de privacidad: consultas desde cualquier asistente de IA | NUEVO (reemplaza REQ-12395) | `src/legal/lib/privacidad.ts` | `src/legal/lib/privacidad-dictamen.test.ts` | EN CURSO (falta OK visual) |
+| REQ-12473 | Aviso de privacidad: consultas desde cualquier asistente de IA | NUEVO (reemplaza REQ-12395) | `src/legal/lib/privacidad.ts` | `src/legal/lib/privacidad-dictamen.test.ts` | CUMPLIDO (31-12-2026: OK visual del PO, PR #1973 en producción y /privacidad menciona Perplexity) |
 | REQ-12394 | Conector en los directorios de Claude y ChatGPT, con los datos de la empresa | NUEVO | `src/help/lib/faq.ts` (/ayuda#asistentes) | `src/help/lib/faq.test.ts` | EN CURSO (Claude: enviado a revisión el 31-12; ChatGPT: falta subir y verificar la empresa) |
 | REQ-12396 | Conector en Google, registro oficial MCP, Meta, Alexa+ y Copilot | NUEVO | `public/.well-known/mcp-registry-auth` | `src/agente/lib/mcp.test.ts` | EN CURSO (prueba de dominio lista; faltan inscripciones) |
 | REQ-12397 | Buscador: «islas del Rosario» lleva a Cartagena, no a Rosario (Argentina) | NUEVO | `src/catalog/lib/query.ts`, `src/search/lib/suggest.ts` | `src/search/lib/suggest.test.ts` | CUMPLIDO (31-12-2026) |
@@ -3709,9 +3712,10 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-12396 | Conector en Google, registro oficial MCP, Meta, Alexa+ y Copilot | NUEVO | `public/.well-known/mcp-registry-auth` | `src/agente/lib/mcp.test.ts` | EN CURSO (en el registro oficial MCP; faltan Google, Meta, Alexa+ y Copilot) |
 | REQ-12475 | Reseñas en Trustpilot: meta 13 y luego 81, medidas cada lunes | NUEVO | — | — | PENDIENTE (0 reseñas al 31-12) |
 | REQ-12476 | `annotations.title` en las herramientas del conector | NUEVO | `src/agente/lib/mcp.ts` | `src/agente/lib/mcp.test.ts` | CUMPLIDO |
-| REQ-12477 | Respuesta de Anthropic al directorio de Claude | NUEVO | — | — | PENDIENTE (revisar 4-01) |
+| REQ-12477 | Respuesta de Anthropic al directorio de Claude | NUEVO | — | — | CUMPLIDO (aprobado y publicado 31-12, captura del PO) |
 | REQ-12478 | Envío y revisión del conector en ChatGPT | NUEVO | `public/video/` | — | EN CURSO |
 | REQ-12479 | Mención con enlace: Tec de Monterrey (historia de Claudia); el colegio es REQ-12480 | NUEVO | — | — (tarea sin código) | EN CURSO |
+| REQ-12486 | Nota a medios programada y seguimiento (lunes; aporte mensual) | NUEVO | — | — (tarea sin código) | EN CURSO (envío 5-01) |
 | REQ-12397 | Buscador: «islas del Rosario» lleva a Cartagena, no a Rosario (Argentina) | NUEVO | `src/catalog/lib/query.ts`, `src/search/lib/suggest.ts`, `src/agente/lib/free-tour-respaldo.ts` | `src/search/lib/suggest.test.ts`, `src/agente/lib/free-tour-respaldo.test.ts` | CUMPLIDO (31-12-2026) |
 | REQ-11701 | Carrito, dictamen 21-12-2026: cada pieza autorizada se pide a su prestador por reservas-proveedor (mismo candado, gate B y bandeja) y al confirmar se cobra con `cobrarPieza` (sin retención); «no hay lugar» o vencida = cargo «no_confirmada» sin cobro; pago del enlace de 24 h registrado por webhook | NUEVO | src/cart/reserva-pieza.ts, src/cart/cobrar-pieza-deps.ts, src/cart/cargo-repo.ts, src/cart/lib/ref-pieza.ts, src/cart/lib/enlace-pieza.ts, src/cart/cobrar-pieza.ts, src/cart/autorizar.ts, src/reservas-proveedor/resolucion.ts, src/reservas-proveedor/lib/dinero.ts, src/reservas-proveedor/solicitar.ts, src/reservas-proveedor/deps.ts, src/payments/deps.ts, src/payments/service.ts, src/payments/lib/webhook.ts | src/cart/reserva-pieza.test.ts (16), src/cart/cargo-repo.test.ts (6), src/cart/lib/ref-pieza.test.ts (4), cobrar-pieza.test.ts (+1), autorizar.test.ts (+1), dinero.test.ts (+1), webhook.test.ts (+2), service.test.ts (+2); `CART_CHECKOUT_ON` apagada; sin migración | EN CURSO |
 | REQ-11701 | Cobro del carrito: tarjeta una vez y un toque por pieza, cada una con su retención (R3-3) | NUEVO | docs/plan-cobro-carrito-2026-12-20.md, src/cart/lib/cobro.ts, src/cart/lib/cliente-stripe.ts, migrations/0058_user_stripe_customer.sql, src/payments/lib/checkout.ts, src/cart/lib/tarjeta-guardada.ts, src/cart/cobro-deps.ts, src/cart/lib/flags.ts, src/payments/stripe-client.ts | src/cart/lib/cobro.test.ts (7, PR 1), src/payments/lib/checkout.test.ts (+3), src/cart/lib/tarjeta-guardada.test.ts (1), src/cart/cobro-deps.test.ts (2), stripe-client.test.ts (+2), flags.test.ts (PR 2 de 4; `CART_CHECKOUT_ON` apagada); PR 3a: service.test.ts y webhook.test.ts (+2) | EN CURSO |
