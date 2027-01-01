@@ -1,4 +1,5 @@
 'use client';
+import { cabecerasTurnstile } from '@/ops/lib/turnstile-client';
 import { useState } from 'react';
 import { errorDeFormulario } from '@/lib/pedir';
 import { signIn } from 'next-auth/react';
@@ -16,7 +17,7 @@ export function AccountSignIn({ returnTo = '/mi-cuenta/reservas', c = signInCopy
         setBusy(true);
         setError(null);
         const email = String(new FormData(e.currentTarget).get('email') ?? '').trim();
-        const res = await fetch('/api/cuenta/enlace', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, volver: returnTo }) }).catch(() => null);
+        const res = await fetch('/api/cuenta/enlace', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(await cabecerasTurnstile()) }, body: JSON.stringify({ email, volver: returnTo }) }).catch(() => null);
         setBusy(false);
         if (!res?.ok) return setError(errorDeFormulario(res?.status ?? 0, c.badEmail, c.tooMany, c.failed)); // REQ-11930, REQ-11991
         setSentTo(email);

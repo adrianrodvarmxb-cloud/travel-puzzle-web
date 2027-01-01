@@ -1,4 +1,5 @@
 'use client';
+import { cabecerasTurnstile } from '@/ops/lib/turnstile-client';
 import { CTA } from './cta';
 import { useState } from 'react';
 import type { PiezaAutorizable } from '@/cart/autorizar';
@@ -26,7 +27,7 @@ export function AutorizarViaje({ pieza, titulo, precio, lang, email, children }:
         setBusy(true);
         setError(null);
         const res = await fetch('/api/arma-tu-viaje/autorizar', {
-            method: 'POST', headers: { 'content-type': 'application/json' }, credentials: 'same-origin',
+            method: 'POST', headers: { 'content-type': 'application/json', ...(await cabecerasTurnstile()) }, credentials: 'same-origin',
             body: JSON.stringify({ nombre: f.get('nombre'), apellidos: f.get('apellidos'), email: f.get('email'), idioma: lang, itemId: pieza.itemId, huella: pieza.huella }),
         }).catch(() => null);
         const b = (await res?.json().catch(() => null)) as { url?: string; folio?: string; codigo?: string } | null | undefined;
