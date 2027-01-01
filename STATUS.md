@@ -139,7 +139,7 @@ Constructora 31-12 14:38: REQ-307 (candado importación/publicación) en PR para
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
-| REQ-12445 | Contexto y respuesta a FREETOUR | PO 30-12 | — (correo) | — | EN CURSO |
+| REQ-12445 | Contexto y respuesta a FREETOUR | PO 30-12 | — (correo) | — | CUMPLIDO (1-1-2027: correo enviado el 31-12) |
 | REQ-12446 | Monitorear no-shows y su causa | PO 30-12 | `src/booking/{asistencia,lib/asistencia}.ts`, `src/app/reserva/[token]/Asistencia.tsx`, migración 0063 | `src/booking/asistencia.test.ts`, `src/booking/lib/asistencia.test.ts`, `src/notifications/lib/asistencia-correo.test.ts` | EN CURSO |
 | REQ-12447 | Confirmar asistencia, cambiar fecha, avisar al guía | PO 30-12 | `src/booking/{voy,lib/voy}.ts`, `src/app/reserva/[token]/Voy.tsx` | `src/booking/voy.test.ts`, `src/notifications/lib/voy-correo.test.ts` | EN CURSO |
 | REQ-12448 | Conversación viajero-guía abierta a todas las reservas | PO 30-12, amplía REQ-12275 | `src/agente/lib/conversacion.ts` | `src/agente/lib/conversacion.test.ts` | EN CURSO (falta publicar) |
@@ -3692,7 +3692,7 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-11944 | Datos prácticos desde México bajo la descripción | NUEVO | `src/ficha/lib/practicos-mx.ts`, `PracticosMxNota.tsx` | `practicos-mx.test.ts` | CUMPLIDO (31-12-2026) |
 | REQ-11686 | «Entrar con Google» en producción con las claves del Worker (INC-041) | NUEVO (cambio de alcance de REQ-11677) | docs/incidentes/INC-041.md (configuración en Google Cloud y Cloudflare, sin código) | — (falta prueba automática) | EN CURSO |
 | REQ-11702 | Descripción larga propia con reseñas, ola 1 (FREETOUR) | NUEVO (ola 1 de REQ-11688, PO 20-12-2026) | `src/seo/lib/descripcion-larga.ts`, `src/seo/descripcion-larga-cron.ts`, `src/seo/descripcion-larga-deps.ts`, `src/seo/descripcion-larga-ficha.ts`, `src/proveedores/lib/fuentes-resenas.ts`, `src/app/api/cron/descripciones-largas/route.ts`, `worker.ts`, `src/ficha/page.ts`, `src/app/destinos/[pais]/[ciudad]/[slug]/page.tsx` | `src/seo/lib/descripcion-larga.test.ts`, `src/seo/descripcion-larga-cron.test.ts`, `src/proveedores/lib/fuentes-resenas.test.ts`, `src/ficha/page.test.ts` | BLOQUEADO (23-12: falta permiso escrito de FREETOUR para modificar o generar descripciones; bandera apagada) |
-| REQ-11899 | Fichas de FREETOUR con la descripción del proveedor, sin texto propio | NUEVO | `src/ficha/adapters/freetour.ts` | `src/ficha/adapters/freetour.test.ts` | EN CURSO (verde; falta publicar) |
+| REQ-11899 | Fichas de FREETOUR con la descripción del proveedor, sin texto propio | NUEVO | `src/ficha/adapters/freetour.ts` | `src/ficha/adapters/freetour.test.ts` | CUMPLIDO (1-1-2027: prueba verde y producción revisada) |
 | REQ-11757 | Guía de redacción para lo que leen Google y las IA | NUEVO | docs/linea-comunicacion.md, src/seo/lib/guia-redaccion.ts, src/seo/lib/descripcion-propia.ts, src/ficha/lib/descripciones-propias.ts | guia-redaccion.test.ts, descripcion-propia.test.ts, descripciones-propias.test.ts | CUMPLIDO |
 | REQ-11615 | Saldo de Getlinko para notas en medios | RETRO | — | — | BLOQUEADO (pausa de Adri) |
 | REQ-11646 | Artículo de Oporto en redes y duplicado cerrado | RETRO | Corrida 50381448152 | Registro de la corrida | CUMPLIDO |
