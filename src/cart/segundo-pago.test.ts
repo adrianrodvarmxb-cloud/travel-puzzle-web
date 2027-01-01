@@ -145,6 +145,8 @@ describe("REQ-12539: free tours en «Arma tu viaje»", () => {
     expect(resumenCarrito(v)).toEqual({ total: "MXN $0", aprox: false, cobran: null });
     const out = texto(renderToStaticMarkup(createElement(TripByDay, { view: v, hoy: "2026-12-26", estados: {} })));
     expect(out).toContain("se empalma");
+    expect(out).toContain("Se reservan uno por uno.");
+    expect(out).not.toMatch(/pagan|pagos/);
     expect(out).not.toContain("€0");
   });
 
