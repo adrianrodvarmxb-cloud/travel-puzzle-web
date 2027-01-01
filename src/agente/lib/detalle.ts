@@ -19,6 +19,7 @@ export interface DetalleAgente {
   lugar: string;
   resumen: string | null;
   duracion: string | null;
+  horarios: string | null;
   idiomas: string[];
   precio: { monto: number; moneda: string; por: "person" | "group" | "total" } | null;
   precioTexto: string | null;
@@ -58,6 +59,7 @@ export function detalleAgente(f: FichaModel, read: MilaRead, o: { base: string; 
     lugar: v.place,
     resumen: v.summary,
     duracion: v.duration,
+    horarios: f.schedule?.trim() || null, // REQ-12542: la hora de salida que ya enseña la ficha
     idiomas: v.languages,
     precio: precio(v.price),
     precioTexto: enPesos ?? read.common.priceText, // REQ-11206
