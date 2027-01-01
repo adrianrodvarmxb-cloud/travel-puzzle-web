@@ -4030,6 +4030,7 @@ Falta el OK visual de Adri para encenderlo. REQ-12287, 12289 y 12290 (Holafly y 
 | REQ-12502 | Aviso cuando algo cambia | NUEVO | `itinerario/lib/dia.ts`, `load.ts` (marcas de la vigilancia; solo Tangol detecta solo) | `dia.test.ts`, `view.test.ts` | EN CURSO (falta OK visual) |
 | REQ-12503 | Mapa del día | NUEVO | `itinerario/lib/dia.ts`, `ItinerarioView.tsx` | `dia.test.ts` | EN CURSO (falta OK visual) |
 | REQ-12504 | Documentos del viajero | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12508 | Video del viaje | NUEVO | `itinerario/video/` | `video/lib/guion.test.ts` | EN CURSO (apagado) |
 | REQ-12505 | Clima del destino | NUEVO | por definir en su ola | por escribir | PENDIENTE |
 | REQ-12506 | Apple y Google Wallet | NUEVO | por definir en su ola | por escribir | PENDIENTE |
 | REQ-12507 | Instalar en el celular y abrir por código QR | NUEVO | `Herramientas.tsx`, `itinerario.webmanifest`, QR en `page.tsx` | sin prueba unitaria | EN CURSO (falta OK visual) |

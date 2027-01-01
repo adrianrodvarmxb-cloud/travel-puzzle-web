@@ -6,6 +6,8 @@ import { Navbar } from '@/components/layout/Navbar';
 import { ItinerarioView } from '@/itinerario/ItinerarioView';
 import { Documentos } from '@/itinerario/documentos/Documentos'; // REQ-12504
 import { DOCUMENTOS_ON } from '@/itinerario/documentos/lib/acceso';
+import { Video } from '@/itinerario/video/Video'; // REQ-12508
+import { guionDeVideo, VIDEO_ON } from '@/itinerario/video/lib/guion';
 import { ITINERARIO_ON, enlaceValido, tokenAcompanante, venceAcompanante } from '@/itinerario/lib/link';
 import { ultimaFecha } from '@/itinerario/lib/acompanante';
 import { cargarItinerario, duenoDeFolio, esDueno } from '@/itinerario/load';
@@ -48,5 +50,5 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     const codigo = qrcode(0, 'M');
     codigo.addData(`${site}${aqui}`);
     codigo.make();
-    return <><Navbar /><ItinerarioView data={data} whatsapp={env.WHATSAPP_NUMBER ?? null} compartir={compartir} herramientas qr={codigo.createSvgTag({ cellSize: 4, margin: 0, scalable: true })}>{DOCUMENTOS_ON && <Documentos folio={ref} lang={data.lang} />}</ItinerarioView></>;
+    return <><Navbar /><ItinerarioView data={data} whatsapp={env.WHATSAPP_NUMBER ?? null} compartir={compartir} herramientas qr={codigo.createSvgTag({ cellSize: 4, margin: 0, scalable: true })}>{DOCUMENTOS_ON && <Documentos folio={ref} lang={data.lang} />}{VIDEO_ON && <Video escenas={guionDeVideo(data.dias, data.lang)} lang={data.lang} />}</ItinerarioView></>;
 }
