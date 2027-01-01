@@ -124,3 +124,6 @@ Van en los 6 idiomas. El español es el texto que rige (LFPC art. 85).
 - Lección para `travel-puzzle-privado/docs/lecciones.md` (folio al apartarla): *el dictamen del 20-12 afirmó que la fr. VIII aplicaría «completa» a cualquier cobro sin clic, sin leer el título del decreto ni el dictamen del Senado. Regla: antes de decir que una reforma aplica o no, se leen el decreto completo y su dictamen legislativo.*
 - `/goal` interactivo: «Implementa REQ-11701 mismo viaje tras `CART_CHECKOUT_ON`. Meta: 7 de 7 condiciones con test `REQ-11701` en verde. Evidencia: salida de `npx vitest run src/cart src/payments` y `npx tsc --noEmit`. Tope: 25 turnos.»
 - `/goal` sin supervisión: la misma meta y evidencia, tope 40 turnos, sin encender banderas ni publicar textos; si algo falla 3 veces, detente y reporta NO CUMPLIDO.
+
+## Nota 1-1-2027 (REQ-12537)
+El punto 3 (no retener) queda sin efecto: desde REQ-12398 cada autorización es de una sola pieza, que es el caso que este mismo dictamen resuelve con «la retención de hoy, hasta 6 días». El PO pidió que retenga al momento. Los textos suman una frase sobre la retención (versión `2027-01-01`).

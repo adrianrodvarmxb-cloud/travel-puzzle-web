@@ -14,6 +14,7 @@ describe("REQ-11701: Términos y privacidad dicen cómo se cobra un viaje con va
     const pago = TERMINOS.split("\n## ").find((s) => s.startsWith("Política de pago"))!;
     expect(pago).toContain("por el monto en pesos ahí indicado, una sola vez y únicamente cuando el prestador lo confirme");
     expect(pago).toContain("TRAVEL PUZZLE avisa por correo antes de cada cobro");
+    expect(pago).toContain("retiene ese monto sin cobrarlo; si el prestador no confirma en un máximo de 6 días, se libera sin cargo."); // REQ-12537
     expect(pago).toContain("La tarjeta se elimina cuando se resuelve el último servicio y, a más tardar, el día en que inicia.");
     expect(TERMINOS).not.toContain("nunca hace cargos automáticos");
   });

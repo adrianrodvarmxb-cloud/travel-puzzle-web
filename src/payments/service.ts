@@ -130,7 +130,7 @@ export interface WebhookDeps {
   /** REQ-11701 (PR 3b): liga el cliente de Stripe a la cuenta solo si aún no tiene uno. */
   guardarClienteStripe?(userId: string, customer: string): Promise<unknown>;
   /** REQ-11701 (dictamen 21-12-2026): el cliente autorizó su viaje; true si se registró ahora, false si ya estaba. Sin él, se ignora. */
-  autorizoViaje?(ev: { folio: string; sessionId: string; setupIntent: string }): Promise<boolean>;
+  autorizoViaje?(ev: { folio: string; sessionId: string; paymentIntent: string }): Promise<boolean>;
   /** REQ-11701 (condición 4): pago del enlace de 24 h de una pieza; true si cerró el cargo ahora, false si ya estaba. Sin él, se ignora. */
   piezaPagada?(ev: { folio: string; itemId: string; paymentIntent: string | null }): Promise<boolean>;
   avisoPOHeld?(held: { requestId: string; amountCentavos: number; heldAt: Date }): Promise<unknown>;

@@ -39,6 +39,14 @@ describe("quitar servicio y quitar tarjeta (dictamen 21-12-2026, condición 7)",
     expect(await t.repo.apartar(FOLIO, PIEZA, 48500, NOW)).toBe(false); // ya no se puede cobrar
   });
 
+  it("REQ-12537: al quitar lo último por confirmar se libera lo retenido en ese momento", async () => {
+    const t = await montar();
+    await quitarDelViaje({ folio: FOLIO, t: t.firma, itemId: PIEZA }, t.d);
+    await quitarDelViaje({ folio: FOLIO, t: t.firma, itemId: PIEZA_API }, t.d);
+    expect(t.borrarTarjeta.mock.calls).toEqual([["cus_QwErTy123"]]);
+    expect(t.auth()).toMatchObject({ paymentMethod: null });
+  });
+
   it("REQ-11732: el enlace firmado abre los datos de una pieza viva; sin firma, de otra pieza o ya quitada, no", async () => {
     const t = await montar();
     expect(await piezaAbierta(`${FOLIO}-1`, t.firma, t.d)).toBe(true);
