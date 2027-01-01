@@ -38,7 +38,7 @@ const ES: ContactCopy = {
   },
   wa: { title: "Escríbenos por WhatsApp", text: "La forma más rápida. Cuéntanos a dónde vas y cuántos días tienes.", cta: "Abrir WhatsApp", prefill: "Hola Travel Puzzle, tengo una pregunta: " },
   email: { title: "Correo", text: "Para dudas o temas de tu reserva.", subject: "Contacto desde el sitio" },
-  hours: { title: "Horario", text: "De 10:00 a 14:00 y de 16:00 a 20:00 horas." },
+  hours: { title: "Horario", text: "De 10:00 a 14:00 y de 16:00 a 20:00 horas (hora del centro de México)." }, // REQ-12364
   socials: { title: "Síguenos" },
   booked: {
     title: "¿Ya reservaste?",
@@ -80,7 +80,7 @@ const EN: ContactCopy = {
   breadcrumbHome: "Home",
   wa: { title: "Message us on WhatsApp", text: "The fastest way. Tell us where you're going and how many days you have.", cta: "Open WhatsApp", prefill: "Hi Travel Puzzle, I have a question: " },
   email: { title: "Email", text: "For questions or anything about your booking.", subject: "Contact from the website" },
-  hours: { title: "Hours", text: "From 10:00 to 14:00 and 16:00 to 20:00." },
+  hours: { title: "Hours", text: "From 10:00 to 14:00 and 16:00 to 20:00 (Mexico City time)." }, // REQ-12364
   socials: { title: "Follow us" },
   booked: { title: "Already booked?", text: "All your booking details are in the link in your confirmation email.", help: "See frequently asked questions" },
   privacy: { text: "To exercise your ARCO rights, write to info@travelpuzzle.com.mx with the subject «Derechos ARCO».", link: "Privacy notice" },
@@ -114,7 +114,7 @@ const PT: ContactCopy = {
   eyebrow: "Contato", h1: "Contato", lead: "Tem uma dúvida ou quer que montemos sua viagem? Escreva para nós. Uma pessoa da Travel Puzzle responde.", breadcrumbHome: "Início",
   wa: { title: "Escreva pelo WhatsApp", text: "A forma mais rápida. Conte para onde vai e quantos dias tem.", cta: "Abrir WhatsApp", prefill: "Olá Travel Puzzle, tenho uma pergunta: " },
   email: { title: "E-mail", text: "Para dúvidas ou assuntos da sua reserva.", subject: "Contato pelo site" },
-  hours: { title: "Horário", text: "Das 10:00 às 14:00 e das 16:00 às 20:00." },
+  hours: { title: "Horário", text: "Das 10:00 às 14:00 e das 16:00 às 20:00 (horário da Cidade do México)." }, // REQ-12364
   socials: { title: "Siga-nos" },
   booked: { title: "Já reservou?", text: "Todas as informações da reserva estão no link do e-mail de confirmação.", help: "Ver perguntas frequentes" },
   privacy: { text: "Para exercer seus direitos ARCO, escreva para info@travelpuzzle.com.mx com o assunto «Derechos ARCO».", link: "Aviso de privacidade" },
@@ -126,7 +126,7 @@ const FR: ContactCopy = {
   eyebrow: "Contact", h1: "Contact", lead: "Une question ou envie que nous composions votre voyage ? Écrivez-nous. Une personne de Travel Puzzle vous répond.", breadcrumbHome: "Accueil",
   wa: { title: "Écrivez-nous sur WhatsApp", text: "Le plus rapide. Dites-nous où vous allez et pour combien de jours.", cta: "Ouvrir WhatsApp", prefill: "Bonjour Travel Puzzle, j’ai une question : " },
   email: { title: "E-mail", text: "Pour vos questions ou votre réservation.", subject: "Contact depuis le site" },
-  hours: { title: "Horaires", text: "De 10 h à 14 h et de 16 h à 20 h." },
+  hours: { title: "Horaires", text: "De 10 h à 14 h et de 16 h à 20 h (heure de Mexico)." }, // REQ-12364
   socials: { title: "Suivez-nous" },
   booked: { title: "Déjà réservé ?", text: "Toutes les informations de votre réservation sont dans le lien de l’e-mail de confirmation.", help: "Voir les questions fréquentes" },
   privacy: { text: "Pour exercer vos droits ARCO, écrivez à info@travelpuzzle.com.mx avec l’objet « Derechos ARCO ».", link: "Avis de confidentialité" },
@@ -138,7 +138,7 @@ const DE: ContactCopy = {
   eyebrow: "Kontakt", h1: "Kontakt", lead: "Hast du eine Frage oder sollen wir deine Reise zusammenstellen? Schreib uns. Eine Person von Travel Puzzle antwortet dir.", breadcrumbHome: "Startseite",
   wa: { title: "Schreib uns auf WhatsApp", text: "Der schnellste Weg. Sag uns, wohin du reist und wie viele Tage du hast.", cta: "WhatsApp öffnen", prefill: "Hallo Travel Puzzle, ich habe eine Frage: " },
   email: { title: "E-Mail", text: "Für Fragen oder deine Buchung.", subject: "Kontakt über die Website" },
-  hours: { title: "Zeiten", text: "Von 10:00 bis 14:00 und von 16:00 bis 20:00 Uhr." },
+  hours: { title: "Zeiten", text: "Von 10:00 bis 14:00 und von 16:00 bis 20:00 Uhr (Ortszeit Mexiko-Stadt)." }, // REQ-12364
   socials: { title: "Folge uns" },
   booked: { title: "Schon gebucht?", text: "Alle Infos zu deiner Buchung stehen im Link deiner Bestätigungs-E-Mail.", help: "Häufige Fragen ansehen" },
   privacy: { text: "Um deine ARCO-Rechte auszuüben, schreib an info@travelpuzzle.com.mx mit dem Betreff «Derechos ARCO».", link: "Datenschutzhinweis" },
@@ -150,7 +150,7 @@ const IT: ContactCopy = {
   eyebrow: "Contatti", h1: "Contatti", lead: "Hai un dubbio o vuoi che componiamo il tuo viaggio? Scrivici. Ti risponde una persona di Travel Puzzle.", breadcrumbHome: "Home",
   wa: { title: "Scrivici su WhatsApp", text: "Il modo più rapido. Dicci dove vai e quanti giorni hai.", cta: "Apri WhatsApp", prefill: "Ciao Travel Puzzle, ho una domanda: " },
   email: { title: "E-mail", text: "Per dubbi o questioni sulla tua prenotazione.", subject: "Contatto dal sito" },
-  hours: { title: "Orari", text: "Dalle 10:00 alle 14:00 e dalle 16:00 alle 20:00." },
+  hours: { title: "Orari", text: "Dalle 10:00 alle 14:00 e dalle 16:00 alle 20:00 (ora di Città del Messico)." }, // REQ-12364
   socials: { title: "Seguici" },
   booked: { title: "Hai già prenotato?", text: "Tutte le informazioni della prenotazione sono nel link dell’e-mail di conferma.", help: "Vedi le domande frequenti" },
   privacy: { text: "Per esercitare i tuoi diritti ARCO scrivi a info@travelpuzzle.com.mx con oggetto «Derechos ARCO».", link: "Informativa sulla privacy" },

@@ -1,4 +1,5 @@
 /* eslint-disable @next/next/no-img-element */
+import { useId } from 'react';
 import { LineaVisitante, MontoVisitante } from '@/components/precio/MonedaVisitante'; // REQ-11458
 import { DEFER_PAINT_CLASS } from '@/tours/lib/defer-paint';
 import Link from '@/components/i18n/LocalizedLink';
@@ -43,11 +44,13 @@ const LOOK: Record<CardLook, { photo: string; meta: string; title: string; shell
 // REQ-11307: `deferPaint` = tarjeta de rejilla bajo el pliegue: no se maqueta ni se pinta hasta acercarse a la pantalla.
 export function ExperienceCard({ card, look = 'standard', featured = false, priority = false, deferPaint = false }: { card: ExperienceCardModel; look?: CardLook; featured?: boolean; priority?: boolean; deferPaint?: boolean }) {
     const l = LOOK[look];
+    const id = useId(); // REQ-12364: el enlace se llama por título y precio, no por toda la tarjeta.
     return (
         <Link
             href={card.href}
             data-testid="experience-card"
             data-look={look}
+            aria-labelledby={card.price ? `${id}t ${id}p` : `${id}t`}
             // REQ-11525: los estilos largos viven en globals.css (.xc-*), así cada tarjeta pesa ~1 KB menos en el HTML.
             className={`group rounded-[20px] xc-card-${look}${deferPaint ? ` ${DEFER_PAINT_CLASS}` : ''}`}
         >
@@ -83,11 +86,11 @@ export function ExperienceCard({ card, look = 'standard', featured = false, prio
                         )}
                     </div>
                 )}
-                <h3 className={`font-display line-clamp-2 ${l.title}`}>{card.title}</h3>
+                <h3 id={`${id}t`} className={`font-display line-clamp-2 ${l.title}`}>{card.title}</h3>
                 {card.description && <p data-testid="card-description" className="xc-desc">{card.description}</p>}
                 <div className="mt-auto pt-2">
                     {card.price && (
-                        <p data-testid="card-price" className={`text-sm font-semibold ${card.price.free ? 'text-free' : 'text-white'}`}><MontoVisitante text={card.price.text} /></p>
+                        <p id={`${id}p`} data-testid="card-price" className={`text-sm font-semibold ${card.price.free ? 'text-free' : 'text-white'}`}><MontoVisitante text={card.price.text} /></p>
                     )}
                     {card.price?.sub && <p data-testid="card-price-sub" className="text-xs text-[#A9B6D6]"><LineaVisitante text={card.price.sub} main={card.price.text} /></p>}
                     {/* REQ-11140: solo si el proveedor trae el plazo (nunca se inventa). */}

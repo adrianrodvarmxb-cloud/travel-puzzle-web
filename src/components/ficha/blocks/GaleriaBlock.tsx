@@ -1,6 +1,7 @@
 import { imgLoading, transformedSrc, transformedSrcSet, HERO_WIDTHS } from '@/perf/lib/image';
 import type { GalleryCell, GalleryLayout } from '@/ficha/lib/gallery';
 import { GaleriaVisor } from './GaleriaVisor';
+import { ariaMenores } from '@/i18n/lib/aria-menores-copy';
 
 /** REQ-10896: clases literales por celda (Tailwind no compone nombres en tiempo de ejecución). */
 const CELL: Record<`${GalleryCell['colSpan']}x${GalleryCell['rowSpan']}`, string> = {
@@ -16,7 +17,8 @@ const CELL: Record<`${GalleryCell['colSpan']}x${GalleryCell['rowSpan']}`, string
  * `galleryLayout` ya calculado y el título para el texto alternativo (ISP). Sin hooks: sirve en servidor (DIP).
  * REQ-10927: cada foto es un botón `data-foto`; el visor lo pone `GaleriaVisor` (cliente).
  */
-export function GaleriaBlock({ layout, title }: { layout: GalleryLayout; title: string }) {
+export function GaleriaBlock({ layout, title, lang = 'es' }: { layout: GalleryLayout; title: string; /** REQ-12364 */ lang?: string }) {
+    const a = ariaMenores(lang);
     if (layout.kind === 'none') return null;
     const main = layout.main;
     const mainImg = (
@@ -32,7 +34,7 @@ export function GaleriaBlock({ layout, title }: { layout: GalleryLayout; title: 
     );
     // El nombre del botón incluye el texto que se ve en él (WCAG 2.5.3; el humo lo revisa con axe).
     const abre = (i: number, className: string, children: React.ReactNode, visto = '') => (
-        <button type="button" data-foto={i} aria-label={`Ver foto ${i + 1}${visto && `, ${visto}`}`} className={`relative cursor-zoom-in ${className}`}>{children}</button>
+        <button type="button" data-foto={i} aria-label={`${a.foto(i + 1)}${visto && `, ${visto}`}`} className={`relative cursor-zoom-in ${className}`}>{children}</button>
     );
     const fotos = (layout.kind === 'single' ? [main] : layout.all).map((m) => ({ url: m.url, alt: m.alt ?? '' }));
     if (layout.kind === 'single') {
@@ -53,7 +55,7 @@ export function GaleriaBlock({ layout, title }: { layout: GalleryLayout; title: 
                     const celda = `${layout.cells[k]?.colSpan ?? 1}x${layout.cells[k]?.rowSpan ?? 1}` as const;
                     const mas = k === layout.side.length - 1 && layout.more > 0 ? `+${layout.more}` : '';
                     return (
-                        <button type="button" key={m.url} data-foto={k + 1} data-celda={celda} aria-label={`Ver foto ${k + 2}${mas && `, ${mas}`}`} className={`relative hidden cursor-zoom-in md:block ${CELL[celda as keyof typeof CELL]}`}>
+                        <button type="button" key={m.url} data-foto={k + 1} data-celda={celda} aria-label={`${a.foto(k + 2)}${mas && `, ${mas}`}`} className={`relative hidden cursor-zoom-in md:block ${CELL[celda as keyof typeof CELL]}`}>
                             {/* eslint-disable-next-line @next/next/no-img-element */}
                             <img src={transformedSrc(m.url, 640)} alt={m.alt ?? ''} {...imgLoading(false)} className="h-full w-full object-cover" />
                             {mas && (

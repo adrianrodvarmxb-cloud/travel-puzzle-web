@@ -93,7 +93,8 @@ export default async function CityPage({ params }: Props) {
     const guiaLd = cityGuideArticleLd({ siteUrl: siteUrl(), cityUrl, destinationId: `${cityUrl}#destino`, guide: guia });
     return (
         <DestinationsLayout eyebrow={country.name} h1={p.h1} crumbs={p.crumbs} featured={p.featured} jsonLd={guiaLd ? [...p.jsonLd, guiaLd] : p.jsonLd}
-            intro={labels ? cityFreeIntro(city.name, city.freeTours.length, tours.length, tours.every((t) => t.guiaEnPersona !== false)) : es ? cityFreeIntro(city.name, city.freeTours.length, tours.length) : k.cityFreeIntro(city.name, city.freeTours.length, tours.length)}>
+            intro={[labels ? cityFreeIntro(city.name, city.freeTours.length, tours.length, tours.every((t) => t.guiaEnPersona !== false)) : es ? cityFreeIntro(city.name, city.freeTours.length, tours.length) : k.cityFreeIntro(city.name, city.freeTours.length, tours.length),
+                partes.circuitos.length > 0 && enCiudad.length > 0 ? s.incluyeCircuitos(tours.length, partes.circuitos.length) : ''].filter(Boolean).join(' ') /* REQ-12463 */}>
             {/* REQ-11579: atracciones de la ciudad con 3 o más tours */}
             <AtraccionesNav lugares={lugares} lang={lang} />
             {/* REQ-11218: lo que tiene costo va antes que Pieza libre (revisión de diseño, 17-12-2026). */}

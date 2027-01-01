@@ -16,7 +16,7 @@ const read = (p: string) => readFileSync(join(process.cwd(), p), "utf8");
 
 /** Nombres y href de las migas pintadas (enlaces y la última, sin enlace). */
 function visible(html: string) {
-  const nav = html.match(/<nav aria-label="Migas de pan"[\s\S]*?<\/nav>/)?.[0] ?? "";
+  const nav = html.match(/<nav aria-label="(?:Migas de pan|Breadcrumbs)"[\s\S]*?<\/nav>/)?.[0] ?? "";
   return [...nav.matchAll(/<li[^>]*>[\s\S]*?(?:<a[^>]*href="([^"]+)"[^>]*>([^<]+)<\/a>|<span aria-current="page"[^>]*>([^<]+)<\/span>)/g)]
     .map((m) => ({ name: m[2] ?? m[3], href: m[1] ?? null }));
 }

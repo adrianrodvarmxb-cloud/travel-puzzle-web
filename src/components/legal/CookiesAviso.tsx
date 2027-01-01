@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { LEER_MAS, textoBanner, textoBannerConsentimiento } from '@/legal/lib/cookies-banner';
 import { CLAVE_ENTENDIDO } from '@/legal/lib/cookies-estado';
 import { CLAVE_CONSENTIMIENTO, EVENTO_CONSENTIMIENTO, valorConsentimiento, type Consentimiento } from '@/legal/lib/consentimiento';
+import { ariaMenores } from '@/i18n/lib/aria-menores-copy';
 import { clasesAvisoCookies, TEXT_CLASSES, TEXT_OPEN_CLASSES } from '@/legal/lib/cookies-banner-layout';
 
 /**
@@ -23,7 +24,7 @@ export function CookiesAviso({ lang, conConsentimiento, onCerrado }: { lang: str
     onCerrado();
   };
   return (
-    <div role="region" aria-label={t.verPolitica} lang={lang ?? 'es'} data-aviso="cookies" className={clasesAvisoCookies(ruta)}>
+    <div role="region" aria-label={ariaMenores(lang ?? 'es').cookies} lang={lang ?? 'es'} data-aviso="cookies" className={clasesAvisoCookies(ruta)}>
       {/* REQ-11164: barra compacta en celular (2 líneas); «Leer más» abre el texto completo del dictamen. */}
       <span className="flex min-w-0 flex-1 flex-col items-start">
         <span id="aviso-cookies-texto" className={abierto ? TEXT_OPEN_CLASSES : TEXT_CLASSES}>{t.texto}</span>
@@ -35,7 +36,7 @@ export function CookiesAviso({ lang, conConsentimiento, onCerrado }: { lang: str
       </span>
       <span className="flex shrink-0 items-center gap-3 sm:justify-end">
         <a href="/cookies" className="font-semibold text-primary underline-offset-2 hover:underline">{t.verPolitica}</a>
-        <button type="button" onClick={cerrar} className="rounded-lg border border-primary px-3 py-1.5 font-semibold text-primary hover:bg-muted">{t.entendido}</button>
+        <button type="button" onClick={cerrar} className="relative after:absolute after:inset-x-0 after:-inset-y-[7px] rounded-lg border border-primary px-3 py-1.5 font-semibold text-primary hover:bg-muted">{t.entendido}</button>
       </span>
     </div>
   );
@@ -55,9 +56,9 @@ function AvisoConsentimiento({ lang, onElegido }: { lang: string | undefined; on
     window.dispatchEvent(new Event(EVENTO_CONSENTIMIENTO));
     onElegido();
   };
-  const boton = "rounded-lg border border-primary px-3 py-1.5 font-semibold";
+  const boton = "relative after:absolute after:inset-x-0 after:-inset-y-[7px] rounded-lg border border-primary px-3 py-1.5 font-semibold";
   return (
-    <div role="region" aria-label={t.verPolitica} lang={lang ?? 'es'} data-aviso="cookies" className={clasesAvisoCookies(ruta)}>
+    <div role="region" aria-label={ariaMenores(lang ?? 'es').cookies} lang={lang ?? 'es'} data-aviso="cookies" className={clasesAvisoCookies(ruta)}>
       <span className="flex min-w-0 flex-1 flex-col items-start">
         <span id="aviso-cookies-texto" className={abierto ? TEXT_OPEN_CLASSES : TEXT_CLASSES}>{t.texto}</span>
         <span className="flex gap-3">
@@ -69,7 +70,7 @@ function AvisoConsentimiento({ lang, onElegido }: { lang: string | undefined; on
           <a href="/cookies" className="font-semibold text-primary underline-offset-2 hover:underline">{t.verPolitica}</a>
         </span>
       </span>
-      <span className="flex shrink-0 flex-col items-stretch gap-1.5 sm:flex-row sm:justify-end sm:gap-3">
+      <span className="flex shrink-0 flex-col items-stretch gap-3.5 sm:flex-row sm:justify-end sm:gap-3">
         <button type="button" onClick={() => elegir('necesarias')} className={`${boton} text-primary hover:bg-muted`}>{t.soloNecesarias}</button>
         <button type="button" onClick={() => elegir('aceptadas')} className={`${boton} text-primary hover:bg-muted`}>{t.aceptar}</button>
       </span>
