@@ -141,7 +141,7 @@ Constructora 31-12 14:38: REQ-307 (candado importación/publicación) en PR para
 |---|---|---|---|---|---|
 | REQ-12445 | Contexto y respuesta a FREETOUR | PO 30-12 | — (correo) | — | EN CURSO |
 | REQ-12446 | Monitorear no-shows y su causa | PO 30-12 | `src/booking/{asistencia,lib/asistencia}.ts`, `src/app/reserva/[token]/Asistencia.tsx`, migración 0063 | `src/booking/asistencia.test.ts`, `src/booking/lib/asistencia.test.ts`, `src/notifications/lib/asistencia-correo.test.ts` | EN CURSO |
-| REQ-12447 | Confirmar asistencia, cambiar fecha, avisar al guía | PO 30-12 | `src/booking/{voy,lib/voy}.ts`, `src/app/reserva/[token]/Voy.tsx` | `src/booking/voy.test.ts`, `src/notifications/lib/voy-correo.test.ts` | EN CURSO |
+| REQ-12447 | Confirmar asistencia, cambiar fecha, avisar al guía | PO 30-12 | `src/booking/{voy,lib/voy,cruce,lib/cruce}.ts`, `src/app/reserva/[token]/Voy.tsx` | `src/booking/voy.test.ts`, `src/booking/cruce.test.ts`, `src/notifications/lib/voy-correo.test.ts` | EN CURSO |
 | REQ-12448 | Conversación viajero-guía abierta a todas las reservas | PO 30-12, amplía REQ-12275 | `src/agente/lib/conversacion.ts` | `src/agente/lib/conversacion.test.ts` | EN CURSO (falta publicar) |
 | REQ-12456 | Cuándo y cuánto se devuelve, en /terminos (6 idiomas) | PO 30-12, cita REQ-11213 | `src/legal/lib/{terminos,prestadores}.ts`, `traducciones/` | `src/legal/lib/terminos-reembolsos.test.ts` | CUMPLIDO |
 | REQ-12456 | Cuándo y cuánto se devuelve, en /terminos (6 idiomas) | PO 30-12, cita REQ-11213 | `src/legal/lib/{terminos,prestadores}.ts`, `traducciones/` | `src/legal/lib/terminos-reembolsos.test.ts` | CUMPLIDO (31-12-2026) |
@@ -4045,7 +4045,7 @@ Falta el OK visual de Adri para encenderlo. REQ-12287, 12289 y 12290 (Holafly y 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-12520 | Avisos push con la app cerrada | NUEVO (rescate 1-1-2027) | — | — | PENDIENTE |
-| REQ-12521 | Estrategia para el saldo de OpenAI | NUEVO (rescate 1-1-2027) | — | — | PENDIENTE |
+| REQ-12521 | Estrategia para el saldo de OpenAI | NUEVO (rescate 1-1-2027) | — | — | REEMPLAZADO por REQ-11615 |
 | REQ-12522 | Invitación a reseñar en Trustpilot | NUEVO (rescate 1-1-2027) | — | — | PENDIENTE |
 | REQ-12523 | Skill de análisis de precios para proveedores nuevos | NUEVO (rescate 1-1-2027) | — | — | PENDIENTE |
 | REQ-12524 | Política de menores de cuatro proveedores | NUEVO (rescate 1-1-2027) | — | — | PENDIENTE |
