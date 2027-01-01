@@ -7,7 +7,7 @@ import { idiomaCompra } from "@/i18n/lib/locales"; // REQ-11537
  * (marca en la tabla de marcas de correos). No cancela, no cobra y no reembolsa nada.
  * Raíz del dominio: orquesta; el I/O entra por parámetro.
  */
-import { avisoCambioPO, cambioDeReserva, claveCambio, correoCambioCliente, enVentanaDeVigilancia, type DetalleRemoto, type ReservaVigilada } from "./lib/vigilancia";
+import { avisoCambioPO, cambioDeReserva, claveCambio, correoCambioCliente, enVentanaDeVigilancia, type Cambio, type DetalleRemoto, type ReservaVigilada } from "./lib/vigilancia";
 
 /** Interruptor en código del correo al cliente (sin variable nueva; tope de 128). El aviso al PO va siempre. */
 // REQ-11362
@@ -42,6 +42,30 @@ export interface VigilanciaDeps {
   sendCustomer(m: { to: string; subject: string; html: string; text: string }): Promise<unknown>;
 }
 
+type DepsNotificar = Pick<VigilanciaDeps, "logoUrl" | "whatsapp" | "sendCustomer" | "markSent">;
+
+/** REQ-12533: correo al viajero y marca (el itinerario la muestra); lo usan la vigilancia y la confirmación del equipo. */
+export async function notificarCambio(x: ReservaTangolVigilada, c: Cambio, d: DepsNotificar): Promise<void> {
+  if (VIGILANCIA_CORREO_CLIENTE_ON && x.email.includes("@")) {
+    await d.sendCustomer({ to: x.email, ...correoCambioCliente({ ...x, lang: idiomaCompra(x.language) /* REQ-11539 */, logoUrl: d.logoUrl, ...(d.whatsapp ? { whatsapp: d.whatsapp } : {}) }, c) });
+  }
+  await d.markSent(x.ref, claveCambio(c));
+}
+
+/** REQ-12533: el equipo registra la fecha que el proveedor avisó por correo. Solo avisa lo que el viajero aún no sabe. */
+export async function confirmarCambioFecha(x: ReservaTangolVigilada, nueva: string, d: DepsNotificar & Pick<VigilanciaDeps, "sentKinds">): Promise<"avisado" | "sin_cambio"> {
+  const sent = await d.sentKinds([x.ref]);
+  const kind = claveCambio({ tipo: "fecha", nueva });
+  if (sent.has(`${x.ref}|${kind}`)) return "sin_cambio";
+  if (x.fecha.trim().slice(0, 10) === nueva) {
+    // Regresó a la reservada: la marca quita el aviso del itinerario, sin correo.
+    if ([...sent].some((k) => k.startsWith(`${x.ref}|viaje_vigilancia_fecha_`))) await d.markSent(x.ref, kind);
+    return "sin_cambio";
+  }
+  await notificarCambio(x, { tipo: "fecha", nueva }, d);
+  return "avisado";
+}
+
 // REQ-11362
 export async function runVigilanciaTangol(d: VigilanciaDeps) {
   const r = { checked: 0, changed: 0, failed: 0 };
@@ -60,10 +84,7 @@ export async function runVigilanciaTangol(d: VigilanciaDeps) {
       }
       if (!c || sent.has(`${x.ref}|${claveCambio(c)}`)) continue;
       await d.avisarPO(avisoCambioPO(x, c, d.adminUrl));
-      if (VIGILANCIA_CORREO_CLIENTE_ON && x.email.includes("@")) {
-        await d.sendCustomer({ to: x.email, ...correoCambioCliente({ ...x, lang: idiomaCompra(x.language) /* REQ-11539 */, logoUrl: d.logoUrl, ...(d.whatsapp ? { whatsapp: d.whatsapp } : {}) }, c) });
-      }
-      await d.markSent(x.ref, claveCambio(c));
+      await notificarCambio(x, c, d);
       r.changed++;
       // REQ-11419: la base deja de decir CONFIRMED (así no salen recordatorios ni se vuelve a vigilar). Sin dinero.
       if (c.tipo === "cancelada" && d.marcarCancelada) {
