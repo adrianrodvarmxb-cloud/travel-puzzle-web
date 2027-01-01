@@ -113,7 +113,7 @@ export function queSiguePagada(s: SolicitudCliente, sv: ReturnType<typeof datosS
 // REQ-11214 (PO, 11-12-2026 00:05 CDMX: «Mila debe tener visibilidad de todo»): la etapa del dinero de cada reserva (retenida,
 // cobrada, ya pagada al proveedor, devolución pedida o devuelta, reembolsada) para explicarle al titular en qué va su reembolso.
 // `liq` undefined = no se pudo leer (no se inventa la etapa); null = sin registro del proveedor.
-export function resumenReserva(s: SolicitudCliente, pagos: PagoCliente[], ahora: Date, politica?: CancellationPolicy | null, pases?: EntregaPases | null, liq?: Liquidacion | null, servicio?: ReturnType<typeof datosServicio>) {
+export function resumenReserva(s: SolicitudCliente, pagos: PagoCliente[], ahora: Date, politica?: CancellationPolicy | null, pases?: EntregaPases | null, liq?: Liquidacion | null, servicio?: ReturnType<typeof datosServicio>, via?: "telefono" | "folio_y_correo") {
   const evaluacion = politica && s.status !== "closed" ? evaluarPolitica(politica, { date: s.date, time: s.time, zona: s.zona }, ahora) : null;
   const mios = pagos.filter((p) => p.requestId === s.id).map((p) => ({ id: p.requestId, status: p.status, amountCentavos: p.amountCentavos, paymentIntent: null }));
   const etapa = liq === undefined ? null : etapaDinero(mios, liq);
@@ -138,7 +138,10 @@ export function resumenReserva(s: SolicitudCliente, pagos: PagoCliente[], ahora:
       if (p.status === "held") return { ...base, estado: "tarjeta retenida, sin cargo todavía" };
       if (p.status === "released") return { ...base, estado: "retención liberada, sin cargo" };
       if (p.status === "refunded") return { ...base, estado: "reembolsado al mismo medio de pago" }; // REQ-11193
-      if (p.status === "pending" && p.expiresAt > ahora) return { ...base, estado: "pendiente", liga: p.checkoutUrl };
+      // REQ-12488 (F89): el teléfono lo escribe quien llena el formulario y nadie lo verifica; con solo eso no sale la liga.
+      if (p.status === "pending" && p.expiresAt > ahora) return { ...base, estado: "pendiente", ...(via === "telefono"
+        ? { comoPagar: "La liga de pago llegó a tu correo. Si no la encuentras, dame tu folio y el correo de la reserva y te la mando." }
+        : { liga: p.checkoutUrl }) };
       if (p.status === "pending") return { ...base, estado: "liga vencida" };
       return { ...base, estado: p.status };
     }),
