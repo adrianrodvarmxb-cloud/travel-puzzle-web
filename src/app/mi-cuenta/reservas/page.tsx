@@ -4,6 +4,8 @@ import { auth } from '@/lib/auth';
 import { loadAccountRows } from '@/accounts/deps';
 import { accountBookings } from '@/accounts/lib/bookings';
 import { BookingList } from '@/components/account/BookingList';
+import { BotonAvisos } from '@/components/pwa/BotonAvisos';
+import { llaveVapid } from '@/pwa/lib/push';
 
 import { Navbar } from '@/components/layout/Navbar';
 
@@ -26,6 +28,7 @@ export default async function MyBookingsPage() {
                     </nav>
                     <h1 className="font-display text-3xl font-bold text-white">Mis reservas</h1>
                     <p className="mt-2 text-sm text-[#A9B6D6]">Todo lo que reservaste o solicitaste con {email}.</p>
+                    <BotonAvisos llave={llaveVapid(process.env.VAPID_JWK)?.publica ?? null} lang="es" />
                     {items.length === 0 ? (
                         <div className="mt-8 rounded-2xl border border-white/10 bg-white/5 p-6 text-[#D5DCEE]">
                             <p>Aún no hay reservas con este correo.</p>

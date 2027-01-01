@@ -1,3 +1,5 @@
+import { generateKeyPairSync } from "node:crypto";
+
 // REQ-155 (INC-006): los secretos del Worker viajan DENTRO de la versión que se sube, se prueba y se despliega
 // (`wrangler versions upload --secrets-file`), en vez de `wrangler secret put` después de publicar.
 // `secret put` se niega si la última versión subida no es la desplegada (p. ej. la de un PR en prueba de humo).
@@ -52,4 +54,11 @@ export const CLAVES_COMPARTIDAS = [
 // REQ-188
 export function clavesCompartidasQueFaltan(p: { existentes: readonly string[]; generar: () => string }) {
   return CLAVES_COMPARTIDAS.filter((c) => !p.existentes.includes(c.nombre)).map((c) => ({ ...c, valor: p.generar() }));
+}
+
+/** REQ-12520: llave de los avisos push (P-256). Se genera una sola vez y la versión la hereda; cambiarla da de baja los avisos activos. */
+export function llaveAvisosQueFalta(existentes: readonly string[]): Record<string, string> {
+  if (existentes.includes("VAPID_JWK")) return {};
+  const { privateKey } = generateKeyPairSync("ec", { namedCurve: "P-256" });
+  return { VAPID_JWK: JSON.stringify(privateKey.export({ format: "jwk" })) };
 }

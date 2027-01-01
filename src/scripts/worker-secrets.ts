@@ -4,7 +4,7 @@
 import { execFileSync } from "node:child_process";
 import { randomBytes } from "node:crypto";
 import { writeFileSync } from "node:fs";
-import { armarSecretos, clavesCompartidasQueFaltan, nombresDeSecretos } from "../ops/lib/worker-secrets";
+import { armarSecretos, clavesCompartidasQueFaltan, llaveAvisosQueFalta, nombresDeSecretos } from "../ops/lib/worker-secrets";
 
 const ruta = process.argv[2];
 if (!ruta) {
@@ -36,6 +36,13 @@ for (const c of clavesCompartidasQueFaltan({ existentes, generar: () => randomBy
   } catch {
     console.log(`::warning::No se pudo cargar ${c.comoSeLlamaAlla} en ${c.worker}; ${c.nombre} queda para la próxima publicación.`);
   }
+}
+
+// REQ-12520
+for (const [n, v] of Object.entries(llaveAvisosQueFalta(existentes))) {
+  console.log(`::add-mask::${v}`);
+  secretos[n] = v;
+  generados.push(n);
 }
 
 writeFileSync(ruta, JSON.stringify(secretos), { mode: 0o600 });

@@ -10,6 +10,8 @@ import { getPrisma } from '@/lib/prisma';
 import { BookingPageView } from './BookingPageView';
 import { Asistencia } from './Asistencia';
 import { Voy } from './Voy';
+import { BotonAvisos } from '@/components/pwa/BotonAvisos';
+import { llaveVapid } from '@/pwa/lib/push';
 import { puedeConfirmar } from '@/booking/lib/voy';
 import { puedeResponder } from '@/booking/lib/asistencia';
 import { buscarCruce } from '@/booking/cruce';
@@ -88,6 +90,7 @@ export default async function ManageBookingPage({ params, searchParams }: { para
             cruce={cruce ? `${CRUCE_COPY[lang]} (${cruce})` : null}
             asistencia={preguntar ? <Asistencia token={token} lang={lang} wa={wa} />
                 : puedeConfirmar({ status, eventUtcDate: record.eventUtcDate }, tour?.duration, new Date()) ? <Voy token={token} lang={lang} wa={wa} /> : null}
+            avisos={active ? <BotonAvisos llave={llaveVapid(process.env.VAPID_JWK)?.publica ?? null} token={token} lang={lang} className="mx-5" /> : null}
             token={token} title={title} firstName={record.firstName} refNumber={record.refNumber}
             status={status} canCancel={canCancel} canEdit={canEdit} changed={changed} offline={offline} days={days}
             imageUrl={tour?.imageUrl ?? null} rows={rows} when={when} people={people} tourLang={tourLang}

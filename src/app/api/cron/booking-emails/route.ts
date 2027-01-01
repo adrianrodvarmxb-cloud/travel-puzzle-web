@@ -13,6 +13,7 @@ import { marketingDepsFromEnv } from '@/marketing/deps';
 import { getTourSummary, getMoreTours, contactFromEnv, calendarFromEnv } from '@/booking/tour-summary';
 import { getWeather, coordsOf } from '@/notifications/weather';
 import { sendEmail } from '@/notifications/resend';
+import { avisarPush } from '@/pwa/push'; // REQ-12520
 import { isBookingsEnabled, paidInRecommendations } from '@/booking/lib/flags';
 import { freetourPromoFlags } from '@/freetour/lib/promo-policy';
 import { cronAutorizado } from '@/ops/lib/cron-auth';
@@ -65,18 +66,21 @@ export async function GET(request: Request) {
             const c = correoDeCierre(status);
             if (!c) return;
             await sendStatusEmail(c.kind, record, { ...base, calendar: calendarFromEnv(process.env as Record<string, string | undefined>) }, c.kind === 'canceled' ? { byOrganizer: true } : {});
+            await avisarPush(record.email, 'cambio'); // REQ-12520
         },
         getDuration: async (id) => (id ? (await getTourSummary(prisma, id, 'es'))?.duration ?? null : null),
-        send: (kind, record) =>
-            kind === 'review'
-                ? sendReviewRequest(record, base)
-                : sendBookingConfirmation(record, {
+        send: async (kind, record) => {
+            if (kind === 'review') return sendReviewRequest(record, base);
+            const enviado = await sendBookingConfirmation(record, {
                       ...base,
                       getWeather: async (mp, eventDate) => {
                           const c = coordsOf(mp);
                           return c ? getWeather({ fetch, userAgent: 'TravelPuzzle/1.0 (+https://travelpuzzle.com.mx; info@travelpuzzle.com.mx)' }, { ...c, eventDate }) : null;
                       },
-                  }, { variant: kind }),
+                  }, { variant: kind });
+            if (enviado === 'sent') await avisarPush(record.email, 'recordatorio'); // REQ-12520
+            return enviado;
+        },
     });
     console.log('[correos automáticos]', JSON.stringify(summary));
     // REQ-11356 · REQ-11359: recordatorios y post-tour de Tangol, Big Bus y viajes bajo solicitud (mismo cron, sin variable nueva).

@@ -81,6 +81,8 @@ export interface TripEmailDeps {
   contexto(v: ViajeCandidato): Promise<ContextoViaje | null>;
   sentKinds(refs: string[]): Promise<Set<string>>;
   markSent(ref: string, kind: string): Promise<void>;
+  /** REQ-12520: aviso en el teléfono junto al recordatorio; nunca lanza. */
+  push?(email: string): Promise<void>;
   send(m: { to: string; subject: string; html: string; text: string; attachments?: { filename: string; content: string; contentType?: string }[] }): Promise<unknown>;
   /**
    * REQ-11416: aviso a Mila (POST /api/avisos/reserva) junto al correo. Opcional: sin él (AVISOS_MILA_POSTCOMPRA_ON en
@@ -148,6 +150,7 @@ export async function runTripEmails(d: TripEmailDeps) {
         await d.send({ to: v.email, ...armar(kind, v, ctx, d, resenaUrls, itinerario) });
         await d.markSent(v.ref, KIND(kind));
         summary.sent++;
+        if (kind !== "review") await d.push?.(v.email); // REQ-12520
       } catch (e) {
         summary.failed++;
         console.error(`[correos de viaje] ${v.ref} ${kind}:`, (e as Error).message);
