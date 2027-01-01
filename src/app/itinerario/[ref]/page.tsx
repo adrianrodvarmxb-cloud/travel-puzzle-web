@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound, redirect } from 'next/navigation';
+import qrcode from 'qrcode-generator';
 import { loginUrlFor } from '@/accounts/lib/booking-identity';
 import { Navbar } from '@/components/layout/Navbar';
 import { ItinerarioView } from '@/itinerario/ItinerarioView';
@@ -11,7 +12,7 @@ import { linkSecret } from '@/ops/lib/purpose-key';
 
 // REQ-12281: enlace privado, firmado y fuera de buscadores; apagado mientras ITINERARIO_ON sea false.
 export const dynamic = 'force-dynamic';
-export const metadata: Metadata = { title: 'Tu itinerario', robots: { index: false, follow: false }, referrer: 'no-referrer' };
+export const metadata: Metadata = { title: 'Tu itinerario', robots: { index: false, follow: false }, referrer: 'no-referrer', manifest: '/itinerario.webmanifest' };
 
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? '';
 
@@ -41,5 +42,9 @@ export default async function Page({ params, searchParams }: { params: Promise<{
     const fin = ultimaFecha(data.dias);
     const site = (env.SITE_URL ?? 'https://travelpuzzle.com.mx').replace(/\/+$/, '');
     const compartir = fin && linkSecret(env, 'itinerary-link') ? { url: `${site}/itinerario/compartido?t=${await tokenAcompanante(ref, venceAcompanante(fin), linkSecret(env, 'itinerary-link'))}`, vence: venceAcompanante(fin) } : null;
-    return <><Navbar /><ItinerarioView data={data} whatsapp={env.WHATSAPP_NUMBER ?? null} compartir={compartir} /></>;
+    // REQ-12530: QR de este mismo enlace (pide la misma sesión) para abrirlo en el celular.
+    const codigo = qrcode(0, 'M');
+    codigo.addData(`${site}${aqui}`);
+    codigo.make();
+    return <><Navbar /><ItinerarioView data={data} whatsapp={env.WHATSAPP_NUMBER ?? null} compartir={compartir} herramientas qr={codigo.createSvgTag({ cellSize: 4, margin: 0, scalable: true })} /></>;
 }

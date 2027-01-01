@@ -19,7 +19,8 @@ import { buscarCruce } from '@/booking/cruce';
 import { cruceDeps } from '@/booking/cruce-deps';
 import { avisoMilaPostcompra } from '@/acompanamiento/aviso-mila';
 import { avisoFreetour } from '@/itinerario/lib/aviso-freetour';
-import { ITINERARIO_ON } from '@/itinerario/lib/link';
+import { ITINERARIO_FREETOUR_WA_ON } from '@/itinerario/lib/link';
+import { urlItinerario } from '@/itinerario/lib/enlace-correo';
 
 export async function sendConfirmationFor(record: BookingRecord, lang: EmailLang /* REQ-11540 */) {
     await sendBookingConfirmation(record, {
@@ -32,6 +33,7 @@ export async function sendConfirmationFor(record: BookingRecord, lang: EmailLang
         freetourPostTourPromo: freetourPromoFlags(process.env as Record<string, string | undefined>).postTourPromo,
         // REQ-182: enlace a «Arma tu viaje» en la confirmación, solo con ARMA_TU_VIAJE_ENABLED.
         armaTuViaje: cartFlags(process.env as Record<string, string | undefined>).enabled,
+        itinerarioUrl: (ref) => urlItinerario(ref, process.env as Record<string, string | undefined>, new Date()), // REQ-12495
         // REQ-264: venta cruzada sin FREETOUR, tras EMAIL_CROSS_SELL_ENABLED (apagada).
         crossSell: crossSellDepsFromEnv(process.env as Record<string, string | undefined>),
         getWeather: async (mp, eventDate) => {
@@ -51,8 +53,8 @@ export async function sendConfirmationFor(record: BookingRecord, lang: EmailLang
                 { replyTo: process.env.EMAIL_REPLY_TO, ...email, from: process.env.EMAIL_FROM ?? '' }
             ),
     });
-    // REQ-12283: quien solo reservó free tour recibe su itinerario por Mila (apagado con ITINERARIO_ON).
-    const mila = ITINERARIO_ON ? avisoMilaPostcompra(process.env as Record<string, string | undefined>) : undefined;
+    // REQ-12283: quien solo reservó free tour recibe su itinerario por Mila (apagado con ITINERARIO_FREETOUR_WA_ON, REQ-12495).
+    const mila = ITINERARIO_FREETOUR_WA_ON ? avisoMilaPostcompra(process.env as Record<string, string | undefined>) : undefined;
     if (mila) {
         const tour = record.tourExternalId ? await getTourSummary(getPrisma(), record.tourExternalId, lang).catch(() => null) : null;
         const cuerpo = avisoFreetour(record, tour?.title ?? 'Free tour', lang);

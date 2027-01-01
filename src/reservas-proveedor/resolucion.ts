@@ -48,6 +48,8 @@ export interface DepsAvisoCliente {
   alternativas?(ref: string): Promise<AlternativasCorreo | null>;
   /** REQ-11895: datos que exige el convenio del proveedor, para pedírselos al viajero en «¡Confirmado!». */
   datosObligatorios?(proveedorId: string): Promise<DatoReserva[]>;
+  /** REQ-12495: enlace del itinerario para «¡Confirmado!»; opcional. */
+  itinerario?(ref: string): Promise<string | null>;
 }
 
 export interface DepsResolucion {
@@ -126,6 +128,7 @@ export async function avisarCliente(s: Solicitud, estado: EstadoAviso, extra: Pi
       a.datosFaltan = await d.datosObligatorios(s.proveedorId).then((k) => faltantesParaViajero(k, s)).catch((x) => { log(`datos que faltan: ${(x as Error).message}`); return []; });
       a.datosHref = `${site}${rutaDatos(s.ref, { idioma: c.idioma })}`; // el formulario abre en el idioma de la compra
     }
+    if (estado === "confirmada" && d.itinerario) a.itinerarioHref = await d.itinerario(s.ref).catch(() => null); // REQ-12495
     const m = correoRespaldo(a, d.logoUrl);
     if (!m) return "sin_canal";
     await d.correo(m);

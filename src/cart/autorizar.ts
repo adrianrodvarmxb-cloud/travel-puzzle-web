@@ -25,6 +25,8 @@ export interface NuevaAutorizacion {
   personas: Record<string, { adults: number; children: number }>;
   /** A nombre de quién se le pide cada pieza a su prestador. */
   titular: { nombre: string; apellidos: string };
+  /** REQ-12529: ruta de la ficha de cada pieza (para el itinerario); no entra en la huella de lo autorizado. */
+  fichas?: Record<string, string>;
 }
 
 export interface AutorizarDeps {
@@ -145,6 +147,6 @@ export async function autorizarViaje(
     customer, folio, totalMxn: p.autorizacion.totalMxn, version: TEXTO_AUTORIZACION_VERSION, idioma: b.data.idioma,
     successUrl, cancelUrl: `${deps.baseUrl}/arma-tu-viaje`,
   }));
-  await deps.guardar({ folio, cartId: cart.id, email: b.data.email, userId, stripeCustomerId: customer, setupSessionId: sesion.id, textoVersion: TEXTO_AUTORIZACION_VERSION, idioma: b.data.idioma, titular: { nombre: b.data.nombre, apellidos: b.data.apellidos }, ...p });
+  await deps.guardar({ folio, cartId: cart.id, email: b.data.email, userId, stripeCustomerId: customer, setupSessionId: sesion.id, textoVersion: TEXTO_AUTORIZACION_VERSION, idioma: b.data.idioma, titular: { nombre: b.data.nombre, apellidos: b.data.apellidos }, ...(lines[0].ficha ? { fichas: { [b.data.itemId]: lines[0].ficha.path } } : {}), ...p });
   return { status: 200, body: { ok: true, url: sesion.url, folio } };
 }

@@ -1,5 +1,6 @@
 # STATUS — travel-puzzle-web
 
+Constructora 1-1-2027: REQ-10677, el resumen diario también sale por correo (falta publicar y confirmar que llega). | `src/proveedores/resumen-diario.ts` | `resumen-diario.test.ts` |
 Constructora 1-1-2027 02:38: CUMPLIDO con evidencia REQ-307, 11925, 12488, 12494 (publicados y prueba verde).
 Constructora 31-12 20:38 (auditoría): suite 9838/9838, tsc 0, folios bien. CUMPLIDO con evidencia: REQ-11988, 11995, 12450, 12484.
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
@@ -139,7 +140,7 @@ Constructora 31-12 14:38: REQ-307 (candado importación/publicación) en PR para
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
-| REQ-12445 | Contexto y respuesta a FREETOUR | PO 30-12 | — (correo) | — | EN CURSO |
+| REQ-12445 | Contexto y respuesta a FREETOUR | PO 30-12 | — (correo) | — | CUMPLIDO (1-1-2027: correo enviado el 31-12) |
 | REQ-12446 | Monitorear no-shows y su causa | PO 30-12 | `src/booking/{asistencia,lib/asistencia}.ts`, `src/app/reserva/[token]/Asistencia.tsx`, migración 0063 | `src/booking/asistencia.test.ts`, `src/booking/lib/asistencia.test.ts`, `src/notifications/lib/asistencia-correo.test.ts` | EN CURSO |
 | REQ-12447 | Confirmar asistencia, cambiar fecha, avisar al guía | PO 30-12 | `src/booking/{voy,lib/voy,cruce,lib/cruce}.ts`, `src/app/reserva/[token]/Voy.tsx` | `src/booking/voy.test.ts`, `src/booking/cruce.test.ts`, `src/notifications/lib/voy-correo.test.ts` | EN CURSO |
 | REQ-12448 | Conversación viajero-guía abierta a todas las reservas | PO 30-12, amplía REQ-12275 | `src/agente/lib/conversacion.ts` | `src/agente/lib/conversacion.test.ts` | EN CURSO (falta publicar) |
@@ -3692,7 +3693,7 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-11944 | Datos prácticos desde México bajo la descripción | NUEVO | `src/ficha/lib/practicos-mx.ts`, `PracticosMxNota.tsx` | `practicos-mx.test.ts` | CUMPLIDO (31-12-2026) |
 | REQ-11686 | «Entrar con Google» en producción con las claves del Worker (INC-041) | NUEVO (cambio de alcance de REQ-11677) | docs/incidentes/INC-041.md (configuración en Google Cloud y Cloudflare, sin código) | — (falta prueba automática) | EN CURSO |
 | REQ-11702 | Descripción larga propia con reseñas, ola 1 (FREETOUR) | NUEVO (ola 1 de REQ-11688, PO 20-12-2026) | `src/seo/lib/descripcion-larga.ts`, `src/seo/descripcion-larga-cron.ts`, `src/seo/descripcion-larga-deps.ts`, `src/seo/descripcion-larga-ficha.ts`, `src/proveedores/lib/fuentes-resenas.ts`, `src/app/api/cron/descripciones-largas/route.ts`, `worker.ts`, `src/ficha/page.ts`, `src/app/destinos/[pais]/[ciudad]/[slug]/page.tsx` | `src/seo/lib/descripcion-larga.test.ts`, `src/seo/descripcion-larga-cron.test.ts`, `src/proveedores/lib/fuentes-resenas.test.ts`, `src/ficha/page.test.ts` | BLOQUEADO (23-12: falta permiso escrito de FREETOUR para modificar o generar descripciones; bandera apagada) |
-| REQ-11899 | Fichas de FREETOUR con la descripción del proveedor, sin texto propio | NUEVO | `src/ficha/adapters/freetour.ts` | `src/ficha/adapters/freetour.test.ts` | EN CURSO (verde; falta publicar) |
+| REQ-11899 | Fichas de FREETOUR con la descripción del proveedor, sin texto propio | NUEVO | `src/ficha/adapters/freetour.ts` | `src/ficha/adapters/freetour.test.ts` | CUMPLIDO (1-1-2027: prueba verde y producción revisada) |
 | REQ-11757 | Guía de redacción para lo que leen Google y las IA | NUEVO | docs/linea-comunicacion.md, src/seo/lib/guia-redaccion.ts, src/seo/lib/descripcion-propia.ts, src/ficha/lib/descripciones-propias.ts | guia-redaccion.test.ts, descripcion-propia.test.ts, descripciones-propias.test.ts | CUMPLIDO |
 | REQ-11615 | Saldo de Getlinko para notas en medios | RETRO | — | — | BLOQUEADO (pausa de Adri) |
 | REQ-11646 | Artículo de Oporto en redes y duplicado cerrado | RETRO | Corrida 50381448152 | Registro de la corrida | CUMPLIDO |
@@ -3717,7 +3718,7 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-12429 | Conector: «tours en …» no se toma como la ciudad de Tours | NUEVO | `src/agente/lib/free-tour-respaldo.ts` | `src/agente/lib/free-tour-respaldo.test.ts` | CUMPLIDO (26-12-2026: suite 9,454 verde, PR 1886; en producción «tours en Oaxaca» da resultados) |
 | REQ-12403 | Precios nuevos de seis viajes a China (R25, R33, R34, R35, R38, R40) | NUEVO | `imports/fantasticachina-2027.json`, `imports/calendario/fantasticachina-2027.json` | `src/trips/lib/calendario-fantastica-china.test.ts` | CUMPLIDO (en vivo, PR #1871) |
 | REQ-12426 | Precio nuevo de dos viajes a China (R36, R37) | NUEVO | `imports/fantasticachina-2027.json`, `imports/calendario/fantasticachina-2027.json` | `src/trips/lib/calendario-fantastica-china.test.ts` | CUMPLIDO |
-| REQ-12396 | Conector en Google, registro oficial MCP, Meta, Alexa+ y Copilot | NUEVO | `public/.well-known/mcp-registry-auth` | `src/agente/lib/mcp.test.ts` | EN CURSO (en el registro oficial MCP; faltan Google, Meta, Alexa+ y Copilot) |
+| REQ-12396 | Conector en Google, registro oficial MCP, Meta, Alexa+ y Copilot | NUEVO | `public/.well-known/mcp-registry-auth` | `src/agente/lib/mcp.test.ts` | EN CURSO (en el registro oficial MCP; Google, Meta y Perplexity enviados el 31-12 y 1-1, sin respuesta; Copilot y Alexa+ pendientes) |
 | REQ-12475 | Reseñas en Trustpilot: meta 13 y luego 81, medidas cada lunes | NUEVO | — | — | PENDIENTE (0 reseñas al 31-12) |
 | REQ-12476 | `annotations.title` en las herramientas del conector | NUEVO | `src/agente/lib/mcp.ts` | `src/agente/lib/mcp.test.ts` | CUMPLIDO |
 | REQ-12477 | Respuesta de Anthropic al directorio de Claude | NUEVO | — | — | CUMPLIDO (aprobado y publicado 31-12, captura del PO) |
@@ -4008,32 +4009,36 @@ Falta el OK visual de Adri para encenderlo. REQ-12287, 12289 y 12290 (Holafly y 
 | REQ-12359 | «Agregar a mi viaje» no pierde el foco | Auditoría 24-12 | src/components/ficha/panel/AddToTripForm.tsx | src/lib/a11y-teclado.test.ts | EN CURSO |
 | REQ-12360 | El calendario de Reservar se entiende sin verlo | Auditoría 24-12 | src/components/tours/one/ProviderDateCalendar.tsx | src/lib/a11y-teclado.test.ts | EN CURSO |
 | REQ-12361 | Menú, carrusel y paginación nombrados en el idioma del sitio | Auditoría 24-12 | src/i18n/lib/aria-copy.ts, Navbar.tsx, SiteFooter.tsx, CardRail.tsx | src/lib/a11y-teclado.test.ts | EN CURSO |
-| REQ-12362 | La ficha traducida muestra incluye/no incluye, punto de encuentro y cancelación en el idioma elegido; alemán sin «bei der Veranstalter» ni mezcla de tú y usted (idiomas 2, 4, 8, 9, 14) | Auditoría 24-12 | — | — | PENDIENTE |
-| REQ-12365 | SEO e idioma: hreflang de la ficha en es y en, título del inicio y formato de números por idioma (idiomas 5, 7, 13) | Auditoría 24-12 | — | — | PENDIENTE |
+| REQ-12362 | Ficha traducida: lo que se compra en el idioma elegido; alemán de usted en la compra | Auditoría 24-12 | `ficha/adapters/trip.ts`, `trips/lib/translation.ts`, `ficha/lib/{visa-pais,correccion-agencia}.ts`, `components/trips/TripFichaUnica.tsx`, textos `de` | `src/ficha/lib/ficha-idiomas.req12362.test.ts` | EN CURSO (ver requisitos) |
+| REQ-12365 | hreflang es/en de la ficha de viaje y miles por idioma | Auditoría 24-12 | `destinations/repository.ts`, `components/tours/ToursHeader.tsx` | `src/ficha/lib/ficha-idiomas.req12362.test.ts` | EN CURSO (falta publicar) |
 | REQ-12472 | Turnstile invisible en los formularios (apagado sin llaves) | NUEVO | `src/ops/lib/turnstile.ts`, `turnstile-client.ts`, `worker.ts`, formularios | `src/ops/lib/turnstile.test.ts` | EN CURSO |
 
-## Plan del itinerario digital (01-01-2027, sin aprobar)
+## Plan del itinerario digital (01-01-2027; olas 0 a 2 firmadas por el PO el 01-01-2027)
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
-| REQ-12495 | Itinerario encendido y sin huecos | NUEVO | por definir en su ola | por escribir | PENDIENTE |
-| REQ-12496 | Comprobante en cada actividad | NUEVO | por definir en su ola | por escribir | PENDIENTE |
-| REQ-12497 | Agregar al calendario | NUEVO | por definir en su ola | por escribir | PENDIENTE |
-| REQ-12498 | Contactos del día | NUEVO | por definir en su ola | por escribir | PENDIENTE |
-| REQ-12499 | Guardar en PDF | NUEVO | por definir en su ola | por escribir | PENDIENTE |
-| REQ-12500 | Verlo sin internet | NUEVO | por definir en su ola | por escribir | PENDIENTE |
-| REQ-12501 | Cuenta regresiva | NUEVO | por definir en su ola | por escribir | PENDIENTE |
-| REQ-12502 | Aviso cuando algo cambia | NUEVO | por definir en su ola | por escribir | PENDIENTE |
-| REQ-12503 | Mapa del día | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12495 | Itinerario encendido y sin huecos | NUEVO | `src/itinerario/` (carrito, compras-carrito, enlace-correo, link, load), correos de reserva, recordatorio y free tour; zoefel-mila `postcompra.js` | `carrito.test.ts`, `compras-carrito.test.ts`, `enlace-correo.test.ts`, `link.test.ts` | EN CURSO (falta OK visual del PO y ver en producción) |
+| REQ-12496 | Comprobante en cada actividad | NUEVO | `lib/view.ts`, `load.ts` | `view.test.ts` | EN CURSO (falta OK visual) |
+| REQ-12497 | Agregar al calendario | NUEVO | `lib/view.ts` | `view.test.ts` | EN CURSO (falta OK visual) |
+| REQ-12498 | Contactos del día | NUEVO | — | — | REEMPLAZADO por REQ-12531 |
+| REQ-12499 | Guardar en PDF | NUEVO | `Herramientas.tsx` | sin prueba unitaria (capturas) | EN CURSO (falta OK visual) |
+| REQ-12500 | Verlo sin internet | NUEVO | `public/sw-itinerario.js` | sin prueba unitaria | EN CURSO (falta OK visual) |
+| REQ-12501 | Cuenta regresiva | NUEVO | `lib/tramos.ts` | `tramos.test.ts` | EN CURSO (falta OK visual) |
+| REQ-12502 | Aviso cuando algo cambia | NUEVO | `itinerario/lib/dia.ts`, `load.ts` (marcas de la vigilancia; solo Tangol detecta solo) | `dia.test.ts`, `view.test.ts` | EN CURSO (falta OK visual) |
+| REQ-12503 | Mapa del día | NUEVO | `itinerario/lib/dia.ts`, `ItinerarioView.tsx` | `dia.test.ts` | EN CURSO (falta OK visual) |
 | REQ-12504 | Documentos del viajero | NUEVO | por definir en su ola | por escribir | PENDIENTE |
 | REQ-12505 | Clima del destino | NUEVO | por definir en su ola | por escribir | PENDIENTE |
 | REQ-12506 | Apple y Google Wallet | NUEVO | por definir en su ola | por escribir | PENDIENTE |
-| REQ-12507 | Instalar en el celular y abrir por código QR | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12507 | Instalar en el celular y abrir por código QR | NUEVO | `Herramientas.tsx`, `itinerario.webmanifest`, QR en `page.tsx` | sin prueba unitaria | EN CURSO (falta OK visual) |
 | REQ-12508 | Video del viaje | NUEVO | por definir en su ola | por escribir | PENDIENTE |
 | REQ-12509 | Itinerario desde un PDF o una cotización de la agencia | NUEVO | por definir en su ola | por escribir | PENDIENTE |
 | REQ-12510 | Propuesta digital con enlace de pago | NUEVO | por definir en su ola | por escribir | PENDIENTE |
-| REQ-12511 | Contacto con el guía por Mila desde el itinerario | NUEVO | por definir en su ola | por escribir | PENDIENTE |
-| REQ-12516 | Itinerario y contacto con el guía en todos los proveedores | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12511 | Contacto con el guía por Mila desde el itinerario | NUEVO | `ItinerarioView.tsx` | sin prueba unitaria (capturas) | EN CURSO (falta OK visual) |
+| REQ-12516 | Itinerario y contacto con el guía en todos los proveedores | NUEVO | `src/itinerario/load.ts` (solicitudes, carrito y free tour de cualquier proveedor) | `carrito.test.ts` | EN CURSO (itinerario hecho; el contacto con el guía va en la ola 1) |
+| REQ-12529 | Foto y punto de encuentro en compras del carrito | NUEVO | `cart/autorizar.ts`, `itinerario/lib/carrito.ts`, `load.ts` | `autorizar.test.ts`, `carrito.test.ts` | EN CURSO (falta OK visual) |
+| REQ-12530 | Itinerario premium con las funciones de las olas 1 y 2 | NUEVO | `itinerario/ItinerarioView.tsx`, `lib/tramos.ts`, `lib/textos.ts` | `tramos.test.ts`, `view.test.ts`, `acompanante.test.ts` | EN CURSO (falta OK visual) |
+| REQ-12531 | Sin contacto del operador en el itinerario; «Operado por» una vez | NUEVO | `itinerario/lib/sin-contacto.ts`, `lib/view.ts` | `sin-contacto.test.ts`, `view.test.ts` | EN CURSO (falta OK visual) |
+| REQ-12532 | Mila ofrece en el sitio las funciones nuevas cuando existan | NUEVO | por definir | por escribir | PENDIENTE |
 | REQ-12512 | Chat de Mila en el inicio y en todas las secciones | NUEVO (PO 1-1-2027) | — | — | PENDIENTE |
 | REQ-12513 | Mila ofrece ayuda al viajero inactivo o que da vueltas | NUEVO (PO 1-1-2027) | — | — | PENDIENTE |
 | REQ-12514 | Momentos en que Mila ofrece ayuda, con guías UX/UI | NUEVO (PO 1-1-2027) | — | — | EN CURSO |

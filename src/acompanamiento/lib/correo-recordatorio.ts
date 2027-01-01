@@ -5,6 +5,7 @@
  * qué llevar, política de cancelación, «¿No encuentras a tu guía?» y la ayuda de Travel Puzzle por WhatsApp.
  * Puro: mismo marco visual que los demás correos.
  */
+import { ETIQUETA_ITINERARIO } from "@/itinerario/lib/enlace-correo";
 import { esc, kit, renderShell, supportCard, whatsappUrl, UI, BOTON_MILA, mensajeMila } from "@/notifications/lib/email-layout"; // REQ-11178
 import { BRAND as B } from "@/notifications/lib/brand";
 import { assistanceFor } from "@/booking/lib/destination-assistance";
@@ -46,6 +47,8 @@ export interface RecordatorioInput {
   puente?: boolean;
   logoUrl: string;
   whatsapp?: string;
+  /** REQ-12495: enlace privado del itinerario. */
+  itinerario?: string | null;
 }
 
 const T = {
@@ -199,6 +202,7 @@ ${k.status(t.status[i.variante], UI.GREEN, B.muted)}
 <table role="presentation" style="margin-top:16px;width:100%;background:${SOFT};border:1px solid ${LINE};border-radius:12px;padding:10px 16px">${rows
     .map(([x, y]) => `<tr><td style="padding:6px 0;color:${B.muted};font-size:13px;width:150px;vertical-align:top">${esc(x)}</td><td style="padding:6px 0;color:${N9};font-size:14px;font-weight:600">${esc(y)}</td></tr>`).join("")}</table>
 ${maps ? `<p style="margin:12px 0 0"><a href="${esc(maps)}" style="font-size:14px;font-weight:700;color:${B.lightBlue};text-decoration:none">${esc(t.maps)} →</a></p>` : ""}
+${i.itinerario ? `<div style="margin-top:14px">${k.ghost(i.itinerario, ETIQUETA_ITINERARIO[i.lang])}</div>` : ""}
 ${llevar.length ? caja(t.bring, llevar.map((x) => `· ${x}`)) : ""}
 ${i.bajoSolicitud ? "" : caja(t.policyTitle, [policy])}
 ${contactosHtml(contactos)}
@@ -211,6 +215,7 @@ ${supportCard({ eyebrow: k.eyebrow(t.support), title: t.help, subtitle: t.waSub,
   const text = [
     subject, "", intro, "", ...rows.map(([x, y]) => `${x}: ${y}`),
     ...(maps ? [`${t.maps}: ${maps}`] : []),
+    ...(i.itinerario ? [`${ETIQUETA_ITINERARIO[i.lang]}: ${i.itinerario}`] : []), // REQ-12495
     ...(llevar.length ? ["", `${t.bring}:`, ...llevar.map((x) => `- ${x}`)] : []),
     ...(i.bajoSolicitud ? [] : ["", t.policyTitle, policy]), "", ...contactosTexto(contactos), ...(i.puente ? ["", x.puente] : []), "", t.lost, ...pasos.map((p, n) => `${n + 1}. ${p}`),
     ...(cal ? ["", `${t.calendar}: ${cal.google}`] : []),

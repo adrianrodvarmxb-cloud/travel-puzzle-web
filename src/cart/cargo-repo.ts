@@ -31,7 +31,7 @@ export function createCargoRepo(db: DbReservas) {
       return {
         folio: String(r.folio), email: String(r.email), idioma: String(r.idioma ?? "es"), estado: r.tarjetaQuitadaAt != null ? "tarjeta_quitada" : String(r.estado), customer: String(r.stripeCustomerId),
         paymentMethod: (r.paymentMethod as string | null) ?? null, ultimos4: (r.ultimos4 as string | null) ?? null, autorizadaAt: iso(r.autorizadaAt),
-        lineas: Array.isArray(j.lineas) ? j.lineas : [], servicios: j.servicios ?? {}, personas: j.personas, titular: j.titular, cargos,
+        lineas: Array.isArray(j.lineas) ? j.lineas : [], servicios: j.servicios ?? {}, personas: j.personas, titular: j.titular, fichas: j.fichas, cargos,
       };
     },
     /**

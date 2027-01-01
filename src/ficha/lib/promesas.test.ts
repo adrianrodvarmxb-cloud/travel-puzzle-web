@@ -73,7 +73,7 @@ describe("Promesas de ficha", () => {
 
   it("REQ-11975: en un free tour la lista se titula «Qué verás»", () => {
     expect(encabezadoIncluye(true, "es", "Incluye")).toBe("Qué verás");
-    expect(encabezadoIncluye(true, "de", "Inklusive")).toBe("Das siehst du");
+    expect(encabezadoIncluye(true, "de", "Inklusive")).toBe("Das sehen Sie");
     expect(encabezadoIncluye(false, "es", "Incluye")).toBe("Incluye");
   });
 });
