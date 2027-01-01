@@ -4010,7 +4010,7 @@ Falta el OK visual de Adri para encenderlo. REQ-12287, 12289 y 12290 (Holafly y 
 | REQ-12362 | La ficha traducida muestra incluye/no incluye, punto de encuentro y cancelación en el idioma elegido; alemán sin «bei der Veranstalter» ni mezcla de tú y usted (idiomas 2, 4, 8, 9, 14) | Auditoría 24-12 | — | — | PENDIENTE |
 | REQ-12365 | SEO e idioma: hreflang de la ficha en es y en, título del inicio y formato de números por idioma (idiomas 5, 7, 13) | Auditoría 24-12 | — | — | PENDIENTE |
 | REQ-12472 | Turnstile invisible en los formularios (apagado sin llaves) | NUEVO | `src/ops/lib/turnstile.ts`, `turnstile-client.ts`, `worker.ts`, formularios | `src/ops/lib/turnstile.test.ts` | EN CURSO |
-| REQ-12512 | Chat de Mila en el inicio y en todas las secciones | NUEVO (PO 1-1-2027) | — | — | PENDIENTE |
-| REQ-12513 | Mila ofrece ayuda al viajero inactivo o que da vueltas | NUEVO (PO 1-1-2027) | — | — | PENDIENTE |
-| REQ-12514 | Momentos en que Mila ofrece ayuda, con guías UX/UI | NUEVO (PO 1-1-2027) | — | — | EN CURSO |
-| REQ-12515 | Mezcla de propuesta de valor de Bókun y MOGU para Mila | NUEVO (PO 1-1-2027) | — | — | EN CURSO |
+| REQ-12512 | Chat de Mila en el inicio y en todas las secciones | NUEVO (PO 1-1-2027) | `src/components/reserva/MilaSitio.tsx`, `MilaChat.tsx`, `src/booking/lib/mila-sitio.ts`, `src/app/api/reserva/mila/sitio/route.ts`, `src/app/layout.tsx` | `src/booking/mila-sitio.test.ts` | EN CURSO (construido; `MILA_SITIO_ON`="preview"; falta OK visual y publicar) |
+| REQ-12513 | Mila ofrece ayuda al viajero inactivo o que da vueltas | NUEVO (PO 1-1-2027) | `src/components/reserva/useOfrecerAyuda.ts`, `MilaSitio.tsx`, `src/booking/lib/mila-sitio-reglas.ts` | `src/booking/mila-sitio.test.ts` | EN CURSO (construido en vista previa; falta OK visual y publicar) |
+| REQ-12514 | Momentos en que Mila ofrece ayuda, con guías UX/UI | NUEVO (PO 1-1-2027) | `src/booking/lib/mila-sitio-reglas.ts` | `src/booking/mila-sitio.test.ts` | EN CURSO (PO firmó el plan 1-1-2027 12:03 UTC, «Chat y ayuda discreta») |
+| REQ-12515 | Mezcla de propuesta de valor de Bókun y MOGU para Mila | NUEVO (PO 1-1-2027) | — | — | EN CURSO (PO firmó el plan 1-1-2027 12:03 UTC) |

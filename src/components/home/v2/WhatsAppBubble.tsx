@@ -29,7 +29,7 @@ export function WhatsAppBubble({ whatsapp, revealAfter }: { whatsapp?: string; r
       rel="noopener noreferrer"
       aria-label={c.waBubble}
       title={c.waBubble}
-      className="fixed right-16 top-[10px] z-50 rounded-full md:bottom-5 md:right-5 md:top-auto [body:has([data-menu-open])_&]:hidden md:[body:has([data-aviso=cookies])_&]:hidden shadow-[0_8px_24px_rgba(10,19,48,0.35)] transition-transform hover:scale-105"
+      className="fixed right-16 top-[10px] z-50 rounded-full md:bottom-5 md:right-5 md:top-auto [body:has([data-menu-open])_&]:hidden [body:has([data-mila-sitio])_&]:hidden md:[body:has([data-aviso=cookies])_&]:hidden shadow-[0_8px_24px_rgba(10,19,48,0.35)] transition-transform hover:scale-105"
     >
       {/* REQ-11308: lazy para que React no lo precargue en el <head> junto a la foto LCP del carrusel. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}

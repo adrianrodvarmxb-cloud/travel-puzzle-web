@@ -31,6 +31,8 @@ import { Analitica } from "@/components/analitica/Analitica";
 import { isCookiesPolicyEnabled } from "@/legal/lib/cookies";
 import { SectionBoundary } from "@/components/common/SectionBoundary";
 import { marcaOrgFields } from "@/about/lib/marca"; // REQ-11611
+import { MilaSitio } from "@/components/reserva/MilaSitio"; // REQ-12512
+import { milaSitioModo } from "@/booking/lib/mila-sitio-reglas";
 import { cartFlags } from "@/cart/lib/flags"; // REQ-11609
 
 // REQ-1560: fuentes auto-hospedadas (antes @import de Google Fonts que bloqueaba el render).
@@ -164,6 +166,8 @@ export default async function RootLayout({
             <FeatureFlagsProvider flags={{ transfers: isTransfersVisible(process.env.TRANSFERS_ENABLED), ownTrips: visibilityFromEnv(process.env as Record<string, string | undefined>).own, primeraPieza: isPrimeraPiezaEnabled(process.env.PRIMERA_PIEZA_ENABLED), dayTrips: isHomeCarouselsEnabled(process.env.CARRUSELES_HOME_ENABLED), pages, year: new Date().getFullYear(), guideLinks: isPrimeraPiezaEnabled(process.env.PRIMERA_PIEZA_ENABLED) ? footerGuideLinksByLang() : undefined, armaTuViaje: cartFlags(env).enabled /* REQ-11609 */ }}>
               {children}
             </FeatureFlagsProvider>
+            {/* REQ-12512: Mila en todas las secciones (MILA_SITIO_ON); si falla, se oculta sola. */}
+            <SectionBoundary name="mila-sitio"><MilaSitio modo={milaSitioModo(env)} /></SectionBoundary>
             {drive.enabled && <AffiliateDrive config={drive} />}
             {/* REQ-11313: Google Analytics 4 solo si el visitante pulsa «Aceptar» y solo en producción; si falla, se oculta solo. */}
             <SectionBoundary name="analitica"><Analitica enabled={isCookiesPolicyEnabled(env.COOKIES_POLICY_ENABLED)} /></SectionBoundary>

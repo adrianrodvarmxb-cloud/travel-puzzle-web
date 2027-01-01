@@ -6,12 +6,12 @@ import { MILA_TARJETA, MilaIcono, MilaTarjeta } from './MilaAcompana';
 interface Mensaje { yo: boolean; t: string }
 interface Platica { sesion: string; mensajes: Mensaje[] }
 // REQ-11823: una plática por tour (el paso va en la consulta, no en la ruta): lo dicho de un viaje no aparece en otro (UX-45).
-const llave = () => `tp-mila-platica:${location.pathname}`;
+const llave = (clave?: string) => `tp-mila-platica:${clave ?? location.pathname}`;
 
 /** La plática sigue entre pasos (cada paso es otra página) y se borra al cerrar la pestaña. */
-function leer(): Platica {
+function leer(clave?: string): Platica {
     try {
-        const p = JSON.parse(sessionStorage.getItem(llave()) ?? '') as Platica;
+        const p = JSON.parse(sessionStorage.getItem(llave(clave)) ?? '') as Platica;
         if (typeof p.sesion === 'string' && Array.isArray(p.mensajes)) return p;
     } catch { /* sin plática previa o sin almacenamiento */ }
     return { sesion: crypto.randomUUID(), mensajes: [] };
@@ -35,7 +35,7 @@ function Respuesta({ t }: { t: string }) {
  * escritorio, donde la página se recorre para no quedar tapada (globals.css; UX-30, UX-53). Solo se abre al tocar la tarjeta; cerrar regresa el foco al mismo paso. `<dialog>` nativo.
  * REQ-11807: `boton` la abre desde un botón con contorno (el relleno es «Lo quiero», UX-02). REQ-11808: `soloSinPlatica` no la ofrece a quien ya platicó (UX-40).
  */
-export function MilaChat({ copy: c, compra, resumen, whatsappHref, boton = false, soloSinPlatica = false }: MilaChatProps & { boton?: boolean; soloSinPlatica?: boolean }) {
+export function MilaChat({ copy: c, compra, resumen, whatsappHref, boton = false, soloSinPlatica = false, abrirAlMontar = false, clave }: MilaChatProps & { boton?: boolean; soloSinPlatica?: boolean; abrirAlMontar?: boolean; clave?: string }) {
     const dialogo = useRef<HTMLDialogElement>(null);
     const idDuda = useId(); // en la ficha hay dos: el panel de escritorio y el de celular
     const lista = useRef<HTMLDivElement>(null);
@@ -46,7 +46,7 @@ export function MilaChat({ copy: c, compra, resumen, whatsappHref, boton = false
     const [estado, setEstado] = useState<'listo' | 'escribiendo' | 'fallo'>('listo');
 
     const [visible, setVisible] = useState(!soloSinPlatica);
-    useEffect(() => { if (soloSinPlatica && !leer().mensajes.length) setVisible(true); }, [soloSinPlatica]); // solo al llegar: si platica aquí, no desaparece
+    useEffect(() => { if (soloSinPlatica && !leer(clave).mensajes.length) setVisible(true); }, [soloSinPlatica, clave]); // solo al llegar: si platica aquí, no desaparece
 
     // Al contestar se ve desde la pregunta: así la respuesta se lee desde su primera línea.
     useEffect(() => {
@@ -62,13 +62,13 @@ export function MilaChat({ copy: c, compra, resumen, whatsappHref, boton = false
 
     const guardar = (p: Platica) => {
         setPlatica(p);
-        try { sessionStorage.setItem(llave(), JSON.stringify({ ...p, mensajes: p.mensajes.slice(-40) })); } catch { /* sin almacenamiento: solo en memoria */ }
+        try { sessionStorage.setItem(llave(clave), JSON.stringify({ ...p, mensajes: p.mensajes.slice(-40) })); } catch { /* sin almacenamiento: solo en memoria */ }
     };
     const abrir = () => {
         const d = dialogo.current;
         if (!d) return;
         if (d.open) return caja.current?.focus(); // REQ-11823: con la ventana ya abierta, el botón lleva a escribir (UX-05)
-        const guardada = leer(); // en celular la ficha tiene dos botones: el otro pudo seguir la plática
+        const guardada = leer(clave); // en celular la ficha tiene dos botones: el otro pudo seguir la plática
         if (estado !== 'escribiendo' && (!platica || guardada.mensajes.length)) setPlatica(guardada);
         if (window.matchMedia('(min-width: 1280px)').matches) return d.show();
         d.showModal();
@@ -82,6 +82,9 @@ export function MilaChat({ copy: c, compra, resumen, whatsappHref, boton = false
             if (!conAtras) history.back();
         }, { once: true });
     };
+    // REQ-12512: desde el botón del sitio la ventana se monta ya abierta, porque la persona la acaba de pedir (UX-40).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    useEffect(() => { if (abrirAlMontar && !dialogo.current?.open) abrir(); }, []);
     const enviar = async (t: string) => {
         const limpio = t.trim();
         if (!limpio || !platica || estado === 'escribiendo') return;
@@ -108,7 +111,7 @@ export function MilaChat({ copy: c, compra, resumen, whatsappHref, boton = false
     if (!visible) return null;
     return (
         <>
-            {boton ? (
+            {abrirAlMontar ? null : boton ? (
                 <div data-mila-arma>
                     <button type="button" data-ayuda="mila" aria-haspopup="dialog" onClick={abrir} className="inline-flex min-h-12 w-full items-center justify-center rounded-xl border border-white/40 px-5 py-3 font-semibold text-white transition-colors hover:bg-white/10">{c.cta}</button>
                     <p className="mt-2 text-center text-sm text-white/80">{c.text}</p>
@@ -129,7 +132,7 @@ export function MilaChat({ copy: c, compra, resumen, whatsappHref, boton = false
                     <p className="min-w-0 flex-1"><span className="block font-display font-bold leading-tight">Mila</span><span className="block text-sm text-white/80">{c.role}</span></p>
                     <button type="button" aria-label={c.close} onClick={() => dialogo.current?.close()} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-2xl leading-none hover:bg-white/10"><span aria-hidden="true">×</span></button>
                 </div>
-                <p data-mila-resumen className="bg-white/5 px-4 py-2 text-sm text-white/85">{resumen}</p>
+                {resumen && <p data-mila-resumen className="bg-white/5 px-4 py-2 text-sm text-white/85">{resumen}</p>}
                 <div ref={lista} role="log" aria-live="polite" tabIndex={0} className="flex min-h-0 flex-1 flex-col gap-2.5 overflow-y-auto overscroll-contain px-4 py-3">
                     <p className={`${burbuja} self-start bg-[#1B2A5E]`}>{c.hello}</p>
                     {mensajes.map((m, i) => <div key={i} data-yo={m.yo || undefined} className={`${burbuja} ${m.yo ? 'self-end bg-[#1D3FB8]' : 'self-start space-y-2 bg-[#1B2A5E]'}`}>{m.yo ? m.t : <Respuesta t={m.t} />}</div>)}
