@@ -46,7 +46,10 @@ export function AboutSections({ sections, stats, counts }: { sections: AboutSect
                   {s.rows.map((r) => (
                     <div key={r.label} className="grid gap-1 px-5 py-4 sm:grid-cols-3 sm:gap-4">
                       <dt className="font-data text-[11px] uppercase tracking-[0.2em] text-[#A9B6D6]">{r.label}</dt>
-                      <dd className="text-white sm:col-span-2">{r.value}</dd>
+                      <dd className="text-white sm:col-span-2">
+                        {r.value}
+                        {r.link && <a href={r.link.href} target="_blank" rel="noopener" className="block text-sm font-semibold text-[#EAF54F] underline underline-offset-4">{r.link.label}</a>}
+                      </dd>
                     </div>
                   ))}
                 </dl>
