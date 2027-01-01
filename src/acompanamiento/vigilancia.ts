@@ -1,5 +1,6 @@
 import { idiomaCompra } from "@/i18n/lib/locales"; // REQ-11537
 /**
+ * REQ-12533: además de Tangol, las de Big Bus (OCTO) y Extime (TourCMS); `deps` dice de quién es cada una.
  * REQ-11362 (frente #1206): vigilancia diaria de reservas de Tangol confirmadas de los próximos 14 días. Consulta
  * `GetBookingDetails` (solo lectura; la misma llamada que ya hace la reserva cuando la respuesta es dudosa) y, si Tangol
  * la canceló o le cambió la fecha, avisa al PO y le manda un correo al cliente. Cada cambio se avisa una sola vez
@@ -50,7 +51,13 @@ export async function runVigilanciaTangol(d: VigilanciaDeps) {
   for (const x of reservas) {
     r.checked++;
     try {
-      const c = cambioDeReserva(x, await d.details(x.ref, x.confirmacion));
+      const remoto = await d.details(x.ref, x.confirmacion);
+      const c = cambioDeReserva(x, remoto);
+      // REQ-12533: la fecha regresó a la reservada: queda la marca (sin correo) y el itinerario quita el aviso.
+      const local = x.fecha.trim().slice(0, 10);
+      if (!c && remoto.status === "confirmed" && remoto.travelDate?.startsWith(local) && [...sent].some((k) => k.startsWith(`${x.ref}|viaje_vigilancia_fecha_`))) {
+        await d.markSent(x.ref, claveCambio({ tipo: "fecha", nueva: local }));
+      }
       if (!c || sent.has(`${x.ref}|${claveCambio(c)}`)) continue;
       await d.avisarPO(avisoCambioPO(x, c, d.adminUrl));
       if (VIGILANCIA_CORREO_CLIENTE_ON && x.email.includes("@")) {

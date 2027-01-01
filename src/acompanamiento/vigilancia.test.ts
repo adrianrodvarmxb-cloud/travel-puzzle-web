@@ -54,3 +54,18 @@ describe("REQ-11419: la vigilancia consulta por el número OX y deja la base CAN
     expect(await runVigilanciaTangol(roto.d)).toEqual({ checked: 1, changed: 1, failed: 0 });
   });
 });
+
+describe("REQ-12533: la vigilancia con varios proveedores", () => {
+  it("REQ-12533: el aviso al PO nombra al proveedor de la reserva", async () => {
+    const t = deps({ status: "confirmed", travelDate: "2026-12-22" }, { listConfirmadas: vi.fn(async () => [{ ...reserva, proveedor: "Big Bus" }]) });
+    await runVigilanciaTangol(t.d);
+    expect(t.d.avisarPO).toHaveBeenCalledWith(expect.objectContaining({ subject: expect.stringContaining("Big Bus cambió la fecha") }));
+  });
+  it("REQ-12533: si la fecha regresa a la reservada, queda marcada sin escribirle otra vez al cliente", async () => {
+    const t = deps({ status: "confirmed", travelDate: "2026-12-20" });
+    t.marks.add("SOL-1|viaje_vigilancia_fecha_2026-12-22");
+    await runVigilanciaTangol(t.d);
+    expect(t.marks.has("SOL-1|viaje_vigilancia_fecha_2026-12-20")).toBe(true);
+    expect(t.d.sendCustomer).not.toHaveBeenCalled();
+  });
+});
