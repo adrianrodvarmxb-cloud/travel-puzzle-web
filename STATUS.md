@@ -4018,12 +4018,12 @@ Falta el OK visual de Adri para encenderlo. REQ-12287, 12289 y 12290 (Holafly y 
 | REQ-12495 | Itinerario encendido y sin huecos | NUEVO | `src/itinerario/` (carrito, compras-carrito, enlace-correo, link, load), correos de reserva, recordatorio y free tour; zoefel-mila `postcompra.js` | `carrito.test.ts`, `compras-carrito.test.ts`, `enlace-correo.test.ts`, `link.test.ts` | EN CURSO (falta OK visual del PO y ver en producción) |
 | REQ-12496 | Comprobante en cada actividad | NUEVO | `lib/view.ts`, `load.ts` | `view.test.ts` | EN CURSO (falta OK visual) |
 | REQ-12497 | Agregar al calendario | NUEVO | `lib/view.ts` | `view.test.ts` | EN CURSO (falta OK visual) |
-| REQ-12498 | Contactos del día | NUEVO | `lib/view.ts` | `view.test.ts` | EN CURSO (falta OK visual) |
+| REQ-12498 | Contactos del día | NUEVO | — | — | REEMPLAZADO por REQ-12531 |
 | REQ-12499 | Guardar en PDF | NUEVO | `Herramientas.tsx` | sin prueba unitaria (capturas) | EN CURSO (falta OK visual) |
 | REQ-12500 | Verlo sin internet | NUEVO | `public/sw-itinerario.js` | sin prueba unitaria | EN CURSO (falta OK visual) |
 | REQ-12501 | Cuenta regresiva | NUEVO | `lib/tramos.ts` | `tramos.test.ts` | EN CURSO (falta OK visual) |
-| REQ-12502 | Aviso cuando algo cambia | NUEVO | por definir en su ola | por escribir | PENDIENTE |
-| REQ-12503 | Mapa del día | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12502 | Aviso cuando algo cambia | NUEVO | `itinerario/lib/dia.ts`, `load.ts` (marcas de la vigilancia; solo Tangol detecta solo) | `dia.test.ts`, `view.test.ts` | EN CURSO (falta OK visual) |
+| REQ-12503 | Mapa del día | NUEVO | `itinerario/lib/dia.ts`, `ItinerarioView.tsx` | `dia.test.ts` | EN CURSO (falta OK visual) |
 | REQ-12504 | Documentos del viajero | NUEVO | por definir en su ola | por escribir | PENDIENTE |
 | REQ-12505 | Clima del destino | NUEVO | por definir en su ola | por escribir | PENDIENTE |
 | REQ-12506 | Apple y Google Wallet | NUEVO | por definir en su ola | por escribir | PENDIENTE |
@@ -4035,6 +4035,7 @@ Falta el OK visual de Adri para encenderlo. REQ-12287, 12289 y 12290 (Holafly y 
 | REQ-12516 | Itinerario y contacto con el guía en todos los proveedores | NUEVO | `src/itinerario/load.ts` (solicitudes, carrito y free tour de cualquier proveedor) | `carrito.test.ts` | EN CURSO (itinerario hecho; el contacto con el guía va en la ola 1) |
 | REQ-12529 | Foto y punto de encuentro en compras del carrito | NUEVO | `cart/autorizar.ts`, `itinerario/lib/carrito.ts`, `load.ts` | `autorizar.test.ts`, `carrito.test.ts` | EN CURSO (falta OK visual) |
 | REQ-12530 | Itinerario premium con las funciones de las olas 1 y 2 | NUEVO | `itinerario/ItinerarioView.tsx`, `lib/tramos.ts`, `lib/textos.ts` | `tramos.test.ts`, `view.test.ts`, `acompanante.test.ts` | EN CURSO (falta OK visual) |
+| REQ-12531 | Sin contacto del operador en el itinerario; «Operado por» una vez | NUEVO | `itinerario/lib/sin-contacto.ts`, `lib/view.ts` | `sin-contacto.test.ts`, `view.test.ts` | EN CURSO (falta OK visual) |
 | REQ-12512 | Chat de Mila en el inicio y en todas las secciones | NUEVO (PO 1-1-2027) | — | — | PENDIENTE |
 | REQ-12513 | Mila ofrece ayuda al viajero inactivo o que da vueltas | NUEVO (PO 1-1-2027) | — | — | PENDIENTE |
 | REQ-12514 | Momentos en que Mila ofrece ayuda, con guías UX/UI | NUEVO (PO 1-1-2027) | — | — | EN CURSO |

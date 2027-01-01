@@ -14,6 +14,7 @@ import { loadTripFicha, tripFichaDeps } from "@/ficha/source";
 import { loadTourFicha, tourFichaDeps } from "@/ficha/source-tour";
 import { idiomaCompra } from "@/i18n/lib/locales";
 import { getPrisma } from "@/lib/prisma";
+import { cambioDeMarcas } from "./lib/dia";
 import { addonsFromNotes } from "@/trips/lib/addon-pick";
 import { autorizacionesDe, canceladasPorTitular } from "./compras-carrito";
 import { piezasDeCarrito } from "./lib/carrito";
@@ -73,8 +74,7 @@ export async function cargarItinerario(ref: string, env: Record<string, string |
     return { ref: r.ref, titulo: r.tripTitle, opcion: r.optionName, fecha: r.date, fechaFin: r.endDate && r.endDate !== r.date ? r.endDate : null,
       hora: r.time || null, estado, hotel: r.hotel || null, proveedor: ficha?.providerId ?? null, operador: null, ficha, avisos: [], extras: addonsFromNotes(r.notes),
       // REQ-12530: el comprobante solo existe para lo reservado por API con el operador (misma ruta de «Mis reservas»).
-      voucher: octo.get(r.id)?.status === "CONFIRMED" && octo.get(r.id)?.supplierReference ? `/mi-cuenta/reservas/${encodeURIComponent(r.ref)}/voucher` : null,
-      emergencia: solicitudes.get(r.ref)?.emergencia ?? null };
+      voucher: octo.get(r.id)?.status === "CONFIRMED" && octo.get(r.id)?.supplierReference ? `/mi-cuenta/reservas/${encodeURIComponent(r.ref)}/voucher` : null };
   }));
   // REQ-12495: compras del carrito, de cualquier proveedor.
   const db = await dbCarrito();
@@ -82,7 +82,7 @@ export async function cargarItinerario(ref: string, env: Record<string, string |
   const refs = autorizaciones.flatMap((a) => a.lineas.map((_, i) => refDePieza(a.folio, i + 1)));
   const [confirmadas, canceladas] = await Promise.all([solicitudesConfirmadasDe(refs), canceladasPorTitular(db, autorizaciones.map((a) => a.folio))]);
   for (const { ruta, ...p } of piezasDeCarrito(autorizaciones, confirmadas, desde, canceladas))
-    piezas.push({ ...p, opcion: null, fechaFin: null, hora: null, hotel: null, ficha: await fichaDeRuta(ruta, lang), avisos: [], emergencia: confirmadas.get(p.ref)?.emergencia ?? null });
+    piezas.push({ ...p, opcion: null, fechaFin: null, hora: null, hotel: null, ficha: await fichaDeRuta(ruta, lang), avisos: [] });
   const libres = await prisma.freetourBooking.findMany({ where: { email: base.email, eventDate: { gte: desde } }, take: 40 });
   for (const b of libres) {
     const tour = b.tourExternalId
@@ -100,5 +100,8 @@ export async function cargarItinerario(ref: string, env: Record<string, string |
       operador: tour?.providerTitle ?? null, ficha: load?.ok ? load.ficha : null, avisos,
       voucher: b.status === "active" ? `/reserva/${b.manageToken}/voucher` : null });
   }
+  // REQ-12502: cambios de fecha que la vigilancia diaria ya avisó por correo.
+  const marcas = await prisma.freetourBookingEmail.findMany({ where: { refNumber: { in: piezas.map((p) => p.ref) }, kind: { startsWith: "viaje_vigilancia_fecha_" } }, select: { refNumber: true, kind: true }, orderBy: { sentAt: "asc" } });
+  for (const p of piezas) p.cambio = cambioDeMarcas(marcas.filter((m) => m.refNumber === p.ref).map((m) => m.kind));
   return { nombre: base.firstName, lang, al: new Date(now.getTime() - 6 * 3600_000).toISOString().slice(0, 10) /* CDMX */, dias: itinerario(piezas, lang) };
 }

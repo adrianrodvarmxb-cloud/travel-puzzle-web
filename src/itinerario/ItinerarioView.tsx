@@ -3,6 +3,7 @@ import { longDayIn } from "@/cart/lib/copy";
 import type { Itinerario } from "./load";
 import { Herramientas } from "./Herramientas";
 import { X } from "./lib/textos";
+import { mapaDelDia } from "./lib/dia";
 import { faltan, fotoDeCiudad, numero, tramos } from "./lib/tramos";
 import { ordenarDias, type PiezaVista } from "./lib/view";
 
@@ -21,13 +22,13 @@ const CSS = `
 @font-face{font-family:'Figtree';font-weight:600 700;font-display:swap;src:url(/fonts/itinerario/figtree-600.woff2) format('woff2')}
 .it{--navy:#2B3E8C;--blue:#1E8CF5;--lime:#C8DC12;--red:#C62411;--ink:#1f2a44;--gray:#5b6475;--line:#e3e8f4;--soft:#f4f7fd;background:#e9eef8;color:var(--ink);font-family:Figtree,system-ui,sans-serif;font-size:16px;line-height:1.55}
 .it-page{max-width:860px;margin:0 auto;background:#fff;min-height:100vh}
-.it-hero{min-height:420px;display:flex;flex-direction:column;justify-content:space-between;gap:40px;padding:24px clamp(20px,5vw,48px) 28px;color:#fff;background:#1c2756 center/cover}
+.it-hero{min-height:420px;display:flex;flex-direction:column;justify-content:space-between;gap:40px;padding:24px clamp(20px,5vw,48px) 48px;color:#fff;background:#1c2756 center/cover}
 .it-brand{display:flex;align-items:center;gap:10px;font-size:19px;letter-spacing:.06em;line-height:1.15}.it-brand img{width:52px;height:auto}.it-brand b{font-weight:700}.it .it-brand small{display:block;color:#fff;font-size:13px;letter-spacing:0;font-style:italic}
 .it h1,.it h2,.it .it-sub{font-family:Sansita,Figtree,serif;font-style:italic;font-weight:800}
 .it h1{font-size:clamp(36px,7.4vw,62px);line-height:1.04;text-shadow:0 3px 14px rgba(0,0,0,.6);text-wrap:balance}
 .it .it-sub{font-size:clamp(22px,4vw,32px);text-shadow:0 2px 10px rgba(0,0,0,.6)}
 .it-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.it-meta span{border:1px solid rgba(255,255,255,.6);background:rgba(0,0,0,.35);border-radius:30px;padding:4px 14px;font-size:14px}
-.it-lime{height:5px;background:var(--lime)}
+.it-hoja{position:relative;margin-top:-22px;background:#fff;border-radius:24px 24px 0 0;border-top:5px solid var(--lime);overflow:hidden}
 .it-ciudades{display:flex;gap:8px;overflow-x:auto;padding:14px clamp(20px,5vw,48px);border-bottom:1px solid var(--line)}
 .it-ciudades a{flex:1 0 auto;min-height:52px;color:var(--navy);border:1px solid var(--line);border-radius:14px;padding:6px 16px;line-height:1.25}.it-ciudades span{display:block;font-size:13px;color:var(--gray)}
 .it section{padding:36px clamp(20px,5vw,48px) 12px;border-bottom:1px solid var(--line)}
@@ -38,8 +39,8 @@ const CSS = `
 .it-cols{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:28px;margin-top:20px}.it-cols.una{grid-template-columns:minmax(0,1fr)}
 .it-dia{position:relative;padding:0 0 22px 24px;border-left:2px solid var(--line)}
 .it-dia:before{content:"";position:absolute;left:-7px;top:6px;width:12px;height:12px;border-radius:50%;background:var(--blue);box-shadow:0 0 0 4px #fff}
-.it h3{font-size:17px;font-weight:700;color:var(--navy)}.it h3::first-letter{text-transform:uppercase}
-.it article{margin:10px 0 22px}
+.it h3{display:flex;align-items:center;gap:12px;font-size:17px;font-weight:700;color:var(--navy);margin-bottom:10px}.it h3 b{flex:0 0 54px;height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:14px;background:var(--navy);color:#fff;font-size:22px;line-height:1}.it h3 b small{color:#fff;font-size:11px;font-weight:600}.it h3 span::first-letter{text-transform:uppercase}
+.it article{margin:12px 0 18px;padding:16px;border:1px solid var(--line);border-radius:18px;box-shadow:0 6px 18px rgba(31,42,68,.07)}
 .it h4{font-size:18px;font-weight:700;color:var(--ink);line-height:1.35}
 .it-pill{display:inline-block;border-radius:30px;padding:2px 14px;font-size:13px;font-weight:700;background:var(--navy);color:#fff;margin-bottom:6px}
 .it-pill.pendiente{background:#fff3cd;color:#6b4e00}.it-pill.cancelada{background:#fde8e5;color:#8f1a0b}
@@ -74,13 +75,13 @@ function Actividad({ p, data, wa }: { p: PiezaVista; data: Itinerario; wa: strin
       <span className={`it-pill ${p.estado}`}>{t[ESTADO[p.estado]]}</span>
       <h4>{p.hora ? `${p.hora} · ` : ""}{p.titulo}</h4>
       <p className="it-gray">{[p.opcion, p.duracion, p.fechaFin ? `${t[15]} ${longDayIn(p.fechaFin, data.lang)}` : null, p.ref].filter(Boolean).join(" · ")}</p>
+      {p.cambio && <p className="it-aviso" role="status"><b>{x.cambio(longDayIn(p.cambio, data.lang))}</b></p>}
       {viva && p.avisos.map((a) => <p key={a} className="it-aviso"><b>{t[10]}: </b>{a}</p>)}
       {p.punto && <p><small>{t[6]}: </small>{p.punto}</p>}
       {viva && p.extras && <p><small>{t[20]}: </small>{p.extras}</p>}
       {viva && p.queLlevar.length > 0 && <p><small>{t[8]}: </small>{p.queLlevar.join(", ")}</p>}
       {viva && p.incluye.length > 0 && <details><summary>{t[7]}</summary><ul>{p.incluye.map((i) => <li key={i}>{i}</li>)}</ul></details>}
       {p.operador && <p className="it-gray">{p.operador}</p>}
-      {p.telefono && <p><small>{x.telefono}: </small><a href={`tel:${p.telefono.replace(/[^+\d]/g, "")}`}>{p.telefono}</a></p>}
       {viva && (
         <div className="it-acciones">
           {p.mapa && <a className="it-ghost" href={p.mapa} target="_blank" rel="noopener noreferrer">{t[5]}</a>}
@@ -117,7 +118,7 @@ export function ItinerarioView({ data, whatsapp, compartir, herramientas, qr }: 
             <p>{t[14]}</p>
           </div>
         </header>
-        <div className="it-lime" />
+        <div className="it-hoja">
         {grupos.length > 1 && <nav className="it-ciudades" aria-label={x.ciudades}>{grupos.map((g, i) => <a key={i} href={`#c${i}`}><b>{g.ciudad ?? longDayIn(g.dias[0].fecha, data.lang)}</b><span>{numeros(g)}</span></a>)}</nav>}
         <main>
           {data.dias.length === 0 && <section><p>{t[13]}</p></section>}
@@ -138,12 +139,13 @@ export function ItinerarioView({ data, whatsapp, compartir, herramientas, qr }: 
                 )}
                 <div className={`it-cols${fotos.length ? "" : " una"}`}>
                   <div>
-                    {g.dias.map((d) => (
+                    {g.dias.map((d) => { const mapa = mapaDelDia(d.piezas); return (
                       <div key={d.fecha} className="it-dia">
-                        <h3>{longDayIn(d.fecha, data.lang)}</h3>
+                        <h3><b>{Number(d.fecha.slice(8, 10))}<small>{x.dia} {numero(d.fecha, fechas[0])}</small></b><span>{longDayIn(d.fecha, data.lang)}</span></h3>
+                        {mapa && <a className="it-ghost" href={mapa} target="_blank" rel="noopener noreferrer">{x.mapaDia}</a>}
                         {d.piezas.map((p, n) => <Actividad key={p.ref || n} p={p} data={data} wa={wa} />)}
                       </div>
-                    ))}
+                    ); })}
                   </div>
                   {fotos.length > 0 && <aside>{fotos.map((p) => <figure key={p.foto}><img src={p.foto!} alt={p.titulo} width={150} height={188} /><figcaption>{p.titulo}{p.credito ? ` · ${p.credito}` : ""}</figcaption></figure>)}</aside>}
                 </div>
@@ -151,6 +153,7 @@ export function ItinerarioView({ data, whatsapp, compartir, herramientas, qr }: 
             );
           })}
         </main>
+        </div>
         {herramientas && <Herramientas pdf={x.pdf} instalar={x.instalar} ios={x.ios} sinRed={x.sinRed} />}
         {qr && <div className="it-qr"><p className="it-gray">{x.qr}</p><div role="img" aria-label={x.qr} dangerouslySetInnerHTML={{ __html: qr }} /></div>}
         {compartir && (
