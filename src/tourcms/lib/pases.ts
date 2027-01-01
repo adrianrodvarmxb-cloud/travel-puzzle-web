@@ -32,5 +32,11 @@ export function pasesTourcms(booking: XmlNode, proveedor = "TourCMS"): EntregaPa
         .map((u) => ({ url: text(u.link), formato: MIME[text(u.mime_type)] ?? "html", etiqueta: text(u.label) || null })),
     };
   });
+  // REQ-12493: sin código ni enlace por componente, el voucher lleva el barcode_data de la reserva (Palisis, 31-12-2026).
+  const valor = text(booking.barcode_data);
+  if (valor && !servicios.some((s) => s.codigos.length || s.enlaces.length)) {
+    const base = servicios[0] ?? { servicio: "Reserva", referenciaProveedor: null, simbologia: "QR_CODE", enlaces: [] };
+    return normalizarEntrega(proveedor, [{ ...base, codigos: [{ valor, etiqueta: null, asiento: null }] }]);
+  }
   return normalizarEntrega(proveedor, servicios);
 }

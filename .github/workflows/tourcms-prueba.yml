@@ -30,6 +30,9 @@ on:
         description: Dejar la reserva confirmada, sin cancelar (REQ-12435)
         type: boolean
         default: false
+      ver_reserva:
+        description: Solo mostrar los códigos de estas referencias (separadas por coma); no crea ninguna
+        required: false
       cancelar_reserva:
         description: Solo cancelar esta referencia de reserva de prueba (REQ-12471); no crea ninguna
         required: false
@@ -56,6 +59,7 @@ jobs:
           FECHA: ${{ inputs.fecha }}
           TARIFAS: ${{ inputs.tarifas }}
           DEJAR_CONFIRMADA: ${{ inputs.dejar_confirmada }}
+          VER_RESERVA: ${{ inputs.ver_reserva }}
           CANCELAR_RESERVA: ${{ inputs.cancelar_reserva }}
         run: |
           if [ -z "$TOURCMS_API_KEY" ]; then echo "Falta el secreto TOURCMS_API_KEY en GitHub Actions"; exit 1; fi

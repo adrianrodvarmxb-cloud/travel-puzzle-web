@@ -34,6 +34,14 @@ async function main() {
     return;
   }
 
+  if (process.env.VER_RESERVA) { // REQ-12493: solo lectura de reservas ya hechas («77400,77403»).
+    for (const id of process.env.VER_RESERVA.split(",")) {
+      const show = await api.showBooking(id.trim());
+      console.log(`Reserva ${id.trim()}:`, JSON.stringify(show.pases), "\n" + textoPases(show.pases).join("\n"));
+    }
+    return;
+  }
+
   console.log("1. Límite de llamadas:", JSON.stringify(await api.rateLimitStatus()).slice(0, 200));
   console.log("2. Productos del canal:", JSON.stringify(await api.listTours()).slice(0, 300));
   const tourShow = await api.showTour(Number(tourArg));

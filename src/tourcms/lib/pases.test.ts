@@ -23,4 +23,12 @@ describe("pases de TourCMS", () => {
     const e = pasesTourcms(booking(`<components><component><component_name>X</component_name><tickets><ticket><value>Q</value></ticket></tickets></component></components>`));
     expect(e.servicios[0].simbologia).toBe("QR_CODE");
   });
+  it("REQ-12493: sin tickets ni urls, el código es el barcode_data de la reserva", () => {
+    const e = pasesTourcms(booking(`<barcode_data>TOURCMS|4069|77400</barcode_data><components><component><component_name>Freesale</component_name></component></components>`));
+    expect(e.servicios).toEqual([{ servicio: "Freesale", referenciaProveedor: null, simbologia: "QR_CODE", codigos: [{ valor: "TOURCMS|4069|77400", etiqueta: null, asiento: null, pasajero: null }], enlaces: [] }]);
+  });
+  it("REQ-12493: con tickets del componente no se duplica con barcode_data", () => {
+    const e = pasesTourcms(booking(`<barcode_data>B</barcode_data><components><component><tickets><ticket><value>T</value></ticket></tickets></component></components>`));
+    expect(e.servicios.flatMap((s) => s.codigos.map((c) => c.valor))).toEqual(["T"]);
+  });
 });
