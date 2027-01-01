@@ -12,6 +12,9 @@ import { Asistencia } from './Asistencia';
 import { Voy } from './Voy';
 import { puedeConfirmar } from '@/booking/lib/voy';
 import { puedeResponder } from '@/booking/lib/asistencia';
+import { buscarCruce } from '@/booking/cruce';
+import { cruceDeps } from '@/booking/cruce-deps';
+import { CRUCE_COPY } from '@/booking/lib/cruce';
 import { cartFlags } from '@/cart/lib/flags';
 import { tripUrl } from '@/cart/lib/links';
 import { cancelNotice } from '@/booking/lib/cancel-policy';
@@ -79,8 +82,10 @@ export default async function ManageBookingPage({ params, searchParams }: { para
     // REQ-12446: ya terminó el tour y aún no contesta.
     const preguntar = puedeResponder({ status, eventUtcDate: record.eventUtcDate }, tour?.duration, new Date())
         && !(await getPrisma().asistenciaTour.findUnique({ where: { refNumber: record.refNumber } }).catch(() => true));
+    const cruce = await buscarCruce(record, cruceDeps()).catch(() => null); // REQ-12447
     return (
         <BookingPageView
+            cruce={cruce ? `${CRUCE_COPY[lang]} (${cruce})` : null}
             asistencia={preguntar ? <Asistencia token={token} lang={lang} wa={wa} />
                 : puedeConfirmar({ status, eventUtcDate: record.eventUtcDate }, tour?.duration, new Date()) ? <Voy token={token} lang={lang} wa={wa} /> : null}
             token={token} title={title} firstName={record.firstName} refNumber={record.refNumber}

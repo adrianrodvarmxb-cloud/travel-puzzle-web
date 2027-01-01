@@ -17,6 +17,7 @@ import { tocaCorrerLargas } from "./src/seo/lib/descripcion-larga"; // REQ-11702
 import { tocaResumenDiarioCron } from "./src/proveedores/lib/resumen-diario";
 import { conBanderas } from "./src/site/lib/banderas";
 import { limitPost, type RateLimiter } from "./src/ops/lib/limite-post";
+import { bloqueoTurnstile } from "./src/ops/lib/turnstile";
 import { conVersion } from "./src/ops/lib/version-humo";
 
 interface Env {
@@ -24,6 +25,7 @@ interface Env {
   // REQ-10971 (INC-031): id de la versión publicada (binding version_metadata de wrangler.jsonc); parte de la llave de la caché.
   CF_VERSION_METADATA?: { id?: string; tag?: string };
   POST_LIMIT?: RateLimiter; // REQ-11005
+  TURNSTILE_SECRET_KEY?: string; // REQ-12472
 }
 
 // Tipos mínimos del runtime de Workers (el archivo de tipos generado solo trae las variables).
@@ -41,6 +43,8 @@ export default {
     const env = conBanderas(rawEnv); // REQ-11662: banderas de FLAGS; la variable vieja manda
     const limited = await limitPost(request, env.POST_LIMIT); // REQ-11005
     if (limited) return limited;
+    const sinPersona = await bloqueoTurnstile(request, { secret: env.TURNSTILE_SECRET_KEY }); // REQ-12472
+    if (sinPersona) return sinPersona;
     const res = await serveWithCache(request, () => handler.fetch(request, env, ctx), (caches as unknown as { default: PageCache }).default, ctx, { build: env.CF_VERSION_METADATA?.id ?? "" });
     return conVersion(res, env.CF_VERSION_METADATA?.id ?? ""); // REQ-12236
   },
