@@ -10,6 +10,7 @@ import { base as dbCarrito } from "@/cart/viaje-deps";
 import { normEmail } from "@/accounts/lib/login-link";
 import { paraViajero, pidePago } from "@/agente/lib/conversacion";
 import type { DetalleLang } from "@/acompanamiento/lib/detalle";
+import { loadTripFicha, tripFichaDeps } from "@/ficha/source";
 import { loadTourFicha, tourFichaDeps } from "@/ficha/source-tour";
 import { idiomaCompra } from "@/i18n/lib/locales";
 import { getPrisma } from "@/lib/prisma";
@@ -21,6 +22,16 @@ import { itinerario, type Dia, type Pieza } from "./lib/view";
 
 /** Estados de una compra (lo cotizado o solo preguntado no es parte del viaje). */
 const COMPRADO = ["held", "holding", "paid", "confirmed", "needs_attention", "cancel_refund_pending", "cancelled", "canceled", "refunded"];
+
+// REQ-12529: la ruta guardada al autorizar (/tours/x o /viajes/pais/x) → su ficha; sin ruta o sin ficha, nada.
+async function fichaDeRuta(ruta: string | null, lang: DetalleLang) {
+  if (!ruta) return null;
+  const slug = ruta.split("/").at(-1)!;
+  const r = ruta.startsWith("/viajes/")
+    ? await loadTripFicha(await tripFichaDeps(), slug, lang).catch(() => null)
+    : await loadTourFicha(await tourFichaDeps(), slug, lang).catch(() => null);
+  return r?.load.ok ? r.load.ficha : null;
+}
 
 export interface Itinerario { nombre: string; lang: DetalleLang; al: string; dias: Dia[] }
 
@@ -60,15 +71,18 @@ export async function cargarItinerario(ref: string, env: Record<string, string |
     const ficha = await fichaDeSolicitud(r.tripId, lang).catch(() => null);
     const estado = estadoCerrada.get(r.id) ?? estadoDeSolicitud(r.status, octo.get(r.id)?.status ?? (solicitudes.has(r.ref) ? "CONFIRMED" : undefined));
     return { ref: r.ref, titulo: r.tripTitle, opcion: r.optionName, fecha: r.date, fechaFin: r.endDate && r.endDate !== r.date ? r.endDate : null,
-      hora: r.time || null, estado, hotel: r.hotel || null, proveedor: ficha?.providerId ?? null, operador: null, ficha, avisos: [], extras: addonsFromNotes(r.notes) };
+      hora: r.time || null, estado, hotel: r.hotel || null, proveedor: ficha?.providerId ?? null, operador: null, ficha, avisos: [], extras: addonsFromNotes(r.notes),
+      // REQ-12530: el comprobante solo existe para lo reservado por API con el operador (misma ruta de «Mis reservas»).
+      voucher: octo.get(r.id)?.status === "CONFIRMED" && octo.get(r.id)?.supplierReference ? `/mi-cuenta/reservas/${encodeURIComponent(r.ref)}/voucher` : null,
+      emergencia: solicitudes.get(r.ref)?.emergencia ?? null };
   }));
   // REQ-12495: compras del carrito, de cualquier proveedor.
   const db = await dbCarrito();
   const autorizaciones = await autorizacionesDe(db, base.email);
   const refs = autorizaciones.flatMap((a) => a.lineas.map((_, i) => refDePieza(a.folio, i + 1)));
   const [confirmadas, canceladas] = await Promise.all([solicitudesConfirmadasDe(refs), canceladasPorTitular(db, autorizaciones.map((a) => a.folio))]);
-  for (const p of piezasDeCarrito(autorizaciones, confirmadas, desde, canceladas))
-    piezas.push({ ...p, opcion: null, fechaFin: null, hora: null, hotel: null, ficha: null, avisos: [] });
+  for (const { ruta, ...p } of piezasDeCarrito(autorizaciones, confirmadas, desde, canceladas))
+    piezas.push({ ...p, opcion: null, fechaFin: null, hora: null, hotel: null, ficha: await fichaDeRuta(ruta, lang), avisos: [], emergencia: confirmadas.get(p.ref)?.emergencia ?? null });
   const libres = await prisma.freetourBooking.findMany({ where: { email: base.email, eventDate: { gte: desde } }, take: 40 });
   for (const b of libres) {
     const tour = b.tourExternalId
@@ -83,7 +97,8 @@ export async function cargarItinerario(ref: string, env: Record<string, string |
     }
     piezas.push({ ref: b.refNumber, titulo: load?.ok ? load.ficha.title : "Free tour", opcion: null, fecha: b.eventDate!.slice(0, 10), fechaFin: null,
       hora: b.eventDate!.slice(11, 16) || null, estado: estadoDeFreetour(b.status), hotel: null, proveedor: "freetour",
-      operador: tour?.providerTitle ?? null, ficha: load?.ok ? load.ficha : null, avisos });
+      operador: tour?.providerTitle ?? null, ficha: load?.ok ? load.ficha : null, avisos,
+      voucher: b.status === "active" ? `/reserva/${b.manageToken}/voucher` : null });
   }
   return { nombre: base.firstName, lang, al: new Date(now.getTime() - 6 * 3600_000).toISOString().slice(0, 10) /* CDMX */, dias: itinerario(piezas, lang) };
 }

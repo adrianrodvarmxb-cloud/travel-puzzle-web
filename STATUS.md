@@ -4016,23 +4016,25 @@ Falta el OK visual de Adri para encenderlo. REQ-12287, 12289 y 12290 (Holafly y 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-12495 | Itinerario encendido y sin huecos | NUEVO | `src/itinerario/` (carrito, compras-carrito, enlace-correo, link, load), correos de reserva, recordatorio y free tour; zoefel-mila `postcompra.js` | `carrito.test.ts`, `compras-carrito.test.ts`, `enlace-correo.test.ts`, `link.test.ts` | EN CURSO (falta OK visual del PO y ver en producción) |
-| REQ-12496 | Comprobante en cada actividad | NUEVO | por definir en su ola | por escribir | PENDIENTE |
-| REQ-12497 | Agregar al calendario | NUEVO | por definir en su ola | por escribir | PENDIENTE |
-| REQ-12498 | Contactos del día | NUEVO | por definir en su ola | por escribir | PENDIENTE |
-| REQ-12499 | Guardar en PDF | NUEVO | por definir en su ola | por escribir | PENDIENTE |
-| REQ-12500 | Verlo sin internet | NUEVO | por definir en su ola | por escribir | PENDIENTE |
-| REQ-12501 | Cuenta regresiva | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12496 | Comprobante en cada actividad | NUEVO | `lib/view.ts`, `load.ts` | `view.test.ts` | EN CURSO (falta OK visual) |
+| REQ-12497 | Agregar al calendario | NUEVO | `lib/view.ts` | `view.test.ts` | EN CURSO (falta OK visual) |
+| REQ-12498 | Contactos del día | NUEVO | `lib/view.ts` | `view.test.ts` | EN CURSO (falta OK visual) |
+| REQ-12499 | Guardar en PDF | NUEVO | `Herramientas.tsx` | sin prueba unitaria (capturas) | EN CURSO (falta OK visual) |
+| REQ-12500 | Verlo sin internet | NUEVO | `public/sw-itinerario.js` | sin prueba unitaria | EN CURSO (falta OK visual) |
+| REQ-12501 | Cuenta regresiva | NUEVO | `lib/tramos.ts` | `tramos.test.ts` | EN CURSO (falta OK visual) |
 | REQ-12502 | Aviso cuando algo cambia | NUEVO | por definir en su ola | por escribir | PENDIENTE |
 | REQ-12503 | Mapa del día | NUEVO | por definir en su ola | por escribir | PENDIENTE |
 | REQ-12504 | Documentos del viajero | NUEVO | por definir en su ola | por escribir | PENDIENTE |
 | REQ-12505 | Clima del destino | NUEVO | por definir en su ola | por escribir | PENDIENTE |
 | REQ-12506 | Apple y Google Wallet | NUEVO | por definir en su ola | por escribir | PENDIENTE |
-| REQ-12507 | Instalar en el celular y abrir por código QR | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12507 | Instalar en el celular y abrir por código QR | NUEVO | `Herramientas.tsx`, `itinerario.webmanifest`, QR en `page.tsx` | sin prueba unitaria | EN CURSO (falta OK visual) |
 | REQ-12508 | Video del viaje | NUEVO | por definir en su ola | por escribir | PENDIENTE |
 | REQ-12509 | Itinerario desde un PDF o una cotización de la agencia | NUEVO | por definir en su ola | por escribir | PENDIENTE |
 | REQ-12510 | Propuesta digital con enlace de pago | NUEVO | por definir en su ola | por escribir | PENDIENTE |
-| REQ-12511 | Contacto con el guía por Mila desde el itinerario | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12511 | Contacto con el guía por Mila desde el itinerario | NUEVO | `ItinerarioView.tsx` | sin prueba unitaria (capturas) | EN CURSO (falta OK visual) |
 | REQ-12516 | Itinerario y contacto con el guía en todos los proveedores | NUEVO | `src/itinerario/load.ts` (solicitudes, carrito y free tour de cualquier proveedor) | `carrito.test.ts` | EN CURSO (itinerario hecho; el contacto con el guía va en la ola 1) |
+| REQ-12529 | Foto y punto de encuentro en compras del carrito | NUEVO | `cart/autorizar.ts`, `itinerario/lib/carrito.ts`, `load.ts` | `autorizar.test.ts`, `carrito.test.ts` | EN CURSO (falta OK visual) |
+| REQ-12530 | Itinerario premium con las funciones de las olas 1 y 2 | NUEVO | `itinerario/ItinerarioView.tsx`, `lib/tramos.ts`, `lib/textos.ts` | `tramos.test.ts`, `view.test.ts`, `acompanante.test.ts` | EN CURSO (falta OK visual) |
 | REQ-12512 | Chat de Mila en el inicio y en todas las secciones | NUEVO (PO 1-1-2027) | — | — | PENDIENTE |
 | REQ-12513 | Mila ofrece ayuda al viajero inactivo o que da vueltas | NUEVO (PO 1-1-2027) | — | — | PENDIENTE |
 | REQ-12514 | Momentos en que Mila ofrece ayuda, con guías UX/UI | NUEVO (PO 1-1-2027) | — | — | EN CURSO |

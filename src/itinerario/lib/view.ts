@@ -2,6 +2,9 @@
  * Puro · REQ-12279 · REQ-12280 (PO 23-12-2026): el itinerario digital de lo que el viajero compró, por día, con las
  * reglas de cada proveedor (foto solo con permiso escrito, crédito, operador en destino).
  */
+import { calendarioDeViaje } from "@/acompanamiento/lib/calendario";
+import { zonaDeDestino } from "@/acompanamiento/lib/zona";
+import { telOperadorDe, telefonoOperador } from "@/booking/lib/contactos-voucher";
 import { detalleDeFicha, type DetalleLang, type FichaParaDetalle } from "@/acompanamiento/lib/detalle";
 import { lineaOperador } from "@/booking/lib/operado-en-destino";
 import { proveedorDeAgencia, proveedorDeTour } from "@/proveedores/lib/publicacion";
@@ -21,12 +24,16 @@ export interface Pieza {
   avisos: string[];
   /** REQ-12280: adicionales elegidos en la solicitud (solo esa línea de las notas). */
   extras?: string | null;
+  /** REQ-12530: ruta del comprobante de esta compra y contacto de emergencias autorizado de la solicitud. */
+  voucher?: string | null;
+  emergencia?: { telefono: string } | null;
 }
 
 export interface PiezaVista {
   ref: string; titulo: string; opcion: string | null; hora: string | null; fechaFin: string | null; estado: EstadoPieza;
   hotel: string | null; extras: string | null; ciudad: string | null; foto: string | null; credito: string | null; punto: string | null; mapa: string | null;
   duracion: string | null; incluye: string[]; queLlevar: string[]; operador: string | null; avisos: string[];
+  voucher: string | null; calendario: { google: string; outlook: string } | null; telefono: string | null;
 }
 export interface Dia { fecha: string; piezas: PiezaVista[] }
 
@@ -41,7 +48,15 @@ function vista(p: Pieza, lang: DetalleLang): PiezaVista {
   const viva = p.estado !== "cancelada";
   const d = p.ficha ? detalleDeFicha(p.ficha, p.opcion, lang) : null;
   const foto = viva && conPermiso ? (p.ficha?.gallery[0]?.url ?? null) : null;
+  // REQ-12530: calendario y teléfono solo de lo confirmado; el guía de free tour no tiene teléfono que mostrar.
+  const firme = p.estado === "confirmada";
+  const telefono = firme && p.proveedor !== "freetour" ? ((telOperadorDe(p.emergencia) ?? telefonoOperador(p.proveedor))?.telefono ?? null) : null;
+  const calendario = firme ? calendarioDeViaje({
+    ref: p.ref, titulo: p.titulo, fecha: p.fecha, hora: p.hora, duracionMin: d?.duracionMin ?? null, zona: d ? zonaDeDestino(d.pais, d.ciudad) : null,
+    lugar: d?.puntoEncuentro ?? null, descripcion: `Travel Puzzle · ${p.ref}`, organizador: "", email: "", nombre: "", now: 0,
+  }).enlaces : null;
   return {
+    voucher: viva ? (p.voucher ?? null) : null, calendario, telefono,
     ref: p.ref, titulo: p.titulo, opcion: p.opcion, hora: p.hora, fechaFin: p.fechaFin, estado: p.estado, hotel: p.hotel, avisos: p.avisos, extras: p.extras ?? null,
     ciudad: d?.ciudad ?? null, foto, credito: foto && alta && CREDITO[alta.id] ? `${lang === "en" || lang === "fr" ? "Photo" : "Foto"}: ${CREDITO[alta.id]}` : null,
     punto: viva ? (d?.puntoEncuentro ?? null) : null, mapa: viva ? (d?.mapsUrl ?? null) : null, duracion: d?.duracion ?? null,

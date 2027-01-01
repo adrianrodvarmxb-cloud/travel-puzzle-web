@@ -52,3 +52,19 @@ describe("UX del itinerario", () => {
     expect(itinerario([pieza({ proveedor: "ag-fch" })], "en")[0].piezas[0].credito).toBe("Photo: Fantástica China");
   });
 });
+
+describe("itinerario premium: acciones de cada actividad", () => {
+  it("REQ-12530 REQ-12496 REQ-12497 REQ-12498: confirmada lleva calendario, teléfono autorizado del operador y comprobante", () => {
+    const [d] = itinerario([pieza({ proveedor: "tangol", voucher: "/mi-cuenta/reservas/SOL-AAAA/voucher" })], "es");
+    expect(d.piezas[0].calendario?.google).toContain("calendar.google.com");
+    expect(d.piezas[0].voucher).toBe("/mi-cuenta/reservas/SOL-AAAA/voucher");
+    expect(d.piezas[0].telefono).toBe("+54 9 11 4991-4035");
+  });
+  it("REQ-12530: cancelada o por confirmar no lleva calendario ni teléfono; cancelada tampoco comprobante", () => {
+    for (const estado of ["cancelada", "pendiente"] as const) expect(itinerario([pieza({ estado, proveedor: "tangol" })], "es")[0].piezas[0]).toMatchObject({ calendario: null, telefono: null });
+    expect(itinerario([pieza({ estado: "cancelada", voucher: "/x" })], "es")[0].piezas[0].voucher).toBeNull();
+  });
+  it("REQ-12530: el free tour nunca muestra un teléfono", () => {
+    expect(itinerario([pieza({ proveedor: "freetour" })], "es")[0].piezas[0].telefono).toBeNull();
+  });
+});

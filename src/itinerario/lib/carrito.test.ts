@@ -13,7 +13,7 @@ const aut = (p: Partial<AutorizacionLeida> = {}): AutorizacionLeida => ({
 describe("itinerario: compras del carrito", () => {
   it("REQ-12495: cada pieza sale con su folio, nombre, fecha y prestador", () => {
     expect(piezasDeCarrito([aut()], new Map(), "2027-01-01")).toEqual([
-      { ref: `${FOLIO}-1`, titulo: "Glaciar", fecha: "2027-01-05", estado: "pendiente", proveedor: "tangol", operador: null },
+      { ref: `${FOLIO}-1`, titulo: "Glaciar", fecha: "2027-01-05", estado: "pendiente", proveedor: "tangol", operador: null, ruta: null },
     ]);
   });
   it("REQ-12495: cobrada o confirmada por el operador = confirmada", () => {
@@ -27,6 +27,9 @@ describe("itinerario: compras del carrito", () => {
   });
   it("REQ-12495: lo que el titular canceló se ve cancelado aunque ya se haya cobrado", () => {
     expect(piezasDeCarrito([aut({ cargos: { u1: cargo("cobrado") as never } })], new Map(), "2027-01-01", new Set([`${FOLIO}-1`]))[0].estado).toBe("cancelada");
+  });
+  it("REQ-12529: la pieza lleva la ruta de su ficha, para foto y punto de encuentro", () => {
+    expect(piezasDeCarrito([aut({ fichas: { u1: "/tours/glaciar" } })], new Map(), "2027-01-01")[0].ruta).toBe("/tours/glaciar");
   });
   it("REQ-12495: sin autorizar no es compra; lo ya pasado no sale", () => {
     expect(piezasDeCarrito([aut({ estado: "pendiente" })], new Map(), "2027-01-01")).toEqual([]);
