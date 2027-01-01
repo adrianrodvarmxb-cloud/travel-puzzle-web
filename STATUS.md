@@ -4009,7 +4009,7 @@ Falta el OK visual de Adri para encenderlo. REQ-12287, 12289 y 12290 (Holafly y 
 | REQ-12361 | Menú, carrusel y paginación nombrados en el idioma del sitio | Auditoría 24-12 | src/i18n/lib/aria-copy.ts, Navbar.tsx, SiteFooter.tsx, CardRail.tsx | src/lib/a11y-teclado.test.ts | EN CURSO |
 | REQ-12362 | La ficha traducida muestra incluye/no incluye, punto de encuentro y cancelación en el idioma elegido; alemán sin «bei der Veranstalter» ni mezcla de tú y usted (idiomas 2, 4, 8, 9, 14) | Auditoría 24-12 | — | — | PENDIENTE |
 | REQ-12365 | SEO e idioma: hreflang de la ficha en es y en, título del inicio y formato de números por idioma (idiomas 5, 7, 13) | Auditoría 24-12 | — | — | PENDIENTE |
-| REQ-12472 | Turnstile invisible en los formularios (apagado sin llaves) | NUEVO | `src/ops/lib/turnstile.ts`, `turnstile-client.ts`, `worker.ts`, formularios | `src/ops/lib/turnstile.test.ts` | EN CURSO |
+| REQ-12472 | Turnstile invisible en los formularios (apagado sin llaves) | NUEVO | `src/ops/lib/turnstile.ts`, `turnstile-client.ts`, `worker.ts`, formularios | `src/ops/lib/turnstile.test.ts` | CUMPLIDO |
 
 ## Plan del itinerario digital (01-01-2027, sin aprobar)
 
