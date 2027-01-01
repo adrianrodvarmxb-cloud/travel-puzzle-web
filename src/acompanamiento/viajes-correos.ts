@@ -72,6 +72,8 @@ export interface TripEmailDeps {
   logoUrl: string;
   /** REQ-11405: enlaces firmados (1..5 estrellas) a la página de reseña del viaje; sin ellos o si falla, WhatsApp como hoy. */
   reviewUrls?(ref: string): Promise<string[] | null>;
+  /** REQ-12495: enlace del itinerario para los recordatorios; opcional. */
+  itinerarioUrl?(ref: string): Promise<string | null>;
   whatsapp?: string;
   organizerEmail?: string;
   /** Solicitudes pagadas con fecha (o fecha fin) entre dos días AAAA-MM-DD. */
@@ -142,7 +144,8 @@ export async function runTripEmails(d: TripEmailDeps) {
       if (kind === "review" ? !d.reviewsEnabled || v.consent === false : !d.remindersEnabled) { summary.skipped++; continue; }
       try {
         const resenaUrls = kind === "review" && d.reviewUrls ? await d.reviewUrls(v.ref).catch(() => null) : null; // REQ-11405
-        await d.send({ to: v.email, ...armar(kind, v, ctx, d, resenaUrls) });
+        const itinerario = kind !== "review" && d.itinerarioUrl ? await d.itinerarioUrl(v.ref).catch(() => null) : null; // REQ-12495
+        await d.send({ to: v.email, ...armar(kind, v, ctx, d, resenaUrls, itinerario) });
         await d.markSent(v.ref, KIND(kind));
         summary.sent++;
       } catch (e) {
@@ -220,7 +223,7 @@ async function candado(v: ViajeCandidato, d: TripEmailDeps, sent: Set<string>, s
   return "frenar";
 }
 
-function armar(kind: AutoEmail, v: ViajeCandidato, ctx: ContextoViaje | null, d: TripEmailDeps, resenaUrls: string[] | null = null) {
+function armar(kind: AutoEmail, v: ViajeCandidato, ctx: ContextoViaje | null, d: TripEmailDeps, resenaUrls: string[] | null = null, itinerario: string | null = null) {
   const l = idiomaCorreo(v.language); // REQ-11539
   if (kind === "review") return correoResenaViaje({ lang: l, ref: v.ref, firstName: v.firstName, tourTitle: v.tripTitle, logoUrl: d.logoUrl, ...(d.whatsapp ? { whatsapp: d.whatsapp } : {}), ...(resenaUrls ? { resenaUrls } : {}) });
   const det = ctx?.detalle ?? null;
@@ -233,7 +236,7 @@ function armar(kind: AutoEmail, v: ViajeCandidato, ctx: ContextoViaje | null, d:
     email: v.email, nombre: `${v.firstName} ${v.lastName}`.trim(), now: d.now.getTime(),
   });
   return correoRecordatorio({
-    lang: l, variante: kind, ref: v.ref, firstName: v.firstName, tourTitle: v.tripTitle, optionName: v.optionName, fecha: v.date, hora: v.time || null,
+    itinerario, lang: l, variante: kind, ref: v.ref, firstName: v.firstName, tourTitle: v.tripTitle, optionName: v.optionName, fecha: v.date, hora: v.time || null,
     proveedor, operador: ctx?.operador ?? bajoSolicitud?.proveedor ?? null, confirmacion: bajoSolicitud ? bajoSolicitud.confirmacion : v.reserva?.supplierReference ?? null,
     bajoSolicitud: !!bajoSolicitud, emergencia: bajoSolicitud?.emergencia,
     // REQ-11789: la línea del puente solo existe si el puente está encendido y ese proveedor tiene a dónde reenviar.
