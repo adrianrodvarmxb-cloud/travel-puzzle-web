@@ -1,5 +1,7 @@
 # STATUS — travel-puzzle-web
 
+Constructora 31-12 20:38 (auditoría): suite 9838/9838, tsc 0, folios bien. CUMPLIDO con evidencia: REQ-11988, 11995, 12450, 12484.
+
 Constructora 31-12 14:38: REQ-307 (candado importación/publicación) en PR para la fila; REQ-11945 CUMPLIDO.
 
 ## 31-12-2026 (paquete 2, función): avisos que ya no mienten y cancelación en 6 idiomas
@@ -9,9 +11,9 @@ Constructora 31-12 14:38: REQ-307 (candado importación/publicación) en PR para
 | REQ-11945 | Reservar pinta la cancelación en el idioma de la página | NUEVO | `src/ficha/lib/readers/common.ts` | `src/booking/lib/flow-page.test.ts` | CUMPLIDO (PR #1974 publicado y revisado en 5 idiomas) |
 | REQ-10684 | Tope del 20 % para aplicar una tarifa (regla pura) | NUEVO | `src/proveedores/lib/cambios-regla.ts` | `cambios-regla.test.ts` | EN CURSO (falta entrada y guardado) |
 | REQ-10680 | Correo de aplicación de tarifas al proveedor (texto, no envía) | NUEVO | `src/proveedores/lib/cambios-correo.ts` | `cambios-correo.test.ts` | EN CURSO (falta borrador y reversión) |
-| REQ-11988 | «Enviar ya» no dice ok si el correo no salió | NUEVO | `src/app/api/admin/borradores/[id]/route.ts` | `route.test.ts` (misma carpeta) | EN CURSO (falta publicar) |
-| REQ-11993 | Un 4xx/5xx de IndexNow no cuenta como enviado | NUEVO | `src/seo/lib/indexnow.ts` | `src/seo/lib/indexnow.test.ts` | EN CURSO (falta publicar) |
-| REQ-11995 | Publicado sin registro no se reporta como fallo y el issue sigue abierto | NUEVO | `src/redes/run.ts`, `src/redes/lib/cierre.ts` | `src/redes/run.test.ts` | EN CURSO (falta publicar) |
+| REQ-11988 | «Enviar ya» no dice ok si el correo no salió | NUEVO | `src/app/api/admin/borradores/[id]/route.ts` | `route.test.ts` (misma carpeta) | CUMPLIDO (31-12-2026, publicado) |
+| REQ-11993 | Un 4xx/5xx de IndexNow no cuenta como enviado | NUEVO | `src/seo/lib/indexnow.ts` | `src/seo/lib/indexnow.test.ts` | CUMPLIDO (31-12-2026, publicado) |
+| REQ-11995 | Publicado sin registro no se reporta como fallo y el issue sigue abierto | NUEVO | `src/redes/run.ts`, `src/redes/lib/cierre.ts` | `src/redes/run.test.ts` | CUMPLIDO (31-12-2026, publicado) |
 | REQ-11047 | Cada /login de FREETOUR queda en el registro | NUEVO | `src/freetour/api.ts` | `src/freetour/api.test.ts` | EN CURSO (falta contar un día) |
 
 ## 31-12-2026: dos lecturas de D1 que se podían evitar
@@ -332,7 +334,7 @@ REQ-11962 a 12003, todos PENDIENTE. Informes en el Proyecto: `auditorias/accesib
 | REQ-12001 | P3 · Paginación con <button> | NUEVO | `ToursPageClient.tsx` | `components/tours/paginacion-enlaces.test.ts` | CUMPLIDO (31-12-2026) |
 | REQ-12002 | P3 · Sin metadata ni noindex; un id inexistente responde 200 | NUEVO | `app/events/[id]/page.tsx` | `components/tours/paginacion-enlaces.test.ts` | CUMPLIDO (31-12-2026) |
 | REQ-12302 | Nivel de confort por opción de hotel (tras `TAXONOMY_CIRCUIT_EXTRA_ENABLED="false"`) | NUEVO | `ficha/lib/confort.ts` · `ficha/lib/practical-view.ts` · `components/trips/TripDetailView.tsx` | `ficha/lib/confort.test.ts` | EN CURSO (23-12: código y prueba en verde; apagado; falta OK visual) |
-| REQ-12450 | Big Bus sin «sin reembolso» en las descripciones (6 idiomas) | NUEVO | `ficha/lib/descripciones-propias.ts` | `ficha/lib/descripciones-bigbus.test.ts` | EN CURSO (30-12: código y prueba en verde; falta publicar) |
+| REQ-12450 | Big Bus sin «sin reembolso» en las descripciones (6 idiomas) | NUEVO | `ficha/lib/descripciones-propias.ts` | `ficha/lib/descripciones-bigbus.test.ts` | CUMPLIDO (31-12-2026, visto en producción) |
 | REQ-12003 | P3 · Sin meta noindex; solo robots | NUEVO | — | — | PENDIENTE |
 | REQ-11999 | P3 · openGraph.url: "/" se hereda | NUEVO | — | — | CUMPLIDO (31-12-2026) |
 | REQ-12001 | P3 · Paginación con <button> | NUEVO | — | — | CUMPLIDO (31-12-2026) |
@@ -377,7 +379,7 @@ REQ-11945 a 11951, todos PENDIENTE. AUDITA: 8,426 pruebas REQ en verde; 202 CUMP
 | REQ-12481 | Nota de Machu Picchu a la lista de 17 medios (N-31) y siguientes | PO 31-12 | — | — | EN CURSO (13 correos programados para el 5-01) |
 | REQ-12482 | Toda presentación menciona el número de experiencias | PO 31-12 | — | — | PENDIENTE |
 | REQ-12483 | Una sola cifra de experiencias en el sitio y en el catálogo para asistentes de IA | coordinador 31-12 | — | — | PENDIENTE |
-| REQ-12484 | El marcado de la ficha dice el mismo precio que la página tras un sync | coordinador 31-12 | src/destinations/lib/page-model.ts, meta-detail.ts, ficha de /destinos | page-model.test.ts | EN CURSO |
+| REQ-12484 | El marcado de la ficha dice el mismo precio que la página tras un sync | coordinador 31-12 | src/destinations/lib/page-model.ts, meta-detail.ts, ficha de /destinos | page-model.test.ts | CUMPLIDO (31-12-2026, visto en producción) |
 | REQ-11933 | html lang = idioma pintado | auditoría UX/UI 23-12 | src/i18n/lib/locales.ts | src/i18n/lib/guias-idioma.test.ts | CUMPLIDO (31-12-2026) |
 | REQ-11929 | Guías en pt/fr/de/it va a /en/guias, sin 404 | auditoría UX/UI 23-12 | src/i18n/lib/path.ts | src/i18n/lib/guias-idioma.test.ts | CUMPLIDO (31-12-2026) |
 | REQ-11928 | Aviso de cookies en 6 idiomas, con lang correcto | auditoría UX/UI 23-12 | src/legal/lib/cookies-banner.ts, CookiesAviso.tsx | src/legal/lib/cookies-banner-idiomas.test.ts | CUMPLIDO (31-12-2026) |
