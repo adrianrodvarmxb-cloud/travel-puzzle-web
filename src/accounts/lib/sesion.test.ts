@@ -14,9 +14,9 @@ describe("REQ-12489: cambiar la contraseña cierra las sesiones del equipo (F52)
   it("REQ-12489: una sesión de antes del cambio (sin huella) pide entrar otra vez", async () => {
     expect(await sesionVigente(admin, false, hash("x"))).toBeNull();
   });
-  it("REQ-12489: los clientes no se consultan; si la base falla, no se saca a nadie", async () => {
+  it("REQ-12489: los clientes no se consultan; si la base falla, la sesión del equipo no pasa", async () => {
     const falla = async () => { throw new Error("d1"); };
     expect(await sesionVigente({ id: "c", role: "CLIENT" }, false, falla)).toEqual({ id: "c", role: "CLIENT" });
-    expect(await sesionVigente(admin, false, falla)).toEqual(admin);
+    expect(await sesionVigente({ ...admin, pv: "vieja" }, false, falla)).toBeNull();
   });
 });

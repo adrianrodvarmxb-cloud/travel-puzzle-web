@@ -8,7 +8,7 @@ export async function sesionVigente<T extends Record<string, unknown>>(
   if (token.role !== "ADMIN") return token;
   let huella: string;
   try { huella = await passwordFingerprint(await leerHash(String(token.id))); }
-  catch (e) { console.error("[sesion] no se pudo comprobar:", (e as Error).message); return token; }
+  catch (e) { console.error("[sesion] no se pudo comprobar:", (e as Error).message); return null; } // sin poder comprobar, no pasa
   if (alEntrar) return { ...token, pv: huella };
   return token.pv === huella ? token : null;
 }
