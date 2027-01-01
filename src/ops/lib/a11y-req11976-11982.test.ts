@@ -31,7 +31,7 @@ describe('accesibilidad, auditoría 23-12', () => {
   });
   it('REQ-11982: los días del calendario llevan mes y «Entrar» es un solo control', () => {
     const cal = f('src/components/tours/one/ProviderDateCalendar.tsx');
-    expect(cal).toContain('<span className="sr-only"> {mes.label}</span>');
+    expect(cal).toContain('<span className="sr-only">{` ${mes.label}');
     expect(cal).not.toContain("'aria-label': c.bookable");
     expect(navbar()).not.toMatch(/signIn\}[^\n]*>\s*<Button/);
   });

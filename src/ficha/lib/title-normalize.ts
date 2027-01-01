@@ -34,7 +34,8 @@ function withAccent(word: string): string {
 
 // REQ-10995
 export function normalizeProviderTitle(title: string): string {
-  const t = (title ?? "").replace(/\s+/g, " ").trim();
+  // REQ-12364: títulos cortados a 60 letras acaban en «13 día».
+  const t = (title ?? "").replace(/\s+/g, " ").trim().replace(/\b([2-9]|[1-9]\d+) d[ií]a$/i, "$1 días");
   if (!t) return "";
   const words = t.split(" ");
   const alpha = words.filter((w) => /[a-záéíóúñ]/i.test(w));

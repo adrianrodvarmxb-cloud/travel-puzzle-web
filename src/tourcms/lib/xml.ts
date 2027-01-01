@@ -25,6 +25,10 @@ export interface StartCustomer {
   title?: string;
   /** Celular del titular (required_fields de Show Tour: tel_mobile, leadpax). */
   telMobile?: string;
+  /** REQ-12492: required_fields de algunos productos (YYYY-MM-DD, país ISO, pasaporte). */
+  dob?: string;
+  nationality?: string;
+  passNum?: string;
 }
 
 export interface StartComponent {
@@ -52,7 +56,7 @@ export function startBookingXml(input: StartBookingInput): string {
     .map((c) => `<component>${tag("component_key", c.componentKey)}${tag("pickup_key", c.pickupKey)}${tag("pickup_note", c.pickupNote)}${tag("note", c.note)}</component>`)
     .join("");
   const customers = input.customers
-    .map((c) => `<customer>${tag("title", c.title)}${tag("firstname", c.firstname)}${tag("surname", c.surname)}${tag("email", c.email)}${tag("tel_mobile", c.telMobile)}</customer>`)
+    .map((c) => `<customer>${tag("title", c.title)}${tag("firstname", c.firstname)}${tag("surname", c.surname)}${tag("email", c.email)}${tag("tel_mobile", c.telMobile)}${tag("dob", c.dob)}${tag("nationality", c.nationality)}${tag("pass_num", c.passNum)}</customer>`)
     .join("");
   return `<?xml version="1.0"?><booking>${tag("total_customers", input.totalCustomers)}${tag("agent_ref", input.agentRef)}<components>${components}</components>${customers ? `<customers>${customers}</customers>` : ""}</booking>`;
 }
