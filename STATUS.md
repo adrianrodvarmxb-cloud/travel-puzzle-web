@@ -1,5 +1,6 @@
 # STATUS — travel-puzzle-web
 
+Constructora 1-1-2027 15:40: REQ-12545 PENDIENTE, causa de los 503 medida (el código ocupa 85 de 128 MB); plan en `docs/plan-memoria-fichas.md`, espera firma.
 Constructora 1-1-2027 14:38: REQ-11399 NO CUMPLIDO, hoy hubo 7 fichas en 503 por memoria; mitigación del tope de memoria en PR, falta verificar. | `src/cache/lib/shared-cache.ts` | `l1-limits.test.ts` |
 Constructora 1-1-2027: REQ-10677, el resumen diario también sale por correo (falta publicar y confirmar que llega). | `src/proveedores/resumen-diario.ts` | `resumen-diario.test.ts` |
 Constructora 1-1-2027 02:38: CUMPLIDO con evidencia REQ-307, 11925, 12488, 12494 (publicados y prueba verde).
