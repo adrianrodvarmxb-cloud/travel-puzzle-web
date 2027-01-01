@@ -40,8 +40,11 @@ export async function submitIndexNow(o: { siteUrl: string; key: string; urls: st
   if (!req) return { sent: 0, status: null };
   try {
     const res = await fetchFn(req.endpoint, { method: "POST", headers: { "content-type": "application/json; charset=utf-8" }, body: JSON.stringify(req.body) });
+    if (!res.ok) return { sent: 0, status: res.status, error: `IndexNow respondió ${res.status}` };
     return { sent: req.body.urlList.length, status: res.status };
   } catch (e) {
     return { sent: 0, status: null, error: (e as Error).message };
   }
 }
+
+// REQ-586: un error de IndexNow se registra y no se propaga. REQ-11993: un 4xx/5xx no cuenta como enviado.

@@ -95,6 +95,8 @@ export interface PurchaseDeps {
   sendTeam(m: Omit<Mail, "to">): Promise<unknown>;
   /** REQ-11366: OCTO en modo prueba con llave de Stripe real → no se vende. */
   modoPruebaConCobroReal?: boolean;
+  /** REQ-12267: false si el aviso de modo de prueba ya salió hoy. */
+  permitirAvisoPrueba?(): Promise<boolean>;
   /** REQ-11367, REQ-11368: WhatsApp del sitio para la ayuda de los correos. */
   whatsapp?: string;
   /** REQ-11369: deja «devolucion_pedida» en ProviderSettlement (REQ-11213). No reembolsa. */
@@ -117,11 +119,17 @@ export type StartResult =
 const log = (msg: string, e: unknown) => console.error(`[bigbus-octo] ${msg}:`, (e as Error)?.message ?? e);
 
 /** Aparta en Big Bus y abre el cobro. Si algo falla después de apartar, libera el apartado por API. */
+let avisadoModoPrueba = "";
 // REQ-3418
 export async function startPurchase(i: PurchaseInput, d: PurchaseDeps): Promise<StartResult> {
   if (!d.api || !d.stripeEnabled) return { ok: false, code: "disabled" };
   // REQ-11366: boletos de prueba con cobro real, nunca. Se avisa al equipo para corregir la configuración.
   if (d.modoPruebaConCobroReal) {
+    // REQ-12267: solo ante una compra válida, una vez al día por isolate y con el tope compartido.
+    const dia = d.now?.toISOString().slice(0, 10) ?? "";
+    if (d.loadPlan && !checkAgainstPlan(i, await d.loadPlan(), dia).ok) return { ok: false, code: "disabled" };
+    if ((dia && avisadoModoPrueba === dia) || (d.permitirAvisoPrueba && !(await d.permitirAvisoPrueba()))) return { ok: false, code: "disabled" };
+    avisadoModoPrueba = dia;
     await d
       .sendTeam(buildOctoTeamEmail("Big Bus en modo de prueba con Stripe real: compra bloqueada", [
         "Alguien intentó comprar Big Bus con BIGBUS_OCTO_ENV distinto de \"live\" y una llave de Stripe real.",
@@ -303,18 +311,21 @@ export async function cancelPurchase(p: { ref: string; email: string }, d: Purch
   if (!req || !b || b.status !== "CONFIRMED") return "not_found";
   try {
     const live = await d.api.getBooking(b.uuid);
-    if (!live.cancellable) return "not_cancellable";
-    await d.api.cancel(b.uuid, "Cancelación del cliente");
+    // REQ-12266: si Big Bus ya la canceló en un intento anterior (y falló la base), se termina el registro.
+    if (live.status !== "CANCELLED") {
+      if (!live.cancellable) return "not_cancellable";
+      await d.api.cancel(b.uuid, "Cancelación del cliente");
+    }
   } catch (e) {
     log(`cancelar ${req.ref}`, e);
     return "error";
   }
-  await d.updateBooking(b.id, { status: "CANCELLED" });
   await d.setRequestStatus(req.id, "cancel_refund_pending");
   // REQ-11369: queda «devolución pedida» al proveedor (REQ-11213: se reembolsa solo lo que devuelva). No mueve dinero.
   if (d.registrarDevolucion) {
     await d.registrarDevolucion(req.id, `Cancelada por el cliente en Big Bus (OCTO ${b.uuid}); reembolso según lo que devuelva el operador.`).catch((e) => log(`devolución pedida ${req.ref}`, e));
   }
+  await d.updateBooking(b.id, { status: "CANCELLED" }); // REQ-12266: al final, para que un fallo se pueda reintentar
   await d.sendCustomer({ to: req.email, ...buildCancelCustomerEmail({ ref: req.ref, title: req.tripTitle, firstName: req.firstName, logoUrl: d.logoUrl, lang: idiomaCliente(req) /* REQ-11538 */, ...(d.whatsapp ? { whatsapp: d.whatsapp } : {}) /* REQ-11178 */ }) }).catch((e) => log(`correo de cancelación ${req.ref}`, e));
   await alertTeam(d, req.ref, "Cancelación de compra directa: procesar el reembolso", b);
   return "cancelled";

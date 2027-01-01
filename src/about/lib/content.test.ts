@@ -60,6 +60,14 @@ describe("contenido de /nosotros", () => {
     expect(JSON.stringify(agencia)).not.toMatch(/Lázaro|Cárdenas|Esperanza|34080/);
   });
 
+  it("REQ-12467: el contrato ante Profeco enlaza su documento en el registro oficial, en los 6 idiomas", () => {
+    for (const lang of ["es", "en", "pt", "fr", "de", "it"] as const) {
+      const agencia = aboutContent(lang).sections.find((s) => s.id === "agencia")!;
+      const hrefs = agencia.kind === "facts" ? agencia.rows.flatMap((r) => (r.link ? [r.link.href] : [])) : [];
+      expect(hrefs, lang).toEqual(["https://rpca.profeco.gob.mx/getDoc?p=6635-2023"]);
+    }
+  });
+
   it("REQ-243 (D8): sin cifras del catálogo, «Hoy en el sitio» no sale ni con su título", () => {
     // REQ-3497 ocultó «cifras»; la regla de REQ-243 se sigue probando con la sección forzada a aprobada.
     const c = aboutContent("es");

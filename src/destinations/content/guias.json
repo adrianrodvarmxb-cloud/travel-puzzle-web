@@ -19396,5 +19396,390 @@
       ],
       "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, based on the public sources linked (checked on 30 December 2026) and the site's catalog."
     }
+  },
+  {
+    "pais": "ee",
+    "ciudad": "tallin",
+    "nombre": "Tallin",
+    "targetTerm": "que hacer en tallin",
+    "titulo": "Qué hacer en Tallin: casco antiguo, puerto y Lahemaa",
+    "publishedAt": "2026-12-31",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "enBreve": "En Tallin lo principal es caminar el casco antiguo, inscrito en la lista de la UNESCO desde 1997 según [Wikipedia](https://en.wikipedia.org/wiki/Tallinn_Old_Town), y sumar una excursión al Parque Nacional de Lahemaa. Desde el aeropuerto llegas al centro en tranvía, de acuerdo con [Visit Tallinn](https://www.visittallinn.ee/eng/visitor/plan/transport/arrival), la oficina de turismo de la ciudad.",
+    "sections": [
+      {
+        "h2": "¿Qué ver en el casco antiguo de Tallin?",
+        "answer": "El conjunto medieval: la mayoría de sus edificios se levantó entre los siglos XIII y XVI y está en la lista de la UNESCO desde 1997, según [Wikipedia](https://en.wikipedia.org/wiki/Tallinn_Old_Town).",
+        "body": [
+          "Recorrerlo a pie con un guía ayuda a entender qué era cada casa mercantil, cada torre y cada tramo de muralla. Deja tiempo para perderte por las calles laterales, que suelen estar más tranquilas que las plazas.",
+          "La historia reciente también se nota: un bombardeo soviético en marzo de 1944 destruyó cerca del 10% de los edificios del barrio antiguo, explica la misma [ficha del casco antiguo](https://en.wikipedia.org/wiki/Tallinn_Old_Town)."
+        ]
+      },
+      {
+        "h2": "¿Cómo llegar del aeropuerto de Tallin al centro?",
+        "answer": "En los tranvías T2 o T4, con un boleto sencillo de una hora que cuesta 2 euros al pagar con tarjeta sin contacto, según [Visit Tallinn](https://www.visittallinn.ee/eng/visitor/plan/transport/arrival).",
+        "body": [
+          "Un taxi del aeropuerto al centro ronda los 15 euros, indica la misma [página de llegadas](https://www.visittallinn.ee/eng/visitor/plan/transport/arrival). Si vienes de Helsinki, el ferri tarda aproximadamente de dos a tres horas y llega al puerto, desde donde el tranvía T2 opera de las 5:30 a la medianoche, según [Visit Tallinn](https://www.visittallinn.ee/eng/visitor/plan/transport/arrival).",
+          "Antes de viajar revisa el estado de las líneas, porque las obras pueden cambiar recorridos."
+        ]
+      },
+      {
+        "h2": "¿Qué excursiones hacer desde Tallin?",
+        "answer": "La salida más común es al Parque Nacional de Lahemaa, con turberas, costa y antiguas casas señoriales, en un día completo.",
+        "body": [
+          "En la [página de Tallin](/destinos/ee/tallin) primero aparecen las experiencias con precio, como la excursión de un día a Lahemaa, los recorridos a pie por la costa y la ciudad medieval, y las audioguías. Después vienen los free tours de la colección Pieza libre: apartas lugar sin pagar y al terminar le das al guía la cantidad que te parezca justa.",
+          "Si armas un viaje más largo, revisa las opciones de [Estonia](/destinos/ee) y lo que cambió para [entrar a Europa en 2026](/blog/europa/requisitos-para-entrar-a-europa-2026)."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 31 de diciembre de 2026) y del catálogo del sitio.",
+    "en": {
+      "nombre": "Tallinn",
+      "targetTerm": "things to do in tallinn",
+      "titulo": "Things to do in Tallinn: Old Town, port and Lahemaa",
+      "enBreve": "In Tallinn the main thing is to walk the Old Town, listed by UNESCO since 1997 according to [Wikipedia](https://en.wikipedia.org/wiki/Tallinn_Old_Town), and add a day trip to Lahemaa National Park. From the airport you can reach the centre by tram, according to [Visit Tallinn](https://www.visittallinn.ee/eng/visitor/plan/transport/arrival), the city's tourism office.",
+      "sections": [
+        {
+          "h2": "What should you see in Tallinn Old Town?",
+          "answer": "The medieval ensemble: most of its buildings went up between the 13th and 16th centuries and it has been on the UNESCO list since 1997, according to [Wikipedia](https://en.wikipedia.org/wiki/Tallinn_Old_Town).",
+          "body": [
+            "Walking it with a guide helps you understand what each merchant house, tower and stretch of wall was for. Leave time to wander the side streets, which tend to be calmer than the squares.",
+            "Recent history shows too: a Soviet bombing raid in March 1944 destroyed about 10% of the Old Town's buildings, explains the same [Old Town article](https://en.wikipedia.org/wiki/Tallinn_Old_Town)."
+          ]
+        },
+        {
+          "h2": "How do you get from Tallinn Airport to the centre?",
+          "answer": "On tram T2 or T4, with a one-hour single ticket costing 2 euros by contactless card, according to [Visit Tallinn](https://www.visittallinn.ee/eng/visitor/plan/transport/arrival).",
+          "body": [
+            "A taxi from the airport to the centre is around 15 euros, says the same [arrivals page](https://www.visittallinn.ee/eng/visitor/plan/transport/arrival). If you come from Helsinki, the ferry takes roughly two to three hours and arrives at the port, where tram T2 runs from 5:30 a.m. until midnight, according to [Visit Tallinn](https://www.visittallinn.ee/eng/visitor/plan/transport/arrival).",
+            "Check the status of the lines before you travel, because works can change routes."
+          ]
+        },
+        {
+          "h2": "Which day trips can you take from Tallinn?",
+          "answer": "The most common one goes to Lahemaa National Park, with bogs, coastline and old manor houses, over a full day.",
+          "body": [
+            "On the [Tallinn page](/destinos/ee/tallin) paid experiences come first, such as the Lahemaa day trip, walks along the coast and through the medieval town, and audio guides. Then come the free tours in the Free Puzzle collection: you save a spot without paying and at the end you give the guide whatever you think is fair.",
+            "If you're planning a longer trip, look at the options in [Estonia](/destinos/ee) and at what changed for [entering Europe in 2026](/blog/europa/requisitos-para-entrar-a-europa-2026)."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, based on the public sources linked (checked on 31 December 2026) and the site's catalog."
+    }
+  },
+  {
+    "pais": "th",
+    "ciudad": "bangkok",
+    "nombre": "Bangkok",
+    "targetTerm": "que hacer en bangkok",
+    "titulo": "Qué hacer en Bangkok: Gran Palacio, Wat Pho y comida",
+    "publishedAt": "2026-12-31",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "enBreve": "En Bangkok conviene dedicar una mañana al Gran Palacio, con entrada de 500 baht para extranjeros según su [sitio oficial](https://www.royalgrandpalace.th/en/visit/practical-information), cruzar al vecino Wat Pho, que cobra 300 baht de acuerdo con [el propio templo](https://www.watpho.com/en/contact/plan), y dejar una noche para comer en el Barrio Chino.",
+    "sections": [
+      {
+        "h2": "¿Cuánto cuesta y cómo se visita el Gran Palacio?",
+        "answer": "La entrada para extranjeros cuesta 500 baht e incluye el templo Wat Phra Kaew y el museo textil de la reina Sirikit, según la [página de información práctica](https://www.royalgrandpalace.th/en/visit/practical-information).",
+        "body": [
+          "Los boletos se venden de 8:30 a 15:30, así que llega temprano; también se compran en línea hasta un mes antes y ya no admiten cambios ni reembolso, explica la sección de [preguntas frecuentes](https://www.royalgrandpalace.th/en/visit/faq).",
+          "El código de vestimenta se aplica en la entrada: no se permiten camisetas sin mangas, chalecos, pantalones cortos ni minifaldas, detalla la misma [información práctica](https://www.royalgrandpalace.th/en/visit/practical-information)."
+        ]
+      },
+      {
+        "h2": "¿Qué horario y precio tiene Wat Pho?",
+        "answer": "Abre de 8:00 a 19:30 y la entrada cuesta 300 baht; los niños de menos de 120 centímetros entran sin pagar, según la [página del templo](https://www.watpho.com/en/contact/plan).",
+        "body": [
+          "El templo está junto al Gran Palacio, así que se pueden ver el mismo día. Lleva pantalón largo, porque piden vestir con decoro, y quítate los zapatos antes de entrar a los edificios religiosos, indica [Wat Pho](https://www.watpho.com/en/contact/plan).",
+          "Ahí mismo funciona una escuela de masaje tailandés, útil para descansar las piernas a media jornada."
+        ]
+      },
+      {
+        "h2": "¿Cómo llegar del aeropuerto Suvarnabhumi al centro?",
+        "answer": "Con el tren Airport Rail Link, que une la terminal con la estación Phaya Thai, donde conecta con el BTS, según [Wikipedia](https://en.wikipedia.org/wiki/Airport_Rail_Link_(Bangkok)).",
+        "body": [
+          "El trayecto entre Phaya Thai y el aeropuerto toma 27 minutos, de acuerdo con la misma [ficha del tren](https://en.wikipedia.org/wiki/Airport_Rail_Link_(Bangkok)). Desde otro aeropuerto de la ciudad el recorrido cambia, así que revisa en tu boleto dónde aterrizas."
+        ]
+      },
+      {
+        "h2": "¿Qué experiencias reservar en Bangkok?",
+        "answer": "Comida callejera en el Barrio Chino, recorridos en bicicleta, visitas a los templos y excursiones de medio día fuera de la ciudad.",
+        "body": [
+          "En la [página de Bangkok](/destinos/th/bangkok) primero están las experiencias con precio, como la ruta de comida en el Barrio Chino, el paseo nocturno en tuk-tuk y la visita guiada a los templos. Después siguen los free tours de la colección Pieza libre: apartas lugar sin pagar y al terminar le das al guía la cantidad que te parezca justa.",
+          "Para combinar la capital con playas o con el norte del país, mira lo disponible en [Tailandia](/destinos/th)."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 31 de diciembre de 2026) y del catálogo del sitio.",
+    "en": {
+      "nombre": "Bangkok",
+      "targetTerm": "things to do in bangkok",
+      "titulo": "Things to do in Bangkok: Grand Palace, Wat Pho and food",
+      "enBreve": "In Bangkok it pays to spend a morning at the Grand Palace, with a 500 baht ticket for foreigners according to its [official site](https://www.royalgrandpalace.th/en/visit/practical-information), walk over to neighbouring Wat Pho, which charges 300 baht according to [the temple itself](https://www.watpho.com/en/contact/plan), and save an evening for eating in Chinatown.",
+      "sections": [
+        {
+          "h2": "How much is the Grand Palace and how do you visit it?",
+          "answer": "Tickets for foreigners cost 500 baht and include Wat Phra Kaew and the Queen Sirikit Museum of Textiles, according to the [practical information page](https://www.royalgrandpalace.th/en/visit/practical-information).",
+          "body": [
+            "Tickets are sold from 8:30 to 15:30, so arrive early; you can also buy them online up to one month ahead, with no changes or refunds, explains the [frequently asked questions](https://www.royalgrandpalace.th/en/visit/faq).",
+            "A dress code applies at the entrance: no sleeveless shirts, vests, short pants or mini skirts, details the same [practical information](https://www.royalgrandpalace.th/en/visit/practical-information)."
+          ]
+        },
+        {
+          "h2": "What are the hours and price of Wat Pho?",
+          "answer": "It opens from 8:00 to 19:30 and admission is 300 baht; children under 120 centimetres enter without paying, according to the [temple's page](https://www.watpho.com/en/contact/plan).",
+          "body": [
+            "The temple is next to the Grand Palace, so you can see both on the same day. Wear long trousers, because polite dress is expected, and take off your shoes before entering religious buildings, says [Wat Pho](https://www.watpho.com/en/contact/plan).",
+            "A Thai massage school operates on the grounds, handy for resting your legs halfway through the day."
+          ]
+        },
+        {
+          "h2": "How do you get from Suvarnabhumi Airport to the city?",
+          "answer": "On the Airport Rail Link train, which connects the terminal with Phaya Thai station, where you can change to the BTS, according to [Wikipedia](https://en.wikipedia.org/wiki/Airport_Rail_Link_(Bangkok)).",
+          "body": [
+            "The ride between Phaya Thai and the airport takes 27 minutes, according to the same [train article](https://en.wikipedia.org/wiki/Airport_Rail_Link_(Bangkok)). From another city airport the route is different, so check on your ticket where you land."
+          ]
+        },
+        {
+          "h2": "Which experiences can you book in Bangkok?",
+          "answer": "Street food in Chinatown, bike rides, temple visits and half-day trips outside the city.",
+          "body": [
+            "On the [Bangkok page](/destinos/th/bangkok) paid experiences come first, such as the Chinatown food route, the evening tuk-tuk outing and the guided temple visit. Then come the free tours in the Free Puzzle collection: you save a spot without paying and at the end you give the guide whatever you think is fair.",
+            "To combine the capital with beaches or the north of the country, see what's available in [Thailand](/destinos/th)."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, based on the public sources linked (checked on 31 December 2026) and the site's catalog."
+    }
+  },
+  {
+    "pais": "it",
+    "ciudad": "milan",
+    "nombre": "Milán",
+    "targetTerm": "que hacer en milan",
+    "titulo": "Qué hacer en Milán: La última cena, Brera y Navigli",
+    "publishedAt": "2026-12-31",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "enBreve": "En Milán lo que más conviene apartar con tiempo es La última cena de Leonardo, que solo admite visitas con reserva según el [museo del Cenáculo](https://cenacolovinciano.org/en/info/). Después puedes sumar la Pinacoteca de Brera, que cierra los lunes de acuerdo con [su página](https://pinacotecabrera.org/en/visit/orari/), el Duomo y una tarde en los canales.",
+    "sections": [
+      {
+        "h2": "¿Cómo reservar para ver La última cena?",
+        "answer": "Con reserva obligatoria para todos, incluso bebés: en línea, por teléfono o por correo en el caso de grupos, según la [información oficial del museo](https://cenacolovinciano.org/en/info/).",
+        "body": [
+          "Abre de martes a domingo de 8:15 a 19:00, con último ingreso a las 18:45, y cierra los lunes, el 1 de enero y el 25 de diciembre. La visita dura 15 minutos y hay que llegar 30 minutos antes o se pierde la entrada, explica el [Cenáculo Vinciano](https://cenacolovinciano.org/en/info/).",
+          "El boleto completo pasa a 25 euros a partir del 1 de enero de 2027, y los menores de 18 años entran sin costo, según la misma [página del museo](https://cenacolovinciano.org/en/info/). Los boletos van a nombre de cada persona y no se reembolsan."
+        ]
+      },
+      {
+        "h2": "¿Qué días abre la Pinacoteca de Brera?",
+        "answer": "De martes a domingo de 8:30 a 19:15, con último ingreso a las 18:00, según los [horarios de la Pinacoteca](https://pinacotecabrera.org/en/visit/orari/).",
+        "body": [
+          "Cierra los lunes, el 1 de mayo, el 25 de diciembre y el 1 de enero, y se reserva en su sistema Brera Booking, indica la misma [página de Brera](https://pinacotecabrera.org/en/visit/orari/).",
+          "El barrio que la rodea es agradable para caminar y comer algo al salir."
+        ]
+      },
+      {
+        "h2": "¿Cómo organizar dos días en Milán?",
+        "answer": "Un día para el centro, con el Duomo y Brera, y otro para La última cena por la mañana y los canales de Navigli por la tarde.",
+        "body": [
+          "Para llegar al Cenáculo sirve la línea 1 del metro hasta Conciliazione o Cadorna, según el [museo](https://cenacolovinciano.org/en/info/).",
+          "En la [página de Milán](/destinos/it/milan) primero salen las experiencias con precio, como los recorridos en bicicleta, el paseo de café por Navigli y las audioguías del Duomo y de la ciudad. Después vienen los free tours de la colección Pieza libre: apartas lugar sin pagar y al terminar le das al guía la cantidad que te parezca justa."
+        ]
+      },
+      {
+        "h2": "¿A dónde seguir desde Milán?",
+        "answer": "Venecia y Florencia son las continuaciones más naturales si tienes varios días más en el país.",
+        "body": [
+          "Puedes leer nuestra [guía de Venecia](/destinos/it/venecia) o ver los viajes disponibles en [Italia](/destinos/it). Si llegas desde México, revisa antes lo que cambió para [entrar a Europa en 2026](/blog/europa/requisitos-para-entrar-a-europa-2026)."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 31 de diciembre de 2026) y del catálogo del sitio.",
+    "en": {
+      "nombre": "Milan",
+      "targetTerm": "things to do in milan",
+      "titulo": "Things to do in Milan: Last Supper, Brera and Navigli",
+      "enBreve": "In Milan the thing to book early is Leonardo's Last Supper, which only admits visitors with a reservation according to the [Cenacolo museum](https://cenacolovinciano.org/en/info/). Then add the Pinacoteca di Brera, which closes on Mondays according to [its page](https://pinacotecabrera.org/en/visit/orari/), the Duomo and an evening by the canals.",
+      "sections": [
+        {
+          "h2": "How do you book to see the Last Supper?",
+          "answer": "A reservation is required for everyone, even infants: online, by phone or by email for groups, according to the [museum's official information](https://cenacolovinciano.org/en/info/).",
+          "body": [
+            "It opens Tuesday to Sunday from 8:15 to 19:00, with last admission at 18:45, and closes on Mondays, 1 January and 25 December. The visit lasts 15 minutes and you must arrive 30 minutes early or you lose the ticket, explains the [Cenacolo Vinciano](https://cenacolovinciano.org/en/info/).",
+            "The full ticket goes to 25 euros starting 1 January 2027, and visitors under 18 get in free, according to the same [museum page](https://cenacolovinciano.org/en/info/). Tickets are issued by name and are not refunded."
+          ]
+        },
+        {
+          "h2": "Which days is the Pinacoteca di Brera open?",
+          "answer": "Tuesday to Sunday from 8:30 to 19:15, with last entrance at 18:00, according to the [Pinacoteca's opening hours](https://pinacotecabrera.org/en/visit/orari/).",
+          "body": [
+            "It closes on Mondays, 1 May, 25 December and 1 January, and you book through its Brera Booking system, says the same [Brera page](https://pinacotecabrera.org/en/visit/orari/).",
+            "The surrounding neighbourhood is pleasant for a walk and a bite after the visit."
+          ]
+        },
+        {
+          "h2": "How should you plan two days in Milan?",
+          "answer": "One day for the centre, with the Duomo and Brera, and another for the Last Supper in the morning and the Navigli canals in the evening.",
+          "body": [
+            "To reach the Cenacolo you can take metro line 1 to Conciliazione or Cadorna, according to the [museum](https://cenacolovinciano.org/en/info/).",
+            "On the [Milan page](/destinos/it/milan) paid experiences come first, such as bike tours, the Navigli coffee walk and the audio guides to the Duomo and the city. Then come the free tours in the Free Puzzle collection: you save a spot without paying and at the end you give the guide whatever you think is fair."
+          ]
+        },
+        {
+          "h2": "Where can you go after Milan?",
+          "answer": "Venice and Florence are the most natural next stops if you have several more days in the country.",
+          "body": [
+            "You can read our [Venice guide](/destinos/it/venecia) or see the trips available in [Italy](/destinos/it). If you're coming from Mexico, check first what changed for [entering Europe in 2026](/blog/europa/requisitos-para-entrar-a-europa-2026)."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, based on the public sources linked (checked on 31 December 2026) and the site's catalog."
+    }
+  },
+  {
+    "pais": "kh",
+    "ciudad": "siem-reap",
+    "nombre": "Siem Reap",
+    "targetTerm": "que hacer en siem reap",
+    "titulo": "Qué hacer en Siem Reap: Angkor Wat y Tonlé Sap",
+    "publishedAt": "2026-12-31",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "enBreve": "Siem Reap es la base para visitar los templos de Angkor. Angkor Wat abre desde las 5:00, según [Angkor Enterprise](https://www.angkorenterprise.gov.kh/en/explore/685a10149b66c0d6db9be5d3), y exige cubrir hombros y piernas en los lugares sagrados, de acuerdo con su [código de conducta](https://www.angkorenterprise.gov.kh/en/visitor-code-of-conduct). Con un día libre más, sumas un pueblo flotante del lago Tonlé Sap.",
+    "sections": [
+      {
+        "h2": "¿A qué hora abre Angkor Wat?",
+        "answer": "De 5:00 a 17:30, según la [ficha oficial de Angkor Wat](https://www.angkorenterprise.gov.kh/en/explore/685a10149b66c0d6db9be5d3).",
+        "body": [
+          "El nivel superior, llamado Bakan, abre de 7:40 a 17:00 y cierra en días sagrados; no pueden subir los menores de 12 años ni las embarazadas, indica [APSARA](https://apsaraauthority.gov.kh/2021/06/14/angkor-wat/), la autoridad que cuida el sitio.",
+          "La misma autoridad calcula de dos a tres horas para recorrer el templo, construido en la primera mitad del siglo XII, según [APSARA](https://apsaraauthority.gov.kh/2021/06/14/angkor-wat/). Ir al amanecer ayuda a evitar el calor fuerte."
+        ]
+      },
+      {
+        "h2": "¿Cómo vestir para visitar los templos de Angkor?",
+        "answer": "Con hombros cubiertos y prendas que lleguen a la rodilla: en los lugares sagrados se prohíben los shorts y faldas cortas, según el [código de conducta para visitantes](https://www.angkorenterprise.gov.kh/en/visitor-code-of-conduct).",
+        "body": [
+          "El mismo [código](https://www.angkorenterprise.gov.kh/en/visitor-code-of-conduct) pide permiso antes de fotografiar monjes, recuerda que Angkor es zona libre de humo desde 2012 y desaconseja mochilas, tacones y tripiés dentro de los templos.",
+          "En Angkor Wat además no se permiten sombreros, señala [APSARA](https://apsaraauthority.gov.kh/2021/06/14/angkor-wat/), así que usa protector solar."
+        ]
+      },
+      {
+        "h2": "¿Qué más hacer en Siem Reap?",
+        "answer": "Visitar un pueblo sobre pilotes o flotante, recorrer los alrededores en bicicleta y probar la comida local por la noche.",
+        "body": [
+          "En la [página de Siem Reap](/destinos/kh/siem-reap) primero están las experiencias con precio, como la visita guiada a Angkor Wat, Bayon y Ta Prohm, la excursión en barco a Kampong Phluk y la ruta nocturna de comida. Después siguen los free tours de la colección Pieza libre: apartas lugar sin pagar y al terminar le das al guía la cantidad que te parezca justa.",
+          "Si vas a recorrer más del país, revisa las opciones disponibles en [Camboya](/destinos/kh)."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 31 de diciembre de 2026) y del catálogo del sitio.",
+    "en": {
+      "nombre": "Siem Reap",
+      "targetTerm": "things to do in siem reap",
+      "titulo": "Things to do in Siem Reap: Angkor Wat and Tonle Sap",
+      "enBreve": "Siem Reap is the base for visiting the Angkor temples. Angkor Wat opens from 5:00, according to [Angkor Enterprise](https://www.angkorenterprise.gov.kh/en/explore/685a10149b66c0d6db9be5d3), and requires covered shoulders and legs in sacred places, according to its [code of conduct](https://www.angkorenterprise.gov.kh/en/visitor-code-of-conduct). With one more free day you can add a floating village on Tonle Sap lake.",
+      "sections": [
+        {
+          "h2": "What time does Angkor Wat open?",
+          "answer": "From 5:00 to 17:30, according to the [official Angkor Wat listing](https://www.angkorenterprise.gov.kh/en/explore/685a10149b66c0d6db9be5d3).",
+          "body": [
+            "The upper level, called Bakan, opens from 7:40 to 17:00 and closes on holy days; children under 12 and pregnant women are not allowed up, says [APSARA](https://apsaraauthority.gov.kh/2021/06/14/angkor-wat/), the authority that looks after the site.",
+            "The same authority estimates two to three hours to tour the temple, built in the first half of the 12th century, according to [APSARA](https://apsaraauthority.gov.kh/2021/06/14/angkor-wat/). Going at sunrise helps you avoid the strong heat."
+          ]
+        },
+        {
+          "h2": "How should you dress to visit the Angkor temples?",
+          "answer": "With covered shoulders and clothes that reach the knee: shorts and short skirts are prohibited in sacred places, according to the [visitor code of conduct](https://www.angkorenterprise.gov.kh/en/visitor-code-of-conduct).",
+          "body": [
+            "The same [code](https://www.angkorenterprise.gov.kh/en/visitor-code-of-conduct) asks you to get permission before photographing monks, notes that Angkor has been smoke free since 2012 and discourages backpacks, high heels and tripods inside the temples.",
+            "At Angkor Wat hats are also not allowed, notes [APSARA](https://apsaraauthority.gov.kh/2021/06/14/angkor-wat/), so wear sunscreen."
+          ]
+        },
+        {
+          "h2": "What else can you do in Siem Reap?",
+          "answer": "Visit a stilted or floating village, cycle around the countryside and try local food in the evening.",
+          "body": [
+            "On the [Siem Reap page](/destinos/kh/siem-reap) paid experiences come first, such as the guided visit to Angkor Wat, Bayon and Ta Prohm, the boat trip to Kampong Phluk and the evening food route. Then come the free tours in the Free Puzzle collection: you save a spot without paying and at the end you give the guide whatever you think is fair.",
+            "If you're going to see more of the country, look at the options available in [Cambodia](/destinos/kh)."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, based on the public sources linked (checked on 31 December 2026) and the site's catalog."
+    }
+  },
+  {
+    "pais": "am",
+    "ciudad": "erevan",
+    "nombre": "Ereván",
+    "targetTerm": "que hacer en erevan",
+    "titulo": "Qué hacer en Ereván: la Cascada, Garni y Geghard",
+    "publishedAt": "2026-12-31",
+    "author": "editorial",
+    "origen": "agente-diario",
+    "enBreve": "En Ereván vale la pena subir la Cascada, una escalinata de 572 peldaños según [Wikipedia](https://en.wikipedia.org/wiki/Yerevan_Cascade), entrar al Centro Cafesjian, de acceso libre de acuerdo con [su página de visitas](https://www.cmf.am/en/visit-cca), y dedicar un día completo a Garni, Geghard y el lago Seván.",
+    "sections": [
+      {
+        "h2": "¿Qué es la Cascada de Ereván?",
+        "answer": "Una escalinata monumental de 572 peldaños y 302 metros de largo que aloja el Centro de Artes Cafesjian, según [Wikipedia](https://en.wikipedia.org/wiki/Yerevan_Cascade).",
+        "body": [
+          "Su construcción empezó en 1971 y el centro de arte abrió oficialmente el 17 de noviembre de 2009, explica la misma [ficha de la Cascada](https://en.wikipedia.org/wiki/Yerevan_Cascade).",
+          "Sube con calma y aprovecha las terrazas para ver las esculturas y la ciudad desde arriba. Si no quieres subir a pie, pregunta en la entrada por las escaleras eléctricas, y lleva agua en los días de calor."
+        ]
+      },
+      {
+        "h2": "¿Qué horario tiene el Centro Cafesjian?",
+        "answer": "Las salas de exposición abren viernes, sábado y domingo de 10:00 a 20:00 y la entrada es libre, según el [Centro Cafesjian](https://www.cmf.am/en/visit-cca).",
+        "body": [
+          "La galería de las escaleras eléctricas funciona todos los días de 8:00 a 20:00 y el jardín de esculturas siempre está abierto. El centro cierra en días feriados y a las 19:00 la víspera de cada uno, indica su [página de visitas](https://www.cmf.am/en/visit-cca).",
+          "La dirección es 10 Tamanyan Street, de acuerdo con la misma [información de visita](https://www.cmf.am/en/visit-cca)."
+        ]
+      },
+      {
+        "h2": "¿Qué excursiones hacer desde Ereván?",
+        "answer": "Las salidas de un día más pedidas combinan el templo de Garni, el monasterio de Geghard, la Sinfonía de Piedras, el lago Seván y el monasterio de Khor Virap.",
+        "body": [
+          "En la [página de Ereván](/destinos/am/erevan) primero aparecen las experiencias con precio, como el recorrido a pie por la ciudad, las excursiones guiadas y la cata de vino en una bodega. Después vienen los free tours de la colección Pieza libre: apartas lugar sin pagar y al terminar le das al guía la cantidad que te parezca justa.",
+          "Para elegir, piensa en tu tiempo: una salida de medio día alcanza para un par de paradas, mientras que un día completo permite combinar monasterios, paisaje y comida local sin prisas. Confirma en cada ficha qué incluye y en qué idioma se ofrece.",
+          "Si tienes varios días, en [Armenia](/destinos/am) puedes revisar rutas guiadas que cubren más regiones."
+        ]
+      }
+    ],
+    "comoLoSabemos": "Lo redactó el Equipo editorial de Travel Puzzle con apoyo de IA, a partir de las fuentes públicas enlazadas (consultadas el 31 de diciembre de 2026) y del catálogo del sitio.",
+    "en": {
+      "nombre": "Yerevan",
+      "targetTerm": "things to do in yerevan",
+      "titulo": "Things to do in Yerevan: the Cascade, Garni and Geghard",
+      "enBreve": "In Yerevan it's worth climbing the Cascade, a stairway of 572 steps according to [Wikipedia](https://en.wikipedia.org/wiki/Yerevan_Cascade), visiting the Cafesjian Center, with open access according to [its visitor page](https://www.cmf.am/en/visit-cca), and setting aside a full day to see Garni, Geghard and Lake Sevan from the capital.",
+      "sections": [
+        {
+          "h2": "What is the Yerevan Cascade?",
+          "answer": "A monumental stairway with 572 steps, 302 metres long, that houses the Cafesjian Center for the Arts, according to [Wikipedia](https://en.wikipedia.org/wiki/Yerevan_Cascade).",
+          "body": [
+            "Construction started in 1971 and the art centre officially opened on 17 November 2009, explains the same [Cascade article](https://en.wikipedia.org/wiki/Yerevan_Cascade).",
+            "Take your time going up and use the terraces to look at the sculptures and the city from above. If you would rather not climb on foot, ask at the entrance about the escalators, and carry water on hot days."
+          ]
+        },
+        {
+          "h2": "What are the Cafesjian Center opening hours?",
+          "answer": "The exhibition galleries open Friday, Saturday and Sunday from 10:00 to 20:00 and admission is free, according to the [Cafesjian Center](https://www.cmf.am/en/visit-cca).",
+          "body": [
+            "The escalator gallery runs every day from 8:00 to 20:00 and the sculpture garden is always open. The centre closes on state holidays and at 19:00 the day before each one, says its [visitor page](https://www.cmf.am/en/visit-cca).",
+            "The address is 10 Tamanyan Street, according to the same [visitor information](https://www.cmf.am/en/visit-cca)."
+          ]
+        },
+        {
+          "h2": "Which day trips can you take from Yerevan?",
+          "answer": "The most requested day outings combine Garni temple, Geghard monastery, the Symphony of Stones, Lake Sevan and Khor Virap monastery.",
+          "body": [
+            "On the [Yerevan page](/destinos/am/erevan) paid experiences come first, such as the city walking tour, the guided day trips and a wine tasting at a winery. Then come the free tours in the Free Puzzle collection: you save a spot without paying and at the end you give the guide whatever you think is fair.",
+            "To choose, think about your time: a half-day outing is enough for a couple of stops, while a full day lets you combine monasteries, landscape and local food without rushing. Check on each listing what is included and in which language it is offered.",
+            "If you have several days, in [Armenia](/destinos/am) you can look at guided routes that cover more regions."
+          ]
+        }
+      ],
+      "comoLoSabemos": "Written by the Travel Puzzle editorial team with help from AI, based on the public sources linked (checked on 31 December 2026) and the site's catalog."
+    }
   }
 ]

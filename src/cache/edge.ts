@@ -109,7 +109,7 @@ export const POLICY = {
 } satisfies Record<string, CachePolicy>;
 
 /** REQ-1359: waitUntil de la petición en curso (fuera de un Worker, ninguno: se espera la carga como antes). */
-function backgroundOf(): StaleOptions['background'] {
+export function backgroundOf(): StaleOptions['background'] {
   try {
     const { ctx } = getCloudflareContext();
     return ctx && typeof ctx.waitUntil === 'function' ? (job) => ctx.waitUntil(job) : undefined;
