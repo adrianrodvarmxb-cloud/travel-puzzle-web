@@ -5,6 +5,7 @@ Constructora 1-1-2027 02:38: CUMPLIDO con evidencia REQ-307, 11925, 12488, 12494
 Constructora 31-12 20:38 (auditoría): suite 9838/9838, tsc 0, folios bien. CUMPLIDO con evidencia: REQ-11988, 11995, 12450, 12484.
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
+| REQ-12537 | El carrito retiene el monto al momento y cobra al confirmar el proveedor | NUEVO (PO 1-1-2027) | `src/cart/lib/sesion-autorizacion.ts`, `src/payments/stripe-client.ts`, `src/cart/{autorizado,cobrar-pieza-deps,barrer-viajes,gestionar-viaje}.ts` | `src/payments/retencion-carrito.test.ts`, `sesion-autorizacion.test.ts`, `webhook.test.ts`, `barrer-viajes.test.ts` | EN CURSO (PR abierto; falta OK del PO y tarjeta real) |
 | REQ-12494 | El humo no pide fichas pausadas (INC-045) | NUEVO | `tests/smoke/pages.json`, `capturas.json` | `src/ops/lib/smoke-pausados.test.ts` | CUMPLIDO (1-1-2027) |
 
 Constructora 31-12 14:38: REQ-307 (candado importación/publicación) en PR para la fila; REQ-11945 CUMPLIDO.

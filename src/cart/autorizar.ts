@@ -14,7 +14,7 @@ import { CART_LANGS, type CartLang } from "./lib/copy";
 import type { CodigoError } from "./lib/pago-copy";
 
 /** Versión del texto legal que ve el cliente (condición 5): una pieza por autorización (REQ-12398). Cambia cuando cambie el texto. */
-export const TEXTO_AUTORIZACION_VERSION = "2026-12-26";
+export const TEXTO_AUTORIZACION_VERSION = "2027-01-01";
 
 export interface NuevaAutorizacion {
   folio: string; cartId: string; email: string; userId: string | null; stripeCustomerId: string; setupSessionId: string;

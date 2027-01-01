@@ -6,7 +6,7 @@ const a: AutorizacionGuardada = {
   lineas: [{ itemId: "a|2027-01-10", opera: "Tangol", providerId: "tangol", fecha: "2027-01-10", montoMxn: 1000, politica: "Gratis hasta 24 h antes" }],
   servicios: { "a|2027-01-10": "Tango show" }, totalMxn: 1000,
 };
-const ev = { folio: "TPV-1", sessionId: "cs_v1", setupIntent: "seti_1" };
+const ev = { folio: "TPV-1", sessionId: "cs_v1", paymentIntent: "pi_1" };
 
 function deps(over: Partial<AutorizadoDeps> = {}) {
   const d: AutorizadoDeps = {
@@ -27,7 +27,7 @@ describe("registrar la autorización del viaje (dictamen 21-12-2026)", () => {
   it("REQ-11701: condición 5, guarda la tarjeta, crea un cargo pendiente por pieza y manda el comprobante con piezas, montos y cuándo se cobra", async () => {
     const d = deps();
     expect(await registrarAutorizacion(ev, d)).toBe(true);
-    expect(d.marcar).toHaveBeenCalledWith("TPV-1", { paymentMethod: "pm_1", ultimos4: "1234" }, d.now, [{ itemId: "a|2027-01-10", montoMxn: 1000 }]);
+    expect(d.marcar).toHaveBeenCalledWith("TPV-1", { paymentMethod: "pm_1", ultimos4: "1234" }, d.now, [{ itemId: "a|2027-01-10", montoMxn: 1000, paymentIntent: "pi_1" }]);
     const m = (d.enviar as ReturnType<typeof vi.fn>).mock.calls[0][0];
     expect(m.to).toBe("ana@example.com");
     expect(m.text).toContain("•••• 1234");
@@ -54,7 +54,7 @@ describe("registrar la autorización del viaje (dictamen 21-12-2026)", () => {
     const dos = { ...a, lineas: [...a.lineas, { ...a.lineas[0], itemId: "b|2027-01-11", fecha: "2027-01-11", montoMxn: 500 }], servicios: { ...a.servicios, "b|2027-01-11": "Delta" }, totalMxn: 1500 };
     const d = deps({ leer: async () => dos, repetidas: async () => ["a|2027-01-10"] });
     expect(await registrarAutorizacion(ev, d)).toBe(true);
-    expect((d.marcar as ReturnType<typeof vi.fn>).mock.calls[0][3]).toEqual([{ itemId: "a|2027-01-10", montoMxn: 1000, quitada: true }, { itemId: "b|2027-01-11", montoMxn: 500 }]);
+    expect((d.marcar as ReturnType<typeof vi.fn>).mock.calls[0][3]).toEqual([{ itemId: "a|2027-01-10", montoMxn: 1000, paymentIntent: "pi_1", quitada: true }, { itemId: "b|2027-01-11", montoMxn: 500, paymentIntent: "pi_1" }]);
     const m = (d.enviar as ReturnType<typeof vi.fn>).mock.calls[0][0];
     expect(m.text).not.toContain("Tango show");
     expect(m.text).toContain("Total máximo: $500.00 MXN.");
