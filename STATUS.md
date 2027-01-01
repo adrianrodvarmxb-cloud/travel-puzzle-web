@@ -4009,3 +4009,20 @@ Falta el OK visual de Adri para encenderlo. REQ-12287, 12289 y 12290 (Holafly y 
 | REQ-12362 | La ficha traducida muestra incluye/no incluye, punto de encuentro y cancelación en el idioma elegido; alemán sin «bei der Veranstalter» ni mezcla de tú y usted (idiomas 2, 4, 8, 9, 14) | Auditoría 24-12 | — | — | PENDIENTE |
 | REQ-12365 | SEO e idioma: hreflang de la ficha en es y en, título del inicio y formato de números por idioma (idiomas 5, 7, 13) | Auditoría 24-12 | — | — | PENDIENTE |
 | REQ-12472 | Turnstile invisible en los formularios (apagado sin llaves) | NUEVO | `src/ops/lib/turnstile.ts`, `turnstile-client.ts`, `worker.ts`, formularios | `src/ops/lib/turnstile.test.ts` | EN CURSO |
+
+## Plan del itinerario digital (01-01-2027, sin aprobar)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-12495 | Itinerario encendido y sin huecos | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12496 | Comprobante en cada actividad | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12497 | Agregar al calendario | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12498 | Contactos del día | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12499 | Guardar en PDF | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12500 | Verlo sin internet | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12501 | Cuenta regresiva | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12502 | Aviso cuando algo cambia | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12503 | Mapa del día | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12504 | Documentos del viajero | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12505 | Clima del destino | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12506 | Apple y Google Wallet | NUEVO | por definir en su ola | por escribir | PENDIENTE |
