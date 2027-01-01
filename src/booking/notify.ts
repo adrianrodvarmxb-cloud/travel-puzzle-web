@@ -80,6 +80,8 @@ interface Deps {
   freetourPostTourPromo?: boolean;
   /** REQ-182: ARMA_TU_VIAJE_ENABLED; con "true" la confirmación enlaza a «Arma tu viaje» de esa reserva. */
   armaTuViaje?: boolean;
+  /** REQ-12495: enlace del itinerario; opcional. */
+  itinerarioUrl?(ref: string): Promise<string | null>;
   /** REQ-264: venta cruzada sin FREETOUR (EMAIL_CROSS_SELL_ENABLED); sin esto, el correo sale igual que hoy. */
   crossSell?: CrossSellLoaderDeps;
   /** REQ-11204: sin esto ningún correo ofrece FREETOUR (falla cerrada). */
@@ -170,6 +172,7 @@ export async function sendBookingConfirmation(
       children: record.children,
       meetingPoint: meetingPointText(tour?.meetingPoint, deps.lang),
       manageUrl: `${site}/reserva/${record.manageToken}`,
+      itinerarioUrl: deps.itinerarioUrl ? await deps.itinerarioUrl(record.refNumber).catch(() => null) : null, // REQ-12495
       logoUrl: `${site}/brand/logo-tp-oscuro.png`,
       animatedLogoUrl: `${site}/brand/logo-animado-tp-oscuro.gif`,
       weather,

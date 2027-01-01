@@ -3,6 +3,7 @@
  * fecha, duración, idioma, personas, número de reserva, punto de encuentro y
  * enlace para cancelar o cambiar. Función pura.
  */
+import { ETIQUETA_ITINERARIO } from "@/itinerario/lib/enlace-correo";
 import { VOY_COPY } from "@/booking/lib/voy";
 import { CRUCE_COPY } from "@/booking/lib/cruce";
 import type { Weather, WeatherKind } from "@/notifications/weather";
@@ -25,6 +26,8 @@ export interface BookingEmailData {
   children: number;
   meetingPoint: string | null;
   manageUrl: string;
+  /** REQ-12495: enlace privado del itinerario. */
+  itinerarioUrl?: string | null;
   /** Logo fijo del encabezado (URL pública del sitio). */
   logoUrl: string;
   /** Logo animado del pie (GIF sobre azul oscuro). */
@@ -599,6 +602,7 @@ ${rows.filter(([k]) => k !== t.ref).map(([k, v]) => `<tr><td style="padding:11px
 
 <tr><td align="center" style="padding:24px 26px 6px">
 ${primary(d.manageUrl, t.manage)}
+${d.itinerarioUrl ? `<div style="margin-top:10px">${ghost(d.itinerarioUrl, ETIQUETA_ITINERARIO[d.lang])}</div>` : ""}
 ${d.variant === "reminder48" || d.variant === "dayOf" ? `<div style="margin-top:10px">${ghost(`${d.manageUrl}#voy`, esc(VOY_COPY[d.lang].pregunta))}</div>` : ""}
 <div style="margin-top:10px">${d.mapsUrl ? ghost(d.mapsUrl, `${esc(t.maps)} ↗`) : ""}${cal ? ghost(cal.google, "Google Calendar +") + ghost(cal.outlook, "Outlook +") : ""}</div>
 ${cal ? `<div style="font-family:${mono};font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:${B.muted};margin-top:6px">${esc(t.calendar)}</div>` : ""}
@@ -672,6 +676,7 @@ ${eyebrow(t.secMore)}${h2(t.more(d.cityName ?? null))}
     ...(w ? [`${t.weatherTitle}: ${w.temp} °C, ${t.sky[w.kind]} (${t.weatherRange(w.min, w.max)}). ${t.skyTip[w.kind]}`] : []),
     "",
     `${t.manage}: ${d.manageUrl}`,
+    ...(d.itinerarioUrl ? [`${ETIQUETA_ITINERARIO[d.lang]}: ${d.itinerarioUrl}`] : []), // REQ-12495
     ...(d.variant === "reminder48" || d.variant === "dayOf" ? [`${VOY_COPY[d.lang].pregunta} ${d.manageUrl}#voy`] : []), // REQ-12447
     t.manageNote,
     ...(d.accountUrl ? ["", `${ACCOUNT_COPY[d.lang].title}: ${d.accountUrl}`] : []),

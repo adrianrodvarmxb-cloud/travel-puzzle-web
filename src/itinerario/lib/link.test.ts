@@ -1,9 +1,12 @@
 import { describe, expect, it } from "vitest";
-import { estadoDeFreetour, estadoDeSolicitud, rutaItinerario, enlaceValido, ITINERARIO_ON } from "./link";
+import { estadoDeCerrada, estadoDeFreetour, estadoDeSolicitud, rutaItinerario, enlaceValido, ITINERARIO_ON, ITINERARIO_FREETOUR_WA_ON } from "./link";
 
 const now = new Date("2026-12-23T00:00:00Z");
 describe("enlace del itinerario", () => {
-  it("REQ-12281: apagado hasta el OK visual", () => expect(ITINERARIO_ON).toBe(false));
+  it("REQ-12495: encendido, sin WhatsApp nuevo a quien solo reservó free tour", () => {
+    expect(ITINERARIO_ON).toBe(true);
+    expect(ITINERARIO_FREETOUR_WA_ON).toBe(false);
+  });
   it("REQ-12281: solo abre con su firma, sin vencer y para su folio", async () => {
     const ruta = await rutaItinerario("SOL-20261223-AB12", "llave", now);
     const q = new URLSearchParams(ruta.split("?")[1]);
@@ -35,5 +38,18 @@ describe("Mila lo manda primero", () => {
 describe("free tour", () => {
   it("REQ-12283: un pago pendiente sale «por confirmar», no «cancelada»", () => {
     expect(["active", "pending_payment", "cancel_requested", "cancelled", "rejected"].map(estadoDeFreetour)).toEqual(["confirmada", "pendiente", "pendiente", "cancelada", "cancelada"]);
+  });
+});
+
+describe("solicitud cerrada", () => {
+  it("REQ-12495: reembolsada, liberada o cancelada por el titular se ve cancelada", () => {
+    expect(estadoDeCerrada("", ["refunded"])).toBe("cancelada");
+    expect(estadoDeCerrada("", ["released"])).toBe("cancelada");
+    expect(estadoDeCerrada("Cancelada por el titular por WhatsApp según la política", ["paid"])).toBe("cancelada");
+  });
+  it("REQ-12495: cerrada y pagada sigue confirmada; cerrada sin cobro no es compra", () => {
+    expect(estadoDeCerrada("", ["paid"])).toBe("confirmada");
+    expect(estadoDeCerrada("", ["pending", "expired"])).toBeNull();
+    expect(estadoDeCerrada("", [])).toBeNull();
   });
 });

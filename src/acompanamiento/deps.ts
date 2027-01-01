@@ -174,6 +174,7 @@ export function tripEmailDepsFromEnv(e: Env = process.env as Env): TripEmailDeps
     remindersEnabled: RECORDATORIOS_VIAJE_ON && isBookingsEnabled(e.EMAILS_ENABLED),
     reviewsEnabled: isBookingsEnabled(e.EMAILS_ENABLED) && isBookingsEnabled(e.REVIEW_EMAILS_ENABLED),
     logoUrl: `${site(e)}/brand/logo-tp-oscuro.png`,
+    itinerarioUrl: async (ref) => (await import("@/itinerario/lib/enlace-correo")).urlItinerario(ref, e, new Date()), // REQ-12495
     // REQ-11405: las estrellas del correo post-viaje abren la página de reseña del viaje (enlace firmado de 60 días).
     reviewUrls: async (ref) => {
       const { tripReviewDeps } = await import("@/reviews/trip-deps");
