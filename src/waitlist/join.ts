@@ -40,10 +40,11 @@ export async function joinWaitlist(raw: unknown, d: JoinDeps): Promise<JoinResul
   if (seatsLeft > 0) return { ok: false, status: 409, code: "has_seats" };
   if (!canJoin({ seatsLeft, date: s.fecha, now: d.now })) return { ok: false, status: 409, code: "closed" };
   const titulo = (await d.title(s.tour).catch(() => null)) ?? TU_TOUR[s.idioma];
-  const status = await d.repo.insert({
+  // REQ-12490 (F59): la respuesta es la misma si el correo ya estaba, para que no se pueda averiguar.
+  await d.repo.insert({
     id: d.id(), proveedor: "freetour", producto: s.producto, fecha: s.fecha, hora: s.hora ?? null, titulo, idioma: s.idioma,
     adultos: s.adultos, menores: s.menores, nombre: s.nombre, email: s.email, whatsapp: s.whatsappNorm,
     extra: { tour: s.tour ?? null, lenguaTour: s.lenguaTour ?? null }, now: d.now.toISOString(),
   });
-  return { ok: true, status };
+  return { ok: true, status: "created" };
 }
