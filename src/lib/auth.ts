@@ -8,6 +8,7 @@ import { ACCOUNTS_ENABLED } from '@/lib/features';
 import { googleSignInDecision } from '@/trips/lib/admin';
 import { passwordLoginAllowed } from '@/accounts/lib/policy';
 import { checkWithLock } from '@/accounts/lib/login-lock';
+import { sesionVigente } from '@/accounts/lib/sesion';
 import { cacheKvText } from '@/cache/kv-binding';
 
 /** Hash de relleno (nadie conoce su contraseña), mismo costo que los reales. */
@@ -133,7 +134,8 @@ export const authConfig: NextAuthConfig = {
         token.id = user.id;
         token.role = user.role;
       }
-      return token;
+      // REQ-12489: cambiar la contraseña cierra las demás sesiones del equipo.
+      return sesionVigente(token, !!user, async (id) => (await prisma.user.findUnique({ where: { id }, select: { password: true } }))?.password ?? null);
     },
     async session({ session, token }) {
       // Add role and id to session

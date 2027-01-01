@@ -4,7 +4,7 @@
  * y la cancelación por API obligatoria antes de conectar cualquier cuenta real. Puro.
  */
 import { TOURCMS_TEST_CHANNEL_ID } from "./config";
-import { asArray, text, type XmlNode } from "./xml";
+import { asArray, text, type StartCustomer, type XmlNode } from "./xml";
 import { pasesTourcms } from "./pases";
 import type { EntregaPases } from "@/booking/lib/pases";
 
@@ -82,7 +82,10 @@ export type StartOutcome =
 // REQ-11174
 export function startOutcome(response: XmlNode): StartOutcome {
   const error = text(response.error);
-  if (error !== "OK") return { kind: "error", error: error || "Sin código de error" };
+  if (error !== "OK") {
+    const sub = text(response.supplier_subsystem_message); // REQ-12492
+    return { kind: "error", error: [error || "Sin código de error", sub].filter(Boolean).join(": ") };
+  }
   const b = (response.booking ?? {}) as XmlNode;
   if (Number(text(b.unavailable_component_count)) > 0) return { kind: "unavailable" };
   const bookingId = text(b.booking_id);
@@ -140,4 +143,34 @@ export async function cancelarReservaPrueba(api: { cancelBooking(id: string, not
   const id = bookingId.trim();
   if (!/^\d+$/.test(id)) throw new Error("Referencia de reserva inválida");
   return api.cancelBooking(id, "Prueba de integración Travel Puzzle");
+}
+
+// REQ-12492: tarifas de la reserva de prueba («r1:1,r2:1»): Palisis pide mezclar tipos de pasajero (31-12-2026).
+export function tarifasDePrueba(raw: string | undefined, porDefecto: { rate: string; pax: number }): Record<string, number> {
+  if (!raw?.trim()) return { [porDefecto.rate]: porDefecto.pax };
+  const out: Record<string, number> = {};
+  for (const parte of raw.split(",")) {
+    const m = /^([A-Za-z0-9_]+):([1-9]\d?)$/.exec(parte.trim());
+    if (!m || m[1] in out) throw new Error(`Tarifa inválida: ${parte}`);
+    out[m[1]] = Number(m[2]);
+  }
+  return out;
+}
+
+// Nombres ficticios: Palisis pide nombres de persona, no el de la empresa.
+const NOMBRES = [["Lucia", "Herrera"], ["Mateo", "Vargas"], ["Elena", "Cruz"], ["Diego", "Rios"], ["Ana", "Molina"], ["Bruno", "Salas"]] as const;
+
+const NACIMIENTO: Record<string, string> = { a: "1988-05-14", c: "2019-05-14", i: "2026-05-14", s: "1955-05-14", y: "2008-05-14" };
+
+// REQ-12492: un pasajero por agecat de la tarifa, con los required_fields de Show Tour; celular y correo del titular.
+export function clientesDePrueba(agecats: string[]): StartCustomer[] {
+  if (!agecats.length || agecats.length > NOMBRES.length) throw new Error(`La prueba admite de 1 a ${NOMBRES.length} personas`);
+  return agecats.map((cat, i) => ({
+    firstname: NOMBRES[i][0],
+    surname: NOMBRES[i][1],
+    ...(i === 0 && { email: "lucia.herrera@example.com", telMobile: "+525500000000" }),
+    dob: NACIMIENTO[cat] ?? NACIMIENTO.a,
+    nationality: "MX",
+    passNum: `TEST${String(i + 1).padStart(5, "0")}`,
+  }));
 }

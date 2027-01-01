@@ -86,7 +86,7 @@ export interface PageViewsInput {
 /** Props de cada bloque (mismas que reciben los componentes de `src/components/ficha/blocks/`; la prueba lo amarra). */
 export interface FichaViews {
   migas?: { items: FichaCrumb[] };
-  galeria?: { layout: GalleryLayout; title: string };
+  galeria?: { layout: GalleryLayout; title: string; lang?: string };
   titulo?: { view: TitleView };
   taxonomia?: { chips: TaxonomyChip[] };
   "datos-clave"?: { rows: KeyFactRow[] };
@@ -173,7 +173,7 @@ export function fichaViews(i: Omit<PageViewsInput, "visitorCountry" | "fx"> & { 
   const conditions = conditionsView(f.cancellation, lang, sinPasos ? { ...steps, steps: [] } : steps, { reembolsoTotal: cobroStripeDe(f) }); // REQ-11403: FREETOUR no (cobra FREETOUR)
   return {
     migas: { items: fichaCrumbs({ country: f.country, city: f.city, title: f.title, lang }) },
-    galeria: { layout: galleryLayout(f.gallery), title: f.title },
+    galeria: { layout: galleryLayout(f.gallery), title: f.title, lang },
     titulo: { view: titleView({ title: f.title, rating: f.rating, provider: f.provider, lang }) },
     taxonomia: { chips: taxonomyChips(f.taxonomy, f.provider) },
     "datos-clave": { rows: keyFactsRows(f.facts, lang, { cancellationHours: f.cancellation?.hours ?? null, cancellationTiers: f.cancellation?.tiers ? f.cancellation.text : null /* REQ-12344 */ }) }, // REQ-11065 (pedido de ficha M1)
