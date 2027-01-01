@@ -89,6 +89,25 @@ describe("REQ-10670: envío por WhatsApp a cada número", () => {
   });
 });
 
+describe("REQ-10677: además de WhatsApp, el resumen llega por correo («A tu correo»)", () => {
+  it("REQ-10677: un solo correo con el mismo contenido, sin asteriscos", async () => {
+    const correos: [string, string][] = [];
+    const r = await mandarResumenDiario(deps({ correo: async (a, t) => { correos.push([a, t]); } }));
+    expect(correos).toHaveLength(1);
+    expect(correos[0][0]).toMatch(/^Resumen diario de Mila/);
+    expect(correos[0][1]).toContain("Ventas y reservas");
+    expect(correos[0][1]).not.toContain("*");
+    expect(r.errores).toEqual([]);
+  });
+  it("REQ-10677: si el correo falla, WhatsApp sale igual y el error se reporta; si WhatsApp falla, el correo cuenta como envío", async () => {
+    const a = await mandarResumenDiario(deps({ correo: async () => { throw new Error("resend 500"); } }));
+    expect(a.enviados).toBeGreaterThan(0);
+    expect(a.errores).toEqual(["correo: resend 500"]);
+    const b = await mandarResumenDiario(deps({ avisar: async () => { throw new Error("avisos 502"); }, correo: async () => {} }));
+    expect(b.enviados).toBe(1);
+  });
+});
+
 describe("REQ-10677: consultas de ventas y reservas en D1", () => {
   it("REQ-10677: cuenta en las últimas 24 h aunque las fechas vengan en formatos distintos (Z, +00:00, con espacio)", async () => {
     const s = new DatabaseSync(":memory:");

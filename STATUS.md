@@ -1,5 +1,6 @@
 # STATUS — travel-puzzle-web
 
+Constructora 1-1-2027: REQ-10677, el resumen diario también sale por correo (falta publicar y confirmar que llega). | `src/proveedores/resumen-diario.ts` | `resumen-diario.test.ts` |
 Constructora 1-1-2027 02:38: CUMPLIDO con evidencia REQ-307, 11925, 12488, 12494 (publicados y prueba verde).
 Constructora 31-12 20:38 (auditoría): suite 9838/9838, tsc 0, folios bien. CUMPLIDO con evidencia: REQ-11988, 11995, 12450, 12484.
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
@@ -139,9 +140,9 @@ Constructora 31-12 14:38: REQ-307 (candado importación/publicación) en PR para
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
-| REQ-12445 | Contexto y respuesta a FREETOUR | PO 30-12 | — (correo) | — | EN CURSO |
+| REQ-12445 | Contexto y respuesta a FREETOUR | PO 30-12 | — (correo) | — | CUMPLIDO (1-1-2027: correo enviado el 31-12) |
 | REQ-12446 | Monitorear no-shows y su causa | PO 30-12 | `src/booking/{asistencia,lib/asistencia}.ts`, `src/app/reserva/[token]/Asistencia.tsx`, migración 0063 | `src/booking/asistencia.test.ts`, `src/booking/lib/asistencia.test.ts`, `src/notifications/lib/asistencia-correo.test.ts` | EN CURSO |
-| REQ-12447 | Confirmar asistencia, cambiar fecha, avisar al guía | PO 30-12 | `src/booking/{voy,lib/voy}.ts`, `src/app/reserva/[token]/Voy.tsx` | `src/booking/voy.test.ts`, `src/notifications/lib/voy-correo.test.ts` | EN CURSO |
+| REQ-12447 | Confirmar asistencia, cambiar fecha, avisar al guía | PO 30-12 | `src/booking/{voy,lib/voy,cruce,lib/cruce}.ts`, `src/app/reserva/[token]/Voy.tsx` | `src/booking/voy.test.ts`, `src/booking/cruce.test.ts`, `src/notifications/lib/voy-correo.test.ts` | EN CURSO |
 | REQ-12448 | Conversación viajero-guía abierta a todas las reservas | PO 30-12, amplía REQ-12275 | `src/agente/lib/conversacion.ts` | `src/agente/lib/conversacion.test.ts` | EN CURSO (falta publicar) |
 | REQ-12456 | Cuándo y cuánto se devuelve, en /terminos (6 idiomas) | PO 30-12, cita REQ-11213 | `src/legal/lib/{terminos,prestadores}.ts`, `traducciones/` | `src/legal/lib/terminos-reembolsos.test.ts` | CUMPLIDO |
 | REQ-12456 | Cuándo y cuánto se devuelve, en /terminos (6 idiomas) | PO 30-12, cita REQ-11213 | `src/legal/lib/{terminos,prestadores}.ts`, `traducciones/` | `src/legal/lib/terminos-reembolsos.test.ts` | CUMPLIDO (31-12-2026) |
@@ -3692,7 +3693,7 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-11944 | Datos prácticos desde México bajo la descripción | NUEVO | `src/ficha/lib/practicos-mx.ts`, `PracticosMxNota.tsx` | `practicos-mx.test.ts` | CUMPLIDO (31-12-2026) |
 | REQ-11686 | «Entrar con Google» en producción con las claves del Worker (INC-041) | NUEVO (cambio de alcance de REQ-11677) | docs/incidentes/INC-041.md (configuración en Google Cloud y Cloudflare, sin código) | — (falta prueba automática) | EN CURSO |
 | REQ-11702 | Descripción larga propia con reseñas, ola 1 (FREETOUR) | NUEVO (ola 1 de REQ-11688, PO 20-12-2026) | `src/seo/lib/descripcion-larga.ts`, `src/seo/descripcion-larga-cron.ts`, `src/seo/descripcion-larga-deps.ts`, `src/seo/descripcion-larga-ficha.ts`, `src/proveedores/lib/fuentes-resenas.ts`, `src/app/api/cron/descripciones-largas/route.ts`, `worker.ts`, `src/ficha/page.ts`, `src/app/destinos/[pais]/[ciudad]/[slug]/page.tsx` | `src/seo/lib/descripcion-larga.test.ts`, `src/seo/descripcion-larga-cron.test.ts`, `src/proveedores/lib/fuentes-resenas.test.ts`, `src/ficha/page.test.ts` | BLOQUEADO (23-12: falta permiso escrito de FREETOUR para modificar o generar descripciones; bandera apagada) |
-| REQ-11899 | Fichas de FREETOUR con la descripción del proveedor, sin texto propio | NUEVO | `src/ficha/adapters/freetour.ts` | `src/ficha/adapters/freetour.test.ts` | EN CURSO (verde; falta publicar) |
+| REQ-11899 | Fichas de FREETOUR con la descripción del proveedor, sin texto propio | NUEVO | `src/ficha/adapters/freetour.ts` | `src/ficha/adapters/freetour.test.ts` | CUMPLIDO (1-1-2027: prueba verde y producción revisada) |
 | REQ-11757 | Guía de redacción para lo que leen Google y las IA | NUEVO | docs/linea-comunicacion.md, src/seo/lib/guia-redaccion.ts, src/seo/lib/descripcion-propia.ts, src/ficha/lib/descripciones-propias.ts | guia-redaccion.test.ts, descripcion-propia.test.ts, descripciones-propias.test.ts | CUMPLIDO |
 | REQ-11615 | Saldo de Getlinko para notas en medios | RETRO | — | — | BLOQUEADO (pausa de Adri) |
 | REQ-11646 | Artículo de Oporto en redes y duplicado cerrado | RETRO | Corrida 50381448152 | Registro de la corrida | CUMPLIDO |
@@ -3717,7 +3718,7 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-12429 | Conector: «tours en …» no se toma como la ciudad de Tours | NUEVO | `src/agente/lib/free-tour-respaldo.ts` | `src/agente/lib/free-tour-respaldo.test.ts` | CUMPLIDO (26-12-2026: suite 9,454 verde, PR 1886; en producción «tours en Oaxaca» da resultados) |
 | REQ-12403 | Precios nuevos de seis viajes a China (R25, R33, R34, R35, R38, R40) | NUEVO | `imports/fantasticachina-2027.json`, `imports/calendario/fantasticachina-2027.json` | `src/trips/lib/calendario-fantastica-china.test.ts` | CUMPLIDO (en vivo, PR #1871) |
 | REQ-12426 | Precio nuevo de dos viajes a China (R36, R37) | NUEVO | `imports/fantasticachina-2027.json`, `imports/calendario/fantasticachina-2027.json` | `src/trips/lib/calendario-fantastica-china.test.ts` | CUMPLIDO |
-| REQ-12396 | Conector en Google, registro oficial MCP, Meta, Alexa+ y Copilot | NUEVO | `public/.well-known/mcp-registry-auth` | `src/agente/lib/mcp.test.ts` | EN CURSO (en el registro oficial MCP; faltan Google, Meta, Alexa+ y Copilot) |
+| REQ-12396 | Conector en Google, registro oficial MCP, Meta, Alexa+ y Copilot | NUEVO | `public/.well-known/mcp-registry-auth` | `src/agente/lib/mcp.test.ts` | EN CURSO (en el registro oficial MCP; Google, Meta y Perplexity enviados el 31-12 y 1-1, sin respuesta; Copilot y Alexa+ pendientes) |
 | REQ-12475 | Reseñas en Trustpilot: meta 13 y luego 81, medidas cada lunes | NUEVO | — | — | PENDIENTE (0 reseñas al 31-12) |
 | REQ-12476 | `annotations.title` en las herramientas del conector | NUEVO | `src/agente/lib/mcp.ts` | `src/agente/lib/mcp.test.ts` | CUMPLIDO |
 | REQ-12477 | Respuesta de Anthropic al directorio de Claude | NUEVO | — | — | CUMPLIDO (aprobado y publicado 31-12, captura del PO) |
@@ -4010,6 +4011,9 @@ Falta el OK visual de Adri para encenderlo. REQ-12287, 12289 y 12290 (Holafly y 
 | REQ-12362 | La ficha traducida muestra incluye/no incluye, punto de encuentro y cancelación en el idioma elegido; alemán sin «bei der Veranstalter» ni mezcla de tú y usted (idiomas 2, 4, 8, 9, 14) | Auditoría 24-12 | — | — | PENDIENTE |
 | REQ-12365 | SEO e idioma: hreflang de la ficha en es y en, título del inicio y formato de números por idioma (idiomas 5, 7, 13) | Auditoría 24-12 | — | — | PENDIENTE |
 | REQ-12472 | Turnstile invisible en los formularios (apagado sin llaves) | NUEVO | `src/ops/lib/turnstile.ts`, `turnstile-client.ts`, `worker.ts`, formularios | `src/ops/lib/turnstile.test.ts` | CUMPLIDO |
+| REQ-12362 | Ficha traducida: lo que se compra en el idioma elegido; alemán de usted en la compra | Auditoría 24-12 | `ficha/adapters/trip.ts`, `trips/lib/translation.ts`, `ficha/lib/{visa-pais,correccion-agencia}.ts`, `components/trips/TripFichaUnica.tsx`, textos `de` | `src/ficha/lib/ficha-idiomas.req12362.test.ts` | EN CURSO (ver requisitos) |
+| REQ-12365 | hreflang es/en de la ficha de viaje y miles por idioma | Auditoría 24-12 | `destinations/repository.ts`, `components/tours/ToursHeader.tsx` | `src/ficha/lib/ficha-idiomas.req12362.test.ts` | EN CURSO (falta publicar) |
+| REQ-12472 | Turnstile invisible en los formularios (apagado sin llaves) | NUEVO | `src/ops/lib/turnstile.ts`, `turnstile-client.ts`, `worker.ts`, formularios | `src/ops/lib/turnstile.test.ts` | EN CURSO |
 
 ## Plan del itinerario digital (01-01-2027, sin aprobar)
 

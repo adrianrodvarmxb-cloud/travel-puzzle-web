@@ -16,7 +16,7 @@ interface Source {
   visaInfo: string; priceNote: string; videoCaption: string; endPoint: string;
   highlights: string[]; includes: string[]; excludes: string[];
   itinerary: { title: string; text: string }[]; options: { id: string; name: string }[]; extras: { name: string; condition?: string }[];
-  meetingPoints: { instructions: string }[];
+  meetingPoints: { name?: string; instructions: string }[];
 }
 
 /** Textos a traducir con llave estable ("title", "highlights.0", "options.<id>.name"…). Solo los no vacíos. */
@@ -32,7 +32,7 @@ export function sourceStrings(t: Source): Record<string, string> {
   t.itinerary.forEach((d, i) => { put(`itinerary.${i}.title`, d.title); put(`itinerary.${i}.text`, d.text); });
   t.options.forEach((o) => put(`options.${o.id}.name`, o.name));
   t.extras.forEach((x, i) => { put(`extras.${i}.name`, x.name); put(`extras.${i}.condition`, x.condition); }); // REQ-11170
-  t.meetingPoints.forEach((p, i) => put(`meetingPoints.${i}.instructions`, p.instructions));
+  t.meetingPoints.forEach((p, i) => { put(`meetingPoints.${i}.name`, p.name); put(`meetingPoints.${i}.instructions`, p.instructions); }); // REQ-12362: el nombre también se lee
   return out;
 }
 
@@ -94,6 +94,7 @@ export function buildPrompt(lang: TargetLang, items: Record<string, string>) {
         'In tour titles, "Solo <place>" means "only that place": «Solo Pekín» means “only Beijing”, never travelling alone.', // REQ-11947
         "Keep every placeholder like ⟦0⟧, ⟦1⟧ exactly as it is, in the natural position of the sentence.",
         "Keep numbers, prices, currencies, times and dates exactly as written. Keep line breaks.",
+        ...(lang === "de" ? ["Always address the traveller formally with «Sie», never «du»."] : []), // REQ-12362
         "Answer ONLY with a JSON object with the same keys and the translated strings as values.",
       ].join("\n"),
     },
@@ -153,7 +154,7 @@ export function keyLabel(key: string): string {
     case "itinerary": return `Día ${n} · ${b === "title" ? "título" : "texto"}`;
     case "options": return "Nombre de la opción";
     case "extras": return b === "condition" ? `Extra ${n} · cuándo aplica` : `Extra ${n}`;
-    case "meetingPoints": return `Punto de encuentro ${n} · indicaciones`;
+    case "meetingPoints": return `Punto de encuentro ${n} · ${b === "name" ? "nombre" : "indicaciones"}`;
     default: return key;
   }
 }

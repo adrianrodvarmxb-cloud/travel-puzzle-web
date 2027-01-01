@@ -71,7 +71,7 @@ const NOTA_ENTRADAS: Record<FichaLang, (l: string) => string> = {
   en: (l) => `Tickets: the operator only advertises this one: «${l}» Before booking, ask Mila whether another place on the list charges separately.`,
   pt: (l) => `Ingressos: o operador só anuncia este: «${l}» Antes de reservar, pergunte à Mila se outro lugar da lista cobra à parte.`,
   fr: (l) => `Billets : l'opérateur n'annonce que celui-ci : «${l}» Avant de réserver, demandez à Mila si un autre lieu de la liste est payant.`,
-  de: (l) => `Eintritte: Der Veranstalter nennt nur diesen: «${l}» Frag Mila vor der Buchung, ob ein anderer Ort der Liste extra kostet.`,
+  de: (l) => `Eintritte: Der Veranstalter nennt nur diesen: «${l}» Fragen Sie Mila vor der Buchung, ob ein anderer Ort der Liste extra kostet.`,
   it: (l) => `Biglietti: l'operatore annuncia solo questo: «${l}» Prima di prenotare, chiedi a Mila se un altro luogo della lista si paga a parte.`,
 };
 // REQ-11974
@@ -80,7 +80,7 @@ export function notaEntradas(includes: readonly string[], lang: FichaLang): stri
   return line ? NOTA_ENTRADAS[lang](line.replace(/^[\s•\-]+/, "").replace(/\s+/g, " ").trim()) : null;
 }
 
-const QUE_VERAS: Record<FichaLang, string> = { es: "Qué verás", en: "What you'll see", pt: "O que você vai ver", fr: "Ce que vous verrez", de: "Das siehst du", it: "Cosa vedrai" };
+const QUE_VERAS: Record<FichaLang, string> = { es: "Qué verás", en: "What you'll see", pt: "O que você vai ver", fr: "Ce que vous verrez", de: "Das sehen Sie", it: "Cosa vedrai" };
 /** En un free tour, «Incluye» del proveedor es la lista de lugares del recorrido. */
 // REQ-11975
 export const encabezadoIncluye = (freeTour: boolean, lang: FichaLang, incluye: string): string => (freeTour ? QUE_VERAS[lang] : incluye);

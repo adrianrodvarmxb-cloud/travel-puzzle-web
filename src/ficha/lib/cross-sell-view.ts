@@ -26,7 +26,7 @@ const COPY = {
   en: { completa: "Complete your trip", otras: (city: string) => `More experiences in ${city}` },
   pt: { completa: "Complete sua viagem", otras: (city: string) => `Outras experiências em ${city}` },
   fr: { completa: "Complétez votre voyage", otras: (city: string) => `Autres expériences à ${city}` },
-  de: { completa: "Vervollständige deine Reise", otras: (city: string) => `Weitere Erlebnisse in ${city}` },
+  de: { completa: "Vervollständigen Sie Ihre Reise", otras: (city: string) => `Weitere Erlebnisse in ${city}` },
   it: { completa: "Completa il tuo viaggio", otras: (city: string) => `Altre esperienze a ${city}` },
 };
 // REQ-11427 REQ-11527: cada idioma del sitio con su texto (antes pt/fr/de/it caían a inglés).

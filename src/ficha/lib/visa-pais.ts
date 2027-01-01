@@ -55,6 +55,8 @@ const SRE_NOMBRE: Record<Idioma, string> = {
   it: "Ministero degli Esteri del Messico (guida di viaggio)",
   de: "Außenministerium Mexikos (SRE, Reiseführer)",
 };
+/** REQ-12362: las fuentes de la UE, en el idioma de la ficha. */
+const UE_NOMBRE: Record<Idioma, string> = { es: "Unión Europea", en: "European Union", pt: "União Europeia", fr: "Union européenne", it: "Unione europea", de: "Europäische Union" };
 /** REQ-11565: la frase de pasaporte mexicano, sola, para la fuente y para el texto de visa propio de un viaje. */
 const PASAPORTE_MX: Record<Idioma, string> = {
   es: "Estos requisitos son para pasaporte mexicano; si viajas con otro pasaporte, consulta la embajada o el consulado del destino.",
@@ -105,7 +107,7 @@ export function lineaFuente(fuentes: Fuente[], lang: string): string {
   if (fuentes.some((f) => SRE.test(f.nombre))) add(SRE_NOMBRE[l]);
   for (const f of fuentes) {
     if (SRE.test(f.nombre) || NO_OFICIAL.test(f.nombre)) continue;
-    add(f.nombre.split(" · ")[0].trim());
+    add(f.nombre.split(" · ")[0].trim().replace(/^Unión Europea$/, UE_NOMBRE[l]));
   }
   return AVISO[l](nombres.join("; "), fechaConsulta(VISA_CONSULTADO, l));
 }
