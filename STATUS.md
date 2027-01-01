@@ -4014,3 +4014,42 @@ Falta el OK visual de Adri para encenderlo. REQ-12287, 12289 y 12290 (Holafly y 
 | REQ-12513 | Mila ofrece ayuda al viajero inactivo o que da vueltas | NUEVO (PO 1-1-2027) | `src/components/reserva/useOfrecerAyuda.ts`, `MilaSitio.tsx`, `src/booking/lib/mila-sitio-reglas.ts` | `src/booking/mila-sitio.test.ts` | EN CURSO (construido en vista previa; falta OK visual y publicar) |
 | REQ-12514 | Momentos en que Mila ofrece ayuda, con guías UX/UI | NUEVO (PO 1-1-2027) | `src/booking/lib/mila-sitio-reglas.ts` | `src/booking/mila-sitio.test.ts` | EN CURSO (PO firmó el plan 1-1-2027 12:03 UTC, «Chat y ayuda discreta») |
 | REQ-12515 | Mezcla de propuesta de valor de Bókun y MOGU para Mila | NUEVO (PO 1-1-2027) | — | — | EN CURSO (PO firmó el plan 1-1-2027 12:03 UTC) |
+
+## Plan del itinerario digital (01-01-2027, sin aprobar)
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-12495 | Itinerario encendido y sin huecos | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12496 | Comprobante en cada actividad | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12497 | Agregar al calendario | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12498 | Contactos del día | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12499 | Guardar en PDF | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12500 | Verlo sin internet | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12501 | Cuenta regresiva | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12502 | Aviso cuando algo cambia | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12503 | Mapa del día | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12504 | Documentos del viajero | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12505 | Clima del destino | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12506 | Apple y Google Wallet | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12507 | Instalar en el celular y abrir por código QR | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12508 | Video del viaje | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12509 | Itinerario desde un PDF o una cotización de la agencia | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12510 | Propuesta digital con enlace de pago | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12511 | Contacto con el guía por Mila desde el itinerario | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12516 | Itinerario y contacto con el guía en todos los proveedores | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12512 | Chat de Mila en el inicio y en todas las secciones | NUEVO (PO 1-1-2027) | — | — | PENDIENTE |
+| REQ-12513 | Mila ofrece ayuda al viajero inactivo o que da vueltas | NUEVO (PO 1-1-2027) | — | — | PENDIENTE |
+| REQ-12514 | Momentos en que Mila ofrece ayuda, con guías UX/UI | NUEVO (PO 1-1-2027) | — | — | EN CURSO |
+| REQ-12515 | Mezcla de propuesta de valor de Bókun y MOGU para Mila | NUEVO (PO 1-1-2027) | — | — | EN CURSO |
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-12520 | Avisos push con la app cerrada | NUEVO (rescate 1-1-2027) | — | — | PENDIENTE |
+| REQ-12521 | Estrategia para el saldo de OpenAI | NUEVO (rescate 1-1-2027) | — | — | PENDIENTE |
+| REQ-12522 | Invitación a reseñar en Trustpilot | NUEVO (rescate 1-1-2027) | — | — | PENDIENTE |
+| REQ-12523 | Skill de análisis de precios para proveedores nuevos | NUEVO (rescate 1-1-2027) | — | — | PENDIENTE |
+| REQ-12524 | Política de menores de cuatro proveedores | NUEVO (rescate 1-1-2027) | — | — | PENDIENTE |
+| REQ-12525 | Plugin para la memoria del proyecto | NUEVO (rescate 1-1-2027) | — | — | PENDIENTE |
+| REQ-12526 | Plugin que documente chats para un agente | NUEVO (rescate 1-1-2027) | — | — | PENDIENTE |
+| REQ-12527 | Publicar o cerrar el trabajo construido sin publicar | NUEVO (rescate 1-1-2027) | — | — | EN CURSO |
+| REQ-12528 | Ningún pedido queda sin dueño ni seguimiento | NUEVO (rescate 1-1-2027) | — | — | EN CURSO |
