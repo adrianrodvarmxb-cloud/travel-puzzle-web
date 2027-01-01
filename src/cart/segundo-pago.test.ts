@@ -69,10 +69,11 @@ describe("REQ-11738: tour de pago que cobra su operador, en el carrito", () => {
     expect(r.piezas.map((p) => p.itemId)).toEqual(["tangol-1|2027-01-15"]);
   });
 
-  it("REQ-11738: Mila no ve estos tours", async () => {
+  it("REQ-12538 (reemplaza esa parte de REQ-11738): Mila los ve, marcados como pago aparte", async () => {
     const cart = { id: ID, ownerHash: await sha(SECRET), lines: [await lineaEvento()] };
     const r = await carritoParaMila({ enabled: true, repo: { loadForReader: async () => cart, load: async () => cart }, sha256: sha }, codigoLectura(ID, cart.ownerHash));
-    expect(r.body).toEqual({ ok: false, motivo: "vacio" });
+    expect((r.body as { piezas: Record<string, unknown>[] }).piezas[0].pagoAparte).toBeTruthy();
+    expect(JSON.stringify(r.body)).not.toMatch(/freetour/i);
   });
 });
 
