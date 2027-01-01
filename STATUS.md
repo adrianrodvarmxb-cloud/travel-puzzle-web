@@ -4043,7 +4043,7 @@ Falta el OK visual de Adri para encenderlo. REQ-12287, 12289 y 12290 (Holafly y 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-12520 | Avisos push con la app cerrada | NUEVO (rescate 1-1-2027) | — | — | PENDIENTE |
-| REQ-12521 | Estrategia para el saldo de OpenAI | NUEVO (rescate 1-1-2027) | — | — | PENDIENTE |
+| REQ-12521 | Estrategia para el saldo de OpenAI | NUEVO (rescate 1-1-2027) | — | — | REEMPLAZADO por REQ-11615 |
 | REQ-12522 | Invitación a reseñar en Trustpilot | NUEVO (rescate 1-1-2027) | — | — | PENDIENTE |
 | REQ-12523 | Skill de análisis de precios para proveedores nuevos | NUEVO (rescate 1-1-2027) | — | — | PENDIENTE |
 | REQ-12524 | Política de menores de cuatro proveedores | NUEVO (rescate 1-1-2027) | — | — | PENDIENTE |
