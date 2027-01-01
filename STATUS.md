@@ -4037,3 +4037,15 @@ Falta el OK visual de Adri para encenderlo. REQ-12287, 12289 y 12290 (Holafly y 
 | REQ-12513 | Mila ofrece ayuda al viajero inactivo o que da vueltas | NUEVO (PO 1-1-2027) | — | — | PENDIENTE |
 | REQ-12514 | Momentos en que Mila ofrece ayuda, con guías UX/UI | NUEVO (PO 1-1-2027) | — | — | EN CURSO |
 | REQ-12515 | Mezcla de propuesta de valor de Bókun y MOGU para Mila | NUEVO (PO 1-1-2027) | — | — | EN CURSO |
+
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-12520 | Avisos push con la app cerrada | NUEVO (rescate 1-1-2027) | — | — | PENDIENTE |
+| REQ-12521 | Estrategia para el saldo de OpenAI | NUEVO (rescate 1-1-2027) | — | — | PENDIENTE |
+| REQ-12522 | Invitación a reseñar en Trustpilot | NUEVO (rescate 1-1-2027) | — | — | PENDIENTE |
+| REQ-12523 | Skill de análisis de precios para proveedores nuevos | NUEVO (rescate 1-1-2027) | — | — | PENDIENTE |
+| REQ-12524 | Política de menores de cuatro proveedores | NUEVO (rescate 1-1-2027) | — | — | PENDIENTE |
+| REQ-12525 | Plugin para la memoria del proyecto | NUEVO (rescate 1-1-2027) | — | — | PENDIENTE |
+| REQ-12526 | Plugin que documente chats para un agente | NUEVO (rescate 1-1-2027) | — | — | PENDIENTE |
+| REQ-12527 | Publicar o cerrar el trabajo construido sin publicar | NUEVO (rescate 1-1-2027) | — | — | EN CURSO |
+| REQ-12528 | Ningún pedido queda sin dueño ni seguimiento | NUEVO (rescate 1-1-2027) | — | — | EN CURSO |
