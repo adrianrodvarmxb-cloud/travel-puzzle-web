@@ -88,7 +88,7 @@ export const it = {
   'tours.filters.search': 'Cerca',
   'tours.filters.searchPlaceholder': "Dove vai? Città, paese o esperienza",
   'tours.filters.country': 'Paese',
-  'tours.filters.allCountries': 'Tutti i Paesi',
+  'tours.filters.allCountries': 'Tutti i paesi',
   'tours.filters.city': 'Città',
   'tours.filters.allCities': 'Tutte le Città',
   'tours.filters.selectCountryFirst': 'Seleziona prima un paese',

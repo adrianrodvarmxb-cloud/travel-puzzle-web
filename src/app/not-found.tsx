@@ -10,6 +10,11 @@ const TEXT = {
     en: { title: "We couldn't find this page", body: "The link may be incomplete or the page may no longer exist. If you're looking for your booking, open the link in your confirmation email.", home: 'Go to home', tours: 'See experiences', help: 'Need help? Message us on WhatsApp' },
 };
 
+// REQ-12364: la pestaña no debe decir el título del inicio.
+export async function generateMetadata() {
+    return { title: TEXT[(await getRouteLanguage()) === 'es' ? 'es' : 'en'].title };
+}
+
 export default async function NotFound() {
     const lang = (await getRouteLanguage()) === 'es' ? 'es' : 'en';
     const t = TEXT[lang];

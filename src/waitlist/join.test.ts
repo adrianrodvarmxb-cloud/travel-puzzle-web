@@ -21,11 +21,18 @@ describe("REQ-11408: anotarse en la lista de espera", () => {
     expect(await joinWaitlist(body, d)).toEqual({ ok: true, status: "created" });
     expect(rows(db)).toEqual([{ id: "w1", titulo: "Free tour por el Centro", estado: "waiting", whatsapp: null, extra: '{"tour":"55","lenguaTour":"Spanish"}' }]);
   });
-  it("REQ-11408: el mismo correo en la misma fecha no se repite", async () => {
+  it("REQ-11408 REQ-12490: el mismo correo en la misma fecha no se repite, y la respuesta no lo delata", async () => {
     const { d, db } = deps();
     await joinWaitlist(body, d);
-    expect(await joinWaitlist({ ...body, email: "ANA@x.mx" }, d)).toEqual({ ok: true, status: "duplicate" });
+    expect(await joinWaitlist({ ...body, email: "ANA@x.mx" }, d)).toEqual({ ok: true, status: "created" });
     expect(rows(db)).toHaveLength(1);
+  });
+  it("REQ-12490: una anotación falsa con grupo enorme no bloquea la real: gana el grupo más chico", async () => {
+    const { d, db } = deps();
+    await joinWaitlist({ ...body, adultos: 20, menores: 20 }, d);
+    await joinWaitlist(body, d);
+    await joinWaitlist({ ...body, adultos: 20 }, d);
+    expect(db.raw.prepare(`SELECT "adultos","menores" FROM "WaitlistEntry"`).all()).toEqual([{ adultos: body.adultos, menores: 0 }]);
   });
   it("REQ-11408: si hay lugar para su grupo no lo anota (que reserve); evento inexistente, 404; fecha pasada, cerrada", async () => {
     expect(await joinWaitlist(body, deps({ event: async () => ({ ...lleno, availableAdultPlaces: 5 }) }).d)).toEqual({ ok: false, status: 409, code: "has_seats" });

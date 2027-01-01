@@ -89,3 +89,16 @@ describe("REQ-11835 corrección de fichas dadas de alta a mano (Big Bus)", () =>
     expect(new Set(b.trips.map((t) => t.id)).size).toBe(29);
   });
 });
+
+describe("REQ-12400 textos corregidos a la base", () => {
+  const trip = { itinerary: [{ title: "Día 1", text: "Llegada al hotel." }], endPoint: "Muelle", titleEs: "No se toca" };
+  it("REQ-12400: escribe «itinerary» como JSON y «endPoint» como texto, sin tocar nada más", () => {
+    const r = buildFieldPatchSql([{ ref: "FCH-R2", trip }], "FCH", ["itinerary", "endPoint"], "ag-fch");
+    expect(r.sql[0]).toBe(`UPDATE "Trip" SET "itinerary"='${JSON.stringify(trip.itinerary)}',"endPoint"='Muelle',${EDITADO} WHERE "id"='fch-fch-r2' AND "agencyId"='ag-fch';`);
+  });
+  it("REQ-12400: rechaza un itinerario vacío o mal formado y un punto final que no es texto", () => {
+    expect(() => buildFieldPatchSql([{ ref: "X", trip: { itinerary: [] } }], "FCH", ["itinerary"], "ag-fch")).toThrow(/inválido/);
+    expect(() => buildFieldPatchSql([{ ref: "X", trip: { itinerary: [{ title: 1 }] } }], "FCH", ["itinerary"], "ag-fch")).toThrow(/inválido/);
+    expect(() => buildFieldPatchSql([{ ref: "X", trip: { endPoint: null } }], "FCH", ["endPoint"], "ag-fch")).toThrow(/texto/);
+  });
+});

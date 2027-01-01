@@ -1,5 +1,6 @@
 'use client';
 
+import { cabecerasTurnstile } from '@/ops/lib/turnstile-client';
 import { useEffect, useRef, useState } from 'react';
 import Link from '@/components/i18n/LocalizedLink';
 import { LEGAL_PATHS } from '@/legal/lib/labels';
@@ -34,7 +35,7 @@ export function AdvisorForm({ c, lang, waHref }: { c: AdvisorCopy['form']; lang:
       language: lang,
     };
     try {
-      const res = await fetch('/api/contacto', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const res = await fetch('/api/contacto', { method: 'POST', headers: { 'Content-Type': 'application/json', ...(await cabecerasTurnstile()) }, body: JSON.stringify(body) });
       const json = (await res.json().catch(() => ({}))) as { error?: string };
       if (res.ok) { setState('sent'); return; }
       setError(res.status === 503 || res.status === 404 ? c.errorUnavailable : res.status === 400 && json.error ? json.error : c.errorGeneric);

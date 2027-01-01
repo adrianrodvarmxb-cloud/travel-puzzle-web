@@ -110,7 +110,7 @@ export const en = {
   'tours.filters.search': 'Search',
   'tours.filters.searchPlaceholder': "Where to? City, country or experience",
   'tours.filters.country': 'Country',
-  'tours.filters.allCountries': 'All Countries',
+  'tours.filters.allCountries': 'All countries',
   'tours.filters.city': 'City',
   'tours.filters.allCities': 'All Cities',
   'tours.filters.selectCountryFirst': 'Select a country first',

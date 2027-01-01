@@ -1,4 +1,5 @@
 import type { TeArmamosView } from '@/cart/lib/te-armamos';
+import Link from '@/components/i18n/LocalizedLink';
 
 /** REQ-11649 · «Te armamos tu viaje»: los pasos del recorrido. Solo pinta la vista de `teArmamos`. */
 export function TeArmamosTuViaje({ view }: { view: TeArmamosView }) {
@@ -13,6 +14,7 @@ export function TeArmamosTuViaje({ view }: { view: TeArmamosView }) {
                         <div>
                             <p className="font-semibold text-white">{s.title}</p>
                             <p className="text-sm text-slate-300">{s.text}</p>
+                            {s.n === 1 && <Link href="/#mapa" data-ver-mapa className="inline-flex min-h-11 items-center text-sm font-semibold text-[#7CC4FF] hover:underline">{view.mapLink} →</Link>}{/* REQ-12364 */}
                         </div>
                     </li>
                 ))}

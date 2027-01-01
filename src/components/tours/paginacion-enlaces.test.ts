@@ -5,7 +5,7 @@ const src = (f: string) => readFileSync(new URL(`../../${f}`, import.meta.url), 
 
 describe("SEO", () => {
   it("REQ-12001: la paginación de /tours son enlaces con href", () => {
-    const nav = src("components/tours/ToursPageClient.tsx").split('aria-label="Paginación"')[1].split("</nav>")[0];
+    const nav = src("components/tours/ToursPageClient.tsx").split('paginacion /* REQ-12361 */}')[1].split("</nav>")[0];
     expect(nav).not.toContain("<button");
     expect(src("components/tours/ToursPageClient.tsx")).toContain("href={pageHref(");
   });

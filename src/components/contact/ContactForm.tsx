@@ -1,5 +1,6 @@
 'use client';
 
+import { cabecerasTurnstile } from '@/ops/lib/turnstile-client';
 import { useEffect, useRef, useState } from 'react';
 import Link from '@/components/i18n/LocalizedLink';
 import { LEGAL_PATHS } from '@/legal/lib/labels';
@@ -38,7 +39,7 @@ export function ContactForm({ c, lang, waHref, endpoint = '/api/contacto' }: { c
       language: lang,
     };
     try {
-      const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json', ...(await cabecerasTurnstile()) }, body: JSON.stringify(body) });
       const json = (await res.json().catch(() => ({}))) as { error?: string };
       if (res.ok) {
         // REQ-11178: el viajero sigue por WhatsApp con su mensaje ya escrito; él abre la conversación con Mila.
