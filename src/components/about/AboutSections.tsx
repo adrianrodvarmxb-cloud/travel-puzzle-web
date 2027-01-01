@@ -46,7 +46,10 @@ export function AboutSections({ sections, stats, counts }: { sections: AboutSect
                   {s.rows.map((r) => (
                     <div key={r.label} className="grid gap-1 px-5 py-4 sm:grid-cols-3 sm:gap-4">
                       <dt className="font-data text-[11px] uppercase tracking-[0.2em] text-[#A9B6D6]">{r.label}</dt>
-                      <dd className="text-white sm:col-span-2">{r.value}</dd>
+                      <dd className="text-white sm:col-span-2">
+                        {r.value}
+                        {r.link && <a href={r.link.href} target="_blank" rel="noopener" className="block text-sm font-semibold text-[#EAF54F] underline underline-offset-4">{r.link.label}</a>}
+                      </dd>
                     </div>
                   ))}
                 </dl>
@@ -73,7 +76,7 @@ export function AboutSections({ sections, stats, counts }: { sections: AboutSect
               <section key={s.id} id={s.id} className="mx-auto max-w-5xl scroll-mt-24 px-4 py-12">
                 <SectionHeading eyebrow={eyebrow} title={s.title} />
                 <ul className="mx-auto grid max-w-2xl grid-cols-1 gap-6 sm:grid-cols-2">
-                  {s.members.map((m) => <li key={m.name}><TeamMemberCard name={m.name} role={m.role} photo={m.photo} /></li>)}
+                  {s.members.map((m) => <li key={m.name}><TeamMemberCard {...m} /></li>)}
                 </ul>
               </section>
             );

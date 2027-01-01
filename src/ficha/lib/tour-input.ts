@@ -39,7 +39,7 @@ export interface TourRowWithRelations extends Omit<TangolRow, "whatToBring" | "p
   cancellationPolicy?: string | null;
   availabilityRules?: unknown;
   translations: TourTranslationRow[];
-  city: { slug: string | null; translations: unknown; lat?: number | null; lng?: number | null };
+  city: { id?: number; slug: string | null; translations: unknown; lat?: number | null; lng?: number | null };
   country: { code: string; iso2: string | null; translations: unknown };
 }
 
@@ -96,14 +96,14 @@ function commonInput(s: TourFichaSource, o: TourFichaOptions, providerId: string
   const cityName = cityLabel(t.city.translations, o.lang) ?? "";
   const iso2 = (t.country.iso2 ?? "").trim().toUpperCase();
   const classifier = o.classifier ?? catalogClassifier(DEFAULT_DICTIONARY, DEFAULT_MAPPINGS);
-  const cls = classifier({ providerId, categoryId: t.categoryId, price: num(t.priceValue), durationMinutes: t.durationMinutes, title: htmlToText(title), cities: cityName ? [cityName] : undefined, languages });
+  const cls = classifier({ id: t.id, providerId, categoryId: t.categoryId, price: num(t.priceValue), durationMinutes: t.durationMinutes, title: htmlToText(title), cities: cityName ? [cityName] : undefined, languages });
   return {
     translation: { title, brief: tr?.brief ?? null, description: tr?.description ?? null },
     city: { slug: t.city.slug ?? "", name: cityName },
     country: { code: iso2, name: cityLabel(t.country.translations, o.lang) ?? "" },
     lang: o.lang,
     taxonomy: taxonomyBlock({ formato: cls.formato, temas: (cls.temas ?? []) as Parameters<typeof taxonomyBlock>[0]["temas"], atributos: cls.atributos ?? [] }, { proveedor: providerId, lang: o.lang, decision11: taxonomyBlockEnabled(o.env) }),
-    map: fichaMapView(parseCoords(t.meetingPoint?.coordinates ?? null), { lat: t.city.lat ?? null, lng: t.city.lng ?? null }, o.env),
+    map: fichaMapView(parseCoords(t.meetingPoint?.coordinates ?? null), { id: t.city.id, lat: t.city.lat ?? null, lng: t.city.lng ?? null }, o.env),
   };
 }
 
@@ -134,7 +134,8 @@ export function tourFichaInput(s: TourFichaSource, o: TourFichaOptions): TangolI
     seasonMonths: parseSeasonMonths(p.seasonMonths), // REQ-11434 (0047; sin la columna, [] y la fila no sale)
   };
   const languages = Array.isArray(row.guideLanguages) ? row.guideLanguages.map((l) => String(l)) : null;
-  return { row: aplicarPractica(row, o.lang === "es" ? null : s.practica ?? null) /* REQ-11704 */, ...commonInput(s, o, providerId, languages), optionRecords: s.options ?? [] }; // REQ-10944
+  const textosEs = [(t.translations ?? []).find((x) => x.language === "es")?.description ?? null, row.providerNotes]; // REQ-11775: la edad se lee en español en todos los idiomas
+  return { row: aplicarPractica(row, o.lang === "es" ? null : s.practica ?? null) /* REQ-11704 */, ...commonInput(s, o, providerId, languages), textosEs, optionRecords: s.options ?? [] }; // REQ-10944
 }
 
 /**
@@ -163,7 +164,8 @@ export function freetourFichaInput(s: TourFichaSource, o: TourFichaOptions): Fre
     availabilityRules: json(p.availabilityRules) ?? t.availabilityRules ?? null, // REQ-10925
   };
   const languages = Array.isArray(row.guideLanguages) ? row.guideLanguages.map((l) => String(l)) : null;
-  return { row, ...commonInput(s, o, providerId, languages) };
+  const textosEs = [(t.translations ?? []).find((x) => x.language === "es")?.description ?? null, row.providerNotes ?? null, row.physicalRequirements ?? null]; // REQ-11836
+  return { row, ...commonInput(s, o, providerId, languages), textosEs };
 }
 
 /**

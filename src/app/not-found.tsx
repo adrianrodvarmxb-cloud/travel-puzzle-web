@@ -10,6 +10,11 @@ const TEXT = {
     en: { title: "We couldn't find this page", body: "The link may be incomplete or the page may no longer exist. If you're looking for your booking, open the link in your confirmation email.", home: 'Go to home', tours: 'See experiences', help: 'Need help? Message us on WhatsApp' },
 };
 
+// REQ-12364: la pestaña no debe decir el título del inicio.
+export async function generateMetadata() {
+    return { title: TEXT[(await getRouteLanguage()) === 'es' ? 'es' : 'en'].title };
+}
+
 export default async function NotFound() {
     const lang = (await getRouteLanguage()) === 'es' ? 'es' : 'en';
     const t = TEXT[lang];
@@ -20,7 +25,8 @@ export default async function NotFound() {
     return (
         <div className="min-h-screen bg-background relative">
             <Navbar />
-            <div
+            {/* REQ-12286 */}
+            <main
                 className="relative min-h-[calc(100vh-64px)] flex justify-center pt-16"
                 style={{ backgroundImage: 'url(/404-background.png)', backgroundSize: 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' }}
             >
@@ -40,7 +46,7 @@ export default async function NotFound() {
                         </a>
                     )}
                 </div>
-            </div>
+            </main>
             <SiteFooter contact={{ whatsapp: contact.whatsapp, email: env.EMAIL_REPLY_TO || undefined, socials: contact.socials }} helpEnabled={isHelpVisible(env.BOOKINGS_ENABLED)} />
         </div>
     );

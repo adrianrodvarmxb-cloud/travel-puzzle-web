@@ -14,6 +14,8 @@ export interface SolicitudCliente {
   adults: number; children: number; infants: number; email: string; phone: string;
   /** REQ-11181: para leer la política de su ficha y la hora de salida. */
   tripId?: string; time?: string;
+  /** REQ-12341: zona horaria del destino (IANA), para contar el plazo. */
+  zona?: string | null;
   /** REQ-11225: notas internas; de ellas solo sale la línea de adicionales elegidos (`addonsFromNotes`). */
   notes?: string;
   /** REQ-11411: confirmación del padre, madre o tutor guardada con la reserva (REQ-11410). */
@@ -31,8 +33,9 @@ export interface PagoCliente { requestId: string; kind: string; amountCentavos: 
 export type Verificacion = { ok: true; via: "telefono" | "folio_y_correo"; ids: string[] } | { ok: false; pide: "folio_y_correo" };
 
 const digitos = (s: string) => s.replace(/\D/g, "");
-// México: 52 o 521 + 10 dígitos; se comparan los últimos 10.
-export const mismoTelefono = (a: string, b: string) => { const x = digitos(a), y = digitos(b); return x.length >= 10 && y.length >= 10 && x.slice(-10) === y.slice(-10); };
+// REQ-12255: número completo. Solo México se escribe de varias formas (10 dígitos, +52 o +521).
+const internacional = (s: string) => { const d = digitos(s).replace(/^00/, ""); return d.length === 10 ? `52${d}` : d.replace(/^521(\d{10})$/, "52$1"); };
+export const mismoTelefono = (a: string, b: string) => { const x = internacional(a); return x.length >= 11 && x === internacional(b); };
 
 // REQ-11175 (REQ-3357)
 export function verificarTitular(q: { telefono?: string; folio?: string; correo?: string }, solicitudes: SolicitudCliente[]): Verificacion {
@@ -110,8 +113,8 @@ export function queSiguePagada(s: SolicitudCliente, sv: ReturnType<typeof datosS
 // REQ-11214 (PO, 11-12-2026 00:05 CDMX: «Mila debe tener visibilidad de todo»): la etapa del dinero de cada reserva (retenida,
 // cobrada, ya pagada al proveedor, devolución pedida o devuelta, reembolsada) para explicarle al titular en qué va su reembolso.
 // `liq` undefined = no se pudo leer (no se inventa la etapa); null = sin registro del proveedor.
-export function resumenReserva(s: SolicitudCliente, pagos: PagoCliente[], ahora: Date, politica?: CancellationPolicy | null, pases?: EntregaPases | null, liq?: Liquidacion | null, servicio?: ReturnType<typeof datosServicio>) {
-  const evaluacion = politica && s.status !== "closed" ? evaluarPolitica(politica, { date: s.date, time: s.time }, ahora) : null;
+export function resumenReserva(s: SolicitudCliente, pagos: PagoCliente[], ahora: Date, politica?: CancellationPolicy | null, pases?: EntregaPases | null, liq?: Liquidacion | null, servicio?: ReturnType<typeof datosServicio>, via?: "telefono" | "folio_y_correo") {
+  const evaluacion = politica && s.status !== "closed" ? evaluarPolitica(politica, { date: s.date, time: s.time, zona: s.zona }, ahora) : null;
   const mios = pagos.filter((p) => p.requestId === s.id).map((p) => ({ id: p.requestId, status: p.status, amountCentavos: p.amountCentavos, paymentIntent: null }));
   const etapa = liq === undefined ? null : etapaDinero(mios, liq);
   return {
@@ -135,7 +138,10 @@ export function resumenReserva(s: SolicitudCliente, pagos: PagoCliente[], ahora:
       if (p.status === "held") return { ...base, estado: "tarjeta retenida, sin cargo todavía" };
       if (p.status === "released") return { ...base, estado: "retención liberada, sin cargo" };
       if (p.status === "refunded") return { ...base, estado: "reembolsado al mismo medio de pago" }; // REQ-11193
-      if (p.status === "pending" && p.expiresAt > ahora) return { ...base, estado: "pendiente", liga: p.checkoutUrl };
+      // REQ-12488 (F89): el teléfono lo escribe quien llena el formulario y nadie lo verifica; con solo eso no sale la liga.
+      if (p.status === "pending" && p.expiresAt > ahora) return { ...base, estado: "pendiente", ...(via === "telefono"
+        ? { comoPagar: "La liga de pago llegó a tu correo. Si no la encuentras, dame tu folio y el correo de la reserva y te la mando." }
+        : { liga: p.checkoutUrl }) };
       if (p.status === "pending") return { ...base, estado: "liga vencida" };
       return { ...base, estado: p.status };
     }),

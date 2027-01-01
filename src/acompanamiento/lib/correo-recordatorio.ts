@@ -8,7 +8,7 @@
 import { esc, kit, renderShell, supportCard, whatsappUrl, UI, BOTON_MILA, mensajeMila } from "@/notifications/lib/email-layout"; // REQ-11178
 import { BRAND as B } from "@/notifications/lib/brand";
 import { assistanceFor } from "@/booking/lib/destination-assistance";
-import { contactosHtml, contactosTexto, contactosVoucher, filaOperador, telefonoOperador } from "@/booking/lib/contactos-voucher"; // REQ-11191 REQ-11133
+import { contactosHtml, contactosTexto, contactosVoucher, filaOperador, telefonoOperador, telOperadorDe } from "@/booking/lib/contactos-voucher"; // REQ-11191 REQ-11133
 import { fechaLarga } from "@/tangol/lib/voucher";
 import { reembolsoTotal } from "@/payments/lib/reembolso-total"; // REQ-11403
 
@@ -40,6 +40,8 @@ export interface RecordatorioInput {
   calendario?: { google: string; outlook: string } | null;
   /** REQ-11789: viaje bajo solicitud: sin «todo el día» ni «tour», y sin afirmar un plazo de cancelación. */
   bajoSolicitud?: boolean;
+  /** REQ-11872: teléfono 24 h que el operador dio al confirmar; manda sobre el de su expediente. */
+  emergencia?: { telefono: string } | null;
   /** REQ-11789: el puente con el proveedor está encendido: se invita a escribirle por Mila. */
   puente?: boolean;
   logoUrl: string;
@@ -162,7 +164,7 @@ export function correoRecordatorio(i: RecordatorioInput): { subject: string; htm
   const t = T[i.lang];
   const a = assistanceFor(i.proveedor);
   const operador = a?.operator ?? i.operador?.trim() ?? null;
-  const telOp = telefonoOperador(i.proveedor); // REQ-11191: asistencia autorizada o expediente
+  const telOp = telOperadorDe(i.emergencia) ?? telefonoOperador(i.proveedor); // REQ-11191: asistencia autorizada o expediente
   const tel = telOp?.telefono ?? null;
   const subject = t.subject[i.variante](i.tourTitle, i.ref);
   const rows: [string, string][] = [

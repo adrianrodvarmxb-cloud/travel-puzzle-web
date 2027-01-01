@@ -39,7 +39,8 @@ export function ProviderDateCalendar({ view, selectHref, selected = null, onSele
                 >
                     <ChevronLeftIcon className="h-5 w-5" />
                 </button>
-                <span className="rounded-full bg-muted px-4 py-1.5 text-sm font-medium capitalize">{mes.label}</span>
+                {/* REQ-12270: solo la primera letra; la clase anterior escribía «Abril De 2027». */}
+                <span aria-live="polite" /* REQ-12360 */ className="rounded-full bg-muted px-4 py-1.5 text-sm font-medium inline-block first-letter:uppercase">{mes.label}</span>
                 <button
                     type="button"
                     onClick={() => setI((n) => Math.min(view.months.length - 1, n + 1))}
@@ -75,12 +76,14 @@ export function ProviderDateCalendar({ view, selectHref, selected = null, onSele
                             }`;
                             const contenido = (
                                 <>
+                                    <span className="sr-only">{`${view.weekdays[k % 7]} `}</span>
                                     <span className="text-sm font-medium leading-none">{c.day}</span>
+                                    <span className="sr-only">{` ${mes.label}${c.bookable ? '' : `, ${view.copy.closed}`}`}</span>{/* REQ-11982 y REQ-12360: el nombre del día lleva el mes y si no hay salida */}
                                     {c.price && <span className={`mt-1 block text-[11px] leading-none ${elegido ? 'text-white/90' : 'text-muted-foreground'}`}>{c.price}</span>}
                                     {/* REQ-11458: la moneda del proveedor bajo los pesos finales; REQ-11599: a 11 px. */}
                                     {c.price && c.sub && <span data-precio-proveedor className={`mt-0.5 block text-[11px] leading-none ${elegido ? 'text-white/80' : 'text-muted-foreground/80'}`}>{c.sub}</span>}
                                     {/* REQ-10863 (G3): se ofrece sin precio publicado; se dice, no se inventa. */}
-                                    {!c.price && c.quote && <span className="mt-1 block text-[11px] leading-tight text-muted-foreground">{view.copy.quote}</span>}
+                                    {!c.price && c.quote && <span className="mt-1 block hyphens-auto break-words px-px text-[11px] leading-tight tracking-tighter text-muted-foreground">{view.copy.quote}</span>}
                                     {/* REQ-11228: puntito ligero en los días con recargo o adicional especial. */}
                                     {c.special && <span data-especial aria-hidden="true" className={`mt-0.5 block h-1.5 w-1.5 rounded-full ${elegido ? 'bg-white' : 'bg-[#EAF54F]'}`} />}
                                 </>
@@ -89,7 +92,7 @@ export function ProviderDateCalendar({ view, selectHref, selected = null, onSele
                                 'data-ofrecido': c.bookable ? 'true' : 'false',
                                 'data-elegido': elegido ? 'true' : undefined,
                                 'aria-current': elegido ? ('date' as const) : undefined,
-                                title: c.bookable ? [c.price ?? (c.quote ? view.copy.quote : undefined), c.special ? view.copy.special : undefined].filter(Boolean).join(' · ') || undefined : view.copy.closed,
+                                title: c.bookable ? [c.price ?? (c.quote ? view.copy.quote : undefined), c.special ? view.copy.special : undefined].filter(Boolean).join(' · ') || undefined : c.why ?? view.copy.closed,
                                 className: clase,
                             };
                             if (boton) return <button key={c.date} type="button" data-fecha={c.date} onClick={() => onSelect!(c.date)} {...comunes}>{contenido}</button>;
@@ -103,6 +106,10 @@ export function ProviderDateCalendar({ view, selectHref, selected = null, onSele
                 )}
             </div>
 
+            {/* REQ-10914: visible también en celular, donde no hay `title`. */}
+            {mes.why && <p className="text-xs text-muted-foreground">{mes.why}</p>}
+            {mes.quote && <p className="text-xs text-muted-foreground">{mes.quote}</p>}
+            {view.terms && <p className="text-xs text-muted-foreground">{view.terms}</p>}
             <p className="text-xs text-muted-foreground">{view.copy.note}</p>
             {view.copy.special && (
                 <p data-leyenda-especial className="flex items-center gap-2 text-xs text-muted-foreground"><span aria-hidden="true" className="inline-block h-1.5 w-1.5 shrink-0 rounded-full bg-[#EAF54F]" />{view.copy.special}</p>

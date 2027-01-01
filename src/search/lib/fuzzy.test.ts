@@ -131,3 +131,25 @@ describe("REQ-285 orden de resolución y lo que NO se corrige", () => {
     expect(JSON.stringify(r("Barselona"))).toBe(JSON.stringify(r("Barselona")));
   });
 });
+
+describe("REQ-11825: erratas en palabras que no son destinos", () => {
+  const d = buildFuzzyDict([...entries, ...city(["paris"], "free tour montmartre", 3), ...city(["paris"], "torre eiffel"), ...city(["tours"], "castillos del loira"), ...city(["el calafate"], "kayak perito moreno", 2)]);
+  const x = (q: string, extra?: Set<string>) => resolveFuzzy(q, d, curated, extra);
+  it("REQ-11825: «montmarte», «perito morreno» y «roma coliceo» encuentran su tour", () => {
+    expect(x("montmarte")).toEqual({ text: "montmartre", changes: [{ from: "montmarte", to: "montmartre", kind: "word" }], suggestions: [] });
+    expect(x("perito morreno").text).toBe("perito moreno");
+    expect(x("roma coliceo").text).toBe("roma coliseo");
+  });
+  it("REQ-11825: «toure eiffel» es la torre, no la ciudad de Tours", () => {
+    expect(x("toure eiffel").text).toBe("torre eiffel");
+  });
+  it("REQ-11825: una palabra de un viaje, atracción o guía no es errata, y también sirve para corregir", () => {
+    expect(x("kuelap", new Set(["kuelap"])).changes).toEqual([]);
+    expect(x("kuelab", new Set(["kuelap"])).text).toBe("kuelap");
+  });
+  it("REQ-11825: las palabras de 4 letras y las que se están escribiendo no se tocan («visa», «montmar»); un plural tampoco es errata", () => {
+    expect(x("glaciares kayaks").changes).toEqual([]);
+    expect(x("visa").changes).toEqual([]);
+    expect(x("montmar").changes).toEqual([]);
+  });
+});

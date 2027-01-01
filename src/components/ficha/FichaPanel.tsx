@@ -18,16 +18,16 @@ import type { AddLocator } from '@/cart/lib/add-request';
  * REQ-10921: la guía de propina del free tour va bajo el texto de pago. REQ-10922: el aviso de política de pago de FREETOUR (tour de pago) también. «Agregar» sin `onAdd` no pinta nada (el carrito en servidor llega con la ola 10, REQ-10602).
  */
 // REQ-11163: con `cart` (qué ficha es) «Agregar» abre fecha y personas y guarda en el carrito en servidor; `onAdd` sigue igual.
-export function FichaPanel({ panel, lang, controls, onAdd, cart, viaje }: { panel: PanelView; lang: FichaLang; controls: BookingControls; onAdd?: (ref: string, quote: boolean) => void; cart?: AddLocator; /** REQ-11723 */ viaje?: ViajeParaAgregar }) {
+export function FichaPanel({ panel, lang, controls, onAdd, cart, viaje, mila }: { panel: PanelView; lang: FichaLang; controls: BookingControls; onAdd?: (ref: string, quote: boolean) => void; cart?: AddLocator; /** REQ-11723 */ viaje?: ViajeParaAgregar; /** REQ-11807: «Mila arma mi viaje»; reemplaza a «Escribir a Mila», no se suma. */ mila?: React.ReactNode }) {
     const advisor = <AdvisorLink view={panel.advisor} />;
     return (
-        <PricePanel price={panel.price} cancellation={panel.cancellation}>
+        <PricePanel price={panel.price} cancellation={panel.cancellation} tabla={panel.tabla}>
             <BookingControl plan={panel.plan} lang={lang} controls={controls} fallback={advisor} />
             <PaymentNote view={panel.payment} />
             <TipGuideNote view={panel.tipGuide} />{/* REQ-10921 */}
             <PaidPolicyPanelNote view={panel.paidPolicy} />{/* REQ-10922 */}
             {onAdd ? <AddToTripButton view={panel.addToTrip} onAdd={onAdd} /> : cart && <AddToTripForm view={panel.addToTrip} locator={cart} viaje={viaje} />}
-            {panel.plan.control !== 'advisor' && controls[panel.plan.control] && <AdvisorLink view={panel.advisor} compact />}
+            {panel.plan.control !== 'advisor' && controls[panel.plan.control] && (mila ?? <AdvisorLink view={panel.advisor} compact />)}
         </PricePanel>
     );
 }

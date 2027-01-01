@@ -37,6 +37,8 @@ export interface CustomerReviewDeps {
   tourTitle(tourExternalId: number | null): Promise<string | null>;
   /** Manda el aviso interno (a info@). */
   notify(email: { subject: string; html: string; text: string }): Promise<unknown>;
+  /** REQ-12262: tope de avisos por reserva; la reseña se guarda siempre. */
+  permitirAviso?(ref: string): Promise<boolean>;
 }
 
 export type PageState =
@@ -50,16 +52,21 @@ export async function reviewPageState(token: string, d: CustomerReviewDeps): Pro
   if (!TOKEN_PATTERN.test(token)) return { kind: "not_found" };
   const record = await d.findBooking(token);
   if (!record) return { kind: "not_found" };
-  if (record.status === "canceled" || record.status === "rejected") return { kind: "not_allowed" };
+  if (["canceled", "rejected", "cancel_requested"].includes(record.status)) return { kind: "not_allowed" }; // REQ-12267
   if (!canReview(record, d.now)) return { kind: "too_early", record };
   return { kind: "ready", record, existing: await d.findReviewByRef(record.refNumber) };
 }
 
 const site = (d: Pick<CustomerReviewDeps, "siteUrl">) => d.siteUrl.replace(/\/+$/, "");
 
+type Firmable = Pick<StoredReview, "id" | "rate" | "content" | "displayName">;
+// REQ-12267 (F74): publicar queda firmado sobre lo que el moderador leyó; si la reseña se edita, el enlace deja de servir.
+const firmado = (action: "publish" | "hide", r: Firmable) => (action === "publish" ? `publish:${r.id}:${JSON.stringify([r.rate, r.content, r.displayName])}` : `hide:${r.id}`);
+
 /** Enlace firmado para publicar u ocultar una reseña (correo y panel). REQ-11405: lo reusan las reseñas de viajes. */
-export async function moderationUrl(d: Pick<CustomerReviewDeps, "secret" | "siteUrl">, id: string, action: "publish" | "hide", exp: number) {
-  const sig = await signLink(d.secret, `${action}:${id}`, exp);
+export async function moderationUrl(d: Pick<CustomerReviewDeps, "secret" | "siteUrl">, review: Firmable, action: "publish" | "hide", exp: number) {
+  const id = review.id;
+  const sig = await signLink(d.secret, firmado(action, review), exp);
   return `${site(d)}/resenas/moderar?id=${encodeURIComponent(id)}&a=${action}&exp=${exp}&sig=${sig}`;
 }
 
@@ -89,6 +96,7 @@ export async function submitReview(input: ReviewInput, d: CustomerReviewDeps): P
     language: record.language ?? "es",
     tourDate: record.eventDate,
   });
+  if (d.permitirAviso && !(await d.permitirAviso(record.refNumber))) return "saved"; // REQ-12262
   try {
     const exp = d.now.getTime() + LINK_TTL_MS;
     const email = buildReviewAlertEmail({
@@ -101,8 +109,8 @@ export async function submitReview(input: ReviewInput, d: CustomerReviewDeps): P
       customerName: `${record.firstName} ${record.lastName}`.trim(),
       customerEmail: record.email,
       customerPhone: record.phone,
-      publishUrl: await moderationUrl(d, saved.id, "publish", exp),
-      hideUrl: await moderationUrl(d, saved.id, "hide", exp),
+      publishUrl: await moderationUrl(d, saved, "publish", exp),
+      hideUrl: await moderationUrl(d, saved, "hide", exp),
       adminUrl: await adminUrl(d),
       logoUrl: `${site(d)}/brand/logo-tp-oscuro.png`,
     });
@@ -122,9 +130,9 @@ export async function moderateReview(
   ctx: { adminSession?: boolean } = {}
 ): Promise<ModerateResult> {
   // REQ-11021: vale la firma de ESA acción (botón del correo) o una sesión ADMIN (panel); la firma «admin» del panel ya no.
-  const ok = ctx.adminSession === true || (await verifyLink(d.secret, `${q.action}:${q.id}`, q.exp, q.sig, d.now));
-  if (!ok) return "invalid";
   const review = await d.findReviewById(q.id);
+  const ok = ctx.adminSession === true || (await verifyLink(d.secret, firmado(q.action, review ?? { id: q.id, rate: 0, content: "", displayName: "" }), q.exp, q.sig, d.now));
+  if (!ok) return "invalid";
   if (!review) return "not_found";
   if (q.action === "publish" && !review.consent) return "no_consent";
   await d.setStatus(q.id, q.action === "publish" ? "published" : "hidden");
@@ -132,7 +140,7 @@ export async function moderateReview(
 }
 
 /** Enlaces firmados para los botones de una reseña (los usa el panel). */
-export async function moderationLinks(id: string, d: CustomerReviewDeps) {
+export async function moderationLinks(review: Firmable, d: CustomerReviewDeps) {
   const exp = d.now.getTime() + LINK_TTL_MS;
-  return { publish: await moderationUrl(d, id, "publish", exp), hide: await moderationUrl(d, id, "hide", exp) };
+  return { publish: await moderationUrl(d, review, "publish", exp), hide: await moderationUrl(d, review, "hide", exp) };
 }

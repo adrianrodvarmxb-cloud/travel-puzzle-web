@@ -32,6 +32,8 @@ export interface TripReviewDeps {
   findReviewByRef(refNumber: string): Promise<StoredReview | null>;
   saveReview(data: ReviewDraft): Promise<StoredReview>;
   notify(email: { subject: string; html: string; text: string }): Promise<unknown>;
+  /** REQ-12262: tope de avisos por reserva; la reseña se guarda siempre. */
+  permitirAviso?(ref: string): Promise<boolean>;
   /** Folios de las solicitudes de un viaje. */
   listRefsForTrip(tripId: string): Promise<string[]>;
   /** Reseñas de esos folios (el filtro final de publicadas y con permiso es puro). */
@@ -85,12 +87,13 @@ export async function submitTripReview(
     language: r.language === "en" ? "en" : "es",
     tourDate: r.date,
   });
+  if (d.permitirAviso && !(await d.permitirAviso(r.ref))) return "saved"; // REQ-12262
   try {
     const exp = d.now.getTime() + LINK_TTL_MS;
     await d.notify(buildReviewAlertEmail({
       rate: saved.rate, content: saved.content, displayName: saved.displayName, consent: saved.consent,
       tourTitle: r.tripTitle, refNumber: r.ref, customerName: `${r.firstName} ${r.lastName}`.trim(), customerEmail: r.email, customerPhone: r.phone,
-      publishUrl: await moderationUrl(d, saved.id, "publish", exp), hideUrl: await moderationUrl(d, saved.id, "hide", exp),
+      publishUrl: await moderationUrl(d, saved, "publish", exp), hideUrl: await moderationUrl(d, saved, "hide", exp),
       adminUrl: await adminUrl(d), logoUrl: `${d.siteUrl.replace(/\/+$/, "")}/brand/logo-tp-oscuro.png`,
     }));
   } catch (error) {

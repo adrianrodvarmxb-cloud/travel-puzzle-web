@@ -5,14 +5,15 @@ const BRAND = SITE_META.name;
 
 // REQ-099
 // REQ-173: «experiencias» en lugar de «tours» (PO, 6 nov 2026).
-export const HOME_TITLE = `${BRAND} – Free tours, experiencias y traslados en todo el mundo`;
+// REQ-12200: con costo primero; reemplaza el orden del 6-11-2026 (REQ-173).
+export const HOME_TITLE = `${BRAND} – Experiencias, traslados y free tours en todo el mundo`;
 
 const list = (xs: string[]) => (xs.length <= 1 ? xs.join("") : `${xs.slice(0, -1).join(", ")} y ${xs[xs.length - 1]}`);
 
 // REQ-099: description de la home con los destinos principales.
 export function homeDescription(destinations: string[]): string {
   const where = destinations.length ? ` en ${list(destinations)}` : " en todo el mundo";
-  return clip(`Free tours, experiencias y traslados${where}, con guías locales y un asesor en español por WhatsApp.`);
+  return clip(`Experiencias, traslados y free tours${where}, con guías locales y Mila, asistente con IA, por WhatsApp.`);
 }
 
 // REQ-11273 (sitelinks, como en Valor Proyectos): toda página indexable lleva «Sección | Travel Puzzle». El separador

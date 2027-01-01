@@ -27,7 +27,7 @@ export const zSignup = z.object({
   idioma: z.enum(["es", "en", "pt", "fr", "de", "it"]).default("es"), // REQ-11673
   adultos: z.number().int().min(1).max(20),
   menores: z.number().int().min(0).max(20).default(0),
-  nombre: z.string().trim().min(2).max(80),
+  nombre: z.string().trim().min(2).max(80).regex(/^[^\r\n<>]*$/).refine((n) => !/:\/\/|www\./i.test(n)), // REQ-12262: el nombre abre el correo de aviso
   email: z.string().trim().toLowerCase().email().max(120),
   whatsapp: z.string().max(30).optional().nullable(),
   /** El cliente marcó «Avísame también por WhatsApp». Sin marca, el número no se guarda. */

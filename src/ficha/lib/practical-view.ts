@@ -4,9 +4,11 @@
  * decisión 28, REQ-10606) y 12 «Opciones y precios» (tarjetas por opción, con y sin traslado; oculto con una sola).
  * Los adicionales del proveedor llegan en la ola 12 (REQ-10636). Sin dato, el bloque no sale; nunca «N/D». Puro.
  */
+import { etiquetaConfort } from "@/ficha/lib/confort";
 import type { FichaLang, FichaMeeting, FichaOption } from "./model";
 import { formatAmount, localPrice, localPriceUrl, type FxTable } from "./local-price";
 import { meetingGroups, type MeetingGroup } from "./meeting-groups";
+import { unidadPrecio } from "./unidad-precio";
 
 const clean = (items: string[]) => [...new Set(items.map((s) => s.trim()).filter(Boolean))];
 
@@ -50,6 +52,8 @@ export function meetingView(m: FichaMeeting, text?: string | null): MeetingView 
 }
 
 export interface OptionCard {
+  /** REQ-12302: nivel de confort del hotel; solo con la bandera. */
+  level?: string;
   id: string;
   name: string;
   /** REQ-10997 (pedido de ficha D2/F7): salidas de la opción como etiquetas («09:00 · 10:00…»); vacío si no hay hora. */
@@ -92,7 +96,7 @@ const timeInName = (name: string): string | null => {
 };
 
 // REQ-10830 REQ-10879 REQ-10997
-export function optionCards(options: FichaOption[], lang: FichaLang, opts: { localCurrency?: boolean; /** REQ-11211 */ cobroStripe?: boolean; /** REQ-11458 */ fx?: FxTable | null } = {}): OptionCard[] {
+export function optionCards(options: FichaOption[], lang: FichaLang, opts: { localCurrency?: boolean; /** REQ-11211 */ cobroStripe?: boolean; /** REQ-11458 */ fx?: FxTable | null; /** REQ-12302 */ confort?: boolean } = {}): OptionCard[] {
   if (options.length <= 1) return [];
   const c = OPTION_COPY[lang] ?? OPTION_COPY.es;
   const cards: OptionCard[] = options
@@ -107,7 +111,7 @@ export function optionCards(options: FichaOption[], lang: FichaLang, opts: { loc
       id: o.id,
       name: o.name.trim(),
       startTimes: o.startTime?.trim() ? [o.startTime.trim()] : timeInName(o.name) ? [timeInName(o.name) as string] : [], // REQ-11085
-      priceLabel: pesos ? pesos.text : o.price && o.price.amount > 0 ? `${formatAmount(o.price.amount, o.price.currency, lang)} ${c.per[o.price.per]}` : null,
+      priceLabel: pesos ? pesos.text : o.price && o.price.amount > 0 ? `${formatAmount(o.price.amount, o.price.currency, lang)} ${unidadPrecio(o.price, c.per, lang)}` : null,
       ...(pesos?.note ? { note: pesos.note } : {}),
       localUrl: opts.localCurrency && o.price && o.price.amount > 0 ? localPriceUrl(o.price, lang, { cobroStripe: opts.cobroStripe }) : null, // REQ-10879, REQ-11211
       transfer: o.transferIncluded === null ? null : o.transferIncluded ? c.withTransfer : c.withoutTransfer,
@@ -125,7 +129,9 @@ export function optionCards(options: FichaOption[], lang: FichaLang, opts: { loc
   }
   const grouped = [...groups.values()].map((g) => ({ ...g, startTimes: [...g.startTimes].sort(), startTime: g.startTimes.length === 1 ? g.startTimes[0] : null }));
   if (grouped.length === 1 && grouped[0].startTimes.length <= 1) return [];
-  return grouped;
+  if (!opts.confort) return grouped;
+  // REQ-12302: el nivel se calcula del nombre ya agrupado.
+  return grouped.map((g) => { const n = etiquetaConfort(g.name, lang); return n ? { ...g, level: n } : g; });
 }
 
 /** REQ-10997 (F7): con una sola tarjeta de salidas el bloque se llama «Horarios de salida»; si no, «Opciones y precios». */

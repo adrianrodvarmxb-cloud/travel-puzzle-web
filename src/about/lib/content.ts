@@ -17,10 +17,10 @@ interface Base { id: string; status: SectionStatus; eyebrow: string; title: stri
 export type AboutSection =
   | (Base & { kind: "story"; paragraphs: string[]; photo: { src: string; alt: string } | null; caption: string })
   | (Base & { kind: "cards"; cards: Card[] })
-  | (Base & { kind: "facts"; intro: string; rows: { label: string; value: string }[]; link: { label: string; href: string } })
+  | (Base & { kind: "facts"; intro: string; rows: { label: string; value: string; link?: { label: string; href: string } }[]; link: { label: string; href: string } })
   | (Base & { kind: "stats" })
   | (Base & { kind: "quote"; text: string })
-  | (Base & { kind: "team"; members: { name: string; role: string; photo: string | null }[]; note: string });
+  | (Base & { kind: "team"; members: { name: string; role: string; photo: string | null; trayectoria: string; linkedin?: string }[]; note: string });
 
 export interface AboutContent {
   eyebrow: string;
@@ -61,14 +61,18 @@ export function agencyFacts(terms: string = TERMINOS): { holder: string | null; 
   };
 }
 
-function factRows(lang: string): { label: string; value: string }[] {
+// REQ-12467: enlace al registro oficial de Profeco (RPCA), comprobado el 31-12-2026.
+const VERIFICAR_PROFECO: Record<SupportedLanguage, string> = { es: "Ver en el registro oficial de Profeco", en: "View it in Profeco's official registry", pt: "Ver no registro oficial da Profeco", fr: "Voir dans le registre officiel de la Profeco", de: "Im offiziellen Profeco-Register ansehen", it: "Vedi nel registro ufficiale della Profeco" };
+
+function factRows(lang: SupportedLanguage, t?: [titular: string, comercial: string, rnt: string, profeco: string]): Extract<AboutSection, { kind: "facts" }>["rows"] {
   const f = agencyFacts();
   const es = lang === "es";
+  const [titular, comercial, rnt, profeco] = t ?? (es ? ["Titular", "con nombre comercial", "Registro Nacional de Turismo", "Contrato de adhesión ante Profeco"] : ["Owner", "trading as", "National Tourism Registry (RNT)", "Consumer contract registered with Profeco"]);
   return [
-    f.holder && { label: es ? "Titular" : "Owner", value: es ? `${f.holder}, con nombre comercial Travel Puzzle` : `${f.holder}, trading as Travel Puzzle` },
-    f.rnt && { label: es ? "Registro Nacional de Turismo" : "National Tourism Registry (RNT)", value: f.rnt },
-    f.profeco && { label: es ? "Contrato de adhesión ante Profeco" : "Consumer contract registered with Profeco", value: es ? `No. ${f.profeco}` : `No. ${f.profeco}` },
-  ].filter((r): r is { label: string; value: string } => !!r);
+    f.holder && { label: titular, value: `${f.holder}, ${comercial} Travel Puzzle` },
+    f.rnt && { label: rnt, value: f.rnt },
+    f.profeco && { label: profeco, value: `No. ${f.profeco}`, link: { label: VERIFICAR_PROFECO[lang], href: `https://rpca.profeco.gob.mx/getDoc?p=${f.profeco}` } },
+  ].filter((r): r is Exclude<typeof r, null | ""> => !!r);
 }
 
 // REQ-11792 (PO, 22-12-2026, «Sí, los dos»): misión y visión aprobadas, en los 6 idiomas del sitio.
@@ -89,11 +93,11 @@ function proposito(lang: SupportedLanguage): AboutSection {
 const ES = (): AboutContent => ({
   eyebrow: "Nosotros",
   h1: "Nosotros",
-  lead: "Somos Travel Puzzle, una agencia de viajes mexicana. Te armamos tu viaje: te ayudamos a elegir tours y traslados en tu destino, y un asesor te acompaña por WhatsApp.",
+  lead: "Somos Travel Puzzle, una agencia de viajes mexicana. Te armamos tu viaje: te ayudamos a elegir tours y traslados en tu destino, y Mila, nuestra asistente con IA, te acompaña por WhatsApp.",
   breadcrumbHome: "Inicio",
   meta: {
     title: "Agencia de viajes mexicana: quiénes somos", // REQ-11611: la marca con lo que es, para la búsqueda «Travel Puzzle»
-    description: "Conoce Travel Puzzle, agencia de viajes mexicana: te ayudamos a elegir tours y traslados en tu destino, con un asesor por WhatsApp.",
+    description: "Conoce Travel Puzzle, agencia de viajes mexicana: te ayudamos a elegir tours y traslados en tu destino, con Mila, asistente con IA, por WhatsApp.",
   },
   sections: [
     {
@@ -111,7 +115,7 @@ const ES = (): AboutContent => ({
     {
       id: "como-trabajamos", kind: "cards", status: "aprobado", eyebrow: "Cómo trabajamos", title: "Así te ayudamos",
       cards: [
-        { title: "Tú eliges la ciudad y el tour", text: "Busca por ciudad y elige tu tour. Si quieres ayuda, un asesor de Travel Puzzle te propone tours y horarios para los días que tienes." },
+        { title: "Tú eliges la ciudad y el tour", text: "Busca por ciudad y elige tu tour. Si quieres ayuda, Mila, nuestra asistente con IA, te propone tours y horarios para los días que tienes." },
         { title: "Guías locales en cada destino", text: "Los tours los operan guías y agencias de cada ciudad. Nosotros te ayudamos a elegirlos y a reservarlos." },
         { title: "Hablas con Travel Puzzle", text: "Toda la comunicación sobre tus reservas es con nosotros, por WhatsApp o en info@travelpuzzle.com.mx, de 10:00 a 14:00 y de 16:00 a 20:00 horas." },
         { title: "Reglas a la vista", text: "Las condiciones de reserva y cancelación están publicadas antes de que reserves.", link: { label: "Términos y condiciones", href: "/terminos" } },
@@ -128,8 +132,8 @@ const ES = (): AboutContent => ({
       id: "equipo", kind: "team", status: "aprobado", eyebrow: "Equipo", title: "Socios fundadores",
       // REQ-11262 (PO, 11-12-2026): «A los dos nos pones como socios fundadores»; fotos de LinkedIn; cargos en inglés («CEO & Founder», PO 12-12 01:14 UTC).
       members: [
-        { name: "Claudia Leticia Rodríguez Laveaga", role: "CEO & Founder", photo: "/nosotros/claudia-rodriguez.jpg" },
-        { name: "Adrián Rodvar", role: "Co-Founder & Growth Marketing Director", photo: "/nosotros/adrian-rodvar.jpg" },
+        { name: "Claudia Leticia Rodríguez Laveaga", role: "CEO & Founder", photo: "/nosotros/claudia-rodriguez.jpg", trayectoria: "Viaja desde los 22 años y ha visitado más de 40 países." },
+        { name: "Adrián Rodvar", role: "Co-Founder & Growth Marketing Director", photo: "/nosotros/adrian-rodvar.jpg", trayectoria: "Antes, siete años en experiencia del cliente en Telmex (2016 a 2023).", linkedin: "https://www.linkedin.com/in/adrianrodvar/" },
       ],
       note: "",
     },
@@ -143,7 +147,7 @@ const ES = (): AboutContent => ({
 const EN = (): AboutContent => ({
   eyebrow: "About us",
   h1: "About us",
-  lead: "We are Travel Puzzle, a Mexican travel agency. We build your trip: we help you choose tours and transfers at your destination, and an advisor is with you on WhatsApp.",
+  lead: "We are Travel Puzzle, a Mexican travel agency. We build your trip: we help you choose tours and transfers at your destination, and Mila, our AI assistant, is with you on WhatsApp.",
   breadcrumbHome: "Home",
   meta: ES().meta, // REQ-243: metadatos solo en español (D7).
   sections: [
@@ -161,7 +165,7 @@ const EN = (): AboutContent => ({
     {
       id: "como-trabajamos", kind: "cards", status: "aprobado", eyebrow: "How we work", title: "How we help you",
       cards: [
-        { title: "You choose the city and the tour", text: "Search by city and pick your tour. If you want help, a Travel Puzzle advisor will suggest tours and times for the days you have." },
+        { title: "You choose the city and the tour", text: "Search by city and pick your tour. If you want help, Mila, our AI assistant, will suggest tours and times for the days you have." },
         { title: "Local guides at every destination", text: "Tours are run by guides and agencies in each city. We help you choose and book them." },
         { title: "You talk to Travel Puzzle", text: "All communication about your bookings is with us, on WhatsApp or at info@travelpuzzle.com.mx, from 10:00 to 14:00 and 16:00 to 20:00." },
         { title: "Clear rules", text: "Booking and cancellation conditions are published before you book.", link: { label: "Terms and conditions", href: "/terminos" } },
@@ -177,8 +181,8 @@ const EN = (): AboutContent => ({
     {
       id: "equipo", kind: "team", status: "aprobado", eyebrow: "Team", title: "Co-founders",
       members: [
-        { name: "Claudia Leticia Rodríguez Laveaga", role: "CEO & Founder", photo: "/nosotros/claudia-rodriguez.jpg" },
-        { name: "Adrián Rodvar", role: "Co-Founder & Growth Marketing Director", photo: "/nosotros/adrian-rodvar.jpg" },
+        { name: "Claudia Leticia Rodríguez Laveaga", role: "CEO & Founder", photo: "/nosotros/claudia-rodriguez.jpg", trayectoria: "Traveling since age 22, with more than 40 countries visited." },
+        { name: "Adrián Rodvar", role: "Co-Founder & Growth Marketing Director", photo: "/nosotros/adrian-rodvar.jpg", trayectoria: "Before that, seven years in customer experience at Telmex (2016 to 2023).", linkedin: "https://www.linkedin.com/in/adrianrodvar/" },
       ],
       note: "",
     },
@@ -186,12 +190,42 @@ const EN = (): AboutContent => ({
   ],
 });
 
-// REQ-11792: el resto de la página sigue en es/en; pt, fr, de e it llevan su misión y visión.
+type Resto = [eyebrow: string, lead: string, home: string, hEyebrow: string, hTitle: string, parrafos: string[], wEyebrow: string, wTitle: string, cards: [string, string][], terminos: string, sEyebrow: string, sTitle: string, aEyebrow: string, aTitle: string, aIntro: string, aLink: string, eEyebrow: string, eTitle: string, filas: [string, string, string, string]];
+
+// REQ-11931: traducción de cortesía de la página (es manda).
+const RESTO: Record<"pt" | "fr" | "de" | "it", Resto> = {
+  pt: ["Sobre nós", "Somos a Travel Puzzle, uma agência de viagens mexicana. Montamos sua viagem: ajudamos a escolher passeios e traslados no destino, e a Mila, nossa assistente com IA, acompanha você pelo WhatsApp.", "Início", "Nossa história", "Uma viajante que montava as próprias viagens", ["Claudia Leticia Rodríguez Laveaga, sócia fundadora e diretora da Travel Puzzle, viaja desde os 22 anos. Formada em Ciências da Comunicação pelo Tecnológico de Monterrey, com o primeiro salário cumpriu a meta que contava aos pais quando menina: conhecer a Europa. Ali começou sua paixão por viagens; hoje já visitou mais de 40 países.", "Durante anos montou os próprios roteiros: voos, hotéis, passeios e rotas de trem. Em 16 de maio de 2023, na Cidade do México, decidiu que essa experiência seria sua empresa: assim nasceu a Travel Puzzle, com Japão, Coreia e Tailândia como primeira oferta. Vinte dias depois Adrián Rodvar entrou como sócio fundador, à frente do crescimento e do marketing digital.", "Três meses depois já operava seus primeiros pacotes, a série «Descubre Japón by Travel Puzzle»."], "Como trabalhamos", "Assim ajudamos você", [["Você escolhe a cidade e o passeio", "Busque por cidade e escolha seu passeio. Se quiser ajuda, a Mila, nossa assistente com IA, propõe passeios e horários para os seus dias."], ["Guias locais em cada destino", "Os passeios são operados por guias e agências de cada cidade. Nós ajudamos a escolher e reservar."], ["Você fala com a Travel Puzzle", "Toda a comunicação sobre suas reservas é conosco, pelo WhatsApp ou em info@travelpuzzle.com.mx, das 10:00 às 14:00 e das 16:00 às 20:00."], ["Regras à vista", "As condições de reserva e cancelamento são publicadas antes de você reservar."]], "Termos e condições", "No site hoje", "O que você pode reservar hoje", "Dados da agência", "Quem está por trás", "Estes dados são os mesmos dos nossos Termos e condições (em espanhol).", "Ler os Termos e condições", "Equipe", "Sócios fundadores", ["Titular", "nome comercial", "Registro Nacional de Turismo (México)", "Contrato de adesão na Profeco"]],
+  fr: ["Qui sommes-nous", "Nous sommes Travel Puzzle, une agence de voyages mexicaine. Nous composons votre voyage : nous vous aidons à choisir visites et transferts à destination, et Mila, notre assistante IA, vous accompagne sur WhatsApp.", "Accueil", "Notre histoire", "Une voyageuse qui organisait ses propres voyages", ["Claudia Leticia Rodríguez Laveaga, cofondatrice et directrice de Travel Puzzle, voyage depuis ses 22 ans. Diplômée en sciences de la communication du Tecnológico de Monterrey, elle a utilisé son premier salaire pour atteindre le but qu’elle confiait à ses parents enfant : découvrir l’Europe. Sa passion du voyage est née là ; elle a aujourd’hui visité plus de 40 pays.", "Pendant des années, elle a préparé ses propres itinéraires : vols, hôtels, visites et trajets en train. Le 16 mai 2023, à Mexico, elle a décidé que cette expérience deviendrait son entreprise : ainsi est née Travel Puzzle, avec le Japon, la Corée et la Thaïlande comme première offre. Vingt jours plus tard, Adrián Rodvar l’a rejointe comme cofondateur, chargé de la croissance et du marketing digital.", "Trois mois plus tard, l’agence opérait déjà ses premiers séjours, la série « Descubre Japón by Travel Puzzle »."], "Notre méthode", "Comment nous vous aidons", [["Vous choisissez la ville et la visite", "Cherchez par ville et choisissez votre visite. Si vous voulez de l’aide, Mila, notre assistante IA, vous propose visites et horaires pour vos jours."], ["Des guides locaux à chaque destination", "Les visites sont assurées par des guides et des agences de chaque ville. Nous vous aidons à les choisir et à les réserver."], ["Vous parlez avec Travel Puzzle", "Toute la communication sur vos réservations passe par nous, sur WhatsApp ou à info@travelpuzzle.com.mx, de 10 h à 14 h et de 16 h à 20 h."], ["Des règles claires", "Les conditions de réservation et d’annulation sont publiées avant que vous réserviez."]], "Conditions générales", "Sur le site aujourd’hui", "Ce que vous pouvez réserver aujourd’hui", "Informations sur l’agence", "Qui est derrière", "Ces informations sont les mêmes que dans nos Conditions générales (en espagnol).", "Lire les Conditions générales", "Équipe", "Cofondateurs", ["Titulaire", "sous le nom commercial", "Registre national du tourisme (Mexique)", "Contrat type enregistré auprès de la Profeco"]],
+  de: ["Über uns", "Wir sind Travel Puzzle, ein mexikanisches Reisebüro. Wir stellen deine Reise zusammen: Wir helfen dir, Touren und Transfers am Reiseziel zu wählen, und Mila, unsere KI-Assistentin, begleitet dich über WhatsApp.", "Startseite", "Unsere Geschichte", "Eine Reisende, die ihre Reisen selbst plante", ["Claudia Leticia Rodríguez Laveaga, Mitgründerin und Leiterin von Travel Puzzle, reist seit ihrem 22. Lebensjahr. Nach dem Abschluss in Kommunikationswissenschaften am Tecnológico de Monterrey erfüllte sie sich mit dem ersten Gehalt das Ziel, von dem sie als Kind ihren Eltern erzählt hatte: Europa kennenlernen. Dort begann ihre Reiseleidenschaft; heute hat sie mehr als 40 Länder besucht.", "Jahrelang plante sie ihre Routen selbst: Flüge, Hotels, Touren und Bahnstrecken. Am 16. Mai 2023 beschloss sie in Mexiko-Stadt, aus dieser Erfahrung ihr Unternehmen zu machen: So entstand Travel Puzzle mit Japan, Korea und Thailand als erstem Angebot. Zwanzig Tage später kam Adrián Rodvar als Mitgründer dazu, verantwortlich für Wachstum und digitales Marketing.", "Drei Monate später führte sie bereits die ersten Reisepakete durch, die Reihe «Descubre Japón by Travel Puzzle»."], "So arbeiten wir", "So helfen wir dir", [["Du wählst Stadt und Tour", "Suche nach Stadt und wähle deine Tour. Wenn du Hilfe möchtest, schlägt dir Mila, unsere KI-Assistentin, Touren und Zeiten für deine Tage vor."], ["Lokale Guides an jedem Ziel", "Die Touren führen Guides und Agenturen der jeweiligen Stadt durch. Wir helfen dir beim Auswählen und Buchen."], ["Du sprichst mit Travel Puzzle", "Alles zu deinen Buchungen läuft über uns, auf WhatsApp oder unter info@travelpuzzle.com.mx, von 10:00 bis 14:00 und von 16:00 bis 20:00 Uhr."], ["Klare Regeln", "Die Buchungs- und Stornobedingungen stehen fest, bevor du buchst."]], "Allgemeine Geschäftsbedingungen", "Heute auf der Website", "Was du heute buchen kannst", "Angaben zur Agentur", "Wer dahintersteht", "Diese Angaben entsprechen unseren Geschäftsbedingungen (auf Spanisch).", "Geschäftsbedingungen lesen", "Team", "Gründer", ["Inhaberin", "Handelsname", "Nationales Tourismusregister (Mexiko)", "Mustervertrag bei der Profeco"]],
+  it: ["Chi siamo", "Siamo Travel Puzzle, un’agenzia di viaggi messicana. Componiamo il tuo viaggio: ti aiutiamo a scegliere tour e trasferimenti a destinazione, e Mila, la nostra assistente con IA, ti segue su WhatsApp.", "Home", "La nostra storia", "Una viaggiatrice che organizzava da sé i propri viaggi", ["Claudia Leticia Rodríguez Laveaga, socia fondatrice e direttrice di Travel Puzzle, viaggia da quando aveva 22 anni. Laureata in Scienze della comunicazione al Tecnológico de Monterrey, con il primo stipendio ha raggiunto l’obiettivo che da bambina raccontava ai genitori: conoscere l’Europa. Lì è nata la passione per i viaggi; oggi ha visitato più di 40 paesi.", "Per anni ha costruito i propri itinerari: voli, hotel, tour e tragitti in treno. Il 16 maggio 2023, a Città del Messico, ha deciso che quell’esperienza sarebbe diventata la sua azienda: è nata così Travel Puzzle, con Giappone, Corea e Thailandia come prima offerta. Venti giorni dopo si è unito Adrián Rodvar come socio fondatore, responsabile della crescita e del marketing digitale.", "Dopo tre mesi gestiva già i primi pacchetti, la serie «Descubre Japón by Travel Puzzle»."], "Come lavoriamo", "Così ti aiutiamo", [["Scegli la città e il tour", "Cerca per città e scegli il tuo tour. Se vuoi aiuto, Mila, la nostra assistente con IA, ti propone tour e orari per i tuoi giorni."], ["Guide locali in ogni destinazione", "I tour sono gestiti da guide e agenzie di ogni città. Noi ti aiutiamo a sceglierli e prenotarli."], ["Parli con Travel Puzzle", "Tutta la comunicazione sulle prenotazioni è con noi, su WhatsApp o a info@travelpuzzle.com.mx, dalle 10:00 alle 14:00 e dalle 16:00 alle 20:00."], ["Regole chiare", "Le condizioni di prenotazione e cancellazione sono pubblicate prima che tu prenoti."]], "Termini e condizioni", "Oggi sul sito", "Cosa puoi prenotare oggi", "Dati dell’agenzia", "Chi c’è dietro", "Questi dati sono gli stessi dei nostri Termini e condizioni (in spagnolo).", "Leggi i Termini e condizioni", "Team", "Soci fondatori", ["Titolare", "con nome commerciale", "Registro nazionale del turismo (Messico)", "Contratto tipo registrato presso la Profeco"]],
+};
+
+// REQ-11931: la trayectoria de cada socio, en el orden de «equipo».
+const TRAYECTORIA: Record<keyof typeof RESTO, [string, string]> = {
+  pt: ["Viaja desde os 22 anos e já visitou mais de 40 países.", "Antes, sete anos em experiência do cliente na Telmex (2016 a 2023)."],
+  fr: ["Elle voyage depuis ses 22 ans et a visité plus de 40 pays.", "Auparavant, sept ans dans l’expérience client chez Telmex (2016 à 2023)."],
+  de: ["Reist seit ihrem 22. Lebensjahr und hat über 40 Länder besucht.", "Zuvor sieben Jahre im Bereich Kundenerlebnis bei Telmex (2016 bis 2023)."],
+  it: ["Viaggia da quando aveva 22 anni e ha visitato più di 40 paesi.", "Prima, sette anni nella customer experience in Telmex (dal 2016 al 2023)."],
+};
+
+function traducida(lang: keyof typeof RESTO): AboutContent {
+  const [eyebrow, lead, home, hEyebrow, hTitle, parrafos, wEyebrow, wTitle, cards, terminos, sEyebrow, sTitle, aEyebrow, aTitle, aIntro, aLink, eEyebrow, eTitle, filas] = RESTO[lang];
+  const c = EN();
+  const cambios: Record<string, object> = {
+    historia: { eyebrow: hEyebrow, title: hTitle, paragraphs: parrafos },
+    proposito: proposito(lang),
+    "como-trabajamos": { eyebrow: wEyebrow, title: wTitle, cards: cards.map(([title, text], i) => ({ title, text, ...(i === 3 ? { link: { label: terminos, href: "/terminos" } } : {}) })) },
+    cifras: { eyebrow: sEyebrow, title: sTitle },
+    agencia: { eyebrow: aEyebrow, title: aTitle, intro: aIntro, rows: factRows(lang, filas), link: { label: aLink, href: "/terminos" } },
+    equipo: { eyebrow: eEyebrow, title: eTitle, members: c.sections.flatMap((s) => (s.kind === "team" ? s.members.map((m, i) => ({ ...m, trayectoria: TRAYECTORIA[lang][i] })) : [])) },
+  };
+  return { ...c, eyebrow, h1: eyebrow, lead, breadcrumbHome: home, sections: c.sections.map((s) => ({ ...s, ...cambios[s.id] }) as AboutSection) };
+}
+
+// REQ-11792, REQ-11931
 export function aboutContent(lang: string): AboutContent {
   if (lang === "es") return ES();
-  const c = EN();
-  if (!Object.hasOwn(PROPOSITO, lang)) return c;
-  return { ...c, sections: c.sections.map((s) => (s.id === "proposito" ? proposito(lang as SupportedLanguage) : s)) };
+  return Object.hasOwn(RESTO, lang) ? traducida(lang as keyof typeof RESTO) : EN();
 }
 
 /** D8: hay cifras que mostrar (si no, la sección «Hoy en el sitio» no sale ni siquiera con su título). */

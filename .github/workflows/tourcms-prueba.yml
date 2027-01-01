@@ -1,4 +1,5 @@
 # REQ-11174: prueba de punta a punta de la integración con TourCMS (Extime) SOLO en el canal de prueba 3930 de Palisis.
+# Con «cancelar_reserva» solo cancela esa reserva de prueba (REQ-12471).
 # Hace: límite de llamadas → productos → Show Tour → disponibilidad → reserva temporal → confirma → cancela por API.
 # El script se niega a correr contra cualquier canal que no sea el 3930. No toca el sitio ni la bandera EXTIME_TOURCMS_ENABLED.
 # La clave privada la carga el PO en GitHub (Settings → Secrets and variables → Actions → TOURCMS_API_KEY) y en Cloudflare
@@ -22,6 +23,19 @@ on:
       fecha:
         description: Fecha YYYY-MM-DD (vacío = dentro de 30 días)
         required: false
+      tarifas:
+        description: Tarifas y personas, p. ej. r1:1,r2:1 (vacío = 2 de r1)
+        required: false
+      dejar_confirmada:
+        description: Dejar la reserva confirmada, sin cancelar (REQ-12435)
+        type: boolean
+        default: false
+      ver_reserva:
+        description: Solo mostrar los códigos de estas referencias (separadas por coma); no crea ninguna
+        required: false
+      cancelar_reserva:
+        description: Solo cancelar esta referencia de reserva de prueba (REQ-12471); no crea ninguna
+        required: false
 permissions:
   contents: read
 jobs:
@@ -29,8 +43,8 @@ jobs:
     runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 22, cache: npm }
       - run: npm ci
       - name: Pruebas unitarias de la pieza
@@ -43,6 +57,10 @@ jobs:
           EXTIME_TOURCMS_CHANNEL_ID: "3930"
           TOUR: ${{ inputs.tour_id || '107' }}
           FECHA: ${{ inputs.fecha }}
+          TARIFAS: ${{ inputs.tarifas }}
+          DEJAR_CONFIRMADA: ${{ inputs.dejar_confirmada }}
+          VER_RESERVA: ${{ inputs.ver_reserva }}
+          CANCELAR_RESERVA: ${{ inputs.cancelar_reserva }}
         run: |
           if [ -z "$TOURCMS_API_KEY" ]; then echo "Falta el secreto TOURCMS_API_KEY en GitHub Actions"; exit 1; fi
           npx tsx src/scripts/tourcms-prueba.ts "$TOUR" $FECHA

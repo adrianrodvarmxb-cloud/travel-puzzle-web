@@ -2,6 +2,7 @@
  * Correo post-tour: pide la reseña (1 a 5 estrellas con un clic) y propone el siguiente plan.
  * Función pura, mismo marco visual que los demás correos.
  */
+import { ASISTENCIA_COPY } from "@/booking/lib/asistencia";
 import { BRAND as B } from "./brand";
 import { esc, kit, renderShell, supportCard, whatsappUrl, UI, MONO, type ContactInfo, BOTON_MILA, mensajeMila } from "./email-layout"; // REQ-11178
 import type { EmailLang } from "./booking-email";
@@ -148,6 +149,7 @@ export function buildReviewRequestEmail(d: ReviewEmailData) {
   const t = T[d.lang];
   const { N9, N8, LINE, SOFT, DIM } = UI;
   const { eyebrow, h2, status, primary } = kit();
+  const fuiUrl = `${d.reviewUrl.replace(/\/resena$/, "")}#asistencia`; // REQ-12446
   const writeUrl = `${d.reviewUrl}${d.reviewUrl.includes("?") ? "&" : "?"}write=1`;
   const waUrl = whatsappUrl(d.contact?.whatsapp, t.waText(d.refNumber, d.tourTitle));
   const sep = d.reviewUrl.includes("?") ? "&" : "?";
@@ -180,6 +182,7 @@ ${status(t.status, "#3DDC84", "#7CE3A1")}
 <div style="font-size:14px;line-height:1.55;color:#9AA3B5">${esc(t.writePlaceholder)}</div></a>
 <div style="margin-top:14px">${primary(writeUrl, t.writeCta)}</div>
 <p style="margin:14px 6px 0;font-size:13px;line-height:1.5;color:${B.muted};text-align:center">${esc(t.tip)}</p>
+<p style="margin:14px 6px 0;text-align:center"><a href="${esc(fuiUrl)}" style="font-size:14px;font-weight:700;color:${B.lightBlue}">${esc(ASISTENCIA_COPY[d.lang].pregunta)} →</a></p>
 </td></tr>
 
 ${renderCrossSellHtml(d.crossSell, eyebrow)}
@@ -216,6 +219,7 @@ ${supportCard({ eyebrow: eyebrow(t.support, DIM), title: t.help, subtitle: t.waS
     ...[5, 4, 3, 2, 1].map((n) => `${"★".repeat(n)} ${t.stars[n - 1]}: ${rateUrl(n)}`),
     "",
     `${t.writeCta}: ${writeUrl}`,
+    `${ASISTENCIA_COPY[d.lang].pregunta} ${fuiUrl}`,
     "",
     t.tip,
     ...crossSellText(d.crossSell),

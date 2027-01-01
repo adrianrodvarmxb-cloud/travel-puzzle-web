@@ -1,13 +1,15 @@
 /** Precios en pesos con la moneda original (gate E) y tipo de cambio FIX de Banxico (gate N). Puro. */
-export interface FxRates { USD: number; EUR: number; date: string }
-type Cur = "MXN" | "USD" | "EUR";
+// REQ-12452: la libra es opcional; sin su serie de Banxico no se convierte ni se cobra en libras.
+export interface FxRates { USD: number; EUR: number; GBP?: number; date: string }
+type Cur = "MXN" | "USD" | "EUR" | "GBP";
 
-const SYMBOL: Record<Cur, string> = { MXN: "$", USD: "$", EUR: "€" };
+const SYMBOL: Record<Cur, string> = { MXN: "$", USD: "$", EUR: "€", GBP: "£" };
 
 export function toMXN(amount: number, currency: Cur, rates: FxRates | null): number | null {
   if (currency === "MXN") return Math.ceil(amount);
-  if (!rates) return null;
-  return Math.ceil(amount * rates[currency]);
+  const rate = rates?.[currency];
+  if (!rate) return null;
+  return Math.ceil(amount * rate);
 }
 
 /**
@@ -26,8 +28,9 @@ export function fxCushionPct(raw: unknown): number {
 /** REQ-11211: pesos finales = monto × FIX × (1 + colchón), hacia arriba. La MISMA fórmula que cobra Stripe (chargeAmount). */
 export function finalMXN(amount: number, currency: Cur, rates: FxRates | null, cushionPct = FX_CUSHION_PCT_DEFAULT): number | null {
   if (currency === "MXN") return Math.ceil(amount);
-  if (!rates) return null;
-  return Math.ceil(Number((amount * rates[currency] * (1 + cushionPct / 100)).toFixed(6)));
+  const rate = rates?.[currency];
+  if (!rate) return null; // REQ-12452
+  return Math.ceil(Number((amount * rate * (1 + cushionPct / 100)).toFixed(6)));
 }
 
 // REQ-11233: un formateador por idioma y tipo de monto, reutilizado (crear uno por llamada costaba segundos de CPU al
@@ -47,12 +50,12 @@ export function formatMoney(amount: number, currency: Cur, lang = "es"): string 
 }
 
 const NOTE: Record<string, { fix: string; pay: string; final: string }> = {
-  es: { fix: "Tipo de cambio FIX Banxico", pay: "Pagadero en pesos al tipo de cambio del día", final: "Precio final en pesos" },
-  en: { fix: "Banxico FIX exchange rate", pay: "Payable in Mexican pesos at the day's exchange rate", final: "Final price in Mexican pesos" },
-  pt: { fix: "Câmbio FIX Banxico", pay: "Pagável em pesos mexicanos ao câmbio do dia", final: "Preço final em pesos mexicanos" },
-  de: { fix: "Banxico-FIX-Wechselkurs", pay: "Zahlbar in mexikanischen Pesos zum Tageskurs", final: "Endpreis in mexikanischen Pesos" },
-  fr: { fix: "Taux de change FIX Banxico", pay: "Payable en pesos mexicains au taux du jour", final: "Prix final en pesos mexicains" },
-  it: { fix: "Cambio FIX Banxico", pay: "Pagabile in pesos messicani al cambio del giorno", final: "Prezzo finale in pesos messicani" },
+  es: { fix: "Tipo de cambio FIX Banxico", pay: "Pagadero en pesos", final: "Precio final en pesos" },
+  en: { fix: "Banxico FIX exchange rate", pay: "Payable in Mexican pesos", final: "Final price in Mexican pesos" },
+  pt: { fix: "Câmbio FIX Banxico", pay: "Pagável em pesos mexicanos", final: "Preço final em pesos mexicanos" },
+  de: { fix: "Banxico-FIX-Wechselkurs", pay: "Zahlbar in mexikanischen Pesos", final: "Endpreis in mexikanischen Pesos" },
+  fr: { fix: "Taux de change FIX Banxico", pay: "Payable en pesos mexicains", final: "Prix final en pesos mexicains" },
+  it: { fix: "Cambio FIX Banxico", pay: "Pagabile in pesos messicani", final: "Prezzo finale in pesos messicani" },
 };
 
 /**

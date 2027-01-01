@@ -41,7 +41,7 @@ export function blockVisible(id: BlockId, f: FichaModel, c: BlockContext): boole
     case "galeria": return f.gallery.length > 0;
     case "titulo": return true;
     case "taxonomia": return !!f.taxonomy.tipo || f.taxonomy.temas.length > 0 || f.taxonomy.atributos.length > 0;
-    case "datos-clave": return f.facts.durationMinutes !== null || !!f.facts.schedule || f.facts.languages.length > 0 || !!f.facts.season || f.facts.difficulty !== null || !!f.facts.ages;
+    case "datos-clave": return f.facts.durationMinutes !== null || !!f.facts.schedule || f.facts.languages.length > 0 || !!f.facts.season || f.facts.difficulty !== null || !!f.facts.ages || !!f.facts.allowedAge; // REQ-11775
     case "en-breve": return !freetour && has(f.brief);
     case "destacado": return f.highlights.length > 0;
     case "descripcion": return has(f.descriptionHtml);
@@ -67,11 +67,12 @@ export function visibleBlocks(f: FichaModel, c: BlockContext): BlockId[] {
   return BLOCK_ORDER.filter((id) => blockVisible(id, f, c));
 }
 
-/** Los traslados usan la misma plantilla con menos bloques (plan §3): sin itinerario, opciones ni antes de ir. */
+/** Los traslados usan la misma plantilla con menos bloques (plan §3): sin itinerario ni antes de ir (salvo que haya visa). */
 export const TRANSFER_HIDDEN: ReadonlySet<BlockId> = new Set(["itinerario", "antes-de-ir"]);
 
 // REQ-10780
 export function blocksFor(f: FichaModel, c: BlockContext): BlockId[] {
   const all = visibleBlocks(f, c);
-  return f.section === "traslados" ? all.filter((b) => !TRANSFER_HIDDEN.has(b)) : all;
+  // REQ-12293: «Visa y requisitos» va en todos los viajes (REQ-11473), también en los de traslados (Big Bus).
+  return f.section === "traslados" ? all.filter((b) => !TRANSFER_HIDDEN.has(b) || (b === "antes-de-ir" && !!f.visa?.length)) : all;
 }

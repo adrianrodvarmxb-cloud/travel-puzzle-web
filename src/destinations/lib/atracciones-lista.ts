@@ -3,7 +3,7 @@
  * su página deja de existir sola. No entran lugares que ya tienen página de ciudad ni dos nombres con los mismos tours.
  */
 /** `cerca`: otras ciudades del mismo país cuyos tours también van a la atracción. */
-export interface Atraccion { pais: string; ciudad: string; cerca?: readonly string[]; slug: string; es: string; en: string; titulo: RegExp }
+export interface Atraccion { pais: string; ciudad: string; cerca?: readonly string[]; slug: string; es: string; en: string; titulo: RegExp; /** REQ-11799: es un tipo de actividad («Safaris»), no un lugar. */ actividad?: true; /** REQ-11900: títulos que no cuentan aunque pasen `titulo`. */ sin?: RegExp; /** REQ-11900: «desde Sevilla», no «en Sevilla». */ desde?: true }
 
 export const ATRACCIONES: readonly Atraccion[] = [
   { pais: "mx", ciudad: "san-juan-teotihuacan", cerca: ["ciudad-de-mexico"], slug: "piramides-de-teotihuacan", es: "Pirámides de Teotihuacán", en: "Teotihuacan Pyramids", titulo: /teotihuacan/ },
@@ -102,7 +102,7 @@ export const ATRACCIONES: readonly Atraccion[] = [
   { pais: "us", ciudad: "nueva-york", slug: "greenwich-village", es: "Greenwich Village", en: "Greenwich Village", titulo: /greenwich village|west village/ },
   { pais: "us", ciudad: "nueva-york", slug: "chinatown-y-little-italy", es: "Chinatown y Little Italy", en: "Chinatown and Little Italy", titulo: /chinatown|barrio chino|little italy/ },
   { pais: "us", ciudad: "nueva-york", slug: "grand-central", es: "Grand Central", en: "Grand Central", titulo: /grand central/ },
-  { pais: "us", ciudad: "nueva-york", slug: "high-line", es: "High Line", en: "High Line", titulo: /high line/ },
+  { pais: "us", ciudad: "nueva-york", slug: "high-line", es: "High Line", en: "High Line", titulo: /high[ -]line/ },
   { pais: "us", ciudad: "nueva-orleans", slug: "barrio-frances", es: "Barrio Francés", en: "French Quarter", titulo: /barrio frances|french quarter/ },
   { pais: "uy", ciudad: "montevideo", cerca: ["punta-del-este"], slug: "bodega-spinoglio", es: "Bodega Spinoglio", en: "Spinoglio Winery", titulo: /spinoglio/ },
   { pais: "uy", ciudad: "garzon", cerca: ["punta-del-este"], slug: "bodega-garzon", es: "Bodega Garzón", en: "Garzón Winery", titulo: /bodega garzon|garzon winery/ },

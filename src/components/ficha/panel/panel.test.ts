@@ -84,7 +84,7 @@ describe("Panel de reserva de la ficha única (componentes)", () => {
     const mila = r(createElement(AdvisorLink, { view: build(fichaEjemplo(), off).advisor }));
     expect(mila).toContain('data-ayuda="mila"');
     expect(mila).toContain("https://wa.me/5215512345678");
-    expect(mila).toContain("Apártalo con un asesor");
+    expect(mila).toContain("Apártalo por WhatsApp");
     const ft = r(createElement(AdvisorLink, { view: build({ ...fichaEjemplo(), provider: "freetour" }, off).advisor, compact: true }));
     expect(ft).toContain('data-ayuda="asesor"');
     expect(ft).not.toContain("Mila");
@@ -161,5 +161,15 @@ describe("REQ-10925: controles registrados para la ficha", () => {
     const apagado = panelView(fichaEjemplo(), panelPlan(fichaEjemplo(), off), { ...ctx, cartEnabled: false });
     expect(r(createElement(FichaPanel, { panel: apagado, lang: "es", controls: {}, cart }))).not.toContain("data-agregar");
     expect(r(createElement(FichaMobileAdd, { panel: apagado, cart }))).toBe("");
+  });
+});
+
+describe("REQ-11967: la condición del precio no se junta con «Desde»", () => {
+  it("REQ-11967: con condición, el panel la dice arriba y no antepone «Desde»; sin ella, sí", () => {
+    const price = { text: "MXN $1,000", desde: "Desde" };
+    const con = r(createElement(PricePanel, { price: { ...price, condicion: "Precio más bajo, en grupo de 4 personas:" }, cancellation: null }));
+    expect(con).toContain("Precio más bajo, en grupo de 4 personas:");
+    expect(con).not.toContain("Desde ");
+    expect(r(createElement(PricePanel, { price, cancellation: null }))).toContain("Desde MXN $1,000");
   });
 });

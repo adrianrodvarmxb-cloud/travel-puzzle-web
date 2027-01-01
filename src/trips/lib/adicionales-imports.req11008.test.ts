@@ -9,7 +9,7 @@ type Imp = { trips: { ref: string; trip: { extras?: unknown[]; currency?: string
 const leer = (f: string) => JSON.parse(readFileSync(`imports/${f}`, "utf8")) as Imp;
 const PROVEEDORES = {
   "exoticescapes-2027.json": { extras: 28, viajes: 13 },
-  "fantasticachina-2027.json": { extras: 217, viajes: 51 },
+  "fantasticachina-2027.json": { extras: 413, viajes: 51 },
   "destinocolombia-2026.json": { extras: 52, viajes: 10 },
   "extime-2026-27.json": { extras: 16, viajes: 11 },
   "turismoasiatico-2027.json": { extras: 11, viajes: 6 },
@@ -23,7 +23,7 @@ const cuenta = (d: Imp) => {
 
 // REQ-11171
 describe("REQ-11171: cada viaje lleva sus extras con precio público, sin netos ni márgenes", () => {
-  it("REQ-11171: los imports traen los adicionales por proveedor (Exotic 28/13, Fantástica China 217/51, Destino Colombia 52/10, Extime 16/11, Turismo Asiático 11/6, Inca World 4/3, Big Bus 0)", () => {
+  it("REQ-11171: los imports traen los adicionales por proveedor (Exotic 28/13, Fantástica China 413/51 con las extensiones de REQ-12425, Destino Colombia 52/10, Extime 16/11, Turismo Asiático 11/6, Inca World 4/3, Big Bus 0)", () => {
     for (const [f, esperado] of Object.entries(PROVEEDORES)) expect(cuenta(leer(f)), f).toEqual(esperado);
   });
   it("REQ-11171: todos los extras pasan el esquema del viaje y no traen campos de neto, costo, comisión ni margen", () => {
@@ -39,8 +39,8 @@ describe("REQ-11171: cada viaje lleva sus extras con precio público, sin netos 
 });
 
 // REQ-11168
-describe("REQ-11168: cruce de adicionales de los 7 proveedores: 328 adicionales en 94 viajes, como tarjeta de adicional", () => {
-  it("REQ-11168: en total hay 328 adicionales en 94 viajes y cada uno se vuelve tarjeta de adicional (con precio o «a consultar»)", () => {
+describe("REQ-11168: cruce de adicionales de los 7 proveedores: 524 adicionales en 94 viajes, como tarjeta de adicional", () => {
+  it("REQ-11168: en total hay 524 adicionales en 94 viajes y cada uno se vuelve tarjeta de adicional (con precio o «a consultar»)", () => {
     let extras = 0;
     let viajes = 0;
     let tarjetas = 0;
@@ -51,8 +51,8 @@ describe("REQ-11168: cruce de adicionales de los 7 proveedores: 328 adicionales 
       viajes += c.viajes;
       for (const t of d.trips) tarjetas += tripAddons(t.trip.extras ?? [], { currency: t.trip.currency ?? "USD" }).length;
     }
-    expect(extras).toBe(328);
+    expect(extras).toBe(524);
     expect(viajes).toBe(94);
-    expect(tarjetas).toBe(328);
+    expect(tarjetas).toBe(524);
   });
 });

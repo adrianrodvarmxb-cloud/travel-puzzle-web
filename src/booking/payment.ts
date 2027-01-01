@@ -66,6 +66,9 @@ export async function confirmPayment(
   if (row.paymentStatus === "pending" && !canCheckNow(row.paymentCheckedAt, d.now)) return "pending";
   const checked = await checkOutcome(d.getPaymentStatus, row.checkoutSessionId);
   const outcome: PaymentOutcome = checked === "unreachable" ? "pending" : checked;
+  // REQ-12267: un cobro ya cerrado (vencido) solo se reabre si sí se pagó.
+  const closed = row.paymentStatus === "expired" || row.paymentStatus === "expired_manual";
+  if (closed && outcome !== "paid") return outcome;
   await d.markPayment(row.refNumber, outcome, d.now);
   if (outcome === "paid") await d.sendConfirmation(row.refNumber);
   return outcome;
@@ -167,7 +170,7 @@ export async function resumePayment(
   const row = await d.load(token);
   if (!row || !row.checkoutSessionId) return { kind: "not_found" };
   if (row.paymentStatus === "paid") return { kind: "paid" };
-  if (row.paymentStatus !== "pending" || row.status === "canceled") return { kind: "canceled" };
+  if (row.paymentStatus !== "pending" || row.status === "canceled" || row.status === "cancel_requested" || row.status === "rejected") return { kind: "canceled" }; // REQ-12267
   const action = sessionAction({ expiresAt: row.paymentExpiresAt, eventUtcDate: row.eventUtcDate }, d.now);
   if (action === "cancel") {
     await d.expire(row);

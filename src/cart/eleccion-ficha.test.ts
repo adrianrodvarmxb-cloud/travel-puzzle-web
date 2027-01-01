@@ -45,13 +45,26 @@ describe("REQ-11728: lo elegido en la ficha llega a «Agregar a mi viaje»", () 
     escribir(ninos, "1");
     act(() => el.querySelector<HTMLButtonElement>("[data-ref]")!.click());
     const a = el.querySelector("[data-agregar] form")!;
-    expect(a.querySelector<HTMLInputElement>("input[type=date]")!.value).toBe("2027-04-12");
-    expect([...a.querySelectorAll<HTMLInputElement>("input[type=number]")].map((i) => i.value)).toEqual(["3", "1"]);
-    expect(a.querySelector("select")!.value).toBe("x48");
+    // REQ-12363: ya no se vuelven a pedir; solo falta la casilla del tutor.
+    expect(a.querySelectorAll("input[type=date], input[type=number], select")).toHaveLength(0);
     act(() => a.querySelector<HTMLInputElement>("[data-confirma-tutor] input")!.click());
-    await act(async () => { a.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); await vi.waitFor(() => expect(enviado).toHaveBeenCalled(), 4000); });
+    await act(async () => { a.dispatchEvent(new Event("submit", { bubbles: true, cancelable: true })); await vi.waitFor(() => expect(enviado).toHaveBeenCalled(), 20_000); }); // máquina lenta: importa zod al enviar
     expect(JSON.parse(String(enviado.mock.calls[0][1].body))).toMatchObject({ date: "2027-04-12", adults: 3, children: 1, optionId: "x48" });
-  });
+  }, 30_000);
+
+  it("REQ-12363: sin menores, con la fecha ya elegida, un solo toque agrega lo del formulario de la ficha", async () => {
+    const enviado = vi.fn(async (_url: string, _init: RequestInit) => new Response(JSON.stringify({}), { status: 200 }));
+    const el = ficha();
+    vi.stubGlobal("fetch", enviado);
+    const boton = () => el.querySelector<HTMLButtonElement>("[data-ref]")!;
+    act(() => boton().click()); // sin fecha: no abre otro formulario, lleva al campo de arriba
+    expect(el.querySelector("[data-agregar] form")).toBeNull();
+    expect(document.activeElement).toBe(el.querySelector("#solicitar input[type=date]"));
+    escribir(el.querySelector<HTMLInputElement>("#solicitar input[type=date]")!, "2027-04-12");
+    await act(async () => { boton().click(); await vi.waitFor(() => expect(enviado).toHaveBeenCalled(), 20_000); });
+    expect(el.querySelector("[data-agregar] form")).toBeNull();
+    expect(JSON.parse(String(enviado.mock.calls[0][1].body))).toMatchObject({ date: "2027-04-12", adults: 2, children: 0, optionId: "d24" });
+  }, 30_000);
 
   it("REQ-11728: al salir de la ficha se olvida; un boleto que ya no se ofrece no pisa el actual", () => {
     ficha();

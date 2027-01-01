@@ -7,7 +7,7 @@ export const EDGE_CACHE_VALUE = 'public, s-maxage=300, stale-while-revalidate=86
 export const EDGE_CACHE_HEADER = 'Cloudflare-CDN-Cache-Control';
 
 /** Gate C: siempre fuera. `/events` y `/arma-tu-viaje` son el paso de reserva y el carrito (en vivo / personales). */
-const PRIVATE_PREFIXES = ['/admin', '/api', '/mi-cuenta', '/reserva', '/login', '/signup', '/bookings', '/profile', '/dashboard', '/events', '/arma-tu-viaje', '/viajes/gracias'];
+const PRIVATE_PREFIXES = ['/admin', '/api', '/mi-cuenta', '/reserva', '/login', '/signup', '/bookings', '/profile', '/dashboard', '/events', '/arma-tu-viaje', '/viajes/gracias', '/itinerario']; // REQ-12288: la vista compartida vence y cambia
 
 const SESSION_COOKIES = ['authjs.session-token', '__Secure-authjs.session-token', 'next-auth.session-token', '__Secure-next-auth.session-token'];
 

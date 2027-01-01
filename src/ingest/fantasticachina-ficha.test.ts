@@ -19,14 +19,15 @@ describe("REQ-10726 fichas de Fantástica China según su tarifario", () => {
     expect(conBeijing.filter((t) => !t.trip.importantInfo.includes("Daxing"))).toEqual([]);
     expect(trips.filter((t) => !conBeijing.includes(t) && t.trip.importantInfo.includes("Daxing"))).toEqual([]);
   });
-  it("REQ-10726: Gran Lujo explica su cancelación fuera de junio a octubre y conserva la tabla más estricta", () => {
+  it("REQ-10726, REQ-11835: Gran Lujo dice «caso por caso» (acuerdo firmado v6, cl. 4.1: sin porcentajes predeterminados), ya no los porcentajes del tarifario", () => {
     const lujo = trips.filter((t) => t.trip.titleEs.includes("Gran Lujo"));
     expect(lujo.length).toBe(9);
     for (const t of lujo) {
-      expect(t.trip.importantInfo).toContain("10 % entre 25 y 45 días");
-      expect(t.trip.cancellation.tiers.map((x) => [x.daysBefore, x.refundPct])).toEqual([[46, 100], [30, 90], [17, 80], [11, 70], [3, 50], [0, 0]]);
+      expect(t.trip.importantInfo).toContain("Cancelación: en Gran Lujo el cargo no tiene porcentajes fijos");
+      expect(t.trip.importantInfo).not.toMatch(/\d+ % entre \d+ y \d+ días/);
+      expect(t.trip.cancellation.tiers.map((x) => [x.daysBefore, x.refundPct])).toEqual([[46, 100], [30, 90], [17, 80], [11, 70], [2, 50], [0, 0]]);
     }
-    expect(trips.filter((t) => !lujo.includes(t) && t.trip.importantInfo.includes("Cancelación en Gran Lujo"))).toEqual([]);
+    expect(trips.filter((t) => !lujo.includes(t) && t.trip.importantInfo.includes("en Gran Lujo el cargo"))).toEqual([]);
   });
   it("REQ-10726: la información importante cabe en el campo (3000 caracteres)", () => {
     expect(Math.max(...trips.map((t) => t.trip.importantInfo.length))).toBeLessThan(3000);

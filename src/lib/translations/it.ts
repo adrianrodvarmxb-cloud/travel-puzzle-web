@@ -82,11 +82,13 @@ export const it = {
   'tours.provider': 'Fornitore',
   'tours.availability': 'Disponibilità e Lingua',
   'tours.noAvailability': 'Nessuna disponibilità al momento',
+  'tours.availabilityError': 'Non è stato possibile caricare le date.', // REQ-11927
+  'tours.retry': 'Riprova', // REQ-11927
   'tours.filters.title': 'Filtri',
   'tours.filters.search': 'Cerca',
   'tours.filters.searchPlaceholder': "Dove vai? Città, paese o esperienza",
   'tours.filters.country': 'Paese',
-  'tours.filters.allCountries': 'Tutti i Paesi',
+  'tours.filters.allCountries': 'Tutti i paesi',
   'tours.filters.city': 'Città',
   'tours.filters.allCities': 'Tutte le Città',
   'tours.filters.selectCountryFirst': 'Seleziona prima un paese',
@@ -258,6 +260,7 @@ export const it = {
   // REQ-11427 REQ-11527: llaves que solo tenían es/en (p. ej. «nav.signin» salía literal en /fr/).
   "nav.account": "Il mio account",
   "nav.signin": "Accedi",
+  'nav.menu': 'Menu', // REQ-11935
   "tours.conditions": "Condizioni",
   "tours.notIncluded": "Non incluso",
   "tours.cancellationPolicy": "Politica di cancellazione",

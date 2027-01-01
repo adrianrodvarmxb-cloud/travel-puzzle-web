@@ -14,10 +14,13 @@ import { priceFrom } from "./pricing";
 // 7 proveedores de carga manual sin recargar los viajes; se escribe como JSON y no toca «priceFrom».
 // REQ-11331 (PO, 12-12-2026: «Sí, corregir y publicar», fichas de Destino Colombia): «minNoticeHours» (anticipación mínima),
 // «cancellation» (política, con su nota opcional) y «excludes» (no incluye) entran a la lista; se escriben tal cual (JSON los dos últimos).
-export const PATCHABLE_FIELDS = ["minPax", "importantInfo", "options", "extras", "minNoticeHours", "cancellation", "excludes"] as const;
+// REQ-12400 (Adri, 31-12-2026: «Sí, recargarlos»): «itinerary» y «endPoint» entran para llevar a la base los textos corregidos.
+// REQ-11836 (Adri, 22-12-2026: edades según cada proveedor): «priceNote» entra para quitar «Edad de niño: se confirma al reservar».
+export const PATCHABLE_FIELDS = ["minPax", "priceNote", "importantInfo", "options", "extras", "minNoticeHours", "cancellation", "excludes", "itinerary", "endPoint"] as const;
 export type PatchableField = (typeof PATCHABLE_FIELDS)[number];
 
-export interface PatchRow { ref: string; trip: Record<string, unknown> }
+/** REQ-11835: `id` = el id real del viaje cuando no se cargó con `idFor` (Big Bus se dio de alta a mano en el panel). */
+export interface PatchRow { ref: string; id?: string; trip: Record<string, unknown> }
 export interface PatchResult { sql: string[]; ids: string[] }
 
 const q = (v: unknown): string => {
@@ -37,7 +40,7 @@ export function buildFieldPatchSql(rows: PatchRow[], initials: string, fields: r
   for (const row of rows) {
     for (const f of fields) if (!(f in row.trip)) throw new Error(`${row.ref}: el archivo no trae «${f}»`);
     checkShape(row.ref, row.trip, fields); // REQ-11331
-    const id = idFor(initials, row.ref);
+    const id = row.id ?? idFor(initials, row.ref); // REQ-11835
     ids.push(id);
     const parts = fields.map((f) => `"${f}"=${q(row.trip[f])}`);
     if (fields.includes("options")) {
@@ -59,6 +62,13 @@ function checkShape(ref: string, trip: Record<string, unknown>, fields: readonly
   if (fields.includes("minNoticeHours")) {
     const h = trip.minNoticeHours;
     if (typeof h !== "number" || !Number.isInteger(h) || h < 0 || h > 24 * 60) throw new Error(`${ref}: «minNoticeHours» inválido`);
+  }
+  if (fields.includes("priceNote") && typeof trip.priceNote !== "string") throw new Error(`${ref}: «priceNote» debe ser texto`); // REQ-11836
+  if (fields.includes("endPoint") && typeof trip.endPoint !== "string") throw new Error(`${ref}: «endPoint» debe ser texto`); // REQ-12400
+  if (fields.includes("itinerary")) {
+    // REQ-12400
+    const x = trip.itinerary;
+    if (!Array.isArray(x) || !x.length || !x.every((d) => typeof d?.title === "string" && typeof d?.text === "string")) throw new Error(`${ref}: «itinerary» inválido (title y text)`);
   }
   if (fields.includes("excludes")) {
     const x = trip.excludes;

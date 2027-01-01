@@ -2,6 +2,7 @@
 import { describe, expect, it } from "vitest";
 import fixture from "../../../tests/fixtures/trips/tas-mys-01-malasia-esencial.json";
 import { tripToFicha, type TripInput } from "./trip";
+import { keyFactsRows } from "../lib/key-facts";
 import { checkFicha } from "../schemas/ficha";
 
 const base = (): TripInput => ({
@@ -21,7 +22,7 @@ describe("REQ-10779: viaje de agencia → modelo de la ficha", () => {
   it("REQ-10915: los tramos de reembolso del viaje llegan a la ficha con el colchón del acuerdo; con el «sin cargo» en la misma tabla, y donde depende de la reserva no salen", () => {
     const con = (tiers: { daysBefore: number; refundPct: number }[], row = {}, lang: "es" | "en" = "es") => tripToFicha({ ...base(), lang, row: { ...base().row, cancellation: { type: "custom", tiers }, ...row } }).cancellation;
     const FCH = [{ daysBefore: 46, refundPct: 100 }, { daysBefore: 30, refundPct: 90 }, { daysBefore: 3, refundPct: 50 }, { daysBefore: 0, refundPct: 0 }];
-    expect(con(FCH, { agencyId: "ag-fch" })).toEqual({ hours: 46 * 24, text: null, tiers: [{ plazo: "46 días antes o más", reembolso: "100 %" }, { plazo: "De 45 a 30 días antes", reembolso: "90 %" }, { plazo: "De 29 a 3 días antes", reembolso: "50 %" }, { plazo: "Menos de 3 días antes", reembolso: "Sin reembolso" }] });
+    expect(con(FCH, { agencyId: "ag-fch" })).toEqual({ hours: 46 * 24, text: null, excepcion: expect.stringContaining("pago anticipado") /* REQ-12393 */, tiers: [{ plazo: "46 días antes o más", reembolso: "100 %" }, { plazo: "De 45 a 30 días antes", reembolso: "90 %" }, { plazo: "De 29 a 3 días antes", reembolso: "50 %" }, { plazo: "Menos de 3 días antes", reembolso: "Sin reembolso" }] });
     expect(con(FCH, { agencyId: "ag-exe" }, "en")).toEqual({ hours: 47 * 24, text: null, tiers: [{ plazo: "47 days before or more", reembolso: "100%" }, { plazo: "46 to 31 days before", reembolso: "90%" }, { plazo: "30 to 4 days before", reembolso: "50%" }, { plazo: "Less than 4 days before", reembolso: "No refund" }] });
     expect(con(FCH, { agencyId: "ag-fch", id: "fch-fch-l01" })).not.toHaveProperty("tiers");
     expect(tripToFicha({ ...base(), row: { ...base().row, cancellation: { type: "none", tiers: [] } } }).cancellation).not.toHaveProperty("tiers");
@@ -40,6 +41,21 @@ describe("REQ-10779: viaje de agencia → modelo de la ficha", () => {
     expect(f.meeting).toMatchObject({ kind: "exact", title: expect.stringContaining("Aeropuerto Internacional de Kuala Lumpur") });
     expect(f.booking).toEqual({ mode: "request", chargedBy: "travelpuzzle", leadHours: 744 });
     expect(f.notes[0]).toMatch(/^Salidas regulares/);
+  });
+  it("REQ-12402: con texto propio, los programas que el tarifario garantiza desde 4 en algunas fechas no afirman «desde 2» a secas (6 idiomas)", () => {
+    const de = (code: string, lang: TripInput["lang"]) => tripToFicha({ ...base(), lang, row: { ...base().row, code } }).descriptionHtml!;
+    const extra = { es: "(desde 4 en algunos", en: "(from 4 on some", pt: "(a partir de 4 em", fr: "(à partir de 4 certains", de: "ab 4)", it: "(da 4 in alcuni" } as const;
+    // Los ocho con texto propio publicado.
+    for (const c of ["C10-001", "C08-002", "C10-003", "C04-004", "C10-005", "C06-009", "C09-033", "C10-040"]) {
+      for (const lang of Object.keys(extra) as (keyof typeof extra)[]) expect(de(`FCH-CN-${c}`, lang).split(extra[lang]), `${c} ${lang}`).toHaveLength(2);
+    }
+    expect(de("FCH-CN-C10-001", "es")).toContain("a partir de 2 viajeros (desde 4 en algunos días y fechas de salida).");
+  });
+  it("REQ-11836: si el operador confirma la edad de niño al reservar (Big Bus Londres y Mascate), no se dice un rango", () => {
+    const r = base().row;
+    const options = [{ id: "A", name: "24 h", adult: 40, child: 30, childAgeMin: 3, childAgeMax: 11 }];
+    expect(tripToFicha({ ...base(), row: { ...r, options, priceNote: "Precio por persona, desde." } }).facts.ages).toEqual({ childFrom: 3, childTo: 11 });
+    expect(tripToFicha({ ...base(), row: { ...r, options, priceNote: "Precio por persona, desde. Edad de niño: se confirma al reservar." } }).facts.ages).toBeNull();
   });
   it("REQ-10779: una sola cancelación (decisión 34): sin tramo con reembolso íntegro queda «parcial»; estándar = 24 h; con 100 % a N días, N×24 h", () => {
     expect(tripToFicha(base()).cancellation).toEqual({ hours: null, text: "Reembolso parcial según anticipación", tiers: [{ plazo: "47 días antes o más", reembolso: "85 %" }, { plazo: "De 46 a 31 días antes", reembolso: "70 %" }, { plazo: "De 30 a 16 días antes", reembolso: "30 %" }, { plazo: "Menos de 16 días antes", reembolso: "Sin reembolso" }] }); // REQ-10890, REQ-10915
@@ -76,6 +92,13 @@ describe("REQ-10890: la cancelación de un viaje sale con su texto real, nunca l
 });
 
 describe("REQ-10898: hora de salida y mínimo de personas del viaje llegan a los datos clave", () => {
+  it("REQ-10935: máximo de `maxPax`; el grupo solo se dice si alguna opción es privada («group» es el valor por omisión)", () => {
+    const opt = (mode: string, id: string) => ({ id, name: id, mode, adult: 100 });
+    const facts = (row: object) => tripToFicha({ ...base(), row: { ...base().row, ...row } }).facts;
+    expect(facts({ maxPax: 15, options: [opt("private", "a")] })).toMatchObject({ maxPax: 15, group: "private" });
+    expect(facts({ options: [opt("private", "a"), opt("group", "b")] }).group).toBe("mixed");
+    expect(facts({ maxPax: null, options: [opt("group", "a")] })).toMatchObject({ maxPax: null, group: null });
+  });
   it("REQ-10898: la hora sale de «Salida … a las HH:MM» de la información importante y el mínimo de `minPax`; sin dato, null", () => {
     const row = { ...base().row, importantInfo: "Salida diaria a las 08:45 desde el mostrador de tours; se confirma con un mínimo de 4 personas.", minPax: 4 };
     const f = tripToFicha({ ...base(), row });
@@ -130,5 +153,19 @@ describe("REQ-10598: temporada del viaje en Datos clave", () => {
     // Con vigencia, la ventana sale de la vigencia; sin vigencia y sin hoy, no hay ventana: sin fila.
     expect(tripToFicha({ ...base(), row: { ...base().row, availability: av } }).facts.season).toBe("De marzo a septiembre");
     expect(tripToFicha({ ...base(), row: { ...base().row, availability: { weekdays: [0], closedDates: ["2027-01-03"], seasons: [] } } }).facts.season).toBeNull();
+  });
+});
+
+describe("ficha de viaje: cupo máximo y pagos en destino", () => {
+  it("REQ-10916: el cupo máximo del viaje sale en los datos clave; sin dato, nada", () => {
+    expect(keyFactsRows(tripToFicha({ ...base(), row: { ...base().row, maxPax: 9 } }).facts, "es")).toContainEqual({ id: "maximo", label: "Máximo de personas", value: "9 personas" });
+    expect(keyFactsRows(tripToFicha({ ...base(), row: { ...base().row, maxPax: null } }).facts, "es").map((r) => r.id)).not.toContain("maximo");
+  });
+  it("REQ-10917: «Se paga en destino» sale en «No incluye» con su monto, y no se vende como adicional", () => {
+    const extras = [{ kind: "pay-on-site", name: "Impuesto de muelle", price: 8 }, { kind: "pay-on-site", name: "Propinas", price: 0 }, { kind: "optional", name: "Cena", price: 30 }];
+    const f = tripToFicha({ ...base(), row: { ...base().row, extras, excludes: ["Vuelos"] } });
+    expect(f.excludes).toEqual(["Vuelos", "Se paga en destino: Impuesto de muelle (USD 8)", "Se paga en destino: Propinas"]);
+    expect(f.addons?.map((a) => a.name)).toEqual(["Cena"]);
+    expect(checkFicha(f).ok).toBe(true);
   });
 });

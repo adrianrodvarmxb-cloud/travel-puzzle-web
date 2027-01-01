@@ -9,6 +9,7 @@ export const es = {
   'nav.myBookings': 'Mis Reservas',
   'nav.account': 'Mi cuenta',
   'nav.signin': 'Entrar',
+  'nav.menu': 'Menú', // REQ-11935
   'nav.profile': 'Perfil',
   'nav.dashboard.label': 'Panel',
   'nav.dashboard.overview': 'Vista General',
@@ -103,11 +104,13 @@ export const es = {
   'tours.guideLanguage': "Idioma del guía",
   'tours.availability': 'Disponibilidad e Idioma',
   'tours.noAvailability': 'No hay disponibilidad en este momento',
+  'tours.availabilityError': 'No pudimos cargar las fechas.', // REQ-11927
+  'tours.retry': 'Reintentar', // REQ-11927
   'tours.filters.title': 'Filtros',
   'tours.filters.search': 'Buscar',
   'tours.filters.searchPlaceholder': "¿A dónde vas? Ciudad, país o experiencia",
   'tours.filters.country': 'País',
-  'tours.filters.allCountries': 'Todos los Países',
+  'tours.filters.allCountries': 'Todos los países', // REQ-12464
   'tours.filters.city': 'Ciudad',
   'tours.filters.allCities': 'Todas las Ciudades',
   'tours.filters.selectCountryFirst': 'Selecciona un país primero',

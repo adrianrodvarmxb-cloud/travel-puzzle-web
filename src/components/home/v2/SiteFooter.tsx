@@ -1,5 +1,6 @@
 'use client';
 
+import { ariaCopy } from '@/i18n/lib/aria-copy';
 import Link from '@/components/i18n/LocalizedLink';
 import { useEffect, useState } from 'react';
 import { useLanguage } from '@/lib/language-context';
@@ -58,7 +59,7 @@ export function SiteFooter({ contact, helpEnabled = false }: { contact: FooterCo
   // REQ-1400: pie por columnas Explora · Empresa · Ayuda (reglas en src/layout/lib/nav-model.ts).
   const columns = footerColumns({
     lang: language,
-    labels: { destinos: language === 'es' ? 'Destinos' : 'Destinations', tours: t('nav.tours'), transfers: t('nav.transfers'), blog: 'Blog' },
+    labels: { destinos: ariaCopy(language).destinos, tours: t('nav.tours'), transfers: t('nav.transfers'), blog: 'Blog' },
     transfers: !!transfers,
     primeraPieza: !!primeraPieza,
     blog: !!pages?.blog,
@@ -107,8 +108,9 @@ export function SiteFooter({ contact, helpEnabled = false }: { contact: FooterCo
       </div>
       <p className="container mx-auto mt-6 max-w-6xl border-t md:mt-10 border-white/10 pt-6 text-xs text-white/50">
         {c.footerRights(year ?? new Date().getFullYear())} · travelpuzzle.com.mx
-        {' · '}<Link href={LEGAL_PATHS.terms} className="hover:text-white">{legal.terms}</Link>
-        {' · '}<Link href={LEGAL_PATHS.privacy} className="hover:text-white">{legal.privacy}</Link>
+        {' · '}<Link href={LEGAL_PATHS.terms} className="inline-block py-1.5 hover:text-white">{legal.terms}</Link>
+        {' · '}<Link href={LEGAL_PATHS.privacy} className="inline-block py-1.5 hover:text-white">{legal.privacy}</Link>
+        {/* REQ-12272: los dos enlaces legales miden 28 px. */}
         {/* REQ-11243: RNT y contrato Profeco en el pie de todas las páginas (fichas, reserva y pago incluidas), como los referentes. */}
         <CredencialesAgencia lang={language} className="mt-2 block" />
       </p>

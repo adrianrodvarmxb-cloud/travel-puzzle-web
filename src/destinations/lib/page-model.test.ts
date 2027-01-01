@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { destinationTree, findCity } from "./catalog";
 import { fx, tour } from "../fixtures/destinos";
-import { cityPage, countryPage, destinosPage, primeraPiezaPage, tourPage, cityTransportCards, goneRewritePath, goneViewFromPlace, sitemapInput } from "./page-model";
+import { cityFaq, cityPage, countryPage, destinosPage, primeraPiezaPage, tourPage, cityTransportCards, goneRewritePath, goneViewFromPlace, sitemapInput } from "./page-model";
 import { buildSitemaps } from "@/seo/lib/sitemaps";
 import { catalogClassifier } from "@/taxonomy/lib/publish";
 import { DEFAULT_DICTIONARY, DEFAULT_MAPPINGS } from "@/taxonomy/data";
@@ -22,6 +22,14 @@ const tours = [
 const tree = destinationTree({ ...fx, tours, trips: [], now });
 const cdmx = findCity(tree, "mx", "ciudad-de-mexico")!;
 const oax = findCity(tree, "mx", "oaxaca")!;
+
+it("REQ-12200: en las preguntas de la ciudad, la del free tour va al final en los 6 idiomas", () => {
+  for (const l of ["es", "en", "pt", "fr", "it", "de"] as const) {
+    const q = cityFaq(cdmx.city, l).map((f) => f.q);
+    expect(q[0]).not.toMatch(/free tour/i);
+    expect(q.at(-1)).toMatch(/free tour/i);
+  }
+});
 
 describe("REQ-099: titles y H1 por página", () => {
   it("REQ-099: hubs empiezan por la sección; ciudad con free tours usa el patrón firmado", () => {
@@ -50,6 +58,15 @@ describe("REQ-099: titles y H1 por página", () => {
     expect(tangol.meta.description).toContain("MXN $1,743"); // REQ-11032: mismo formato que la ficha (antes «MXN 1743»)
     const ft = tourPage({ country: cdmx.country, city: cdmx.city, tour: { ...cdmx.city.paidTours[0], providerId: "freetour", price: 30, currency: "EUR" }, siteUrl: site, lang: "es", rates });
     expect(offer(ft)).toMatchObject({ price: 30, priceCurrency: "EUR" });
+  });
+
+  it("REQ-12484: el marcado y la description usan el precio de la ficha, no el del árbol en caché (Siete Lagos 31-12: 76 → 90 USD)", () => {
+    const rates = { USD: 20, EUR: 22, date: "31/12/2026" };
+    const viejo = { ...cdmx.city.paidTours[0], providerId: "tangol", price: 76, currency: "USD" };
+    const p = tourPage({ country: cdmx.country, city: cdmx.city, tour: viejo, siteUrl: site, lang: "es", rates, detail: { providerId: "tangol", price: { amount: 90, currency: "USD" } } });
+    const offer = (p.jsonLd as Record<string, unknown>[]).map((n) => n.offers as { price: number } | undefined).find(Boolean);
+    expect(offer?.price).toBe(1854); // 90 × 20 × 1.03
+    expect(p.meta.description).toContain("MXN $1,854");
   });
 
   it("REQ-10995 (pedido de ficha D1): un tour de Tangol en Mayúsculas Por Palabra sale normalizado en H1, <title>, migas y marcado; otro proveedor no cambia", () => {

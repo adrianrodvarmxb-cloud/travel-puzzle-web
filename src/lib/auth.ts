@@ -8,7 +8,11 @@ import { ACCOUNTS_ENABLED } from '@/lib/features';
 import { googleSignInDecision } from '@/trips/lib/admin';
 import { passwordLoginAllowed } from '@/accounts/lib/policy';
 import { checkWithLock } from '@/accounts/lib/login-lock';
+import { sesionVigente } from '@/accounts/lib/sesion';
 import { cacheKvText } from '@/cache/kv-binding';
+
+/** Hash de relleno (nadie conoce su contraseña), mismo costo que los reales. */
+const DUMMY_HASH = '$2b$10$GqY9fXgicQ2Gxbgnfe6ZIekRVmnnX9k3KRdJQerw/KHtku39Zo3KO';
 
 export const authConfig: NextAuthConfig = {
   trustHost: true, // Trust the host (fixes UntrustedHost error in development)
@@ -22,7 +26,7 @@ export const authConfig: NextAuthConfig = {
         email: { label: 'Email', type: 'email' },
         password: { label: 'Password', type: 'password' },
       },
-      async authorize(credentials) {
+      async authorize(credentials, request) {
         // Validate input
         const parsed = loginSchema.safeParse(credentials);
         if (!parsed.success) return null;
@@ -41,15 +45,16 @@ export const authConfig: NextAuthConfig = {
           },
         });
 
-        if (!user) return null;
         // REQ-1592: la contraseña solo sirve para cuentas del equipo; los clientes entran con enlace o Google.
+        // REQ-12267: un correo sin contraseña tarda lo mismo en rechazarse que uno del equipo.
+        if (!user?.password) {
+          await bcrypt.compare(password, DUMMY_HASH);
+          return null;
+        }
         if (!passwordLoginAllowed(user.role)) return null;
 
-        // Check if user has a password (OAuth users won't have one)
-        if (!user.password) return null;
-
         // Verify password
-        const isValid = await checkWithLock(email, cacheKvText(), () => bcrypt.compare(password, user.password!)); // REQ-11005
+        const isValid = await checkWithLock(email, cacheKvText(), () => bcrypt.compare(password, user.password!), request?.headers.get('cf-connecting-ip')); // REQ-11005, REQ-12267
         if (!isValid) return null;
 
         // Return user (without password)
@@ -129,7 +134,8 @@ export const authConfig: NextAuthConfig = {
         token.id = user.id;
         token.role = user.role;
       }
-      return token;
+      // REQ-12489: cambiar la contraseña cierra las demás sesiones del equipo.
+      return sesionVigente(token, !!user, async (id) => (await prisma.user.findUnique({ where: { id }, select: { password: true } }))?.password ?? null);
     },
     async session({ session, token }) {
       // Add role and id to session

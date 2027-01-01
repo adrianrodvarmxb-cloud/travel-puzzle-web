@@ -31,6 +31,13 @@ describe("REQ-12236: humo sin Preview URLs", () => {
     expect(ci).not.toMatch(/"(CACHE_KV|RAW_ARCHIVE)", "remote"/);
   });
 
+  it("REQ-11454: el humo lee la caché de producción aparte; la que escribe sigue siendo local", () => {
+    const id = /"binding": "CACHE_KV", "id": "(\w+)"/.exec(wrangler)![1];
+    expect(configCi(wrangler)).toContain(`{ "binding": "CACHE_KV", "id": "${id}" }, { "binding": "CACHE_KV_LECTURA", "id": "${id}", "remote": true }`);
+    expect(wrangler).not.toMatch(/CACHE_KV_LECTURA/);
+    expect(() => configCi(wrangler.replace('"binding": "CACHE_KV"', '"binding": "OTRA"'))).toThrow();
+  });
+
   it("REQ-12236: el PR no sube versiones: levanta el Worker en el runner", () => {
     const run = pasos(".github/workflows/prueba-humo.yml", "smoke").map((s) => s.run ?? "").join("\n");
     expect(run).not.toMatch(/opennextjs-cloudflare (upload|deploy)|wrangler (versions|deploy)/);

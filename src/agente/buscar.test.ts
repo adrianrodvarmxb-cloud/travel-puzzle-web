@@ -94,6 +94,15 @@ describe("REQ-11776: la búsqueda de Mila no arma el índice mientras el cliente
     expect(preciosVivos).toHaveBeenCalledWith(["tour-1", "tour-2"]);
     expect(r.resultados.map((x) => [x.slug, x.precio])).toEqual([["tour-1", "Desde MXN $3,708 por persona · Equivale a $200 USD"]]);
   });
+  it("REQ-11742, REQ-12333: un tour de Tangol con tarifa por grupo no se anuncia «por persona»", async () => {
+    const filas = [fila(1, "Glaciar A", "El Calafate"), fila(2, "Glaciar B", "El Calafate")];
+    const preciosVivos = async () => new Map([["tour-1", { priceValue: 200, priceCurrency: "USD", externalId: 469 }], ["tour-2", { priceValue: 200, priceCurrency: "USD", externalId: 1 }]]);
+    const r = await buscarAgente("glaciar", ["tangol"], env, { deps: async () => ({ ...deps(vi.fn(async () => filas)), preciosVivos }), fx: async () => rates });
+    const precio = (slug: string) => r.resultados.find((x) => x.slug === slug)?.precio;
+    expect(precio("tour-1")).toMatch(/por grupo/);
+    expect(precio("tour-1")).not.toMatch(/por persona/);
+    expect(precio("tour-2")).toMatch(/por persona/);
+  });
   it("REQ-11776: si D1 no da los precios, responde con los guardados; un free tour no lleva «Desde»", async () => {
     const filas = [fila(1, "Glaciar A", "El Calafate"), fila(2, "Glaciar B", "El Calafate", "freetour", 0, "EUR")];
     const preciosVivos = async () => { throw new Error("D1"); };

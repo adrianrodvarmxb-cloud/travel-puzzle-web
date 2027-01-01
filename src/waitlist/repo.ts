@@ -42,7 +42,12 @@ export function createWaitlistRepo(db: DbWaitlist) {
       const ya = await db.all<{ id: string }>(
         `SELECT "id" FROM "WaitlistEntry" WHERE "proveedor"=? AND "producto"=? AND "fecha"=? AND COALESCE("hora",'')=? AND lower("email")=lower(?) AND "estado" IN ('waiting','offered') LIMIT 1`,
         e.proveedor, e.producto, e.fecha, e.hora ?? "", e.email ?? "");
-      if (e.email && ya.length) return "duplicate";
+      if (e.email && ya.length) {
+        // REQ-12490: cualquiera puede anotar un correo ajeno; el grupo más chico manda, así un 20+20 falso no lo deja sin aviso.
+        await db.run(`UPDATE "WaitlistEntry" SET "adultos"=?,"menores"=?,"nombre"=?,"whatsapp"=?,"updatedAt"=? WHERE "id"=? AND "adultos"+"menores">?`,
+          e.adultos, e.menores, e.nombre, e.whatsapp, e.now, ya[0].id, e.adultos + e.menores);
+        return "duplicate";
+      }
       await db.run(
         `INSERT INTO "WaitlistEntry" ("id","proveedor","producto","fecha","hora","titulo","idioma","adultos","menores","nombre","email","whatsapp","extra","createdAt","updatedAt")
          VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
@@ -53,7 +58,7 @@ export function createWaitlistRepo(db: DbWaitlist) {
 
     /** Fechas con gente esperando u ofertas abiertas que aún no pasan (la ronda las revisa). */
     async openGroups(proveedor: string, desde: string): Promise<{ producto: string; fecha: string; hora: string | null }[]> {
-      return db.all(`SELECT DISTINCT "producto","fecha","hora" FROM "WaitlistEntry" WHERE "proveedor"=? AND "estado" IN ('waiting','offered') AND "fecha">=? ORDER BY "fecha" LIMIT 200`, proveedor, desde);
+      return db.all(`SELECT DISTINCT "producto","fecha","hora" FROM "WaitlistEntry" WHERE "proveedor"=? AND "estado" IN ('waiting','offered') AND "fecha">=? ORDER BY RANDOM() LIMIT 200`, proveedor, desde);
     },
 
     async group(proveedor: string, producto: string, fecha: string, hora: string | null): Promise<EntryRow[]> {

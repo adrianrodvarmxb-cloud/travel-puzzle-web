@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { PRIMERA_PIEZA_EDITORIAL as E } from "./primera-pieza-copy";
+import { piezaCopy, PRIMERA_PIEZA_EDITORIAL as E } from "./primera-pieza-copy";
 import { faqJsonLd } from "@/seo/lib/jsonld";
 
 const all = [...E.blocks.flatMap((b) => [b.title, ...b.body]), ...E.faq.flatMap((x) => [x.q, x.a])].join(" ");
@@ -30,7 +30,9 @@ describe("REQ-11062: la página pinta el texto propio y deja las tarjetas fuera 
     expect(page).toMatch(/<div data-nosnippet="">\s*\{p\.groups\.map/);
   });
   it("REQ-11062: los bloques y las preguntas visibles salen del mismo texto que la FAQPage", () => {
-    expect(page).toContain("p.editorial.blocks.map");
-    expect(page).toContain("p.editorial.faq.map");
+    // REQ-11930: se pinta piezaCopy(idioma); en español es el mismo texto de la FAQPage.
+    expect(page).toContain("c.blocks.map");
+    expect(page).toContain("c.faq.map");
+    expect(piezaCopy("es")).toMatchObject(E);
   });
 });

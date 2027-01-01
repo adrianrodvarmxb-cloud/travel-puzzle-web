@@ -1,3 +1,4 @@
+import { nombresVisibles } from "@/destinations/lib/ciudad-nombre"; // REQ-12336
 import { isNonFreetour } from "@/tours/lib/orden-origen"; // REQ-11118
 import { catalogClassifier, FORMATOS_PRESENCIALES, type CatalogClassifier } from "@/taxonomy/lib/publish";
 import { cityNamesOf } from "@/taxonomy/lib/text";
@@ -138,7 +139,7 @@ async function loadDestinations(prisma: PrismaClient) {
   const rows: CityRow[] = groups.flatMap((g) => {
     const c = byId.get(g.cityId);
     if (!c) return [];
-    return [{ cityId: c.id, countryId: c.countryId, tours: g._count._all, cityNames: asNames(c.translations), countryNames: asNames(c.country?.translations), sampleImage: sample.get(c.id) ?? null }];
+    return [{ cityId: c.id, countryId: c.countryId, tours: g._count._all, cityNames: nombresVisibles(asNames(c.translations), c.id), countryNames: asNames(c.country?.translations), sampleImage: sample.get(c.id) ?? null }];
   });
   return pickDestinations(rows, 8);
 }
@@ -152,7 +153,7 @@ async function loadHero(prisma: PrismaClient): Promise<HeroSlide[]> {
     WHERE lower(json_extract(c.translations, '$.en')) IN (${Prisma.join(names)})
     GROUP BY c.id`;
   return pickHeroSlides(
-    rows.map((r) => ({ cityId: Number(r.id), countryId: Number(r.countryId), tours: Number(r.tours), names: asNames(typeof r.translations === "string" ? JSON.parse(r.translations) : r.translations) }))
+    rows.map((r) => ({ cityId: Number(r.id), countryId: Number(r.countryId), tours: Number(r.tours), names: nombresVisibles(asNames(typeof r.translations === "string" ? JSON.parse(r.translations) : r.translations), Number(r.id)) }))
   );
 }
 
@@ -187,7 +188,7 @@ async function loadFeatured(prisma: PrismaClient, includePaid: boolean, taxonomy
     if (!https(t.titleImageURL) || !Object.keys(titles).length) return [];
     const extras = cardExtras(t as CardExtrasRow); // REQ-522…524 (tipo explícito: la inferencia anidada desborda tsc)
     return [{
-      id: t.id, externalId: t.externalId, titles, cityNames: asNames(t.city?.translations), image: t.titleImageURL,
+      id: t.id, externalId: t.externalId, titles, cityNames: nombresVisibles(asNames(t.city?.translations)), image: t.titleImageURL,
       isFree: Number(t.priceValue) === 0, price: Number(t.priceValue), currency: t.priceCurrency, duration: t.duration,
       rating: t.rating ? Number(t.rating) : null, reviews: t.reviewsNumber, ...extras,
     }];
@@ -202,14 +203,14 @@ const TOUR_SELECT = {
 } as const;
 
 /** REQ-522…524: lo que la tarjeta única necesita además (proveedor, formato, duración y descripción breve). */
-type CardExtrasRow = { providerTitle: string | null; /** REQ-10515 */ providerId?: string | null; categoryId: number; durationMinutes: number | null; priceValue: unknown; translations: { language: string; title: string; brief: string | null }[]; city?: { translations: unknown } | null };
+type CardExtrasRow = { id: string; providerTitle: string | null; /** REQ-10515 */ providerId?: string | null; categoryId: number; durationMinutes: number | null; priceValue: unknown; translations: { language: string; title: string; brief: string | null }[]; city?: { translations: unknown } | null };
 // REQ-10515: el formato se clasifica con el mapeo del proveedor de la fila (Tangol no cae en «por-revisar»). El providerId no sale en HomeTour.
 function cardExtras(t: CardExtrasRow) {
   return {
     provider: t.providerTitle ?? null,
     ...(showsProviderRating(t.providerId) ? {} : { ratingHidden: true as const }), // REQ-10652
     ...(isNonFreetour({ providerId: t.providerId }) ? { operated: true as const } : {}), // REQ-11118
-    formato: catalogTourFormat({ categoryId: t.categoryId, price: Number(t.priceValue), durationMinutes: t.durationMinutes, titles: t.translations.filter((x) => x.language === "es" || x.language === "en").map((x) => x.title), cities: cityNamesOf(t.city?.translations) }, t.providerId), // REQ-1253; REQ-10515
+    formato: catalogTourFormat({ id: t.id, categoryId: t.categoryId, price: Number(t.priceValue), durationMinutes: t.durationMinutes, titles: t.translations.filter((x) => x.language === "es" || x.language === "en").map((x) => x.title), cities: cityNamesOf(t.city?.translations) }, t.providerId), // REQ-1253; REQ-10515
     durationMinutes: t.durationMinutes ?? null,
     briefs: Object.fromEntries(t.translations.filter((x) => x.brief && x.brief.trim()).map((x) => [x.language, x.brief as string])),
   };
@@ -288,7 +289,7 @@ async function hydrateTours(prisma: PrismaClient, ids: string[], candado: boolea
     const titles = Object.fromEntries(t.translations.map((x) => [x.language, x.title]));
     if (!https(t.titleImageURL) || !Object.keys(titles).length || titlesMentionBrand(titles)) continue; // REQ-219
     out.set(t.id, {
-      id: t.id, externalId: t.externalId, titles, cityNames: asNames(t.city?.translations), image: t.titleImageURL,
+      id: t.id, externalId: t.externalId, titles, cityNames: nombresVisibles(asNames(t.city?.translations)), image: t.titleImageURL,
       isFree: Number(t.priceValue) === 0, price: Number(t.priceValue), currency: t.priceCurrency, duration: t.duration,
       rating: t.rating ? Number(t.rating) : null, reviews: t.reviewsNumber, ...cardExtras(t),
     });
@@ -423,7 +424,7 @@ async function loadReviews(prisma: PrismaClient, repo: HighlightRepo, lang: stri
     const t = byExt.get(r.tourExternalId);
     return {
       id: r.id, reviewerName: r.reviewerName, title: r.title, content: r.content ?? "", rate: r.rate, addedAt: r.addedAt.toISOString(),
-      tour: t ? { id: t.id, titles: Object.fromEntries(t.translations.map((x) => [x.language, x.title])), cityNames: asNames(t.city?.translations) } : null,
+      tour: t ? { id: t.id, titles: Object.fromEntries(t.translations.map((x) => [x.language, x.title])), cityNames: nombresVisibles(asNames(t.city?.translations)) } : null,
     };
   });
 }

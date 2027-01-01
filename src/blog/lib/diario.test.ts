@@ -92,7 +92,11 @@ describe("validador de la entrada diaria", () => {
     expect(problems({ updatedAt: "2026-11-07" })).toContain("una entrada nueva no lleva updatedAt");
     const days = ["2026-10-29", "2026-10-30", "2026-10-31", "2026-11-01", "2026-11-02", "2026-11-03", "2026-11-04", "2026-11-05"];
     const eight = days.map((d, i) => parsed({ slug: `p${i}`, targetTerm: `pago ${"abcdefgh"[i]}`, pillar: "peru", publishedAt: d, mix: "pago", origen: "agente-diario" }));
-    expect(problems({}, { existing: eight, b1FreeTours: true }).join(" ")).toMatch(/mezcla 80\/20/);
+    // REQ-12100: lo de pago no tiene tope; un segundo free tour en 10 días, sí.
+    expect(problems({}, { existing: eight, b1FreeTours: true }).join(" ")).not.toMatch(/mezcla/);
+    const free = { mix: "free" as const, targetTerm: "paseo libre de prueba", tema: { tipo: "calendario" as const, clusterId: "T-F1", fuentes: [] } };
+    const unFree = eight.map((p, i) => (i ? p : { ...p, mix: "free" as const }));
+    expect(problems(free, { existing: unFree, b1FreeTours: true }).join(" ")).toMatch(/mezcla: ya hay 1 entradas de free/);
   });
 
   it("REQ-983: una entrada free se rechaza mientras B1 no esté autorizado", () => {

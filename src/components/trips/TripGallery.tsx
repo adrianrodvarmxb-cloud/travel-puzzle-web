@@ -1,6 +1,9 @@
 'use client';
 /* eslint-disable @next/next/no-img-element */
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { useModalFocus } from '@/lib/use-modal-focus';
+import { useOptionalLanguage } from '@/lib/language-context';
+import { ariaMenores } from '@/i18n/lib/aria-menores-copy';
 import { mosaicLayout } from '@/trips/lib/gallery-layout';
 import { imgLoading, transformedSrc, transformedSrcSet, HERO_WIDTHS } from '@/perf/lib/image';
 
@@ -13,13 +16,14 @@ export const nextPhoto = (i: number, key: string, n: number) =>
 /** REQ-042: mosaico que se acomoda al número de fotos (como "Destinos" del home); al tocar una foto se abre el visor. */
 export function TripGallery({ images, title }: { images: Img[]; title: string }) {
     const [open, setOpen] = useState<number | null>(null);
+    const a = ariaMenores(useOptionalLanguage()?.language ?? 'es'); // REQ-12364
     const l = mosaicLayout(images.length);
     if (!l.shown) return null;
     return (
         <>
             <div className={`${l.grid} overflow-hidden rounded-2xl`}>
                 {images.slice(0, l.shown).map((im, j) => (
-                    <button key={im.url} type="button" onClick={() => setOpen(j)} aria-label={`Ver foto ${j + 1} de ${images.length}`}
+                    <button key={im.url} type="button" onClick={() => setOpen(j)} aria-label={`${a.foto(j + 1)} ${a.de} ${images.length}`}
                         className={`group relative block overflow-hidden bg-[#1B2A5E] ${images.length > 1 ? 'rounded-xl' : 'rounded-2xl'} ${l.tiles[j]}`}>
                         <img src={transformedSrc(im.url, j === 0 ? 1200 : 640)} srcSet={transformedSrcSet(im.url, j === 0 ? HERO_WIDTHS /* REQ-1560 */ : [320, 480, 640])} sizes={j === 0 ? '(max-width: 768px) 100vw, 50vw' : '(max-width: 768px) 50vw, 25vw'} alt={im.alt || title} {...imgLoading(false)} /* REQ-1564: en celular la principal queda bajo el título */ className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                         {j === l.shown - 1 && l.extra > 0 && (
@@ -35,13 +39,10 @@ export function TripGallery({ images, title }: { images: Img[]; title: string })
 
 /** Visor a pantalla completa: la galería anterior (foto grande + flechas + miniaturas), ahora dentro de un modal. */
 export function GalleryViewer({ images, title, start, onClose }: { images: Img[]; title: string; start: number; onClose: () => void }) {
-    useEffect(() => {
-        const k = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
-        window.addEventListener('keydown', k);
-        return () => window.removeEventListener('keydown', k);
-    }, [onClose]);
+    const dialog = useRef<HTMLDivElement>(null);
+    useModalFocus(dialog, onClose); // REQ-12353
     return (
-        <div role="dialog" aria-modal="true" aria-label={title} className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0A1330]/95 p-4" onClick={onClose}>
+        <div ref={dialog} role="dialog" aria-modal="true" aria-label={title} className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0A1330]/95 p-4" onClick={onClose}>
             <div className="w-full max-w-5xl" onClick={(e) => e.stopPropagation()}>
                 <div className="mb-2 flex justify-end">
                     <button type="button" onClick={onClose} aria-label="Cerrar" className="h-11 w-11 rounded-full bg-white/10 text-white hover:bg-white/20">✕</button>

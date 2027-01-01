@@ -4,6 +4,7 @@
  * otro destino del catálogo, que apunta a dos ciudades o que es muy corto (menos de 3 letras; 2 en chino, japonés o
  * coreano, donde 罗马 o 東京 tienen dos caracteres) no se usa (no adivina).
  */
+import { ciudadQueQueda } from "@/destinations/lib/ciudades-unidas";
 import { z } from "zod";
 import { fold } from "./normalize";
 import { searchTokens } from "./words";
@@ -43,7 +44,7 @@ export function mergeDbAliases(curated: CuratedAliases, rows: readonly unknown[]
     // validación barata de la forma (Zod en 11 mil filas es lento); lo raro se descarta
     const o = r as { city_id?: unknown; alias_plegado?: unknown; alias_ascii?: unknown } | null;
     const row = o && typeof o.city_id === "number" && Number.isInteger(o.city_id) && typeof o.alias_plegado === "string" && o.alias_plegado.length <= 160
-      && (o.alias_ascii == null || typeof o.alias_ascii === "string") ? { data: o as DbAliasRow } : null;
+      && (o.alias_ascii == null || typeof o.alias_ascii === "string") ? { data: { ...(o as DbAliasRow), city_id: target.has(o.city_id) ? o.city_id : ciudadQueQueda(o.city_id) } } : null; // REQ-12336
     if (!row || !target.has(row.data.city_id)) { skipped++; continue; }
     for (const k of new Set([fold(row.data.alias_plegado), fold(row.data.alias_ascii ?? "")])) {
       if (!k || tooShort(k) || existing.has(k) || curated.aliases.has(k)) continue;

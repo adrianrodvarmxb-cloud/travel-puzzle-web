@@ -1,6 +1,7 @@
 import type { TangolConfig } from "./lib/config";
 import { countrySchema, destinationSchema, infoTourSchema, parseEach, parseTourRates } from "./lib/schemas";
 import { parseEntradas, parseEstadios, parsePartidos } from "./lib/partidos";
+import { plazoTangol } from "./lib/cancelacion-respaldo"; // REQ-11835
 import { signRequest } from "../booking/lib/signature";
 import { makeBookingPayload, parseMakeBooking, parseCancelBooking, parseBookingDetails, type MakeBookingInput } from "./lib/booking";
 
@@ -58,7 +59,7 @@ export type TangolReadOp = "getCountries" | "getDestinations" | "getTourList" | 
 
 /**
  * Cliente de solo lectura de Tangol (ola 1). Todo va por la pasarela firmada (`POST /tangol`), que se
- * autentica con Tangol y sale por la IP registrada. Reservas y cancelaciones: ola 8, PR 4a (REQ-10558, REQ-10559), aún sin quién las llame (orquestador REQ-10565).
+ * autentica con Tangol y sale por la IP registrada. Reservas y cancelaciones: ola 8, PR 4a (REQ-10558, REQ-10559), las llama el orquestador de REQ-10565 (en real desde el 12-12-2026, REQ-11328).
  */
 // REQ-1552, REQ-1541, REQ-1542
 export function createTangolApi({ config, fetch: fetchImpl, now = Date.now, timeoutMs = 35_000, onRaw }: Deps) {
@@ -123,7 +124,8 @@ export function createTangolApi({ config, fetch: fetchImpl, now = Date.now, time
     },
     // REQ-1542
     async getTourRates(p: { tourId: number; languageCode: string; currency: string }) {
-      return parseTourRates(await read("getTourRates", { ...p }));
+      const r = parseTourRates(await read("getTourRates", { ...p }));
+      return { ...r, options: r.options.map((o) => ({ ...o, hoursCancelation: plazoTangol(p.tourId, o.hoursCancelation) })) }; // REQ-11835
     },
     // REQ-11172: partidos con sus entradas. REQ-3404: `parsePartidos` deja fuera Neto, Comision y Link.
     async getAvailableGamesAndTickets(p: { languageCode: string; currency: string }) {

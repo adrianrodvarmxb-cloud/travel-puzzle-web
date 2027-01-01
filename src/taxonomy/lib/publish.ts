@@ -20,7 +20,7 @@ export function taxonomyPublishEnabled(env: { TAXONOMY_PUBLISH_ENABLED?: string 
   return env.TAXONOMY_PUBLISH_ENABLED === "true";
 }
 
-export interface CatalogTour { /** REQ-3502: proveedor de la fila (Tour.providerId); sin él, FREETOUR (el valor por defecto de la base). */ providerId?: string | null; categoryId?: number | null; price: number | null; durationMinutes?: number | null; title: string; /** REQ-1253 */ cities?: readonly string[]; /** REQ-1422: idiomas del guía (para «En español»). */ languages?: readonly string[] | null;
+export interface CatalogTour { /** REQ-11812: Tour.id. */ id?: string | null; /** REQ-3502: proveedor de la fila (Tour.providerId); sin él, FREETOUR (el valor por defecto de la base). */ providerId?: string | null; categoryId?: number | null; price: number | null; durationMinutes?: number | null; title: string; /** REQ-1253 */ cities?: readonly string[]; /** REQ-1422: idiomas del guía (para «En español»). */ languages?: readonly string[] | null;
   /** REQ-11445: fila guardada (0046) si la consulta la trajo, y Tour.updatedAt para saber si sigue vigente. */ stored?: StoredClassLike | null; updatedAt?: string | null }
 /** `guiaEnPersona`: el formato tiene guía en persona y el título no dice autoguiado o self-guided (decisión del PO, 6-11). */
 export interface CatalogClass { formato: FormatoOEstado; seccion: Seccion; guiaEnPersona: boolean; /** REQ-544: atributos (chips de la ficha). */ atributos?: string[]; /** REQ-1421 */ temas?: string[] }
@@ -50,7 +50,7 @@ export function catalogClassifier(dict: Dictionary, mappings: Record<string, Map
  */
 // REQ-10669 / REQ-11444
 export function toCatalogClass(t: CatalogTour, dict: Dictionary, mappings: Record<string, Mapping>, gates: Gates = DEFAULT_GATES): CatalogClass {
-  const r = classify({ proveedor: t.providerId || DEFAULT_PROVIDER, categoriaId: t.categoryId ?? null, precio: t.price, durationMinutes: t.durationMinutes ?? null, titulo: t.title, ciudades: t.cities, idiomas: t.languages ? [...t.languages] : undefined }, dict, mappings, gates);
+  const r = classify({ id: t.id, proveedor: t.providerId || DEFAULT_PROVIDER, categoriaId: t.categoryId ?? null, precio: t.price, durationMinutes: t.durationMinutes ?? null, titulo: t.title, ciudades: t.cities, idiomas: t.languages ? [...t.languages] : undefined }, dict, mappings, gates);
   const term = dict.terminos.find((x) => x.eje === "formato" && x.slug === r.formato) as { guiaEnPersona?: boolean } | undefined;
   return { formato: r.formato, seccion: r.seccion, guiaEnPersona: !!term?.guiaEnPersona && !r.atributos.includes("autoguiado"), atributos: r.atributos, temas: r.temas };
 }

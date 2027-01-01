@@ -5,6 +5,11 @@ import { usePathname } from 'next/navigation';
 import { CLAVE_CONSENTIMIENTO, EVENTO_CONSENTIMIENTO, leerConsentimiento } from '@/legal/lib/consentimiento';
 // REQ-11395: al arrancar solo se evalúa la regla; el cargador de gtag (y los pilares del content_group) se piden tras «Aceptar».
 import { debeCargarGa } from '@/analitica/lib/decision';
+import { META_CONSENTIMIENTO_DESDE, debeMedirMeta } from '@/analitica/lib/meta';
+
+const permiso = (): string | null => {
+  try { return localStorage.getItem(CLAVE_CONSENTIMIENTO); } catch { return null; }
+};
 
 /**
  * REQ-11313: Google Analytics 4 solo con consentimiento («Aceptar» en el aviso de cookies) y solo en producción.
@@ -19,7 +24,7 @@ export function Analitica({ enabled }: { enabled: boolean }) {
     const revisar = () => {
       let raw: string | null = null;
       try { raw = localStorage.getItem(CLAVE_CONSENTIMIENTO); } catch { /* sin almacenamiento: sin analítica */ }
-      if (!debeCargarGa({ host: window.location.hostname, consentimiento: leerConsentimiento(raw) })) return;
+      if (!debeCargarGa({ host: window.location.hostname, consentimiento: leerConsentimiento(raw), path: window.location.pathname + window.location.search })) return;
       // REQ-11567: sin GA4 en el EEE ni en el Reino Unido; si no se puede saber el país, tampoco se carga.
       fetch('/api/dirigido', { headers: { Accept: 'application/json' } })
         .then((r) => (r.ok ? r.json() : null))
@@ -40,6 +45,14 @@ export function Analitica({ enabled }: { enabled: boolean }) {
       if ((window as { gtag?: unknown }).gtag) actualizarGrupo(window, path);
       else cargarGa(window, document, path);
     });
+    // REQ-11952: píxel de Meta, con las mismas condiciones y además el «Aceptar» del texto que nombra a Meta.
+    if (debeMedirMeta({ host: window.location.hostname, raw: permiso(), desde: META_CONSENTIMIENTO_DESDE })) {
+      void import('@/analitica/meta-cliente').then(({ cargarMeta, medirPagina }) => {
+        if (!vivo) return;
+        if ((window as { fbq?: unknown }).fbq) medirPagina(window, permiso);
+        else cargarMeta(window, document, permiso);
+      });
+    }
     return () => { vivo = false; };
   }, [activa, path]);
 

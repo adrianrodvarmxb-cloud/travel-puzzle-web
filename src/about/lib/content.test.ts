@@ -60,6 +60,14 @@ describe("contenido de /nosotros", () => {
     expect(JSON.stringify(agencia)).not.toMatch(/Lázaro|Cárdenas|Esperanza|34080/);
   });
 
+  it("REQ-12467: el contrato ante Profeco enlaza su documento en el registro oficial, en los 6 idiomas", () => {
+    for (const lang of ["es", "en", "pt", "fr", "de", "it"] as const) {
+      const agencia = aboutContent(lang).sections.find((s) => s.id === "agencia")!;
+      const hrefs = agencia.kind === "facts" ? agencia.rows.flatMap((r) => (r.link ? [r.link.href] : [])) : [];
+      expect(hrefs, lang).toEqual(["https://rpca.profeco.gob.mx/getDoc?p=6635-2023"]);
+    }
+  });
+
   it("REQ-243 (D8): sin cifras del catálogo, «Hoy en el sitio» no sale ni con su título", () => {
     // REQ-3497 ocultó «cifras»; la regla de REQ-243 se sigue probando con la sección forzada a aprobada.
     const c = aboutContent("es");
@@ -90,6 +98,7 @@ describe("REQ-11261: historia de Nosotros con los datos del PO", async () => {
 describe("REQ-11262: Claudia y Adrián salen como socios fundadores, con foto, y se muestran con el texto aprobado", async () => {
   const { aboutContent, visibleAboutSections } = await import("./content");
   const { existsSync } = await import("node:fs");
+  const { AUTHORS } = await import("@/blog/content/authors");
   it("REQ-11262: equipo con los dos socios fundadores y sus fotos en public/, visibles con el texto aprobado por el PO", () => {
     for (const lang of ["es", "en"]) {
       const c = aboutContent(lang);
@@ -98,6 +107,9 @@ describe("REQ-11262: Claudia y Adrián salen como socios fundadores, con foto, y
       expect(members.map((m) => m.name)).toEqual(["Claudia Leticia Rodríguez Laveaga", "Adrián Rodvar"]);
       expect(members.map((m) => m.role)).toEqual(["CEO & Founder", "Co-Founder & Growth Marketing Director"]);
       for (const m of members) expect(m.photo && existsSync(`public${m.photo}`)).toBe(true);
+      // REQ-11841: trayectoria breve; el perfil de LinkedIn es el mismo del marcado y Claudia no lleva el suyo sin su OK
+      expect(members.every((m) => m.trayectoria.length > 0 && m.trayectoria.length <= 90)).toBe(true);
+      expect(members.map((m) => m.linkedin ?? null)).toEqual([null, AUTHORS.adrian.sameAs[0]]);
       expect(visibleAboutSections(c).some((s) => s.id === "equipo")).toBe(true);
       expect(visibleAboutSections(c).some((s) => s.id === "historia")).toBe(true);
     }

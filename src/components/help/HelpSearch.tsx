@@ -59,7 +59,7 @@ export function HelpSearch({ whatsapp }: { whatsapp?: string }) {
       {!searching && (
         <nav aria-label={c.title} className="mt-6 flex flex-wrap gap-2">
           {topics.map((t) => (
-            <a key={t.id} href={`#${t.id}`} className="rounded-full border border-white/15 px-4 py-1.5 text-sm text-[#D5DCEE] hover:border-white/40 hover:text-white">
+            <a key={t.id} href={`#${t.id}`} className="inline-flex min-h-11 items-center rounded-full border border-white/15 px-4 text-sm text-[#D5DCEE] hover:border-white/40 hover:text-white">
               {t.title}
             </a>
           ))}

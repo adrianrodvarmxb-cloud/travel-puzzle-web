@@ -4,6 +4,8 @@
 # REQ-745 (Ola R1): la copia exacta de cada item y del documento original se prepara en crudo/ (NO se sube como artefacto)
 # y solo se escribe en el bucket PRIVADO travel-puzzle-raw + ProviderRecord con escribir=true y RAW_ARCHIVE_ENABLED="true".
 name: Importar viajes
+# REQ-307: el nombre de la corrida dice si escribe; la publicación espera a las que escriben.
+run-name: "Importar viajes${{ github.event_name == 'workflow_dispatch' && inputs.escribir && ' (escribe)' || ' (ensayo)' }}"
 on:
   push:
     branches: [feat/inca-carga]
@@ -28,14 +30,15 @@ env:
 # REQ-11024/REQ-11023 (auditoría 4-12-2026, H23): GITHUB_TOKEN con permisos mínimos (solo lee el repo; subir artefactos no requiere más).
 permissions:
   contents: read
+  actions: read
 
 jobs:
   importar:
     runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with: { node-version: 22, cache: npm }
       - run: npm ci
       # REQ-763: compuerta del contrato de ingesta. Si el archivo no cumple (esquema, normalize, mapeo, volátiles, archivo
@@ -70,7 +73,7 @@ jobs:
           PIXABAY_API_KEY: ${{ secrets.PIXABAY_API_KEY }}
           CRUDO_DIR: crudo
         run: npx tsx src/scripts/import-trips.ts "$ARCHIVO" salida "$OPERADOR_DIR"
-      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()
         with: { name: carga-viajes, path: salida, retention-days: 7 }
       # REQ-745: primero la copia exacta (R2 privado y luego su índice en D1); solo con la bandera encendida en wrangler.jsonc.
@@ -79,6 +82,17 @@ jobs:
         run: |
           # REQ-11684: la bandera vive dentro de FLAGS (REQ-11663); grep sobre el texto ya no la encuentra.
           if [ "$(npx tsx src/scripts/bandera-wrangler.ts leer RAW_ARCHIVE_ENABLED)" = "true" ]; then echo "on=true" >> "$GITHUB_OUTPUT"; else echo "on=false" >> "$GITHUB_OUTPUT"; echo "RAW_ARCHIVE_ENABLED apagada: la copia exacta queda solo en el runner"; fi
+      - name: Sin publicación en curso (REQ-307)
+        if: ${{ github.event_name == 'workflow_dispatch' && inputs.escribir }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          n=0
+          for st in in_progress queued; do
+            c=$(gh api "repos/${{ github.repository }}/actions/workflows/deploy-cloudflare.yml/runs?status=$st&per_page=1" --jq '.total_count')
+            n=$((n + c))
+          done
+          if [ "$n" -ne 0 ]; then echo "::error::Hay $n publicación(es) en curso o en fila: no se escribe (REQ-307)."; exit 1; fi
       - name: Copia exacta a R2 privado + índice
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.escribir && steps.crudo.outputs.on == 'true' }}
         run: |

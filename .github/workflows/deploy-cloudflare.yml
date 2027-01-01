@@ -35,14 +35,15 @@ env:
 # REQ-11024/REQ-11023 (auditoría 4-12-2026, H23): GITHUB_TOKEN con permisos mínimos (solo lee el repo; subir artefactos no requiere más).
 permissions:
   contents: read
+  actions: read # REQ-307: ver si hay importaciones que escriben
 
 jobs:
   deploy:
     runs-on: ${{ vars.RUNNER || 'ubuntu-latest' }}
     steps:
-      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - uses: actions/setup-node@a0853c24544627f65ddf259abe73b1d18a591444 # v5.0.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 22
           cache: npm
@@ -68,6 +69,17 @@ jobs:
       # REQ-224 (INC-001): un error de tipos detiene el deploy antes de migraciones y build.
       - name: Tipos (tsc)
         run: npx tsc --noEmit
+
+      - name: Esperar importaciones que escriben (REQ-307)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for i in $(seq 1 70); do
+            n=$(gh api "repos/${{ github.repository }}/actions/workflows/importar-viajes.yml/runs?status=in_progress&per_page=20" --jq '[.workflow_runs[] | select(.display_title | contains("(escribe)"))] | length')
+            [ "$n" -eq 0 ] && exit 0
+            echo "Importación escribiendo: espero 30 s ($i)"; sleep 30
+          done
+          echo "::error::La importación sigue escribiendo tras 35 min: no se publica (REQ-307)."; exit 1
 
       # REQ-3323: respaldo antes de tocar datos (regla del PO). Anota el punto de regreso de D1 (Time Travel)
       # ANTES de migrar y lo deja en el resumen de la corrida; si la migración sale mal, se restaura a ese bookmark
@@ -316,10 +328,15 @@ jobs:
           { echo "### Registro del Worker (INC-030)"; echo '```'; head -200 smoke-evidencia/worker-tail-resumen.txt; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
           { echo "### Errores de la versión subida (REQ-10956)"; echo '```'; head -200 smoke-evidencia/worker-tail-version-resumen.txt; echo '```'; } | tee -a "$GITHUB_STEP_SUMMARY"
 
+      # REQ-12265: aunque falle el resumen, el registro crudo (datos de visitantes) nunca llega al artefacto.
+      - name: Borrar el registro crudo (REQ-12265)
+        if: always()
+        run: rm -f smoke-evidencia/*.jsonl smoke-evidencia/*.err
+
       # REQ-500 (INC-007): la evidencia de cualquier falla de humo queda como artefacto del job (solo páginas públicas).
       - name: Evidencia de la prueba de humo
         if: always()
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: evidencia-humo-${{ github.run_id }}-${{ github.run_attempt }}
           path: smoke-evidencia/

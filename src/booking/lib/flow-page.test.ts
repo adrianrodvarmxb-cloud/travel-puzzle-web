@@ -56,12 +56,21 @@ describe("REQ-10958: página del paso de reserva único (ola 8, PR 2)", () => {
     expect(m.summary.duration).toBe(read.common.duration);
   });
 
+  it("REQ-11945: el resumen de Reservar pinta la cancelación en el idioma de la página (antes pt, fr, de e it salía en inglés)", () => {
+    const base = fichaEjemplo();
+    const textos = { es: "Cancelación sin cargo", en: "Free cancellation", pt: "Cancelamento sem custo", fr: "Annulation sans frais", de: "Kostenlose Stornierung", it: "Cancellazione gratuita" } as const;
+    for (const [lang, texto] of Object.entries(textos) as [keyof typeof textos, string][]) {
+      const read = readBooking({ ...base, lang, cancellation: { ...base.cancellation!, hours: 48 } }, { path, flags, query: {} });
+      expect(flowPage({ read, flow: flujo(["date-time"]), lang, slug: "minitrekking", query: {} }).summary.cancellation).toContain(texto);
+    }
+  });
+
   it("REQ-10958: con el flujo del asesor hay un solo paso «advisor» y ningún paso de pago; nada cobra sin precio (REQ-10766)", () => {
     const { read } = lectura();
     const a = flowPage({ read, flow: flujo(["advisor"], { channel: "advisor", payment: "none" }), lang: "en", slug: "minitrekking", query: { paso: "payment" } });
     expect(a.current).toBe("advisor");
     expect(a.steps).toHaveLength(1);
-    expect(a.steps[0].label).toBe("Talk to an advisor");
+    expect(a.steps[0].label).toBe("Message us on WhatsApp");
     expect(a.prev).toBeNull();
     expect(a.next).toBeNull();
     expect(a.payment).toBe("none");

@@ -6,7 +6,7 @@
 import { catalogTourFormat } from "@/tours/lib/card-format";
 import { isDayTripTour } from "./experience-format";
 
-export interface DayTripInput { categoryId: number; price: number; durationMinutes: number | null; titles: string[]; /** REQ-10515: proveedor de la fila (mapeo); sin él, freetour. */ providerId?: string | null }
+export interface DayTripInput { id?: string; categoryId: number; price: number; durationMinutes: number | null; titles: string[]; /** REQ-10515: proveedor de la fila (mapeo); sin él, freetour. */ providerId?: string | null }
 
 // REQ-858
 // REQ-10515: clasifica con el mapeo del proveedor (una excursión de Tangol, cat 9000002, es «Excursión de un día»).

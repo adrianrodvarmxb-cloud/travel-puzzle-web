@@ -16,9 +16,9 @@
   /* REQ-11603: rojo de marca (Pantone 7597 C), blanco 5.96:1; hover 7.3:1. Antes #c2410c / #9a3412. */
   --tp-orange-cta: #C12909;
   --tp-orange-cta-hover: #9E2107;
-  /* REQ-10641: azul de botones con texto blanco, AA 4.60:1 como el de GetYourGuide (el #008DFF daba 3.35:1); hover 5.98:1. */
-  --tp-cta-blue: #0071eb;
-  --tp-cta-blue-hover: #005fcc;
+  /* REQ-11940 · botón principal: rojo de marca (REQ-11603) */
+  --tp-cta: #C12909;
+  --tp-cta-hover: #A32207;
   /* REQ-11603: guía de marca de Adri (TP_color_tipo_Pantone). */
   --tp-marca-azul: #008DFF;
   --tp-marca-indigo: #304A9F;

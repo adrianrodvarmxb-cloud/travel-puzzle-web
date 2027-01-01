@@ -47,6 +47,8 @@ export interface PageViewFlags extends PanelFlags, Pick<BlockContext, "milaEnabl
   cartEnabled: boolean;
   /** STRIPE_HOLD_ENABLED: «Cómo funciona tu reserva» con retención en tarjeta o con liga de pago (REQ-059). */
   cardHold: boolean;
+  /** REQ-12302: TAXONOMY_CIRCUIT_EXTRA_ENABLED; nivel de confort en cada opción de hotel. */
+  confort?: boolean;
   /** Garantías de FREETOUR solo con su revisión de cumplimiento (REQ-10804). */
   freetourGuarantees?: boolean;
   /** REQ-10874: LOCAL_CURRENCY_ENABLED; encendida, el panel lleva la ruta para pedir el precio en la moneda del visitante. */
@@ -84,7 +86,7 @@ export interface PageViewsInput {
 /** Props de cada bloque (mismas que reciben los componentes de `src/components/ficha/blocks/`; la prueba lo amarra). */
 export interface FichaViews {
   migas?: { items: FichaCrumb[] };
-  galeria?: { layout: GalleryLayout; title: string };
+  galeria?: { layout: GalleryLayout; title: string; lang?: string };
   titulo?: { view: TitleView };
   taxonomia?: { chips: TaxonomyChip[] };
   "datos-clave"?: { rows: KeyFactRow[] };
@@ -162,7 +164,7 @@ export function fichaViews(i: Omit<PageViewsInput, "visitorCountry" | "fx"> & { 
   const { flags } = i;
   const f = comoReferentes(i.f); // PO 16 dic 2026
   const lang = f.lang;
-  const optionCardsView = optionCards(f.options, lang, { localCurrency: !!flags.localCurrency, cobroStripe: cobroStripeDe(f), fx: i.fx ?? null }); // REQ-10879, REQ-11211, REQ-11458
+  const optionCardsView = optionCards(f.options, lang, { localCurrency: !!flags.localCurrency, cobroStripe: cobroStripeDe(f), fx: i.fx ?? null, confort: !!flags.confort /* REQ-12302 */ }); // REQ-10879, REQ-11211, REQ-11458
   // REQ-11079: en FREETOUR la reserva va por calendario en vivo y cobra el proveedor (D5, D6): los pasos de solicitud,
   // confirmación en 48 h y liga de Stripe no aplican; el panel explica su cobro y la cancelación sale aquí igual.
   const steps = bookingSteps(lang, { cardHold: flags.cardHold });
@@ -171,10 +173,10 @@ export function fichaViews(i: Omit<PageViewsInput, "visitorCountry" | "fx"> & { 
   const conditions = conditionsView(f.cancellation, lang, sinPasos ? { ...steps, steps: [] } : steps, { reembolsoTotal: cobroStripeDe(f) }); // REQ-11403: FREETOUR no (cobra FREETOUR)
   return {
     migas: { items: fichaCrumbs({ country: f.country, city: f.city, title: f.title, lang }) },
-    galeria: { layout: galleryLayout(f.gallery), title: f.title },
+    galeria: { layout: galleryLayout(f.gallery), title: f.title, lang },
     titulo: { view: titleView({ title: f.title, rating: f.rating, provider: f.provider, lang }) },
     taxonomia: { chips: taxonomyChips(f.taxonomy, f.provider) },
-    "datos-clave": { rows: keyFactsRows(f.facts, lang, { cancellationHours: f.cancellation?.hours ?? null }) }, // REQ-11065 (pedido de ficha M1)
+    "datos-clave": { rows: keyFactsRows(f.facts, lang, { cancellationHours: f.cancellation?.hours ?? null, cancellationTiers: f.cancellation?.tiers ? f.cancellation.text : null /* REQ-12344 */ }) }, // REQ-11065 (pedido de ficha M1)
     "en-breve": enBreveView(briefText({ brief: f.brief, provider: f.provider, operator: f.operator }), lang), // REQ-11070 (pedido de ficha C2)
     destacado: { items: highlightItems(f.highlights), heading: contentHeading("destacado", lang) },
     descripcion: { html: descriptionHtml(f.descriptionHtml, f.provider), heading: contentHeading("descripcion", lang) },
@@ -200,7 +202,7 @@ export function fichaViews(i: Omit<PageViewsInput, "visitorCountry" | "fx"> & { 
       text: { heading: conditionsText("condiciones", lang), cancellation: conditionsText("cancelacion", lang) },
     },
     // REQ-11073 (pedido de ficha F1): con la cancelación ya en Condiciones, su nota no se repite aquí.
-    "informacion-importante": { view: importantInfoView(f.notes, OPERATOR_AT_END ? null : f.operator /* REQ-11189: va al pie */, lang, { cancellationShown: conditions.cancellation !== null }), heading: conditionsText("informacion", lang) },
+    "informacion-importante": { view: importantInfoView(f.notes, OPERATOR_AT_END ? null : f.operator /* REQ-11189: va al pie */, lang, { cancellationShown: !!f.cancellation?.tabla /* REQ-12422 */ || conditions.cancellation !== null }), heading: conditionsText("informacion", lang) },
     preguntas: { view: faqBlockView(f) },
     mila: { view: milaBlockView(f, i.whatsapp, i.prefill) },
     resenas: { view: reviewsBlockView(f, i.reviews.items, i.reviews.total), language: lang },

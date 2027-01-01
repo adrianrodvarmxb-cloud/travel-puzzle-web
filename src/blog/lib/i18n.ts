@@ -64,7 +64,7 @@ const PILLAR_EN: PillarCopy = {
   chile: { name: "Chile from Mexico", h1: "Traveling to Chile from Mexico", term: "travel to chile from mexico", intro: "Guides to prepare your trip to Chile from Mexico: requirements, Santiago, Atacama and Patagonia.", commercial: "See experiences in Chile" },
   ecuador: { name: "Ecuador and Galapagos", h1: "Traveling to Ecuador from Mexico", term: "travel to ecuador from mexico", intro: "Guides to prepare your trip to Ecuador from Mexico: requirements, Quito, Galapagos and altitude.", commercial: "See experiences in Ecuador" },
   "caribe-mexicano": { name: "Mexican Caribbean", h1: "What to do in Cancun and the Mexican Caribbean", term: "what to do in cancun", intro: "Guides to Cancun, Tulum and Cozumel: tours, cenotes, archaeological sites and how to choose.", commercial: "See experiences in Cancun" },
-  "free-tours": { name: "Free tours", h1: "What a free tour is and how it works", term: "what is a free tour", intro: "How free tours work: booking, tipping the guide and what to expect.", commercial: "See Free Puzzle" },
+  "free-tours": { name: "Free tours", h1: "What a free tour is and how it works", term: "what is a free tour", intro: "How free tours work: booking, tipping the guide and what to expect.", commercial: "See guided tours" },
 };
 
 // REQ-11520
@@ -79,7 +79,7 @@ const PILLAR_PT: PillarCopy = {
   chile: { name: "Chile a partir do México", h1: "Viajar para o Chile a partir do México", term: "viajar para o chile a partir do mexico", intro: "Guias para preparar sua viagem ao Chile a partir do México: requisitos, Santiago, Atacama e Patagônia.", commercial: "Ver experiências no Chile" },
   ecuador: { name: "Equador e Galápagos", h1: "Viajar para o Equador a partir do México", term: "viajar para o equador a partir do mexico", intro: "Guias para preparar sua viagem ao Equador a partir do México: requisitos, Quito, Galápagos e altitude.", commercial: "Ver experiências no Equador" },
   "caribe-mexicano": { name: "Caribe mexicano", h1: "O que fazer em Cancún e no Caribe mexicano", term: "o que fazer em cancun", intro: "Guias de Cancún, Tulum e Cozumel: passeios, cenotes, sítios arqueológicos e como escolher.", commercial: "Ver experiências em Cancún" },
-  "free-tours": { name: "Free tours", h1: "O que é um free tour e como funciona", term: "o que e um free tour", intro: "Como funcionam os free tours: reserva, gorjeta ao guia e o que esperar.", commercial: "Ver Free Puzzle" },
+  "free-tours": { name: "Free tours", h1: "O que é um free tour e como funciona", term: "o que e um free tour", intro: "Como funcionam os free tours: reserva, gorjeta ao guia e o que esperar.", commercial: "Ver visitas guiadas" },
 };
 const PILLAR_FR: PillarCopy = {
   china: { name: "La Chine depuis le Mexique", h1: "Voyager en Chine depuis le Mexique", term: "voyager en chine depuis le mexique", intro: "Guides pour préparer votre voyage en Chine depuis le Mexique : documents, paiements, connexion, itinéraires et saisons.", commercial: "Voir les voyages en Chine" },
@@ -92,7 +92,7 @@ const PILLAR_FR: PillarCopy = {
   chile: { name: "Le Chili depuis le Mexique", h1: "Voyager au Chili depuis le Mexique", term: "voyager au chili depuis le mexique", intro: "Guides pour préparer votre voyage au Chili depuis le Mexique : formalités, Santiago, Atacama et Patagonie.", commercial: "Voir les expériences au Chili" },
   ecuador: { name: "Équateur et Galápagos", h1: "Voyager en Équateur depuis le Mexique", term: "voyager en equateur depuis le mexique", intro: "Guides pour préparer votre voyage en Équateur depuis le Mexique : formalités, Quito, Galápagos et altitude.", commercial: "Voir les expériences en Équateur" },
   "caribe-mexicano": { name: "Caraïbes mexicaines", h1: "Que faire à Cancún et dans les Caraïbes mexicaines", term: "que faire a cancun", intro: "Guides de Cancún, Tulum et Cozumel : excursions, cénotes, sites archéologiques et comment choisir.", commercial: "Voir les expériences à Cancún" },
-  "free-tours": { name: "Free tours", h1: "Qu'est-ce qu'un free tour et comment ça marche", term: "qu est ce qu un free tour", intro: "Comment fonctionnent les free tours : réservation, pourboire au guide et à quoi s'attendre.", commercial: "Voir Free Puzzle" },
+  "free-tours": { name: "Free tours", h1: "Qu'est-ce qu'un free tour et comment ça marche", term: "qu est ce qu un free tour", intro: "Comment fonctionnent les free tours : réservation, pourboire au guide et à quoi s'attendre.", commercial: "Voir les visites guidées" },
 };
 const PILLAR_DE: PillarCopy = {
   china: { name: "China ab Mexiko", h1: "Reisen nach China ab Mexiko", term: "reise nach china ab mexiko", intro: "Ratgeber für Ihre Reise nach China ab Mexiko: Dokumente, Zahlungen, Internet, Routen und Reisezeiten.", commercial: "Reisen nach China ansehen" },
@@ -105,7 +105,7 @@ const PILLAR_DE: PillarCopy = {
   chile: { name: "Chile ab Mexiko", h1: "Reisen nach Chile ab Mexiko", term: "reise nach chile ab mexiko", intro: "Ratgeber für Ihre Reise nach Chile ab Mexiko: Einreise, Santiago, Atacama und Patagonien.", commercial: "Erlebnisse in Chile ansehen" },
   ecuador: { name: "Ecuador und Galápagos", h1: "Reisen nach Ecuador ab Mexiko", term: "reise nach ecuador ab mexiko", intro: "Ratgeber für Ihre Reise nach Ecuador ab Mexiko: Einreise, Quito, Galápagos und Höhe.", commercial: "Erlebnisse in Ecuador ansehen" },
   "caribe-mexicano": { name: "Mexikanische Karibik", h1: "Was man in Cancún und der mexikanischen Karibik unternehmen kann", term: "was tun in cancun", intro: "Ratgeber zu Cancún, Tulum und Cozumel: Touren, Cenoten, archäologische Stätten und wie Sie wählen.", commercial: "Erlebnisse in Cancún ansehen" },
-  "free-tours": { name: "Free Tours", h1: "Was ist eine Free Tour und wie funktioniert sie", term: "was ist eine free tour", intro: "Wie Free Tours funktionieren: Buchung, Trinkgeld für den Guide und was Sie erwartet.", commercial: "Free Puzzle ansehen" },
+  "free-tours": { name: "Free Tours", h1: "Was ist eine Free Tour und wie funktioniert sie", term: "was ist eine free tour", intro: "Wie Free Tours funktionieren: Buchung, Trinkgeld für den Guide und was Sie erwartet.", commercial: "Führungen ansehen" },
 };
 const PILLAR_IT: PillarCopy = {
   china: { name: "La Cina dal Messico", h1: "Viaggiare in Cina dal Messico", term: "viaggiare in cina dal messico", intro: "Guide per preparare il tuo viaggio in Cina dal Messico: documenti, pagamenti, connessione, itinerari e stagioni.", commercial: "Vedi i viaggi in Cina" },
@@ -118,7 +118,7 @@ const PILLAR_IT: PillarCopy = {
   chile: { name: "Il Cile dal Messico", h1: "Viaggiare in Cile dal Messico", term: "viaggiare in cile dal messico", intro: "Guide per preparare il tuo viaggio in Cile dal Messico: requisiti, Santiago, Atacama e Patagonia.", commercial: "Vedi le esperienze in Cile" },
   ecuador: { name: "Ecuador e Galápagos", h1: "Viaggiare in Ecuador dal Messico", term: "viaggiare in ecuador dal messico", intro: "Guide per preparare il tuo viaggio in Ecuador dal Messico: requisiti, Quito, Galápagos e altitudine.", commercial: "Vedi le esperienze in Ecuador" },
   "caribe-mexicano": { name: "Caraibi messicani", h1: "Cosa fare a Cancún e nei Caraibi messicani", term: "cosa fare a cancun", intro: "Guide su Cancún, Tulum e Cozumel: tour, cenote, siti archeologici e come scegliere.", commercial: "Vedi le esperienze a Cancún" },
-  "free-tours": { name: "Free tour", h1: "Cos'è un free tour e come funziona", term: "cos e un free tour", intro: "Come funzionano i free tour: prenotazione, mancia alla guida e cosa aspettarsi.", commercial: "Vedi Free Puzzle" },
+  "free-tours": { name: "Free tour", h1: "Cos'è un free tour e come funziona", term: "cos e un free tour", intro: "Come funzionano i free tour: prenotazione, mancia alla guida e cosa aspettarsi.", commercial: "Vedi le visite guidate" },
 };
 const PILLAR_COPY: Record<BlogTranslation, PillarCopy> = { en: PILLAR_EN, pt: PILLAR_PT, fr: PILLAR_FR, de: PILLAR_DE, it: PILLAR_IT };
 
@@ -143,7 +143,7 @@ const LABELS: Record<BlogLang, BlogLabelSet> = {
     all: "← Todos los artículos", home: "Inicio", blog: "Blog", updated: "Actualizado", minutes: "min de lectura", share: "Compartir",
     brief: "En breve", toc: "En esta página", caseIllustrative: "Ejemplo ilustrativo", caseReal: "Un caso", caseAria: "Caso",
     source: "Fuente", checked: "consultada el", swipe: "Desliza la tabla →", faq: "Preguntas frecuentes", how: "Cómo lo sabemos",
-    ctaTitle: "Te armamos tu viaje.", ctaText: "Cuéntanos a dónde vas y cuántos días tienes. Un asesor de Travel Puzzle te propone tours y horarios a tu medida.",
+    ctaTitle: "Te armamos tu viaje.", ctaText: "Cuéntanos a dónde vas y cuántos días tienes. Mila, nuestra asistente con IA, te propone tours y horarios a tu medida.",
     more: "Más del blog", guide: "Guía", keepReading: "Sigue leyendo", prev: "← Anterior", next: "Siguiente →", explore: "Explora por destino",
     waText: (title: string) => `Hola Travel Puzzle, leí «${title}» y quiero ayuda con mi viaje.`,
     indexLead: "Guías para preparar tu viaje desde México.",
@@ -155,7 +155,7 @@ const LABELS: Record<BlogLang, BlogLabelSet> = {
     all: "← All articles", home: "Home", blog: "Blog", updated: "Updated", minutes: "min read", share: "Share",
     brief: "In short", toc: "On this page", caseIllustrative: "Illustrative example", caseReal: "A case", caseAria: "Case",
     source: "Source", checked: "checked on", swipe: "Swipe the table →", faq: "Frequently asked questions", how: "How we know",
-    ctaTitle: "We'll put your trip together.", ctaText: "Tell us where you're going and how many days you have. A Travel Puzzle advisor will suggest tours and times that suit you.",
+    ctaTitle: "We'll put your trip together.", ctaText: "Tell us where you're going and how many days you have. Mila, our AI assistant, will suggest tours and times that suit you.",
     more: "More from the blog", guide: "Guide", keepReading: "Keep reading", prev: "← Previous", next: "Next →", explore: "Explore by destination",
     waText: (title: string) => `Hi Travel Puzzle, I read «${title}» and I'd like help with my trip.`,
     indexLead: "Guides to prepare your trip from Mexico.",
@@ -168,7 +168,7 @@ const LABELS: Record<BlogLang, BlogLabelSet> = {
     all: "← Todos os artigos", home: "Início", blog: "Blog", updated: "Atualizado", minutes: "min de leitura", share: "Compartilhar",
     brief: "Em resumo", toc: "Nesta página", caseIllustrative: "Exemplo ilustrativo", caseReal: "Um caso", caseAria: "Caso",
     source: "Fonte", checked: "consultada em", swipe: "Deslize a tabela →", faq: "Perguntas frequentes", how: "Como sabemos",
-    ctaTitle: "Montamos sua viagem.", ctaText: "Conte para onde vai e quantos dias tem. Um assessor da Travel Puzzle sugere passeios e horários sob medida.",
+    ctaTitle: "Montamos sua viagem.", ctaText: "Conte para onde vai e quantos dias tem. A Mila, nossa assistente com IA, sugere passeios e horários sob medida.",
     more: "Mais do blog", guide: "Guia", keepReading: "Continue lendo", prev: "← Anterior", next: "Próximo →", explore: "Explore por destino",
     waText: (title: string) => `Olá Travel Puzzle, li «${title}» e quero ajuda com minha viagem.`,
     indexLead: "Guias para preparar sua viagem a partir do México.",
@@ -180,7 +180,7 @@ const LABELS: Record<BlogLang, BlogLabelSet> = {
     all: "← Tous les articles", home: "Accueil", blog: "Blog", updated: "Mis à jour", minutes: "min de lecture", share: "Partager",
     brief: "En bref", toc: "Sur cette page", caseIllustrative: "Exemple illustratif", caseReal: "Un cas", caseAria: "Cas",
     source: "Source", checked: "consultée le", swipe: "Faites glisser le tableau →", faq: "Questions fréquentes", how: "Comment nous le savons",
-    ctaTitle: "Nous organisons votre voyage.", ctaText: "Dites-nous où vous allez et combien de jours vous avez. Un conseiller Travel Puzzle vous propose des visites et des horaires sur mesure.",
+    ctaTitle: "Nous organisons votre voyage.", ctaText: "Dites-nous où vous allez et combien de jours vous avez. Mila, notre assistante IA, vous propose des visites et des horaires sur mesure.",
     more: "Plus du blog", guide: "Guide", keepReading: "Continuer la lecture", prev: "← Précédent", next: "Suivant →", explore: "Explorer par destination",
     waText: (title: string) => `Bonjour Travel Puzzle, j'ai lu « ${title} » et je voudrais de l'aide pour mon voyage.`,
     indexLead: "Guides pour préparer votre voyage depuis le Mexique.",
@@ -192,7 +192,7 @@ const LABELS: Record<BlogLang, BlogLabelSet> = {
     all: "← Alle Artikel", home: "Startseite", blog: "Blog", updated: "Aktualisiert", minutes: "Min. Lesezeit", share: "Teilen",
     brief: "Kurz gesagt", toc: "Auf dieser Seite", caseIllustrative: "Anschauliches Beispiel", caseReal: "Ein Fall", caseAria: "Fall",
     source: "Quelle", checked: "abgerufen am", swipe: "Tabelle wischen →", faq: "Häufige Fragen", how: "Woher wir das wissen",
-    ctaTitle: "Wir stellen Ihre Reise zusammen.", ctaText: "Sagen Sie uns, wohin Sie reisen und wie viele Tage Sie haben. Ein Travel-Puzzle-Berater schlägt Ihnen passende Touren und Zeiten vor.",
+    ctaTitle: "Wir stellen Ihre Reise zusammen.", ctaText: "Sagen Sie uns, wohin Sie reisen und wie viele Tage Sie haben. Mila, unsere KI-Assistentin, schlägt Ihnen passende Touren und Zeiten vor.",
     more: "Mehr aus dem Blog", guide: "Ratgeber", keepReading: "Weiterlesen", prev: "← Zurück", next: "Weiter →", explore: "Nach Reiseziel entdecken",
     waText: (title: string) => `Hallo Travel Puzzle, ich habe „${title}“ gelesen und möchte Hilfe bei meiner Reise.`,
     indexLead: "Ratgeber für Ihre Reise ab Mexiko.",
@@ -204,7 +204,7 @@ const LABELS: Record<BlogLang, BlogLabelSet> = {
     all: "← Tutti gli articoli", home: "Home", blog: "Blog", updated: "Aggiornato", minutes: "min di lettura", share: "Condividi",
     brief: "In breve", toc: "In questa pagina", caseIllustrative: "Esempio illustrativo", caseReal: "Un caso", caseAria: "Caso",
     source: "Fonte", checked: "consultata il", swipe: "Scorri la tabella →", faq: "Domande frequenti", how: "Come lo sappiamo",
-    ctaTitle: "Organizziamo il tuo viaggio.", ctaText: "Raccontaci dove vai e quanti giorni hai. Un consulente di Travel Puzzle ti propone tour e orari su misura.",
+    ctaTitle: "Organizziamo il tuo viaggio.", ctaText: "Raccontaci dove vai e quanti giorni hai. Mila, la nostra assistente con IA, ti propone tour e orari su misura.",
     more: "Altro dal blog", guide: "Guida", keepReading: "Continua a leggere", prev: "← Precedente", next: "Successivo →", explore: "Esplora per destinazione",
     waText: (title: string) => `Ciao Travel Puzzle, ho letto «${title}» e vorrei aiuto con il mio viaggio.`,
     indexLead: "Guide per preparare il tuo viaggio dal Messico.",
@@ -222,3 +222,5 @@ export function blogLangs(posts: Post[]): BlogLang[] {
   if (!posts.length) return [];
   return ["es", ...BLOG_TRANSLATIONS.filter((l) => posts.some((p) => p[l]))];
 }
+/** REQ-12050: un pilar siempre existe en español: tiene artículos o su guía. */
+export const pilarLangs = (posts: Post[]): BlogLang[] => (posts.length ? blogLangs(posts) : ["es"]);

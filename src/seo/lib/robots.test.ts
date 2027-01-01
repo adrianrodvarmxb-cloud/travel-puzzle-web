@@ -46,6 +46,13 @@ describe("REQ-103: llms.txt", () => {
     expect(sec.indexOf("(https://t.mx/tours)")).toBeLessThan(sec.indexOf("[La Primera Pieza]"));
     expect(sec.slice(sec.indexOf("[Destinos]")).split("\n")[0]).toMatch(/tours, traslados y free tours/);
   });
+  it("REQ-11918: suma traslados, guías de ciudad, ayuda y las guías por destino; sin ellas no aparece la sección", () => {
+    const l = llmsTxt({ siteUrl: "https://t.mx", destinations, secciones: [{ name: "Traslados", url: "https://t.mx/traslados" }], pilares: [{ name: "Viajar a Perú desde México", url: "https://t.mx/blog/peru" }], blog: [{ name: "X", url: "https://t.mx/blog/peru/x" }] });
+    expect(l.slice(l.indexOf("## Secciones"), l.indexOf("## Destinos"))).toContain("- [Traslados](https://t.mx/traslados)");
+    expect(l).toContain("## Guías para planear\n\n- [Viajar a Perú desde México](https://t.mx/blog/peru)");
+    expect(l.indexOf("## Guías para planear")).toBeLessThan(l.indexOf("## Blog"));
+    expect(llmsTxt({ siteUrl: "https://t.mx", destinations })).not.toContain("Guías para planear");
+  });
   // REQ-11250: la explicación definida del free tour se conserva.
   it("REQ-11250: La Primera Pieza conserva la explicación definida del free tour", () => {
     expect(llmsTxt({ siteUrl: "https://t.mx", destinations })).toContain("reservas sin pagar y al final");
@@ -56,7 +63,7 @@ describe("REQ-11030: robots.txt como los referentes (Civitatis, GetYourGuide, Vi
   const r = robotsTxt({});
   const groups = r.split(/\n\s*\n/);
   it("REQ-11030: cada grupo (Google y buscadores de IA) bloquea lo técnico, la cuenta, las confirmaciones, el paso de reserva y el carrito", () => {
-    for (const g of groups) for (const p of ["/api/", "/admin/", "/mi-cuenta", "/reserva/", "/reservar", "/events/", "/arma-tu-viaje"]) expect(g).toContain(`Disallow: ${p}`);
+    for (const g of groups) for (const p of ["/api/", "/admin/", "/mi-cuenta", "/reserva/", "/reservar", "/events/", "/arma-tu-viaje", "/itinerario/" /* REQ-12281 */]) expect(g).toContain(`Disallow: ${p}`);
   });
   it("REQ-11030: también con el prefijo de idioma", () => {
     expect(r).toContain("Disallow: /en/mi-cuenta");
@@ -96,10 +103,13 @@ describe("REQ-11467: los lectores de vista previa sí leen enlaces con utm, gcli
 });
 
 describe("REQ-11754: llms.txt completo", () => {
+  it("REQ-12462: enlaza el índice de mapas, sin pasar por la redirección de /sitemap.xml", () => {
+    expect(llmsTxt({ siteUrl: "https://t.mx", destinations: [] })).not.toContain("/sitemap.xml");
+  });
   it("REQ-11754: enlaza las regiones y el mapa del sitio", () => {
     const l = llmsTxt({ siteUrl: "https://t.mx", destinations: [], regions: [{ name: "Viajes a Europa", url: "https://t.mx/destinos/europa" }] });
     expect(l).toContain("## Regiones");
     expect(l).toContain("(https://t.mx/destinos/europa)");
-    expect(l).toContain("(https://t.mx/sitemap.xml)");
+    expect(l).toContain("(https://t.mx/sitemap-index.xml)");
   });
 });

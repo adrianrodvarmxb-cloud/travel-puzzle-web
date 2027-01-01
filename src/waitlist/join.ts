@@ -17,6 +17,8 @@ export interface JoinDeps {
   title(tourId: string | null | undefined): Promise<string | null>;
   now: Date;
   id(): string;
+  /** REQ-12262: tope de anotaciones por correo (y número, REQ-12267), antes de preguntarle al proveedor. */
+  permitir?(clave: string): Promise<boolean>;
 }
 
 export type JoinResult =
@@ -29,16 +31,20 @@ export async function joinWaitlist(raw: unknown, d: JoinDeps): Promise<JoinResul
   if (!p.ok) return { ok: false, status: 400, code: p.error };
   const s = p.data;
   if (s.sitio) return { ok: true, status: "created" }; // honeypot: no se guarda y no se le dice al bot
+  if (d.permitir && !(await d.permitir(s.email))) return { ok: false, status: 409, code: "closed" }; // REQ-12262
+  // REQ-12267 (F79): el número no está verificado; también tiene tope para que no se le escriba sin fin a un tercero.
+  if (d.permitir && s.whatsappNorm && !(await d.permitir(`wa:${s.whatsappNorm}`))) return { ok: false, status: 409, code: "closed" };
   const ev = await d.event(s.producto);
   if (!ev) return { ok: false, status: 404, code: "not_found" };
   const seatsLeft = seatsForGroup(ev, s.adultos, s.menores);
   if (seatsLeft > 0) return { ok: false, status: 409, code: "has_seats" };
   if (!canJoin({ seatsLeft, date: s.fecha, now: d.now })) return { ok: false, status: 409, code: "closed" };
   const titulo = (await d.title(s.tour).catch(() => null)) ?? TU_TOUR[s.idioma];
-  const status = await d.repo.insert({
+  // REQ-12490 (F59): la respuesta es la misma si el correo ya estaba, para que no se pueda averiguar.
+  await d.repo.insert({
     id: d.id(), proveedor: "freetour", producto: s.producto, fecha: s.fecha, hora: s.hora ?? null, titulo, idioma: s.idioma,
     adultos: s.adultos, menores: s.menores, nombre: s.nombre, email: s.email, whatsapp: s.whatsappNorm,
     extra: { tour: s.tour ?? null, lenguaTour: s.lenguaTour ?? null }, now: d.now.toISOString(),
   });
-  return { ok: true, status };
+  return { ok: true, status: "created" };
 }

@@ -182,7 +182,7 @@ describe("REQ-11385: recordatorios antes del viaje (30, 7 y 2 días)", () => {
     expect(await run("2027-01-15T12:00:00.000Z")).toEqual({ enviados: 0, errores: 0 }); // a 54 días, nada
     expect(await run("2027-02-10T12:00:00.000Z")).toEqual({ enviados: 1, errores: 0 }); // a 28 días: el de 30
     expect(await run("2027-02-10T13:00:00.000Z")).toEqual({ enviados: 0, errores: 0 }); // el cron repetido no duplica
-    expect(enviados[0].subject).toBe("Travel Puzzle / Tu viaje es en 30 días · Rajastán 8 días · Privado · SOL-20261211-ABCD");
+    expect(enviados[0].subject, "REQ-11869").toBe("Travel Puzzle / Tu viaje es en 28 días · Rajastán 8 días · Privado · SOL-20261211-ABCD");
     for (const s of ["Pasaporte:", "Visa y requisitos: Visa electrónica (e-Visa) antes de salir.", "Vuelos:", "Confirmación del operador: EX-4471", "El día del tour (si no encuentras el punto de encuentro o vas tarde)" /* REQ-11191 */, "+962 798 985 070"])
       expect(enviados[0].text, s).toContain(s);
     expect(await run("2027-03-05T12:00:00.000Z")).toEqual({ enviados: 1, errores: 0 }); // a 5 días: el de 7
@@ -237,6 +237,37 @@ describe("REQ-11665, REQ-11666: antes del viaje con el operador (Fantástica Chi
   it("REQ-11665: sin el bloque operador (como antes) no hace ninguna tarea", async () => {
     const f = await fc();
     expect(await recordarViajes({ repo: f.t.repo, ahora: new Date("2027-03-01T12:00:00.000Z"), correo: async () => {}, logoUrl: "logo" })).toEqual({ enviados: 1, errores: 0 });
+    expect(f.po).toEqual([]);
+  });
+});
+
+describe("REQ-11917: pago a proveedores que aún no firman", () => {
+  async function jordan(pagoProveedor: boolean) {
+    const t = await montar({ cobroAuto: true });
+    await responderEnlace(tok(t.correo().text, 0), FORM, t.deps());
+    t.sql.prepare(`INSERT INTO "Proveedor" ("id","nombre") VALUES ('jordan-experience','Jordan')`).run();
+    t.sql.prepare(`UPDATE "ReservaSolicitud" SET "proveedorId"='jordan-experience'`).run();
+    const po: string[] = [];
+    const run = (fecha: string) => recordarViajes({ repo: t.repo, ahora: new Date(fecha), correo: async () => {}, logoUrl: "logo",
+      operador: { pagoProveedor, avisarPO: async (a, x) => { po.push(`${a}\n${x}`); } } });
+    return { po, run };
+  }
+
+  it("REQ-11917: con la bandera avisa al confirmar y una semana antes de su plazo, sin repetir y sin pagar sin firma", async () => {
+    const f = await jordan(true); // llegada 2027-03-10
+    await f.run("2027-01-01T12:00:00.000Z");
+    await f.run("2027-01-01T13:00:00.000Z");
+    expect(f.po).toHaveLength(1);
+    expect(f.po[0]).toMatch(/Ya confirmó/);
+    expect(f.po[0]).toMatch(/No pagues hasta tener la firma/);
+    await f.run("2027-02-28T12:00:00.000Z");
+    expect(f.po).toHaveLength(2);
+    expect(f.po[1]).toMatch(/Faltan 14 días/);
+  });
+
+  it("REQ-11917: con PAGO_PROVEEDOR_ON apagada no avisa nada", async () => {
+    const f = await jordan(false);
+    await f.run("2027-03-01T12:00:00.000Z");
     expect(f.po).toEqual([]);
   });
 });

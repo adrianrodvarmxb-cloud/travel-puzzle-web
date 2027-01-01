@@ -10,6 +10,15 @@ import type { Consentimiento } from "@/legal/lib/consentimiento";
 export const HOSTS_PRODUCCION: readonly string[] = ["travelpuzzle.com.mx", "www.travelpuzzle.com.mx"];
 
 // REQ-11313: GA se carga solo en producción y solo si el visitante pulsó «Aceptar».
-export function debeCargarGa(d: { host: string; consentimiento: Consentimiento | null }): boolean {
+// REQ-12281: nunca en el itinerario: su URL firmada abre datos del viajero y no debe llegar a terceros.
+export function debeCargarGa(d: { host: string; consentimiento: Consentimiento | null; path?: string }): boolean {
+  if (/itinerario(\/|%2F)/i.test(d.path ?? "")) return false; // también en el ?volver= del login
   return HOSTS_PRODUCCION.includes(d.host.toLowerCase()) && d.consentimiento === "aceptadas";
+}
+
+// REQ-12263: las páginas cuyo enlace es la llave (reserva, lista de espera, enlaces firmados) no se miden.
+export function esUrlPrivada(href: string): boolean {
+  let u: URL;
+  try { u = new URL(href, "https://x.invalid"); } catch { return false; }
+  return /^(\/[a-z]{2})?\/(reserva|lista-de-espera)\/[^/]+/.test(u.pathname) || ["reserva", "autorizado", "token", "sig", "t"].some((p) => u.searchParams.has(p));
 }

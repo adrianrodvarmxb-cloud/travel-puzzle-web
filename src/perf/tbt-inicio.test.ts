@@ -28,7 +28,7 @@ describe('REQ-11395: el layout no evalúa al arrancar lo que solo hace falta des
     expect(c.BANNER_COOKIES).toBe(b.BANNER_COOKIES);
     expect(c.BANNER_COOKIES_CONSENTIMIENTO).toBe(b.BANNER_COOKIES_CONSENTIMIENTO);
     expect(c.textoBanner('en')).toEqual(b.textoBanner('en'));
-    expect(c.textoBannerConsentimiento('fr')).toEqual(b.textoBannerConsentimiento('es'));
+    expect(c.textoBannerConsentimiento('fr')).toEqual(b.textoBannerConsentimiento('fr'));
     expect(c.CLAVE_ENTENDIDO).toBe('tp_cookies_entendido');
     expect(e.CLAVE_ENTENDIDO).toBe(c.CLAVE_ENTENDIDO);
     expect(e.bannerVisible({ encendido: true, entendido: null })).toBe(true);
