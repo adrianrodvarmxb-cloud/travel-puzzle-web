@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { addFormCopy, addResultMessage } from '@/cart/lib/add-form';
 
 /**
- * REQ-11738 · «Agregar a mi viaje» en la página de reserva de un tour de pago: manda el horario y las personas; el precio
+ * REQ-11738 · «Agregar a mi viaje» en la página de reserva de un horario (de pago o free tour, REQ-12539): manda el horario y las personas; el precio
  * lo lee el servidor en vivo. Va fuera de «Entra para reservar»: agregar no pide sesión, pagar sí.
  */
 export function AgregarEvento({ eventId, tourId, adults }: { eventId: string; tourId: string; adults: number }) {

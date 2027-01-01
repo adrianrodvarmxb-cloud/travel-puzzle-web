@@ -14,10 +14,10 @@ export interface ResumenCarrito {
 
 // REQ-11737 REQ-11738
 export function resumenCarrito(view: ItineraryView): ResumenCarrito {
-  const segundos = view.days.flatMap((d) => d.items).flatMap((i) => (i.segundo ? [i.segundo] : []));
+  const segundos = view.days.flatMap((d) => d.items).flatMap((i) => (i.segundo && i.segundo.eur > 0 ? [i.segundo] : []));
   const eur = Math.round(segundos.reduce((s, x) => s + x.eur, 0) * 100) / 100;
   return {
-    total: view.totals.join(" + "), aprox: segundos.some((s) => s.mxn !== null),
+    total: view.totals.join(" + ") || money(0, "MXN"), aprox: segundos.some((s) => s.mxn !== null),
     cobran: segundos.length === 0 ? null : { nuestro: view.propio.join(" + "), operador: money(eur, "EUR") },
   };
 }

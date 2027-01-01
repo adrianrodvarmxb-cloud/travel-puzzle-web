@@ -99,8 +99,8 @@ function Steps({ language, languageDisplayName, languageFlag, date, time, eventI
             ) : (
                 <EventBookingConfirm onBack={() => setStep(1)} policy={policy} isPaid={isPaid} paidEnabled={paidEnabled} />
             )}
-            {/* REQ-11738: solo si el grupo paga todo en línea; con anticipo o pago a la llegada se reserva aquí. */}
-            {cartAdd && tourId && step === 1 && paidEnabled && isPaid && (now ?? full) === full && !eventIsFull(eventDetailData) && <AgregarEvento eventId={eventId} tourId={tourId} adults={form.adults} />}
+            {/* REQ-11738, REQ-12539: free tour o pago completo en línea; con anticipo o pago a la llegada se reserva aquí. */}
+            {cartAdd && tourId && step === 1 && (!isPaid || (paidEnabled && (now ?? full) === full)) && !eventIsFull(eventDetailData) && <AgregarEvento eventId={eventId} tourId={tourId} adults={form.adults} />}
             {wa && <SupportCard /* REQ-11816: la ayuda no es un paso; con «Entra para reservar» se leía 01 y 03 */ wa={wa} text="¿Dudas antes de reservar? Escríbenos por WhatsApp y te ayudamos." />}
         </>
     );

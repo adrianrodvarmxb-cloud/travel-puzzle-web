@@ -20,7 +20,7 @@ export function sinGritar(t: string): string {
   if (t !== t.toUpperCase() || !/\p{L}{4}/u.test(t)) return t;
   return t.toLowerCase().replace(/\p{L}+/gu, (w, i: number) => (i && /^(a|al|con|de|del|e|el|en|la|las|los|o|por|sin|y|and|of|the|with)$/.test(w) ? w : w[0].toUpperCase() + w.slice(1)));
 }
-export interface ItineraryItem { key: string; ref: string; date: string; title: string; people: string; price: string; quote: boolean; /** REQ-11458: «Equivale a €84 EUR» bajo los pesos finales. */ sub?: string; /** REQ-11737 */ image?: string; href?: string; /** REQ-12398: a reservarla fuera del carrito, con lo ya elegido; solo con precio. */ reservar?: string; operated?: string; /** REQ-12398: «Tour privado en español» o «Viaje de 8 días». */ option?: string; dias?: number; /** REQ-11738: lo cobra su operador, en euros, en un segundo pago. `mxn` = aproximado; null sin tipo de cambio. */ segundo?: { href: string; eur: number; mxn: number | null } }
+export interface ItineraryItem { key: string; ref: string; date: string; title: string; people: string; price: string; quote: boolean; /** REQ-11458: «Equivale a €84 EUR» bajo los pesos finales. */ sub?: string; /** REQ-11737 */ image?: string; href?: string; /** REQ-12398: a reservarla fuera del carrito, con lo ya elegido; solo con precio. */ reservar?: string; operated?: string; /** REQ-12539: aviso de dos horarios a la misma hora. */ empalme?: string; /** REQ-12398: «Tour privado en español» o «Viaje de 8 días». */ option?: string; dias?: number; /** REQ-11738: lo cobra su operador, en euros, en un segundo pago. `mxn` = aproximado; null sin tipo de cambio. */ segundo?: { href: string; eur: number; mxn: number | null } }
 export interface ItineraryDay { date: string; label: string; items: ItineraryItem[] }
 export interface ItineraryView { empty: boolean; days: ItineraryDay[]; totals: string[]; quotes: number; /** REQ-11650 */ visa?: string[]; /** REQ-12398: los países de esa visa. */ visaPaises?: string; /** REQ-12398: total de lo que cobra Travel Puzzle (sin lo del operador). */ propio: string[] }
 
@@ -83,6 +83,9 @@ export function itineraryView(raw: unknown, lang: Lang, fx: FxRates | null = nul
       const option = corte > 0 ? sinGritar(l.title.slice(corte + 3)) : dias && !new RegExp(`\\b${dias}\\b`).test(l.title) /* el título ya lo dice */ ? cartCopy(lang).tripDays(dias) : undefined;
       const base: Omit<ItineraryItem, "price"> = { ...(l.ficha ? { href: l.ficha.path, ...(l.ficha.image ? { image: l.ficha.image } : {}) } : {}), ...(operated ? { operated } : {}), key: `${l.ref}|${l.date}`, ref: l.ref, date: l.date, title: corte > 0 ? l.title.slice(0, corte) : l.title, ...(option ? { option } : {}), ...(dias ? { dias } : {}), people: people(l.adults, l.children, lang), quote: l.quote };
       if (l.quote || l.amount === null || l.currency === null) return { ...base, price: quoteText };
+      if (l.evento && l.amount === 0) { // REQ-12539: free tour: se reserva en su página, no suma ni cobra
+        return { ...base, people: `${base.people} · ${l.evento.hora}`, price: cartCopy(lang).freeReserve, segundo: { href: hrefEvento(l.evento, l.date, l.adults, false), eur: 0, mxn: 0 } };
+      }
       if (l.evento) { // REQ-11738: pesos aproximados (cobra el operador, sin el 3 %) y sus euros
         const mxn = toMXN(l.amount, "EUR", fx);
         const c = mxn === null ? l.currency : "MXN", eur = money(l.amount, l.currency);
@@ -97,10 +100,14 @@ export function itineraryView(raw: unknown, lang: Lang, fx: FxRates | null = nul
     }),
   }));
   if (days.length === 0) return EMPTY;
+  // REQ-12539: dos horarios elegidos el mismo día a la misma hora se dejan, con aviso.
+  p.data.days.filter((d) => d.lines.length > 0).forEach((d, n) => d.lines.forEach((l, k) => {
+    if (l.evento && d.lines.some((o, j) => j !== k && o.evento?.hora === l.evento!.hora)) days[n].items[k].empalme = cartCopy(lang).overlap;
+  }));
   // Sin tipo de cambio, los totales del servidor tal cual (como antes); con él, los pesos de cada línea sumados.
   const t = fx ? totals : p.data.totals;
   // REQ-11650: «Visa y requisitos» de los países del viaje (misma fuente que la ficha, REQ-11473).
   const paises = p.data.days.flatMap((d) => d.lines.map((l) => l.country)), visa = visaPorPaises(paises, lang);
-  const textos = (x: Record<string, number>) => Object.keys(x).sort().map((c) => money(x[c], c));
+  const textos = (x: Record<string, number>) => Object.keys(x).filter((c) => x[c] > 0).sort().map((c) => money(x[c], c));
   return { empty: false, days, totals: textos(t), propio: textos(propio), quotes: p.data.quotes, ...(visa.length ? { visa, visaPaises: paisesConVisa(paises, lang) } : {}) };
 }

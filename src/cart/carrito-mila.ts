@@ -35,7 +35,7 @@ export async function carritoParaMila(deps: CarritoMilaDeps, codigo: string | nu
     status: 200,
     body: {
       ok: true,
-      piezas: v.days.flatMap((d) => d.items.map((i) => ({ ...(i.segundo ? { pagoAparte: PAGO_APARTE } : { slug: i.ref }), fecha: i.date, dia: d.label, titulo: i.title, personas: i.people, precio: i.quote ? null : i.sub ? `${i.price} · ${i.sub}` : i.price, /* REQ-11458 */ porCotizar: i.quote }))),
+      piezas: v.days.flatMap((d) => d.items.map((i) => ({ ...(i.segundo ? { pagoAparte: i.segundo.eur ? PAGO_APARTE : "Free tour: se reserva en su propia página, sin costo al reservar." /* REQ-12539 */ } : { slug: i.ref }), fecha: i.date, dia: d.label, titulo: i.title, personas: i.people, precio: i.quote ? null : i.sub ? `${i.price} · ${i.sub}` : i.price, /* REQ-11458 */ porCotizar: i.quote }))),
       total: v.totals,
       porCotizar: v.quotes,
     },

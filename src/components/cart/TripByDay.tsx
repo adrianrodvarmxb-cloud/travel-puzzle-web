@@ -115,7 +115,8 @@ function Tarjeta({ p, c, lang, email, empezado, pieza }: { p: Paso; c: CartCopy;
                     <p className="first-letter:uppercase">{p.dia}</p>
                     <p>{i.people}</p>
                     {i.operated && <p>{i.operated}</p>}
-                    {i.segundo && !hecho && <p data-segundo-pago>{c.toOperator}: {`EUR €${i.segundo.eur}`}</p>}
+                    {i.segundo && i.segundo.eur > 0 && !hecho && <p data-segundo-pago>{c.toOperator}: {`EUR €${i.segundo.eur}`}</p>}
+                    {i.empalme && !hecho && <p data-empalme className="font-semibold text-[#FFD66B]">{i.empalme}</p>}
                     <Precio i={i} className="mt-2 sm:hidden" />
                     {toca && pieza && (pieza.tabla ? <TablaCancelacion v={pieza.tabla} /> : <Politica texto={pieza.politica} c={c} />)}
                     {hecho?.nota ? <p className="mt-2 text-white">{hecho.nota}</p> : hecho?.plazo && <p data-plazo className="mt-2 text-slate-200">{c.confirmBy(hecho.plazo)}</p>}

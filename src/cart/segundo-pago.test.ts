@@ -48,10 +48,9 @@ describe("REQ-11738: tour de pago que cobra su operador, en el carrito", () => {
     expect(guardado.cart!.lines[0]).toMatchObject({ ref: "freetour-6782", date: "2027-01-16", amount: 50, currency: "EUR", evento: { id: 77, hora: "10:00 AM", idioma: "Spanish", tour: "ckTour1" } });
   });
 
-  it("REQ-11738: sin lugar, gratis, con anticipo o a la llegada no entra; un horario inexistente es 404", async () => {
+  it("REQ-11738: sin lugar, con anticipo o a la llegada no entra; un horario inexistente es 404", async () => {
     const estado = async (e: EventoLeido | null, raw: unknown = pedir) => { const { d, guardado } = deps(e); return [(await postCarrito(d, null, raw)).status, guardado.cart]; };
     expect(await estado(leido({ availableAdultPlaces: 1 }))).toEqual([409, null]);
-    expect(await estado(leido({ fullPricePerGroup: { "2": 0 }, payableNowPricePerGroup: { "2": 0 } }))).toEqual([409, null]);
     expect(await estado(leido({ payableNowPricePerGroup: { "2": 10 }, isPartiallyPaid: true }))).toEqual([409, null]);
     expect(await estado(leido({ payableNowPricePerGroup: { "2": 0 } }))).toEqual([409, null]);
     expect(await estado(null)).toEqual([404, null]);
@@ -123,5 +122,42 @@ describe("REQ-11738 (condición 6): en qué va el segundo pago", () => {
     expect(vista([{ ...l, continuar: abierto.continuar["freetour-6782|2027-01-16"] }]).days[0].items[0].segundo!.href).toBe("/reserva/tok1/pago/continuar");
     expect(await con([fila("canceled", "expired")])).toEqual({ pagadas: {}, continuar: {} });
     expect(await segundosPagos([l], null, async () => [fila("confirmed", "paid")])).toEqual({ pagadas: {}, continuar: {} });
+  });
+});
+
+const gratis = () => leido({ fullPricePerGroup: { "2": 0 }, payableNowPricePerGroup: { "2": 0 } });
+async function lineaGratis(tourExt: number, evento: number): Promise<ServerCartLine> {
+  const e = gratis();
+  const { d, guardado } = deps({ ...e, detalle: { ...e.detalle, id: evento }, tour: { ...e.tour, externalId: tourExt } });
+  expect((await postCarrito(d, null, { ...pedir, evento })).status).toBe(200);
+  return parseStoredLines(JSON.stringify(guardado.cart!.lines)).lines[0];
+}
+
+describe("REQ-12539: free tours en «Arma tu viaje»", () => {
+  it("REQ-12539: dos free tours en la misma ciudad y hora salen los dos, sin cobro, con su liga y aviso de empalme", async () => {
+    const v = vista([await lineaGratis(1, 77), await lineaGratis(2, 78)]);
+    const items = v.days[0].items;
+    expect(items.map((i) => i.price)).toEqual(["Sin costo al reservar", "Sin costo al reservar"]);
+    expect(items.map((i) => i.segundo?.eur)).toEqual([0, 0]);
+    expect(items[0].segundo!.href).toMatch(/^\/events\/77\?/);
+    expect(items[0].segundo!.href).not.toContain("segundo=1");
+    expect(items.every((i) => i.empalme)).toBe(true);
+    expect(resumenCarrito(v)).toEqual({ total: "MXN $0", aprox: false, cobran: null });
+    const out = texto(renderToStaticMarkup(createElement(TripByDay, { view: v, hoy: "2026-12-26", estados: {} })));
+    expect(out).toContain("se empalma");
+    expect(out).not.toContain("€0");
+  });
+
+  it("REQ-12539: con un tour que sí se cobra, el total no cambia y un solo free tour no avisa empalme", async () => {
+    const v = vista([tangol, await lineaGratis(1, 77)]);
+    expect(resumenCarrito(v)).toEqual({ total: "MXN $2,060", aprox: false, cobran: null });
+    expect(v.days.flatMap((d) => d.items).some((i) => i.empalme)).toBe(false);
+  });
+
+  it("REQ-12540: ya reservado (sin pago) queda «Reservado»; cancelado no", async () => {
+    const l = await lineaGratis(1, 77);
+    const con = (status: string) => segundosPagos([l], "a@x.mx", async () => [{ status, paymentStatus: null, manageToken: "tok" }]);
+    expect(Object.values((await con("confirmed")).pagadas)).toEqual(["/reserva/tok"]);
+    expect((await con("canceled")).pagadas).toEqual({});
   });
 });

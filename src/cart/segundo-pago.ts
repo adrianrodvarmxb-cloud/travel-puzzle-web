@@ -15,7 +15,8 @@ export async function segundosPagos(lines: readonly ServerCartLine[], email: str
   for (const l of lines) {
     if (!l.evento) continue;
     const de = await reservas(l.evento.id, email.trim().toLowerCase());
-    const pagada = de.find((x) => x.paymentStatus === "paid" && x.status !== "canceled" && x.status !== "rejected");
+    // REQ-12540: un free tour no lleva pago; cuenta como reservado si su reserva sigue viva.
+    const pagada = de.find((x) => (l.amount === 0 ? !["pending_payment", "unpaid"].includes(x.status) : x.paymentStatus === "paid") && x.status !== "canceled" && x.status !== "rejected");
     if (pagada) r.pagadas[idDeLinea(l)] = `/reserva/${encodeURIComponent(pagada.manageToken)}`;
     else {
       const abierta = de.find((x) => x.paymentStatus === "pending" && x.status === "pending_payment");
