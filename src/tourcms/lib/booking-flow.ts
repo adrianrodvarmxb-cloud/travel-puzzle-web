@@ -4,7 +4,7 @@
  * y la cancelación por API obligatoria antes de conectar cualquier cuenta real. Puro.
  */
 import { TOURCMS_TEST_CHANNEL_ID } from "./config";
-import { asArray, text, type XmlNode } from "./xml";
+import { asArray, text, type StartCustomer, type XmlNode } from "./xml";
 import { pasesTourcms } from "./pases";
 import type { EntregaPases } from "@/booking/lib/pases";
 
@@ -140,4 +140,25 @@ export async function cancelarReservaPrueba(api: { cancelBooking(id: string, not
   const id = bookingId.trim();
   if (!/^\d+$/.test(id)) throw new Error("Referencia de reserva inválida");
   return api.cancelBooking(id, "Prueba de integración Travel Puzzle");
+}
+
+// REQ-12492: tarifas de la reserva de prueba («r1:1,r2:1»): Palisis pide mezclar tipos de pasajero (31-12-2026).
+export function tarifasDePrueba(raw: string | undefined, porDefecto: { rate: string; pax: number }): Record<string, number> {
+  if (!raw?.trim()) return { [porDefecto.rate]: porDefecto.pax };
+  const out: Record<string, number> = {};
+  for (const parte of raw.split(",")) {
+    const m = /^([A-Za-z0-9_]+):([1-9]\d?)$/.exec(parte.trim());
+    if (!m || m[1] in out) throw new Error(`Tarifa inválida: ${parte}`);
+    out[m[1]] = Number(m[2]);
+  }
+  return out;
+}
+
+// Nombres ficticios: Palisis pide nombres de persona, no el de la empresa.
+const NOMBRES = [["Lucia", "Herrera"], ["Mateo", "Vargas"], ["Elena", "Cruz"], ["Diego", "Rios"], ["Ana", "Molina"], ["Bruno", "Salas"]] as const;
+
+// REQ-12492: nombre y apellido por pasajero y celular del titular (required_fields de Show Tour).
+export function clientesDePrueba(n: number): StartCustomer[] {
+  if (n < 1 || n > NOMBRES.length) throw new Error(`La prueba admite de 1 a ${NOMBRES.length} personas`);
+  return NOMBRES.slice(0, n).map(([firstname, surname], i) => ({ firstname, surname, ...(i === 0 && { telMobile: "+525500000000" }) }));
 }

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { availabilityPath, cancelarPrueba, cancelarReservaPrueba, cancelOutcome, commitOutcome, parseAvailability, pickComponent, startOutcome } from "./booking-flow";
+import { availabilityPath, cancelarPrueba, cancelarReservaPrueba, clientesDePrueba, tarifasDePrueba, cancelOutcome, commitOutcome, parseAvailability, pickComponent, startOutcome } from "./booking-flow";
 import { parseTourcmsXml } from "./xml";
 
 const AVAIL = `<response><error>OK</error><available_components>
@@ -68,5 +68,20 @@ describe("cancelar una reserva de prueba ya confirmada", () => {
     await expect(cancelarReservaPrueba({ cancelBooking }, 1234, "77204")).rejects.toThrow("3930");
     await expect(cancelarReservaPrueba({ cancelBooking }, 3930, "77204;x")).rejects.toThrow("inválida");
     expect(cancelBooking).not.toHaveBeenCalled();
+  });
+});
+
+describe("datos de la reserva de prueba que pide Palisis", () => {
+  it("REQ-12492: varias tarifas en una reserva; sin texto, la tarifa y personas por omisión", () => {
+    expect(tarifasDePrueba("r1:1, r2:1", { rate: "r1", pax: 2 })).toEqual({ r1: 1, r2: 1 });
+    expect(tarifasDePrueba("", { rate: "r1", pax: 2 })).toEqual({ r1: 2 });
+    for (const malo of ["r1", "r1:0", "r1:x", "r 1:1", "r1:1,r1:1"]) expect(() => tarifasDePrueba(malo, { rate: "r1", pax: 2 })).toThrow("Tarifa");
+  });
+  it("REQ-12492: un nombre de persona distinto por pasajero y celular solo en el titular", () => {
+    const c = clientesDePrueba(3);
+    expect(new Set(c.map((x) => `${x.firstname} ${x.surname}`)).size).toBe(3);
+    expect(c.map((x) => `${x.firstname} ${x.surname}`).join()).not.toMatch(/Prueba|Travel Puzzle/);
+    expect(c.map((x) => Boolean(x.telMobile))).toEqual([true, false, false]);
+    expect(() => clientesDePrueba(9)).toThrow();
   });
 });

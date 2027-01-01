@@ -163,6 +163,7 @@
 |---|---|---|---|---|---|
 | REQ-12439 | Aviso de privacidad cubre a firmantes de acuerdos; 5 traducciones al día | NUEVO (cita REQ-12438) | `src/legal/lib/privacidad.ts`, `src/legal/lib/traducciones/{en,pt,fr,de,it}.ts` | `src/legal/lib/privacidad-firmantes.test.ts` | CUMPLIDO |
 | REQ-12440 | El encabezado no se desborda 2 px en celular | NUEVO (parte de REQ-12439) | `src/components/layout/Navbar.tsx` | `src/components/layout/navbar-ancho.test.ts` | CUMPLIDO |
+| REQ-12492 | Reservas de prueba de TourCMS con varias tarifas y nombres (Palisis) | NUEVO | src/tourcms/lib/booking-flow.ts, src/scripts/tourcms-prueba.ts, .github/workflows/tourcms-prueba.yml | booking-flow.test.ts | EN CURSO |
 | REQ-12471 | La prueba del canal 3930 puede cancelar una reserva de prueba por su referencia | NUEVO, cita REQ-12435 | `src/tourcms/lib/booking-flow.ts`, `src/scripts/tourcms-prueba.ts`, `.github/workflows/tourcms-prueba.yml` | `src/tourcms/lib/booking-flow.test.ts` | EN CURSO: falta correrla desde main |
 | REQ-12435 | La prueba del canal 3930 puede dejar la reserva confirmada, sin cancelar | NUEVO, cita REQ-11174 | `src/tourcms/lib/booking-flow.ts`, `src/scripts/tourcms-prueba.ts`, `.github/workflows/tourcms-prueba.yml` | `src/tourcms/lib/booking-flow.test.ts` | CUMPLIDO en código |
 
