@@ -51,7 +51,7 @@ describe("FichaView: la plantilla solo compone (ola 7)", () => {
       order: blocksFor(f, ctx), views: views(f),
       panel: createElement("aside", { "data-panel": "reserva" }), mobileAdd: createElement("button", null, "Agregar a mi viaje"), mobileBar: createElement("nav", null, "barra"),
     }));
-    expect(out).toMatch(/data-panel-columna[^>]*class="hidden lg:block"><div class="sticky top-8"><aside data-panel="reserva">/);
+    expect(out).toMatch(/data-panel-columna[^>]*class="hidden lg:block"><div class="sticky top-20 max-h-\[calc\(100dvh-6rem\)\] overflow-y-auto"><aside data-panel="reserva">/);
     expect(out.indexOf("data-agregar-celular")).toBeGreaterThan(pos(out, "titulo"));
     expect(out.indexOf("data-agregar-celular")).toBeLessThan(pos(out, "en-breve"));
     expect(out).toContain("<nav>barra</nav>");
@@ -62,7 +62,7 @@ describe("FichaView: la plantilla solo compone (ola 7)", () => {
     const f = fichaEjemplo();
     const base = { order: blocksFor(f, ctx), views: views(f), panel: createElement("aside", { "data-panel": "reserva" }) };
     const movil = r(createElement(FichaView, { ...base, panelOnMobile: true }));
-    expect(movil).toMatch(/data-panel-columna[^>]*class="mt-8 lg:mt-0"><div class="lg:sticky lg:top-8"><aside data-panel="reserva">/);
+    expect(movil).toMatch(/data-panel-columna[^>]*class="mt-8 lg:mt-0"><div class="lg:sticky lg:top-20 lg:max-h-\[calc\(100dvh-6rem\)\] lg:overflow-y-auto"><aside data-panel="reserva">/);
     expect(movil.indexOf("data-panel-columna")).toBeGreaterThan(pos(movil, "garantias"));
     expect((movil.match(/data-panel="reserva"/g) ?? []).length).toBe(1); // un solo panel en el DOM: sin ids ni formularios repetidos
     expect(r(createElement(FichaView, base))).toMatch(/data-panel-columna[^>]*class="hidden lg:block"/);

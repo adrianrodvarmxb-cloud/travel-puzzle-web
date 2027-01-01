@@ -77,7 +77,7 @@ async function respuestaBase(req: NextRequest) {
             return puntoDeTour(tours.find((t: { id: string }) => t.id === id)?.meetingPoint);
         };
         return NextResponse.json({ ok: true, via: v.via, reservas: mias.map((s) => resumenReserva({ ...s, zona: zonas.get(s.tripId ?? '') }, pagos, ahora, politicaDe(s.tripId), null, liqs ? (liqs.get(s.id) ?? null) : undefined,
-            datosServicio(s, operador.get(s.id), puntosDe(s.tripId), Boolean(fichaDe(s.tripId)?.hotelPickup)))) }, sinCache);
+            datosServicio(s, operador.get(s.id), puntosDe(s.tripId), Boolean(fichaDe(s.tripId)?.hotelPickup)), v.via)) }, sinCache);
     } catch (e) {
         console.error('[agente] cliente:', (e as Error).message);
         return NextResponse.json({ error: 'unavailable' }, { status: 503 });
