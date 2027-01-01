@@ -32,6 +32,7 @@ import { isCookiesPolicyEnabled } from "@/legal/lib/cookies";
 import { SectionBoundary } from "@/components/common/SectionBoundary";
 import { marcaOrgFields } from "@/about/lib/marca"; // REQ-11611
 import { cartFlags } from "@/cart/lib/flags"; // REQ-11609
+import { AvisoInstalar } from "@/components/pwa/AvisoInstalar"; // REQ-12518
 
 // REQ-1560: fuentes auto-hospedadas (antes @import de Google Fonts que bloqueaba el render).
 // REQ-1616 (INC-012): los archivos viven en src/app/fonts (OFL, de Fontsource) para que el build
@@ -167,6 +168,7 @@ export default async function RootLayout({
             {drive.enabled && <AffiliateDrive config={drive} />}
             {/* REQ-11313: Google Analytics 4 solo si el visitante pulsa «Aceptar» y solo en producción; si falla, se oculta solo. */}
             <SectionBoundary name="analitica"><Analitica enabled={isCookiesPolicyEnabled(env.COOKIES_POLICY_ENABLED)} /></SectionBoundary>
+            <SectionBoundary name="instalar-app"><AvisoInstalar /></SectionBoundary>
           </AppProviders>
         </SessionProvider>
       </body>
