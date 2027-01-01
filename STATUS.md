@@ -4035,6 +4035,7 @@ Falta el OK visual de Adri para encenderlo. REQ-12287, 12289 y 12290 (Holafly y 
 | REQ-12507 | Instalar en el celular y abrir por código QR | NUEVO | `Herramientas.tsx`, `itinerario.webmanifest`, QR en `page.tsx` | sin prueba unitaria | EN CURSO (falta OK visual) |
 | REQ-12508 | Video del viaje | NUEVO | por definir en su ola | por escribir | PENDIENTE |
 | REQ-12509 | Itinerario desde un PDF o una cotización de la agencia | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12504 | Documentos del viajero | NUEVO | `itinerario/documentos/`, `api/itinerario/[ref]/documentos` | `documentos/lib/acceso.test.ts`, `documentos/repo.test.ts` | EN CURSO (apagada) |
 | REQ-12510 | Propuesta digital con enlace de pago | NUEVO | `itinerario/propuesta/`, `app/propuesta/page.tsx` | `propuesta.test.ts`, `ga.test.ts` | EN CURSO (apagado; falta OK visual) |
 | REQ-12511 | Contacto con el guía por Mila desde el itinerario | NUEVO | `ItinerarioView.tsx` | sin prueba unitaria (capturas) | EN CURSO (falta OK visual) |
 | REQ-12516 | Itinerario y contacto con el guía en todos los proveedores | NUEVO | `src/itinerario/load.ts` (solicitudes, carrito y free tour de cualquier proveedor) | `carrito.test.ts` | EN CURSO (itinerario hecho; el contacto con el guía va en la ola 1) |

@@ -95,7 +95,7 @@ function Actividad({ p, data, wa }: { p: PiezaVista; data: Itinerario; wa: strin
   );
 }
 
-export function ItinerarioView({ data, whatsapp, compartir, herramientas, qr }: { data: Itinerario; whatsapp: string | null; /** REQ-12288: solo para el comprador. */ compartir?: { url: string; vence: string } | null; /** REQ-12530: PDF, instalar y copia sin internet (solo el comprador). */ herramientas?: boolean; /** REQ-12530: SVG del enlace, para abrirlo en el celular. */ qr?: string | null }) {
+export function ItinerarioView({ data, whatsapp, compartir, herramientas, qr, children }: { /** REQ-12504: bloques extra del comprador. */ children?: React.ReactNode; data: Itinerario; whatsapp: string | null; /** REQ-12288: solo para el comprador. */ compartir?: { url: string; vence: string } | null; /** REQ-12530: PDF, instalar y copia sin internet (solo el comprador). */ herramientas?: boolean; /** REQ-12530: SVG del enlace, para abrirlo en el celular. */ qr?: string | null }) {
   const t = T[data.lang], x = X[data.lang];
   const fechas = data.dias.map((d) => d.fecha).sort();
   const grupos = tramos(ordenarDias(data.dias, data.al), fechas[0] ?? data.al);
@@ -156,6 +156,7 @@ export function ItinerarioView({ data, whatsapp, compartir, herramientas, qr }: 
         </div>
         {herramientas && <Herramientas pdf={x.pdf} instalar={x.instalar} ios={x.ios} sinRed={x.sinRed} />}
         {qr && <div className="it-qr"><p className="it-gray">{x.qr}</p><div role="img" aria-label={x.qr} dangerouslySetInnerHTML={{ __html: qr }} /></div>}
+        {children}
         {compartir && (
           <div className="it-help">
             <p><b>{t[17]}</b></p>
