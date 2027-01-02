@@ -36,6 +36,7 @@ export function TripByDay({ view, lang: l = 'es', milaHref = null, estados = {},
     const { pasos, frase, total, viajes } = pasosDelViaje(view, { estados, aqui: new Set(piezas.map((p) => p.itemId)), hoy, c });
     const corto = view.totals.length === 1; // con una sola moneda, el código va solo en el total
     const empezado = pasos.some((p) => p.hecho);
+    const pagos = total - pasos.filter((p) => p.item.segundo?.eur === 0).length; // REQ-12539: el free tour no es un pago
     return (
         <div data-viaje-por-dia>
             {frase && <p data-frase className="mt-3 max-w-[46ch] text-lg text-slate-200">{frase}</p>}
@@ -65,7 +66,7 @@ export function TripByDay({ view, lang: l = 'es', milaHref = null, estados = {},
                     </ul>
                     {r.total && <p className="mt-4 flex items-baseline justify-between gap-4 border-t border-white/20 pt-4 text-lg font-semibold"><span>{c.total}</span> <span><MontoVisitante text={r.total} />{r.aprox && <span className="text-sm font-normal text-slate-300"> {c.approx}</span>}</span></p>}
                     <CobroEnPesos text={r.total} lang={lang} aprox={r.aprox ? c.approx : undefined} className="mt-1 block text-right text-sm text-slate-300" />
-                    {total > 1 && <p className="mt-2 text-sm text-slate-300">{c.payCount(total, viajes)}</p>}
+                    {pagos > 1 && <p className="mt-2 text-sm text-slate-300">{c.payCount(pagos, viajes)}</p>}
                     {r.cobran && (
                         // REQ-11738 (dictamen 22-12-2026, condiciones 1 y 3): quién cobra cada parte, cuánto, en qué moneda y cuándo.
                         <div data-quien-cobra className="mt-4 rounded-2xl border border-white/20 p-4 text-sm text-slate-200">
@@ -115,7 +116,8 @@ function Tarjeta({ p, c, lang, email, empezado, pieza }: { p: Paso; c: CartCopy;
                     <p className="first-letter:uppercase">{p.dia}</p>
                     <p>{i.people}</p>
                     {i.operated && <p>{i.operated}</p>}
-                    {i.segundo && !hecho && <p data-segundo-pago>{c.toOperator}: {`EUR €${i.segundo.eur}`}</p>}
+                    {i.segundo && i.segundo.eur > 0 && !hecho && <p data-segundo-pago>{c.toOperator}: {`EUR €${i.segundo.eur}`}</p>}
+                    {i.empalme && !hecho && <p data-empalme className="font-semibold text-[#FFD66B]">{i.empalme}</p>}
                     <Precio i={i} className="mt-2 sm:hidden" />
                     {toca && pieza && (pieza.tabla ? <TablaCancelacion v={pieza.tabla} /> : <Politica texto={pieza.politica} c={c} />)}
                     {hecho?.nota ? <p className="mt-2 text-white">{hecho.nota}</p> : hecho?.plazo && <p data-plazo className="mt-2 text-slate-200">{c.confirmBy(hecho.plazo)}</p>}

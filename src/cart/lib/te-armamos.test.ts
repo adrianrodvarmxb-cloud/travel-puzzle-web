@@ -17,8 +17,13 @@ describe("REQ-11649: «Te armamos tu viaje» en Arma tu viaje", () => {
   it("REQ-11649: solo promete lo que está encendido (sin Mila no sale el paso 3; sin confirmación no sale el 4)", () => {
     expect(teArmamos("es", { mila: false, confirma: false }).steps.map((s) => s.n)).toEqual([1, 2]);
     expect(teArmamos("es", { mila: true, confirma: false }).steps.map((s) => s.n)).toEqual([1, 2, 3]);
-    // Mila escribe a clientes reales solo en «prueba» (números del PO): el paso 4 sigue apagado.
-    expect(PASO_CONFIRMA_ON).toBe(false);
+    // REQ-12543: encendido con el texto corregido (plan firmado 1-1-2027).
+    expect(PASO_CONFIRMA_ON).toBe(true);
+  });
+
+  it("REQ-12543: el paso 4 promete el itinerario con botón al guía, sin teléfonos ni correos del operador", () => {
+    expect(teArmamos("es", { mila: true, confirma: true }).steps[3].text).toBe("Cuando cada tour queda confirmado, lo ves en tu itinerario con el punto de encuentro y el botón para hablar con tu guía.");
+    for (const l of CART_LANGS) expect(teArmamos(l, { mila: true, confirma: true }).steps[3].text).not.toMatch(/contacto del operador|operator's contact|contato do operador|contact de l'opérateur|contatto dell'operatore|Kontakt des Veranstalters/);
   });
 
   it("REQ-11649: idioma desconocido cae a español y no promete cosas que no existen", () => {

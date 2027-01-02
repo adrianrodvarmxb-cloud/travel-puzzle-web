@@ -25,7 +25,7 @@ export function pasosDelViaje(view: ItineraryView, o: { estados: Record<string, 
   });
   const listos = pasos.filter((p) => p.hecho).length, { c } = o;
   const frase = total < 2 ? null
-    : listos === 0 ? c.chosen(total, viajes)
+    : listos === 0 ? (pasos.some((p) => p.item.segundo?.eur === 0) ? c.chosenFree : c.chosen)(total, viajes) // REQ-12539
     : listos < total ? c.progress(listos, total, viajes, total === 2 && toca === 1)
     : pasos.every((p) => p.estado === "reservado") ? c.allBooked(total, viajes) : c.allChosen;
   return { pasos: [...pasos, ...piezas.filter((p) => !conBoton(p.item)).map(({ item, dia }): Paso => ({ item, dia, estado: "aparte", n: null, href: null }))], frase, total, viajes };

@@ -105,3 +105,18 @@ describe("REQ-11458: Mila lee los mismos pesos finales que el viajero", () => {
     expect(body.total[0]).toMatch(/^MXN \$/);
   });
 });
+
+describe("Mila ve los tours que se pagan aparte (REQ-12538)", () => {
+  it("REQ-12538: el tour que cobra su operador sale, marcado «se paga aparte», sin marca ni proveedor", async () => {
+    const { deps, hash } = await setup(false);
+    const evento: PricedPiece = { provider: "freetour", title: "Bodegas de Oporto", quote: false, amount: 40, currency: "EUR", evento: { id: 7, hora: "10:00", idioma: "Spanish", tour: "123" } };
+    const cart = addLine((await deps.repo.load(ID, hash))!, { ref: "freetour-123", date: "2027-01-20", adults: 2, children: 0, kind: "experiencia" }, evento, "2027-01-01T10:00:00Z");
+    await deps.repo.save(cart, "2027-01-01T10:00:00Z");
+    const r = await carritoParaMila(deps, codigoLectura(ID, hash));
+    const body = r.body as { ok: boolean; piezas: Record<string, unknown>[] };
+    expect(body.ok).toBe(true);
+    expect(body.piezas[0]).toMatchObject({ titulo: "Bodegas de Oporto", personas: "2 adultos · 10:00", pagoAparte: expect.stringContaining("Se paga aparte") });
+    expect(JSON.stringify(body)).not.toMatch(/freetour/i);
+    expect(await codigoDelDueno(deps, `${ID}.${SECRET}`)).toBe(codigoLectura(ID, hash));
+  });
+});

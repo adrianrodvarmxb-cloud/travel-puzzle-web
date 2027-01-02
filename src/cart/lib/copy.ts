@@ -143,8 +143,9 @@ export interface CartCopy {
   edit: string; summary: string;
   /** REQ-11738: gran total y el pago que cobra el operador. */
   approx: string; toUs: string; toOperator: string; secondNote: string; lastPay: string;
+  /** REQ-12539: free tour en el viaje. */ freeReserve: string; overlap: string;
   /** REQ-12398: el carrito por pasos. `v` = son viajes de varios días («viajes» en vez de «tours»). */
-  chosen: (n: number, v: boolean) => string; progress: (done: number, n: number, v: boolean, second: boolean) => string; allChosen: string; allBooked: (n: number, v: boolean) => string;
+  chosen: (n: number, v: boolean) => string; progress: (done: number, n: number, v: boolean, second: boolean) => string; allChosen: string; /** REQ-12539: con algún free tour no se habla de pagar cada uno. */ chosenFree: (n: number, v: boolean) => string; allBooked: (n: number, v: boolean) => string;
   /** REQ-12398: la política larga va cerrada en la tarjeta (REQ-060). */ ifCancel: string; seeRules: string;
   startHere: string; nextOne: string; later: string; confirming: string; booked: string; confirmBy: (day: string) => string; seeBooking: string;
   tripDays: (n: number) => string; payCount: (n: number, v: boolean) => string; milaHelp: string; visaFor: (countries: string) => string; backToTrip: string;
@@ -163,7 +164,9 @@ const COPY: Record<CartLang, CartCopy> = {
     toQuote: "Por cotizar", quotePrice: "A cotizar", cost0: "Costo 0", fixedGroup: (l) => `Tarifa fija del grupo: ${l}`, priceTbc: "Precio por confirmar",
     advisorQuotes: "Te lo cotiza Mila, de Travel Puzzle", bookWith: (w) => `Lo reservas con ${w}`,
     edit: "Editar", summary: "Lo que cuesta tu viaje",
+    freeReserve: "Sin costo al reservar", overlap: "Ojo: se empalma con otro a la misma hora.",
     approx: "aprox.", toUs: "A Travel Puzzle", toOperator: "Al operador del tour, en euros", secondNote: "El operador cobra en su página, en euros y en ese momento; ahí escribes tu tarjeta.", lastPay: "Falta un pago de tu viaje: es al operador del tour, en euros, y se cobra en este momento en su página.",
+    chosenFree: (n, v) => `Elegiste ${n} ${v ? "viajes" : "tours"}. Se reservan uno por uno.`,
     chosen: (n, v) => `Elegiste ${n} ${v ? "viajes" : "tours"}. Se reservan y pagan uno por uno.`,
     progress: (d, n, v, s) => `${d === 1 ? "Ya va" : "Ya van"} ${d} de ${n}. ${s ? `Falta el segundo ${v ? "viaje" : "tour"}.` : n - d === 1 ? `Falta 1 ${v ? "viaje" : "tour"}.` : `Faltan ${n - d} ${v ? "viajes" : "tours"}.`}`,
     allChosen: "Ya elegiste todo. Estamos confirmando tus lugares.", allBooked: (n, v) => `Tus ${n} ${v ? "viajes" : "tours"} están reservados.`,
@@ -183,7 +186,9 @@ const COPY: Record<CartLang, CartCopy> = {
     toQuote: "To be quoted", quotePrice: "Quote on request", cost0: "Free", fixedGroup: (l) => `Fixed group rate: ${l}`, priceTbc: "Price to be confirmed",
     advisorQuotes: "Mila from Travel Puzzle will quote it", bookWith: (w) => `You book it with ${w}`,
     edit: "Edit", summary: "What your trip costs",
+    freeReserve: "Free to book", overlap: "Heads up: it overlaps with another one at the same time.",
     approx: "approx.", toUs: "To Travel Puzzle", toOperator: "To the tour operator, in euros", secondNote: "The operator charges on its own page, in euros and right then; you enter your card there.", lastPay: "One payment left for your trip: it goes to the tour operator, in euros, and is charged right now on their page.",
+    chosenFree: (n, v) => `You chose ${n} ${v ? "trips" : "tours"}. You book them one at a time.`,
     chosen: (n, v) => `You chose ${n} ${v ? "trips" : "tours"}. You book and pay for them one at a time.`,
     progress: (d, n, v, s) => `${d} of ${n} done. ${s ? `The second ${v ? "trip" : "tour"} is left.` : n - d === 1 ? `1 ${v ? "trip" : "tour"} left.` : `${n - d} ${v ? "trips" : "tours"} left.`}`,
     allChosen: "You have chosen everything. We are confirming your spots.", allBooked: (n, v) => `Your ${n} ${v ? "trips" : "tours"} are booked.`,
@@ -203,7 +208,9 @@ const COPY: Record<CartLang, CartCopy> = {
     toQuote: "A orçar", quotePrice: "Sob orçamento", cost0: "Grátis", fixedGroup: (l) => `Tarifa fixa do grupo: ${l}`, priceTbc: "Preço a confirmar",
     advisorQuotes: "A Mila, da Travel Puzzle, faz o orçamento", bookWith: (w) => `Você reserva com ${w}`,
     edit: "Editar", summary: "Quanto custa sua viagem",
+    freeReserve: "Reserva sem custo", overlap: "Atenção: coincide com outro no mesmo horário.",
     approx: "aprox.", toUs: "À Travel Puzzle", toOperator: "Ao operador do tour, em euros", secondNote: "O operador cobra na página dele, em euros e na hora; é lá que você digita seu cartão.", lastPay: "Falta um pagamento da sua viagem: é ao operador do tour, em euros, e é cobrado agora na página dele.",
+    chosenFree: (n, v) => `Você escolheu ${n} ${v ? "viagens" : "tours"}. As reservas são feitas uma de cada vez.`,
     chosen: (n, v) => `Você escolheu ${n} ${v ? "viagens" : "tours"}. A reserva e o pagamento são ${v ? "uma por uma" : "um por um"}.`,
     progress: (d, n, v, s) => `${d === 1 ? "Já foi" : "Já foram"} ${d} de ${n}. ${s ? `Falta ${v ? "a segunda viagem" : "o segundo tour"}.` : n - d === 1 ? `Falta 1 ${v ? "viagem" : "tour"}.` : `Faltam ${n - d} ${v ? "viagens" : "tours"}.`}`,
     allChosen: "Você já escolheu tudo. Estamos confirmando seus lugares.", allBooked: (n, v) => v ? `Suas ${n} viagens estão reservadas.` : `Seus ${n} tours estão reservados.`,
@@ -223,7 +230,9 @@ const COPY: Record<CartLang, CartCopy> = {
     toQuote: "À chiffrer", quotePrice: "Sur devis", cost0: "Gratuit", fixedGroup: (l) => `Tarif fixe du groupe : ${l}`, priceTbc: "Prix à confirmer",
     advisorQuotes: "Mila, de Travel Puzzle, vous fait un devis", bookWith: (w) => `Vous réservez avec ${w}`,
     edit: "Modifier", summary: "Le prix de votre voyage",
+    freeReserve: "Réservation sans frais", overlap: "Attention : il chevauche une autre visite à la même heure.",
     approx: "env.", toUs: "À Travel Puzzle", toOperator: "À l’opérateur de la visite, en euros", secondNote: "L’opérateur débite sur sa page, en euros et à ce moment-là ; vous y saisissez votre carte.", lastPay: "Il reste un paiement pour votre voyage : il va à l’opérateur de la visite, en euros, et est débité maintenant sur sa page.",
+    chosenFree: (n, v) => `Vous avez choisi ${n} ${v ? "voyages" : "visites"}. La réservation se fait séparément pour chaque choix.`,
     chosen: (n, v) => `Vous avez choisi ${n} ${v ? "voyages" : "visites"}. Vous ${v ? "les réservez et les payez un par un" : "les réservez et les payez une par une"}.`,
     progress: (d, n, v, s) => `${d} sur ${n}, c’est fait. ${s ? `Il reste ${v ? "le second voyage" : "la seconde visite"}.` : `Il reste ${n - d} ${v ? "voyage" : "visite"}${n - d === 1 ? "" : "s"}.`}`,
     allChosen: "Vous avez tout choisi. Nous confirmons vos places.", allBooked: (n, v) => `Vos ${n} ${v ? "voyages sont réservés" : "visites sont réservées"}.`,
@@ -243,7 +252,9 @@ const COPY: Record<CartLang, CartCopy> = {
     toQuote: "Da quotare", quotePrice: "Su preventivo", cost0: "Gratis", fixedGroup: (l) => `Tariffa fissa del gruppo: ${l}`, priceTbc: "Prezzo da confermare",
     advisorQuotes: "Mila, di Travel Puzzle, ti fa un preventivo", bookWith: (w) => `Lo prenoti con ${w}`,
     edit: "Modifica", summary: "Quanto costa il tuo viaggio",
+    freeReserve: "Prenotazione senza costi", overlap: "Attenzione: si sovrappone a un altro alla stessa ora.",
     approx: "circa", toUs: "A Travel Puzzle", toOperator: "All’operatore del tour, in euro", secondNote: "L’operatore addebita sulla sua pagina, in euro e in quel momento; lì inserisci la carta.", lastPay: "Manca un pagamento del tuo viaggio: va all’operatore del tour, in euro, e viene addebitato ora sulla sua pagina.",
+    chosenFree: (n, v) => `Hai scelto ${n} ${v ? "viaggi" : "tour"}. Si prenotano uno alla volta.`,
     chosen: (n, v) => `Hai scelto ${n} ${v ? "viaggi" : "tour"}. Si prenotano e si pagano uno alla volta.`,
     progress: (d, n, v, s) => `Fatto ${d} di ${n}. ${s ? `Manca il secondo ${v ? "viaggio" : "tour"}.` : n - d === 1 ? `Manca 1 ${v ? "viaggio" : "tour"}.` : `Mancano ${n - d} ${v ? "viaggi" : "tour"}.`}`,
     allChosen: "Hai già scelto tutto. Stiamo confermando i tuoi posti.", allBooked: (n, v) => `I tuoi ${n} ${v ? "viaggi" : "tour"} sono prenotati.`,
@@ -263,7 +274,9 @@ const COPY: Record<CartLang, CartCopy> = {
     toQuote: "Preis auf Anfrage", quotePrice: "Auf Anfrage", cost0: "Kostenlos", fixedGroup: (l) => `Festpreis für die Gruppe: ${l}`, priceTbc: "Preis wird bestätigt",
     advisorQuotes: "Mila von Travel Puzzle erstellt ein Angebot", bookWith: (w) => `Sie buchen bei ${w}`,
     edit: "Bearbeiten", summary: "Was Ihre Reise kostet",
+    freeReserve: "Kostenlos reservierbar", overlap: "Achtung: überschneidet sich mit einer anderen zur selben Zeit.",
     approx: "ca.", toUs: "An Travel Puzzle", toOperator: "An den Touranbieter, in Euro", secondNote: "Der Anbieter bucht auf seiner Seite ab, in Euro und sofort; dort geben Sie Ihre Karte ein.", lastPay: "Eine Zahlung für Ihre Reise fehlt noch: Sie geht an den Touranbieter, in Euro, und wird jetzt auf dessen Seite abgebucht.",
+    chosenFree: (n, v) => `Sie haben ${n} ${v ? "Reisen" : "Touren"} gewählt. Sie buchen eine nach der anderen.`,
     chosen: (n, v) => `Sie haben ${n} ${v ? "Reisen" : "Touren"} gewählt. Sie buchen und bezahlen eine nach der anderen.`,
     progress: (d, n, v, s) => `${d} von ${n} erledigt. ${s ? `Es fehlt noch die zweite ${v ? "Reise" : "Tour"}.` : n - d === 1 ? `Es fehlt noch 1 ${v ? "Reise" : "Tour"}.` : `Es fehlen noch ${n - d} ${v ? "Reisen" : "Touren"}.`}`,
     allChosen: "Sie haben alles gewählt. Wir bestätigen gerade Ihre Plätze.", allBooked: (n, v) => `Ihre ${n} ${v ? "Reisen" : "Touren"} sind gebucht.`,

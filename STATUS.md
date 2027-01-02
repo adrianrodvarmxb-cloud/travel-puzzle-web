@@ -4064,5 +4064,13 @@ Falta el OK visual de Adri para encenderlo. REQ-12287, 12289 y 12290 (Holafly y 
 | REQ-12526 | Plugin que documente chats para un agente | NUEVO (rescate 1-1-2027) | — | — | PENDIENTE |
 | REQ-12527 | Publicar o cerrar el trabajo construido sin publicar | NUEVO (rescate 1-1-2027) | — | — | EN CURSO |
 | REQ-12528 | Ningún pedido queda sin dueño ni seguimiento | NUEVO (rescate 1-1-2027) | — | — | EN CURSO |
+| REQ-12538 | Mila ve los tours que cobra su operador | NUEVO (PO 1-1-2027) | `src/cart/carrito-mila.ts` | `src/cart/carrito-mila.test.ts` | CUMPLIDO (falta publicar) |
+| REQ-12539 | Free tours entran a «Arma tu viaje», varios por ciudad | NUEVO (PO 1-1-2027) | `src/cart/lib/evento.ts`, `itinerary-view.ts`, `TripByDay.tsx`, `EventBookingFormClient.tsx` | `src/cart/segundo-pago.test.ts` | EN CURSO |
+| REQ-12540 | Free tour reservado sin duplicarse | NUEVO (PO 1-1-2027) | `src/cart/segundo-pago.ts` | `src/cart/segundo-pago.test.ts` | EN CURSO |
+| REQ-12541 | Mila lee el viaje en el chat del sitio | NUEVO (PO 1-1-2027) | zoefel-mila `src/handle-message.js` | zoefel-mila `tests/catalogo/carrito.test.js` | CUMPLIDO |
+| REQ-12542 | Plan día por día que promete el blog | NUEVO (PO 1-1-2027) | zoefel-mila `wrangler.toml` | prueba en vivo 1-1-2027 | EN CURSO (ligas: en vivo 3 de 3 planes, zoefel PRs 382, 384 y 386. Hora de salida: Mila no la recibía; va en este PR y falta publicar y probar) |
+| REQ-12543 | Texto del paso 4 sin contacto del operador | NUEVO (PO 1-1-2027) | `src/cart/lib/te-armamos.ts` | `src/cart/lib/te-armamos.test.ts` | EN CURSO |
+| REQ-12544 | Frases de /nosotros y blog contra el plan por día apagado | NUEVO (coordinador, 1-1-2027) | — | — | REEMPLAZADO por REQ-12542 |
+
 | REQ-12517 | Sitio instalable como app (manifiesto e íconos) | NUEVO (PO 1-1-2027) | `src/app/manifest.ts`, `public/brand/app-*.png` | `src/pwa/lib/instalar.test.ts` | CUMPLIDO (1-1-2027: publicado, despliegue 0911c441 en verde; pruebas en verde en la sesión) |
 | REQ-12518 | Aviso «Instalar app» en 6 idiomas | NUEVO (PO 1-1-2027) | `src/pwa/lib/instalar.ts`, `src/components/pwa/AvisoInstalar.tsx` | `src/pwa/lib/instalar.test.ts` | CUMPLIDO (1-1-2027: publicado, despliegue 0911c441 en verde; pruebas en verde en la sesión) |

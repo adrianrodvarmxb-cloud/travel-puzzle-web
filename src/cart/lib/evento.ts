@@ -37,7 +37,8 @@ export function piezaDeEvento(e: EventoLeido, p: PeticionEvento): { input: AddIn
   const c = checkEvent(e.detalle, { adults: p.adults, children: 0, hasPhone: true });
   if (!c.ok) return "sin_lugar";
   const t = paidTerms(e.detalle, p.adults, 0, c.price);
-  if (!t.ok || !t.isPaid || t.payNow < t.fullPrice) return "directo";
+  // REQ-12539: el free tour (sin precio) también entra; con anticipo o pago a la llegada se reserva directo.
+  if (!t.ok || t.payNow < t.fullPrice) return "directo";
   const { externalId, title, image, operator, country, city } = e.tour;
   return {
     input: { ref: `freetour-${externalId}`, date: e.info.date.slice(0, 10), adults: p.adults, children: 0, kind: "experiencia" },
@@ -52,6 +53,6 @@ export function piezaDeEvento(e: EventoLeido, p: PeticionEvento): { input: AddIn
 
 /** La página de reserva de ese horario, ya con las personas, como segundo pago del viaje. */
 // REQ-11738
-export function hrefEvento(e: EventoDeLinea, date: string, adults: number): string {
-  return `/events/${e.id}?${new URLSearchParams({ language: e.idioma, date, time: e.hora, tour: e.tour, adultos: String(adults), segundo: "1" })}`;
+export function hrefEvento(e: EventoDeLinea, date: string, adults: number, pago = true): string {
+  return `/events/${e.id}?${new URLSearchParams({ language: e.idioma, date, time: e.hora, tour: e.tour, adultos: String(adults), ...(pago ? { segundo: "1" } : {}) })}`;
 }
