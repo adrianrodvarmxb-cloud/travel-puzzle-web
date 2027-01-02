@@ -111,8 +111,20 @@ const COPY: Record<CartLang, PagoCopy> = {
   },
 };
 
+/** REQ-12537: el monto se retiene al autorizar. */
+const RETIENE: Record<CartLang, string> = {
+  es: "Tu banco aparta ese monto ahora; si no se confirma en 6 días, se libera sin cargo.",
+  en: "Your bank holds that amount now; if it is not confirmed within 6 days, it is released at no charge.",
+  pt: "Seu banco reserva esse valor agora; se não for confirmado em 6 dias, ele é liberado sem cobrança.",
+  fr: "Votre banque bloque ce montant maintenant ; sans confirmation sous 6 jours, il est libéré sans débit.",
+  it: "La tua banca blocca ora quell'importo; se non viene confermato entro 6 giorni, viene sbloccato senza addebito.",
+  de: "Ihre Bank reserviert diesen Betrag jetzt; ohne Bestätigung innerhalb von 6 Tagen wird er kostenlos freigegeben.",
+};
+
 // REQ-11701
 export const pagoCopy = (lang: CartLang): PagoCopy => COPY[lang];
+// REQ-12537
+export const avisoRetencion = (lang: CartLang): string => RETIENE[lang];
 
 /**
  * REQ-12423 (tarjeta del PO 26-12-2026, «Sí, así»): con Gran Lujo encendido, un viaje se dice en singular y varios van
@@ -139,4 +151,7 @@ const NUEVO: Record<CartLang, PagoCopyNuevo> = {
     autorizaUno: "Premendo il pulsante autorizzi Travel Puzzle ad addebitare sulla tua carta questo viaggio, per l'importo che vedi, una sola volta e solo quando il fornitore lo conferma. Se non conferma, non viene addebitato nulla. Prima di allora puoi toglierlo dalla prenotazione o da Il mio account. La carta non viene usata per altro e poi viene cancellata.",
     autorizaVarios: (n) => `Premendo il pulsante autorizzi Travel Puzzle ad addebitare sulla tua carta ciascuno di questi ${n} servizi, per l'importo che vedi, una sola volta e solo quando il fornitore lo conferma. Ciò che non è confermato non viene addebitato. Prima di allora puoi toglierlo dalla prenotazione o da Il mio account. La carta non viene usata per altro e poi viene cancellata.` },
 };
-export const pagoCopyNuevo = (lang: CartLang): PagoCopyNuevo => NUEVO[lang];
+export const pagoCopyNuevo = (lang: CartLang): PagoCopyNuevo => {
+  const c = NUEVO[lang];
+  return { ...c, autorizaUno: `${c.autorizaUno} ${RETIENE[lang]}`, autorizaVarios: (n) => `${c.autorizaVarios(n)} ${RETIENE[lang]}` };
+};

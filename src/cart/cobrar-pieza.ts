@@ -1,6 +1,6 @@
 /**
  * REQ-11701 (dictamen 21-12-2026, condiciones 2, 3 y 4): cobro de una pieza cuando su prestador la confirma.
- * Primero el correo de aviso; luego un solo intento off_session. Si el banco rechaza, enlace de pago de 24 h.
+ * Primero el correo de aviso; luego un solo intento de cobrar lo retenido (REQ-12537). Si la retención ya no está, enlace de pago de 24 h.
  */
 import { puedeCobrarPieza, type LineaAutorizada } from "./lib/autorizacion-viaje";
 import { pasoDelCargo } from "./lib/cargo-al-confirmar";
@@ -11,7 +11,7 @@ export interface PiezaParaCobro {
   folio: string; email: string; idioma: string; estado: string; customer: string; paymentMethod: string | null; ultimos4: string | null;
   /** Día en que autorizó, ISO. */
   autorizadaEl: string; lineas: LineaAutorizada[]; servicios: Record<string, string>;
-  cargo: { estado: string; intentos: number; correoEnviado: boolean; montoMxn: number }; yaCobradas: string[];
+  cargo: { estado: string; intentos: number; correoEnviado: boolean; montoMxn: number; paymentIntent?: string }; yaCobradas: string[];
 }
 export interface Confirmacion { folio: string; itemId: string; montoMxn: number; fecha: string; providerId: string; prestador: string }
 export interface CobroDeps {
@@ -21,7 +21,7 @@ export interface CobroDeps {
   apartar(folio: string, itemId: string, montoMxn: number, at: Date): Promise<boolean>;
   enviar(m: { to: string; subject: string; text: string }): Promise<unknown>;
   /** La llave de idempotencia es folio+pieza: repetir la llamada nunca cobra dos veces. Lanza si no se sabe si pasó. */
-  cobrar(p: { customer: string; paymentMethod: string; montoMxn: number; folio: string; itemId: string }): Promise<{ ok: boolean; paymentIntent?: string }>;
+  cobrar(p: { customer: string; paymentMethod: string; montoMxn: number; folio: string; itemId: string; retencion?: string }): Promise<{ ok: boolean; paymentIntent?: string }>;
   /** REQ-11809: el correo con el enlace de pago ya salió. */
   marcarEnlace(folio: string, itemId: string, at: Date): Promise<unknown>;
   registrar(folio: string, itemId: string, r: { estado: "cobrado" | "rechazado"; paymentIntent?: string; at: Date }): Promise<unknown>;
@@ -81,7 +81,7 @@ export async function enviarComprobante(d: Pick<CobroDeps, "enviar" | "urlReserv
 async function cargar(d: CobroDeps, p: PiezaParaCobro, linea: LineaAutorizada, montoMxn: number): Promise<ResultadoCobro> {
   const { itemId } = linea;
   let r: { ok: boolean; paymentIntent?: string };
-  try { r = await d.cobrar({ customer: p.customer, paymentMethod: p.paymentMethod!, montoMxn, folio: p.folio, itemId }); }
+  try { r = await d.cobrar({ customer: p.customer, paymentMethod: p.paymentMethod!, montoMxn, folio: p.folio, itemId, retencion: p.cargo.paymentIntent }); }
   catch (e) { d.log?.(`[carrito] cargo ${p.folio} ${itemId} sin respuesta: ${(e as Error).message}`); return "incierto"; } // nunca se manda el enlace: pudo haberse cobrado
   await d.registrar(p.folio, itemId, { estado: r.ok ? "cobrado" : "rechazado", paymentIntent: r.paymentIntent, at: d.now });
   if (r.ok) {

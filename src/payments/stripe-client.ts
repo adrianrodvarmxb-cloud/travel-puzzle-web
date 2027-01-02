@@ -89,6 +89,30 @@ export function createStripeClient({ secretKey, fetch, apiBase }: { secretKey: s
       if (typeof s.id !== "string" || typeof s.url !== "string") throw new Error("Stripe: sesión sin id/url");
       return { id: s.id, url: s.url };
     },
+    // REQ-12537: la tarjeta de una retención viva del carrito.
+    async retrieveHoldCard(id: string): Promise<{ paymentMethod: string; ultimos4: string } | null> {
+      const pi = (await call("GET", `/payment_intents/${encodeURIComponent(id)}?expand[]=payment_method`)) as { status?: string; payment_method?: { id?: string; card?: { last4?: string } } };
+      const pm = pi.payment_method;
+      return pi.status === "requires_capture" && pm?.id && /^\d{4}$/.test(pm.card?.last4 ?? "") ? { paymentMethod: pm.id, ultimos4: pm.card!.last4! } : null;
+    },
+    // REQ-12537: cobra lo retenido. Si Stripe dice que no, manda su estado real; si no se sabe, el error sube.
+    async captureHold(id: string, amountCentavos: number, idempotencyKey: string): Promise<{ ok: boolean; paymentIntent?: string }> {
+      try {
+        await post(`/payment_intents/${encodeURIComponent(id)}/capture`, { amount_to_capture: String(amountCentavos) }, idempotencyKey);
+      } catch (e) {
+        const status = String((await call("GET", `/payment_intents/${encodeURIComponent(id)}`)).status ?? "");
+        if (status === "canceled") return { ok: false };
+        if (status !== "succeeded") throw e;
+      }
+      return { ok: true, paymentIntent: id };
+    },
+    // REQ-12537: libera lo retenido y sin cobrar de un cliente (el del carrito es exclusivo de su viaje).
+    async releaseCustomerHolds(customerId: string): Promise<void> {
+      if (!/^cus_[A-Za-z0-9]+$/.test(customerId)) throw new Error("Stripe: cliente inválido");
+      const r = await call("GET", `/payment_intents?customer=${customerId}&limit=100`);
+      for (const pi of (Array.isArray(r.data) ? r.data : []) as { id: string; status: string }[])
+        if (pi.status === "requires_capture") await post(`/payment_intents/${encodeURIComponent(pi.id)}/cancel`);
+    },
     // REQ-116
     async expireCheckoutSession(id: string): Promise<void> {
       await post(`/checkout/sessions/${encodeURIComponent(id)}/expire`);
