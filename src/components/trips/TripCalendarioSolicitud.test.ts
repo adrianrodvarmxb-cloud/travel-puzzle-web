@@ -27,3 +27,14 @@ describe("REQ-11147: días del calendario que se pueden elegir", () => {
     expect(html).not.toContain("data-fecha=");
   });
 });
+
+describe("REQ-10926: calendario de la ficha con días elegibles", () => {
+  it("REQ-10926: un día con precio es un botón que dice fecha y precio; un día sin salida no se puede elegir", () => {
+    const html = renderToStaticMarkup(createElement(ProviderDateCalendar, { view: vista, onSelect: () => {} }));
+    const dia = html.match(/<button[^>]*data-fecha="2026-12-18"[\s\S]*?<\/button>/)![0];
+    expect(dia).toContain("diciembre 2026");
+    expect(dia).toMatch(/USD 32/);
+    expect(html).not.toMatch(/<button[^>]*data-ofrecido="false"/);
+    expect(html).toContain('data-ofrecido="false"');
+  });
+});

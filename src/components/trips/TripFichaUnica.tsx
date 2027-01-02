@@ -19,6 +19,7 @@
 import type React from 'react';
 import { paisDirigido } from '@/geo/lib/no-dirigidos';
 import { MobileBar } from '@/components/ficha/panel/MobileBar';
+import { IrASolicitud } from '@/components/ficha/panel/IrASolicitud';
 import { mobileBarView } from '@/ficha/lib/mobile-bar';
 import { headers } from 'next/headers';
 import { Navbar } from '@/components/layout';
@@ -172,6 +173,7 @@ export async function TripFichaUnica({ data, path, query, cityId, crumbs, finTri
                 {marca && <OpcionesDeMarca marca={marca.marca} opciones={marca.opciones} actual={trip.id} lang={lang} />}
                 {/* REQ-3423: el viaje en modo cotización lleva la caja de Big Bus encima de la solicitud (solo si la API la ofrece). */}
                 {bigBusRef && <SectionBoundary name="compra-bigbus"><BigBusBuyBox cityRef={bigBusRef} lang={lang} today={new Date().toISOString().slice(0, 10)} /></SectionBoundary>}
+                {calendario && <IrASolicitud cta={mobileBarView(unica!.page.panel, unica!.ficha.lang)?.cta ?? steps.formTitle} />}{/* REQ-10928 */}
                 {calendario && trip.kind !== 'personalizado' ? (
                     // REQ-11147: un clic en el calendario llena la fecha de la solicitud.
                     <SectionBoundary name="calendario-viaje">

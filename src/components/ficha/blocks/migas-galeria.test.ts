@@ -44,3 +44,12 @@ describe("REQ-10896: galería sin huecos con 2, 3, 4 y 5 fotos", () => {
     expect(cinco).not.toContain("+");
   });
 });
+
+describe("REQ-10928: primera pantalla en computadora", () => {
+  it("REQ-10928: en pantallas bajas la galería se encoge para que precio y botón queden arriba del pliegue", () => {
+    const seis = renderToStaticMarkup(createElement(GaleriaBlock, { layout: galleryLayout(fotos(6)), title: f.title }));
+    expect(seis).toContain("lg:grid-rows-[repeat(2,clamp(160px,calc((100dvh_-_420px)/2),220px))]");
+    const una = renderToStaticMarkup(createElement(GaleriaBlock, { layout: galleryLayout(fotos(1)), title: f.title }));
+    expect(una).toContain("lg:h-[clamp(330px,calc(100dvh_-_410px),450px)]");
+  });
+});

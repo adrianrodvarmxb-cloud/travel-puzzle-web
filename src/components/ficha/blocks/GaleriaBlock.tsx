@@ -29,7 +29,7 @@ export function GaleriaBlock({ layout, title, lang = 'es' }: { layout: GalleryLa
             sizes={layout.kind === 'single' ? '100vw' : '(max-width: 768px) 100vw, 50vw'}
             alt={main.alt ?? title}
             {...imgLoading(true)}
-            className={layout.kind === 'single' ? 'h-72 w-full object-cover md:h-[450px]' : 'h-72 w-full object-cover md:h-full'}
+            className={layout.kind === 'single' ? 'h-72 w-full object-cover md:h-[450px] lg:h-[clamp(330px,calc(100dvh_-_410px),450px)]' : 'h-72 w-full object-cover md:h-full'} // REQ-10928
         />
     );
     // El nombre del botón incluye el texto que se ve en él (WCAG 2.5.3; el humo lo revisa con axe).
@@ -46,7 +46,7 @@ export function GaleriaBlock({ layout, title, lang = 'es' }: { layout: GalleryLa
     }
     return (
         <GaleriaVisor images={fotos} title={title}>
-            <section data-bloque="galeria" className="mb-10 grid grid-cols-1 gap-2.5 overflow-hidden rounded-3xl md:grid-cols-4 md:grid-rows-[220px_220px]">
+            <section data-bloque="galeria" className="mb-10 grid grid-cols-1 gap-2.5 overflow-hidden rounded-3xl md:grid-cols-4 md:grid-rows-[220px_220px] lg:grid-rows-[repeat(2,clamp(160px,calc((100dvh_-_420px)/2),220px))]">
                 {abre(0, 'block md:col-span-2 md:row-span-2', <>
                     {mainImg}
                     <span className="absolute bottom-3 right-3 rounded-full bg-[#0A1330]/75 px-3 py-1.5 text-sm font-semibold text-white md:hidden">{`1 / ${fotos.length}`}</span>
