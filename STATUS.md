@@ -1,5 +1,12 @@
 # STATUS — travel-puzzle-web
 
+Constructora 2-1-2027 02:38 (auditoría): suite 9981/9981, build verde, folios sin choques.
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-10928 | Precio, cancelación y botón en la primera pantalla de la ficha | NUEVO | `GaleriaBlock.tsx`, `IrASolicitud.tsx`, `TripFichaUnica.tsx` | `migas-galeria.test.ts`, `ir-a-solicitud.test.ts` | EN CURSO (falta OK visual) |
+| REQ-10926 | Calendario de la ficha con días elegibles | NUEVO | `TripCalendarioSolicitud.tsx` | `TripCalendarioSolicitud.test.ts` | EN CURSO (falta el total en algunos viajes) |
+| REQ-11985 | Baja de lista de espera sin «listo» falso | NUEVO | `api/lista-espera/baja/route.ts` | `route.test.ts` | CUMPLIDO (2-1-2027) |
+
 Constructora 1-1-2027 08:38: REQ-11187, Mila ya entrega los pases de Extime (PR en la fila).
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
