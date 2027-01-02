@@ -4035,13 +4035,14 @@ Falta el OK visual de Adri para encenderlo. REQ-12287, 12289 y 12290 (Holafly y 
 | REQ-12507 | Instalar en el celular y abrir por código QR | NUEVO | `Herramientas.tsx`, `itinerario.webmanifest`, QR en `page.tsx` | sin prueba unitaria | EN CURSO (falta OK visual) |
 | REQ-12508 | Video del viaje | NUEVO | por definir en su ola | por escribir | PENDIENTE |
 | REQ-12509 | Itinerario desde un PDF o una cotización de la agencia | NUEVO | por definir en su ola | por escribir | PENDIENTE |
-| REQ-12510 | Propuesta digital con enlace de pago | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12510 | Propuesta digital con enlace de pago | NUEVO | `itinerario/propuesta/`, `app/propuesta/page.tsx` | `propuesta.test.ts`, `ga.test.ts` | EN CURSO (apagado; falta OK visual) |
 | REQ-12511 | Contacto con el guía por Mila desde el itinerario | NUEVO | `ItinerarioView.tsx` | sin prueba unitaria (capturas) | EN CURSO (falta OK visual) |
 | REQ-12516 | Itinerario y contacto con el guía en todos los proveedores | NUEVO | `src/itinerario/load.ts` (solicitudes, carrito y free tour de cualquier proveedor) | `carrito.test.ts` | EN CURSO (itinerario hecho; el contacto con el guía va en la ola 1) |
 | REQ-12529 | Foto y punto de encuentro en compras del carrito | NUEVO | `cart/autorizar.ts`, `itinerario/lib/carrito.ts`, `load.ts` | `autorizar.test.ts`, `carrito.test.ts` | EN CURSO (falta OK visual) |
 | REQ-12530 | Itinerario premium con las funciones de las olas 1 y 2 | NUEVO | `itinerario/ItinerarioView.tsx`, `lib/tramos.ts`, `lib/textos.ts` | `tramos.test.ts`, `view.test.ts`, `acompanante.test.ts` | EN CURSO (falta OK visual) |
 | REQ-12531 | Sin contacto del operador en el itinerario; «Operado por» una vez | NUEVO | `itinerario/lib/sin-contacto.ts`, `lib/view.ts` | `sin-contacto.test.ts`, `view.test.ts` | EN CURSO (falta OK visual) |
 | REQ-12532 | Mila ofrece en el sitio las funciones nuevas cuando existan | NUEVO | por definir | por escribir | PENDIENTE |
+| REQ-12533 | Aviso de cambio de fecha con todos los proveedores | NUEVO | `acompanamiento/lib/lectores.ts`, `vigilancia.ts`, `deps.ts` | `lectores.test.ts`, `vigilancia.test.ts`, `responder.test.ts` | EN CURSO (olas 1 y 2; `reservas-proveedor/lib/correo-cambio.ts`, admin «Avisar al viajero»; falta prueba real y OK visual) |
 | REQ-12512 | Chat de Mila en el inicio y en todas las secciones | NUEVO (PO 1-1-2027) | — | — | PENDIENTE |
 | REQ-12513 | Mila ofrece ayuda al viajero inactivo o que da vueltas | NUEVO (PO 1-1-2027) | — | — | PENDIENTE |
 | REQ-12514 | Momentos en que Mila ofrece ayuda, con guías UX/UI | NUEVO (PO 1-1-2027) | — | — | EN CURSO |

@@ -16,10 +16,11 @@ export function PaymentLinkControl({ id, hasPending, defaultAmount, defaultCurre
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ amount: Number(form.get('amount')), currency: form.get('currency'), kind: form.get('kind') }),
         });
-        const json = (await res.json().catch(() => ({}))) as { message?: string; error?: string; sinCorreo?: boolean; url?: string };
+        const json = (await res.json().catch(() => ({}))) as { message?: string; error?: string; sinCorreo?: boolean; url?: string; propuesta?: string };
         setBusy(false);
         // REQ-11766
         setMsg(res.ok && json.sinCorreo ? `El enlace se creó, pero el correo al cliente no salió. Mándaselo tú (vence en 24 h): ${json.url}` : res.ok ? 'Enlace enviado al cliente (vence en 24 h).' : json.message ?? json.error ?? 'No se pudo enviar.');
+        if (json.propuesta) setMsg((m) => `${m} Propuesta para el cliente: ${json.propuesta}`); // REQ-12510
         router.refresh();
     }
     return (

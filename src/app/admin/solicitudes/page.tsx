@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { tutorMenor } from '@/agente/lib/cliente';
 import { REQUEST_STATUSES, REQUEST_STATUS_LABEL, type RequestStatus } from '@/trips/lib/request';
 import { formatMoney } from '@/trips/lib/money';
+import { CambioFechaControl } from '@/components/admin/CambioFechaControl'; // REQ-12533
 import { RequestStatusControl } from '@/components/admin/RequestStatusControl';
 import { PaymentLinkControl, PaymentList, HoldControl } from '@/components/admin/PaymentLinkControl';
 import { isHoldEnabled } from '@/payments/lib/hold';
@@ -81,6 +82,7 @@ export default async function RequestsPage({ searchParams }: { searchParams: Pro
                                         )}
                                         {/* REQ-11207 / REQ-11212: dinero del lado del proveedor y reembolso solo por lo que devolvió (también ya cancelada). */}
                                         {gestionEncendida(process.env as Record<string, string | undefined>) && mine.some((p) => p.status === 'paid' || p.status === 'refunded') && <RefundControl id={r.id} />}
+                                        {r.status === 'paid' && <CambioFechaControl id={r.id} />}
                                         {r.status !== 'paid' && r.status !== 'closed' && (
                                             <PaymentLinkControl id={r.id} hasPending={mine.some((p) => p.status === 'pending')} defaultAmount={r.estimate} defaultCurrency={r.currency} />
                                         )}

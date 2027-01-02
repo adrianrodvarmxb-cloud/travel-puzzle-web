@@ -12,7 +12,7 @@ export function mapaDelDia(piezas: readonly { estado: string; mapa: string | nul
 
 // REQ-12502: las marcas las escribe la vigilancia diaria (`acompanamiento/lib/vigilancia.ts`, clave del cambio) y
 // llegan en orden de envío: manda el último aviso.
-// shortcut: si el operador regresa a la fecha original no hay marca nueva y el aviso sigue; guardar la fecha vigente si pasa.
+// shortcut: las marcas no se repiten; si la fecha va y viene dos veces al mismo día manda la primera. Guardar la fecha vigente si pasa.
 export function cambioDeMarcas(marcas: readonly string[]): string | null {
   return marcas.flatMap((m) => /^viaje_vigilancia_fecha_(\d{4}-\d{2}-\d{2})$/.exec(m)?.[1] ?? []).at(-1) ?? null;
 }
