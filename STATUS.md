@@ -1,5 +1,6 @@
 # STATUS — travel-puzzle-web
 
+Constructora 1-1-2027 20:38: REQ-10930, el enlace compartido lleva fecha, personas y opción (apagado, falta OK visual). REQ-12545: 0 `exceededMemory` en 4 humos de producción desde las 23:58 UTC. | `src/ficha/lib/compartir.ts` | `compartir.test.ts` |
 Constructora 1-1-2027 15:40: REQ-12545 EN CURSO (firmado), causa de los 503 medida (el código ocupaba 85 de 128 MB); paso 1 lo deja en 35.6 MB; plan en `docs/plan-memoria-fichas.md`.
 Constructora 1-1-2027 14:38: REQ-11399 NO CUMPLIDO, hoy hubo 7 fichas en 503 por memoria; mitigación del tope de memoria en PR, falta verificar. | `src/cache/lib/shared-cache.ts` | `l1-limits.test.ts` |
 Constructora 1-1-2027: REQ-10677, el resumen diario también sale por correo (falta publicar y confirmar que llega). | `src/proveedores/resumen-diario.ts` | `resumen-diario.test.ts` |

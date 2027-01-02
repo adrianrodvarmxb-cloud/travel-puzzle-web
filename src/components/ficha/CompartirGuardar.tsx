@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { alternarFavorito, leerFavoritos, urlWhatsapp } from '@/ficha/lib/compartir';
+import { alternarFavorito, enlaceConEleccion, leerFavoritos, urlWhatsapp } from '@/ficha/lib/compartir';
 import { useOptionalLanguage } from '@/lib/language-context';
+import { leerEleccion } from '@/trips/eleccion';
 
 const CLAVE = 'tp-favoritos';
 const TEXTOS = {
@@ -26,9 +27,10 @@ export function CompartirGuardar() {
         try { setGuardado(leerFavoritos(localStorage.getItem(CLAVE)).includes(location.pathname)); } catch { /* sin almacenamiento */ }
     }, []);
 
-    // La URL se lee al tocar: lleva la fecha y las personas con las que se abrió la ficha (REQ-10820).
-    const compartir = () => window.open(urlWhatsapp(document.title, location.href), '_blank', 'noopener');
-    const copiar = () => navigator.clipboard?.writeText(location.href).then(() => setCopiado(true), () => setCopiado(false));
+    // El enlace se arma al tocar, con lo elegido en el panel en ese momento.
+    const enlace = () => enlaceConEleccion(location.href, leerEleccion());
+    const compartir = () => window.open(urlWhatsapp(document.title, enlace()), '_blank', 'noopener');
+    const copiar = () => navigator.clipboard?.writeText(enlace()).then(() => setCopiado(true), () => setCopiado(false));
     const guardar = () => {
         try {
             const lista = alternarFavorito(leerFavoritos(localStorage.getItem(CLAVE)), location.pathname);
