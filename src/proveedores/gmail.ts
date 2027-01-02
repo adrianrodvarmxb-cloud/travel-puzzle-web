@@ -8,7 +8,7 @@ import { procesarEntrante, type DepsEntrante, type ResultadoEntrante } from "./e
 import { proveedorDeCorreo, type ContactoProveedor } from "./lib/identificar";
 import {
   TOPES, adjuntosABajar, priorizarPlan, rotarPlan, consultaProveedor, decodificarBase64Url, mensajesDeHilo, nuevos,
-  type GmailCredencial, type GmailHiloApi, type MensajeGmail,
+  type GmailAcceso, type GmailPuente, type GmailHiloApi, type MensajeGmail,
 } from "./lib/gmail";
 import type { ProveedoresRepo } from "./repository";
 
@@ -66,19 +66,28 @@ export interface SitioGmail {
 }
 
 export interface DepsGmail {
-  credencial: GmailCredencial | null; fetch: typeof fetch; sitio: SitioGmail; hoy: string; log?: (m: string) => void;
+  credencial: GmailAcceso | null; fetch: typeof fetch; sitio: SitioGmail; hoy: string; log?: (m: string) => void;
 }
 
 export type ReporteGmail = { estado: "sin_credencial" }
   | { estado: "leido"; consultas: number; hilos: number; nuevos: number; registrados: number; historicos: number; documentos: number; noGuardados: number; errores: string[] };
 
 // REQ-11295: access token con el refresh token (POST oauth2.googleapis.com/token, grant_type=refresh_token).
-export async function tokenDeAcceso(c: GmailCredencial, f: typeof fetch): Promise<string> {
+export async function tokenDeAcceso(c: GmailAcceso, f: typeof fetch): Promise<string> {
+  if ("llave" in c) return tokenDelPuente(c, f);
   const body = new URLSearchParams({ client_id: c.client_id, client_secret: c.client_secret, refresh_token: c.refresh_token, grant_type: "refresh_token" });
   const res = await f(TOKEN, { method: "POST", headers: { "content-type": "application/x-www-form-urlencoded" }, body, signal: AbortSignal.timeout(ESPERA_MS) });
   const json = (await res.json().catch(() => null)) as { access_token?: string; error?: string } | null;
   // Nunca se registra el cuerpo de la petición ni el token; solo el código de error de Google.
   if (!res.ok || !json?.access_token) throw new Error(`gmail token ${res.status}: ${json?.error ?? "sin detalle"}`);
+  return json.access_token;
+}
+
+// REQ-12536: el permiso de una hora que presta el puente. Nunca se registran la llave, la dirección ni el cuerpo.
+async function tokenDelPuente(p: GmailPuente, f: typeof fetch): Promise<string> {
+  const res = await f(p.url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ llave: p.llave }), signal: AbortSignal.timeout(ESPERA_MS) });
+  const json = (await res.json().catch(() => null)) as { access_token?: string; error?: string } | null;
+  if (!res.ok || !json?.access_token) throw new Error(`gmail puente ${res.status}: ${json?.error === "no_autorizado" ? json.error : "sin detalle"}`);
   return json.access_token;
 }
 

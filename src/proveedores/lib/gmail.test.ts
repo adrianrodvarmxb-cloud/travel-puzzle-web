@@ -122,3 +122,15 @@ describe("REQ-11295 deduplicación por Message-ID", () => {
 
   it("REQ-11295: la marca de origen es «[gmail]»", () => { expect(MARCA_GMAIL).toBe("[gmail]"); });
 });
+
+describe("REQ-12536: el secreto acepta el puente de permiso", () => {
+  const url = "https://script.google.com/macros/s/AKfycb_x-1/exec";
+  const llave = "k".repeat(32);
+  it("REQ-12536: {url, llave} válido se lee y no se cuelan campos de más", () => {
+    expect(leerCredencial(JSON.stringify({ url, llave, extra: 1 }))).toEqual({ url, llave });
+  });
+  it("REQ-12536: incompleto, llave corta o dirección que no es de Apps Script no vale", () => {
+    for (const v of [{ url }, { llave }, { url, llave: "corta" }, { url: "https://evil.test/exec", llave }, { url: "https://script.google.com.evil.test/macros/s/a/exec", llave }, { url: url.replace("https", "http"), llave }])
+      expect(leerCredencial(JSON.stringify(v))).toBeNull();
+  });
+});
