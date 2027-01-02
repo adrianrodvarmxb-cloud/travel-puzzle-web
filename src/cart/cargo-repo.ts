@@ -5,7 +5,7 @@
 import type { DbReservas } from "@/reservas-proveedor/repo";
 import type { PiezasAutorizadas } from "./lib/ref-pieza";
 
-export interface EstadoCargoGuardado { estado: string; intentos: number; correoEnviado: boolean; montoMxn: number }
+export interface EstadoCargoGuardado { estado: string; intentos: number; correoEnviado: boolean; montoMxn: number; /** REQ-12537: la retención. */ paymentIntent?: string }
 export interface AutorizacionLeida extends PiezasAutorizadas {
   folio: string; email: string; idioma: string; estado: string; customer: string; paymentMethod: string | null; ultimos4: string | null; autorizadaAt: string | null;
   cargos: Record<string, EstadoCargoGuardado>;
@@ -26,8 +26,8 @@ export function createCargoRepo(db: DbReservas) {
       let j: Partial<PiezasAutorizadas> = {};
       try { j = JSON.parse(String(r.lineas)); } catch { /* fila mala: sin piezas, no se pide ni se cobra nada */ }
       const cargos: Record<string, EstadoCargoGuardado> = {};
-      for (const c of await db.all<{ itemId: string; estado: string; intentos: number; correoEnviadoAt: unknown; montoMxn: number }>(`SELECT "itemId","estado","intentos","correoEnviadoAt","montoMxn" FROM "CarritoCargo" WHERE "folio"=?`, folio))
-        cargos[c.itemId] = { estado: c.estado, intentos: Number(c.intentos) || 0, correoEnviado: c.correoEnviadoAt != null, montoMxn: Number(c.montoMxn) };
+      for (const c of await db.all<{ itemId: string; estado: string; intentos: number; correoEnviadoAt: unknown; montoMxn: number; paymentIntent: string | null }>(`SELECT "itemId","estado","intentos","correoEnviadoAt","montoMxn","paymentIntent" FROM "CarritoCargo" WHERE "folio"=?`, folio))
+        cargos[c.itemId] = { estado: c.estado, intentos: Number(c.intentos) || 0, correoEnviado: c.correoEnviadoAt != null, montoMxn: Number(c.montoMxn), ...(c.paymentIntent ? { paymentIntent: c.paymentIntent } : {}) };
       return {
         folio: String(r.folio), email: String(r.email), idioma: String(r.idioma ?? "es"), estado: r.tarjetaQuitadaAt != null ? "tarjeta_quitada" : String(r.estado), customer: String(r.stripeCustomerId),
         paymentMethod: (r.paymentMethod as string | null) ?? null, ultimos4: (r.ultimos4 as string | null) ?? null, autorizadaAt: iso(r.autorizadaAt),
@@ -38,8 +38,8 @@ export function createCargoRepo(db: DbReservas) {
      * Stripe verificó la tarjeta: crea un cargo por pieza y al final pasa a «autorizada» (solo si seguía «pendiente»). En ese
      * orden, si algo falla a la mitad el aviso repetido de Stripe lo completa; nunca queda autorizado un viaje sin sus cargos.
      */
-    async autorizar(folio: string, t: { paymentMethod: string; ultimos4: string }, at: Date, cargos: { itemId: string; montoMxn: number; quitada?: boolean }[]): Promise<boolean> {
-      for (const c of cargos) await db.run(`INSERT OR IGNORE INTO "CarritoCargo" ("folio","itemId","estado","montoMxn","updatedAt") VALUES (?,?,?,?,?)`, folio, c.itemId, c.quitada ? "quitada" : "pendiente", c.montoMxn, at.toISOString());
+    async autorizar(folio: string, t: { paymentMethod: string; ultimos4: string }, at: Date, cargos: { itemId: string; montoMxn: number; paymentIntent?: string; quitada?: boolean }[]): Promise<boolean> {
+      for (const c of cargos) await db.run(`INSERT OR IGNORE INTO "CarritoCargo" ("folio","itemId","estado","montoMxn","paymentIntent","updatedAt") VALUES (?,?,?,?,?,?)`, folio, c.itemId, c.quitada ? "quitada" : "pendiente", c.montoMxn, c.paymentIntent ?? null, at.toISOString());
       return (await db.run(`UPDATE "CarritoAutorizacion" SET "estado"='autorizada', "paymentMethod"=?, "ultimos4"=?, "autorizadaAt"=? WHERE "folio"=? AND "estado"='pendiente'`, t.paymentMethod, t.ultimos4, at.toISOString(), folio)) > 0;
     },
     /** El correo de aviso ya salió (condición 3). Solo en un cargo pendiente y sin intento. */

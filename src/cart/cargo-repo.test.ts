@@ -47,7 +47,7 @@ describe("CarritoAutorizacion y CarritoCargo en D1 (migración 0059)", () => {
     expect(await r.registrar(FOLIO, PIEZA, { estado: "cobrado", paymentIntent: "pi_3Qxyz", at: AT })).toBe(true);
     expect(await r.registrar(FOLIO, PIEZA, { estado: "rechazado", at: AT })).toBe(false);
     expect(t.cargo()).toMatchObject({ estado: "cobrado", intentos: 1, paymentIntent: "pi_3Qxyz", cobradoAt: AT.toISOString(), correoEnviadoAt: AT.toISOString() });
-    expect((await r.leer(FOLIO))!.cargos[PIEZA]).toEqual({ estado: "cobrado", intentos: 1, correoEnviado: true, montoMxn: 48500 });
+    expect((await r.leer(FOLIO))!.cargos[PIEZA]).toEqual({ estado: "cobrado", intentos: 1, correoEnviado: true, montoMxn: 48500, paymentIntent: "pi_3Qxyz" });
     expect(t.cargo(PIEZA_API)).toMatchObject({ estado: "pendiente", intentos: 0 });
   });
 

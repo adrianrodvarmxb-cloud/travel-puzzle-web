@@ -5,11 +5,14 @@ Constructora 1-1-2027 08:38: REQ-11187, Mila ya entrega los pases de Extime (PR 
 |---|---|---|---|---|---|
 | REQ-11187 | Mila da los pases guardados de una reserva de Extime | NUEVO | `src/agente/lib/estado-proveedor.ts` | `estado-proveedor.test.ts` | EN CURSO (falta revisar los correos de los demás proveedores) |
 
+Constructora 1-1-2027 15:40: REQ-12545 EN CURSO (firmado), causa de los 503 medida (el código ocupaba 85 de 128 MB); paso 1 lo deja en 35.6 MB; plan en `docs/plan-memoria-fichas.md`.
+Constructora 1-1-2027 14:38: REQ-11399 NO CUMPLIDO, hoy hubo 7 fichas en 503 por memoria; mitigación del tope de memoria en PR, falta verificar. | `src/cache/lib/shared-cache.ts` | `l1-limits.test.ts` |
 Constructora 1-1-2027: REQ-10677, el resumen diario también sale por correo (falta publicar y confirmar que llega). | `src/proveedores/resumen-diario.ts` | `resumen-diario.test.ts` |
 Constructora 1-1-2027 02:38: CUMPLIDO con evidencia REQ-307, 11925, 12488, 12494 (publicados y prueba verde).
 Constructora 31-12 20:38 (auditoría): suite 9838/9838, tsc 0, folios bien. CUMPLIDO con evidencia: REQ-11988, 11995, 12450, 12484.
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
+| REQ-12537 | El carrito retiene el monto al momento y cobra al confirmar el proveedor | NUEVO (PO 1-1-2027) | `src/cart/lib/sesion-autorizacion.ts`, `src/payments/stripe-client.ts`, `src/cart/{autorizado,cobrar-pieza-deps,barrer-viajes,gestionar-viaje}.ts` | `src/payments/retencion-carrito.test.ts`, `sesion-autorizacion.test.ts`, `webhook.test.ts`, `barrer-viajes.test.ts` | EN CURSO (PR abierto; falta OK del PO y tarjeta real) |
 | REQ-12494 | El humo no pide fichas pausadas (INC-045) | NUEVO | `tests/smoke/pages.json`, `capturas.json` | `src/ops/lib/smoke-pausados.test.ts` | CUMPLIDO (1-1-2027) |
 
 Constructora 31-12 14:38: REQ-307 (candado importación/publicación) en PR para la fila; REQ-11945 CUMPLIDO.
@@ -3870,6 +3873,7 @@ CUMPLIDO: REQ-774, 11577. NO CUMPLIDO con medición de producción: REQ-11308, 1
 | REQ-12262 | Topes por IP, correo y reserva: correos, lista de espera, carrito, reservas, contraseñas | NUEVO (escaneo 23-12) | `src/ops/lib/limite-post.ts`, `tope.ts`, `src/accounts/`, `src/contact/`, `src/waitlist/`, `src/reviews/`, `src/booking/service.ts`, `src/trips/` | `src/ops/limites.seguridad.test.ts` | CUMPLIDO |
 | REQ-12263 | Teléfono del guía fuera de respuestas públicas, datos de un folio solo para quien lo creó, sin analítica en enlaces privados | NUEVO (escaneo 23-12) | `src/tours/lib/provider-text.ts`, `src/trips/lib/folio-cookie.ts`, `src/app/viajes/gracias/page.tsx`, `src/analitica/` | `src/trips/datos.seguridad.test.ts`, `src/trips/lib/admin-routes.test.ts` | CUMPLIDO |
 | REQ-12267 | Hallazgos bajos del escaneo (tanda 1: entradas hostiles, caché de búsqueda e idioma, páginas de cuenta) | NUEVO (escaneo 23-12) | `src/search/`, `src/app/api/search/`, `src/perf/lib/worker-cache.ts`, `src/ficha/lib/text.ts`, `src/ops/lib/`, `src/proveedores/lib/gmail.ts`, `src/accounts/`, `src/app/mi-cuenta/` | `src/ops/bajos.seguridad.test.ts`, `src/ops/bajos-rutas.seguridad.test.ts`, `src/booking/manage.test.ts`, `src/contact/seguimiento.test.ts`, `src/octo/purchase.test.ts` | EN CURSO |
+| REQ-12491 | Aviso «¿No es tu correo?» al entrar con el enlace (F85) | NUEVO (PO 01-01-2027) | `src/components/account/VerifyLogin.tsx`, `src/accounts/lib/sign-in-copy.ts` | `src/components/account/VerifyLogin.test.ts` | EN CURSO |
 | REQ-12490 | Lista de espera sin delatar correos (F59) y funciones de prueba cerradas en producción (F72) | NUEVO (PO 31-12) | `src/waitlist/`, `src/ficha/lib/flags.ts` | `src/waitlist/join.test.ts`, `src/ficha/lib/flags.test.ts` | EN CURSO |
 | REQ-12489 | Cambiar la contraseña cierra las sesiones abiertas del equipo (F52) | NUEVO (PO 31-12) | `src/accounts/lib/sesion.ts`, `src/lib/auth.ts` | `src/accounts/lib/sesion.test.ts` | EN CURSO |
 | REQ-12488 | La liga de pago no sale por Mila si solo coincide el teléfono (F89) | NUEVO (PO 31-12) | `src/agente/lib/cliente.ts`, `src/app/api/agente/cliente/route.ts` | `src/agente/lib/cliente.test.ts` | CUMPLIDO (1-1-2027) |

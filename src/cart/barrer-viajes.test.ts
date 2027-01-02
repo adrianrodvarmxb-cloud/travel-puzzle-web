@@ -103,8 +103,20 @@ describe("barrido de viajes autorizados (dictamen 21-12-2026, condiciones 4 y 6)
     expect(t.auth()).toMatchObject({ estado: "cerrada", paymentMethod: null });
   });
 
+  it("REQ-12537: a los 6 días sin confirmar se libera lo retenido y el cliente se entera", async () => {
+    const t = montar();
+    t.sql.prepare(`UPDATE "CarritoAutorizacion" SET "autorizadaAt"=?`).run(T0.toISOString());
+    expect((await t.correr(mas(143))).tarjetasBorradas).toBe(0);
+    expect((await t.correr(mas(145))).tarjetasBorradas).toBe(1);
+    expect(t.borrarTarjeta).toHaveBeenCalledTimes(1);
+    expect([t.cargo().estado, t.cargo(PIEZA_API).estado]).toEqual(["no_confirmada", "no_confirmada"]);
+    expect(t.correos).toHaveLength(2);
+    expect(t.cobrar).not.toHaveBeenCalled();
+  });
+
   it("REQ-11701: el día en que inicia el viaje borra la tarjeta y lo que faltaba queda sin cobro, con aviso al cliente", async () => {
     const t = montar();
+    t.sql.prepare(`UPDATE "CarritoAutorizacion" SET "autorizadaAt"=?`).run("2027-03-08T00:00:00.000Z"); // retención vigente (REQ-12537)
     expect((await t.correr(new Date("2027-03-09T12:00:00Z"))).tarjetasBorradas).toBe(0);
     expect((await t.correr(new Date("2027-03-10T12:00:00Z"))).tarjetasBorradas).toBe(1);
     expect([t.cargo().estado, t.cargo(PIEZA_API).estado]).toEqual(["no_confirmada", "no_confirmada"]);

@@ -64,6 +64,9 @@ export async function quitarDelViaje(p: { folio?: unknown; t?: unknown; itemId?:
   if (p.itemId !== undefined) {
     if (typeof p.itemId !== "string" || a.estado !== "autorizada" || !(await d.repo.quitarPieza(folio, p.itemId, d.now))) return { status: 409, ok: false }; // ya se confirmó, se cobró o no existe
     await avisar(`Viaje ${folio}: el cliente quitó un servicio`, [p.itemId]);
+    // REQ-12537: sin nada más por confirmar, lo retenido se libera ya; si Stripe falla, lo repite el barrido de cada hora.
+    if (a.paymentMethod && !Object.entries(a.cargos).some(([id, c]) => id !== p.itemId && ["pendiente", "cobrando"].includes(c.estado)))
+      await d.borrarTarjeta(a.customer).then(() => d.repo.tarjetaBorrada(folio)).catch((e) => d.log?.(`[carrito] liberar ${folio}: ${(e as Error).message}`));
     return { status: 200, ok: true };
   }
   // Primero la base (desde aquí nada se cobra) y luego Stripe; si Stripe falla, el barrido de cada hora la vuelve a borrar.
