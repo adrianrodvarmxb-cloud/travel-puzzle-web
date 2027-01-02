@@ -44,7 +44,7 @@ export function SearchRecovery({ q, language, onApply }: { q: string; language: 
 
   const wa = data?.whatsapp;
   return (
-    <div className="rounded-2xl border border-white/10 bg-[#121D45] px-6 py-10 text-center">
+    <div data-sin-resultados className="rounded-2xl border border-white/10 bg-[#121D45] px-6 py-10 text-center">
       <p className="font-display text-2xl font-semibold text-white">{fill(c.noResultsFor, { q })}</p>
       {data && data.didYouMean.length > 0 && (
         <section className="mt-6"><h2 className="text-sm font-semibold text-[#EAF54F]">{c.didYouMean}</h2><Chips items={data.didYouMean} /></section>

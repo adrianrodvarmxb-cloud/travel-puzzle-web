@@ -4053,10 +4053,10 @@ Falta el OK visual de Adri para encenderlo. REQ-12287, 12289 y 12290 (Holafly y 
 | REQ-12532 | Mila ofrece en el sitio las funciones nuevas cuando existan | NUEVO | por definir | por escribir | PENDIENTE |
 | REQ-12533 | Aviso de cambio de fecha con todos los proveedores | NUEVO | `acompanamiento/lib/lectores.ts`, `vigilancia.ts`, `deps.ts` | `lectores.test.ts`, `vigilancia.test.ts`, `responder.test.ts` | EN CURSO (olas 1 y 2; `reservas-proveedor/lib/correo-cambio.ts`, admin «Avisar al viajero»; falta prueba real y OK visual) |
 | REQ-12509 | Itinerario desde un PDF de cotización | NUEVO | `itinerario/cotizacion/lib/borrador.ts`, `api/admin/viajes/borrador-pdf`, `ItinerarioSection.tsx` | `itinerario/cotizacion/lib/borrador.test.ts` | EN CURSO (apagada) |
-| REQ-12512 | Chat de Mila en el inicio y en todas las secciones | NUEVO (PO 1-1-2027) | — | — | PENDIENTE |
-| REQ-12513 | Mila ofrece ayuda al viajero inactivo o que da vueltas | NUEVO (PO 1-1-2027) | — | — | PENDIENTE |
-| REQ-12514 | Momentos en que Mila ofrece ayuda, con guías UX/UI | NUEVO (PO 1-1-2027) | — | — | EN CURSO |
-| REQ-12515 | Mezcla de propuesta de valor de Bókun y MOGU para Mila | NUEVO (PO 1-1-2027) | — | — | EN CURSO |
+| REQ-12512 | Chat de Mila en el inicio y en todas las secciones | NUEVO (PO 1-1-2027) | `src/components/reserva/MilaSitio.tsx`, `MilaChat.tsx`, `src/booking/lib/mila-sitio.ts`, `src/app/api/reserva/mila/sitio/route.ts`, `src/app/layout.tsx` | `src/booking/mila-sitio.test.ts` | EN CURSO (PO aprobó publicar 1-1-2027 19:41 UTC; `MILA_SITIO_ON`="true"; falta publicar y verlo en producción) |
+| REQ-12513 | Mila ofrece ayuda al viajero inactivo o que da vueltas | NUEVO (PO 1-1-2027) | `src/components/reserva/useOfrecerAyuda.ts`, `MilaSitio.tsx`, `src/booking/lib/mila-sitio-reglas.ts` | `src/booking/mila-sitio.test.ts` | EN CURSO (PO aprobó publicar 1-1-2027 19:41 UTC; `MILA_SITIO_ON`="true"; falta publicar y verlo en producción) |
+| REQ-12514 | Momentos en que Mila ofrece ayuda, con guías UX/UI | NUEVO (PO 1-1-2027) | `src/booking/lib/mila-sitio-reglas.ts` | `src/booking/mila-sitio.test.ts` | EN CURSO (PO firmó el plan 1-1-2027 12:03 UTC, «Chat y ayuda discreta») |
+| REQ-12515 | Mezcla de propuesta de valor de Bókun y MOGU para Mila | NUEVO (PO 1-1-2027) | — | — | EN CURSO (PO firmó el plan 1-1-2027 12:03 UTC) |
 
 ## Fantástica China: contacto del viajero (01-01-2027)
 
