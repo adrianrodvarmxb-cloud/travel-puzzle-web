@@ -5,6 +5,7 @@ import { handleRejection } from '@/booking/rejection';
 import { sendStatusEmail } from '@/booking/notify';
 import { getTourSummary, getMoreTours, contactFromEnv, calendarFromEnv } from '@/booking/tour-summary';
 import { sendEmail } from '@/notifications/resend';
+import { avisarPush } from '@/pwa/push'; // REQ-12520
 import { isBookingsEnabled, paidInRecommendations } from '@/booking/lib/flags';
 import { getPrisma } from '@/lib/prisma';
 import { freetourPromoFlags } from '@/freetour/lib/promo-policy';
@@ -24,8 +25,8 @@ export async function POST(request: NextRequest) {
         freetourStatus: async (ref) => (await gateway.getBooking(ref).catch(() => null))?.status ?? null,
         setStatus: (ref, status) => repo.setStatus(ref, status),
         // El cliente vio el sitio en el idioma de su reserva; sin ese dato, español.
-        notify: (record, reason) =>
-            sendStatusEmail('rejected', record, {
+        notify: async (record, reason) => {
+            const enviado = await sendStatusEmail('rejected', record, {
                 enabled: isBookingsEnabled(process.env.EMAILS_ENABLED),
                 lang: 'es',
                 siteUrl: process.env.SITE_URL ?? '',
@@ -40,7 +41,10 @@ export async function POST(request: NextRequest) {
                         { apiKey: process.env.RESEND_API_KEY ?? '', fetch },
                         { ...email, from: process.env.EMAIL_FROM ?? '', replyTo: process.env.EMAIL_REPLY_TO }
                     ),
-            }, { reason }),
+            }, { reason });
+            await avisarPush(record.email, 'cambio'); // REQ-12520
+            return enviado;
+        },
     });
     console.log(`[rechazo] ${JSON.stringify(String(body?.refNumber ?? '?').slice(0, 40)) /* REQ-12267 */} → ${result}`);
     // 200 si el aviso se entendió; 503 si no pudimos confirmarlo con Freetour, para que lo reintente.

@@ -23,6 +23,7 @@ import { TERMINOS } from "@/legal/lib/terminos";
 import { confirmarAntesDeIso, fechaHoraCliente } from "./lib/plazo-cliente";
 import { idiomaRetencion } from "@/payments/lib/email";
 import { leerRefPieza } from "@/cart/lib/ref-pieza"; // REQ-11701
+import { avisarPush } from "@/pwa/push"; // REQ-12520
 
 type Env = Record<string, string | undefined>;
 
@@ -42,6 +43,7 @@ function clienteDeps(env: Env, b: ReturnType<typeof base>): DepsAvisoCliente {
   return {
     cliente: (ref) => b.repo.cliente(ref),
     datosObligatorios: (id) => b.repo.datosObligatorios(id), // REQ-11895
+    push: (email) => avisarPush(email, "cambio"), // REQ-12520
     mila: enviarAvisoMila(env), // REQ-11319 (REQ-11415: el mismo envío que las compras con API)
     correo: async (m) => { const { settleDeps } = await import("@/payments/deps"); return settleDeps().sendCustomer(m); },
     logoUrl: `${site}/brand/logo-tp-oscuro.png`,
@@ -206,7 +208,7 @@ export function recordatoriosViajeDeps(env: Env): DepsRecordatoriosViaje {
   return { repo: b.repo, ahora: b.ahora, log: b.log, logoUrl: `${site}/brand/logo-tp-oscuro.png`,
     operador: { pagoProveedor: env.PAGO_PROVEEDOR_ON === "true", /* REQ-11917 */ avisarPO: b.pv.avisarPO, dejarBorrador: conBandeja ? (c, p) => b.pv.borrador!(c, p) : undefined }, // REQ-11665 REQ-11666
     ...(env.WHATSAPP_NUMBER?.trim() ? { whatsapp: env.WHATSAPP_NUMBER.trim() } : {}), // REQ-11178 REQ-11389
-    correo: async (m) => { const { settleDeps } = await import("@/payments/deps"); return settleDeps().sendCustomer(m); } };
+    correo: async (m) => { const { settleDeps } = await import("@/payments/deps"); await settleDeps().sendCustomer(m); await avisarPush(m.to, "recordatorio"); } }; // REQ-12520
 }
 
 // REQ-11923

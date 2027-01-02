@@ -8,6 +8,7 @@ import { idiomaCompra } from "@/i18n/lib/locales"; // REQ-11537
  */
 import { getD1, getPrisma } from "@/lib/prisma";
 import { sendEmail } from "@/notifications/resend";
+import { avisarPush } from "@/pwa/push"; // REQ-12520
 import { isBookingsEnabled } from "@/booking/lib/flags";
 import { calendarFromEnv } from "@/booking/tour-summary";
 import { loadTourFicha, tourFichaDeps } from "@/ficha/source-tour";
@@ -209,6 +210,7 @@ export function tripEmailDepsFromEnv(e: Env = process.env as Env): TripEmailDeps
     sentKinds: m.sentKinds,
     markSent: m.markSent,
     send: mailer(e),
+    push: (email) => avisarPush(email, "recordatorio"), // REQ-12520
     ...(avisoMilaPostcompra(e) ? { avisarMila: avisoMilaPostcompra(e)! } : {}), // REQ-11416 (apagado en código)
   };
 }
@@ -271,7 +273,7 @@ export async function vigilanciaDepsFromEnv(e: Env = process.env as Env): Promis
     sentKinds: m.sentKinds,
     markSent: m.markSent,
     avisarPO: (x) => send({ to: e.EMAIL_REPLY_TO ?? "info@travelpuzzle.com.mx", subject: x.subject, text: x.text, html: `<pre style="font-family:inherit;white-space:pre-wrap">${x.text.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</pre>` }),
-    sendCustomer: send,
+    sendCustomer: async (m) => { await send(m); await avisarPush(m.to, "cambio"); }, // REQ-12520
   };
 }
 

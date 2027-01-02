@@ -35,6 +35,8 @@ export interface DepsAvisoCliente {
   /** POST a Mila; devuelve su JSON ({ enviado, motivo }). undefined si no hay URL de Mila. Lanza si responde ≠ 2xx. */
   mila?: (c: CuerpoAvisoMila) => Promise<unknown>;
   correo(m: Mail): Promise<unknown>;
+  /** REQ-12520: aviso en el teléfono cuando el operador contesta; nunca lanza. */
+  push?(email: string): Promise<void>;
   logoUrl: string;
   /** REQ-11178 REQ-11389: WhatsApp del sitio (WHATSAPP_NUMBER) para el botón de Mila del correo de respaldo. */
   whatsapp?: string;
@@ -98,6 +100,7 @@ export async function avisarCliente(s: Solicitud, estado: EstadoAviso, extra: Pi
   try {
     const c = await d.cliente(s.ref);
     if (!c) return "sin_cliente";
+    if (["confirmada", "rechazada", "vencida"].includes(estado)) await d.push?.(c.email); // REQ-12520
     const site = (d.siteUrl ?? "https://travelpuzzle.com.mx").replace(/\/+$/, "");
     const a: DatosAviso = {
       estado, folio: s.ref, telefono: c.telefono, idioma: c.idioma, nombre: c.nombre, email: c.email,

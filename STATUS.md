@@ -4065,7 +4065,7 @@ Falta el OK visual de Adri para encenderlo. REQ-12287, 12289 y 12290 (Holafly y 
 | REQ-12519 | El chat del viajero de Fantástica China sale por correo, no por WhatsApp | NUEVO | `src/agente/lib/puente-proveedor.ts`, `src/reservas-proveedor/lib/{config,config-inicial}.ts` | `src/agente/puente-fantastica.test.ts` | CUMPLIDO (1-1-2027: publicado, despliegue 0911c441 en verde; pruebas en verde en la sesión) |
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
-| REQ-12520 | Avisos push con la app cerrada | NUEVO (rescate 1-1-2027) | — | — | PENDIENTE |
+| REQ-12520 | Avisos push con la app cerrada (recordatorios y cambios) | NUEVO (rescate 1-1-2027) | `src/pwa/`, `src/app/api/push/`, `public/sw.js`, `migrations/0064_push.sql` | `src/pwa/lib/push.test.ts` | EN CURSO (falta OK, publicar y teléfono real) |
 | REQ-12521 | Estrategia para el saldo de OpenAI | NUEVO (rescate 1-1-2027) | — | — | REEMPLAZADO por REQ-11615 |
 | REQ-12522 | Invitación a reseñar en Trustpilot | NUEVO (rescate 1-1-2027) | — | — | PENDIENTE |
 | REQ-12523 | Skill de análisis de precios para proveedores nuevos | NUEVO (rescate 1-1-2027) | — | — | PENDIENTE |
