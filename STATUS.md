@@ -1,13 +1,20 @@
 # STATUS — travel-puzzle-web
 
+Constructora 1-1-2027 08:38: REQ-11187, Mila ya entrega los pases de Extime (PR en la fila).
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11187 | Mila da los pases guardados de una reserva de Extime | NUEVO | `src/agente/lib/estado-proveedor.ts` | `estado-proveedor.test.ts` | EN CURSO (falta revisar los correos de los demás proveedores) |
+
 Constructora 1-1-2027 15:40: REQ-12545 EN CURSO (firmado), causa de los 503 medida (el código ocupaba 85 de 128 MB); paso 1 lo deja en 35.6 MB; plan en `docs/plan-memoria-fichas.md`.
+
+Constructora 1-1-2027 16:20: REQ-12546 EN CURSO, el presupuesto de D1 fallaba por la muestra de la clasificación (22 mil filas, ahora 1.5 mil) y el carrusel principal quedaba en el tope (19,983, ahora 2,366). Pruebas `store-sample.test.ts` y `load.test.ts` en verde; falta publicar.
 Constructora 1-1-2027 14:38: REQ-11399 NO CUMPLIDO, hoy hubo 7 fichas en 503 por memoria; mitigación del tope de memoria en PR, falta verificar. | `src/cache/lib/shared-cache.ts` | `l1-limits.test.ts` |
 Constructora 1-1-2027: REQ-10677, el resumen diario también sale por correo (falta publicar y confirmar que llega). | `src/proveedores/resumen-diario.ts` | `resumen-diario.test.ts` |
 Constructora 1-1-2027 02:38: CUMPLIDO con evidencia REQ-307, 11925, 12488, 12494 (publicados y prueba verde).
 Constructora 31-12 20:38 (auditoría): suite 9838/9838, tsc 0, folios bien. CUMPLIDO con evidencia: REQ-11988, 11995, 12450, 12484.
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
-| REQ-12537 | El carrito retiene el monto al momento y cobra al confirmar el proveedor | NUEVO (PO 1-1-2027) | `src/cart/lib/sesion-autorizacion.ts`, `src/payments/stripe-client.ts`, `src/cart/{autorizado,cobrar-pieza-deps,barrer-viajes,gestionar-viaje}.ts` | `src/payments/retencion-carrito.test.ts`, `sesion-autorizacion.test.ts`, `webhook.test.ts`, `barrer-viajes.test.ts` | EN CURSO (PR abierto; falta OK del PO y tarjeta real) |
+| REQ-12537 | El carrito retiene el monto al momento y cobra al confirmar el proveedor | NUEVO (PO 1-1-2027) | `src/cart/lib/sesion-autorizacion.ts`, `src/payments/stripe-client.ts`, `src/cart/{autorizado,cobrar-pieza-deps,barrer-viajes,gestionar-viaje}.ts` | `src/payments/retencion-carrito.test.ts`, `sesion-autorizacion.test.ts`, `webhook.test.ts`, `barrer-viajes.test.ts` | CUMPLIDO (ver docs/requisitos.md) |
 | REQ-12494 | El humo no pide fichas pausadas (INC-045) | NUEVO | `tests/smoke/pages.json`, `capturas.json` | `src/ops/lib/smoke-pausados.test.ts` | CUMPLIDO (1-1-2027) |
 
 Constructora 31-12 14:38: REQ-307 (candado importación/publicación) en PR para la fila; REQ-11945 CUMPLIDO.
@@ -2452,7 +2459,7 @@ Hallazgo: la pasarela ya manda refNumber, eventId, adults y children a /booking/
 | REQ-280…285 | Buscador tolerante S2: normalize, damerau, umbrales, SymSpell (índice curado en el build), esMetaphone con seseo, alias curados y nombres que chocan (gates 6 nov 2026) | `src/search/lib/{normalize,damerau,threshold,symspell,es-metaphone,aliases,fuzzy}.ts`, `src/search/fuzzy.ts`, `data/search-aliases.json`, `src/scripts/search-index.ts`, `tour-repository.ts` | `fuzzy-parts.test.ts`, `fuzzy.test.ts`, `src/search/fuzzy.test.ts` | CUMPLIDO (apagado: `SEARCH_FUZZY_ENABLED="false"`) |
 | REQ-290…294 | Buscador S3: autocompletado agrupado con «¿Quisiste decir…?», teclado y cero resultados con salida y WhatsApp | `src/search/lib/suggest.ts`, `src/search/lib/suggest-copy.ts`, `src/search/suggest.ts`, `src/app/api/search/{suggest,recover}`, `src/components/search/*`, `ToursHeader.tsx`, `ToursPageClient.tsx` | `suggest.test.ts` (lib y raíz) | CUMPLIDO (apagado: `SEARCH_SUGGEST_ENABLED="false"`) |
 | REQ-340…344 | Buscador S4: analítica anónima agregada por día (búsquedas, cero resultados, clics y posición), sin datos personales | `src/search/lib/search-log.ts`, `src/search/log.ts`, `src/app/api/search/event/route.ts`, `src/components/search/useSearchLog.ts`, `migrations/0019_search_log_daily.sql`, `docs/legal/propuesta-aviso-busquedas-2026-11.md` | `search-log.test.ts` (con la migración en node:sqlite) | CUMPLIDO (apagado: `SEARCH_LOG_ENABLED="false"`; migración y aviso sin aplicar) |
-| REQ-1311 | Borrado automático del registro de búsquedas (400 días) | NUEVO | src/search/log.ts, src/app/api/cron/retenciones/route.ts | src/search/lib/search-log.test.ts | EN CURSO |
+| REQ-1311 | Borrado automático del registro de búsquedas (400 días) | NUEVO | src/search/log.ts, src/app/api/cron/retenciones/route.ts | src/search/lib/search-log.test.ts | CUMPLIDO |
 | REQ-350…355 | Buscador S5: alias multilingües GeoNames + Wikidata → `destino_alias` (ensayo que solo genera CSV/SQL) y su uso en el buscador | `src/search/lib/alias-ingest.ts`, `src/search/lib/db-aliases.ts`, `src/search/db-aliases.ts`, `src/scripts/alias-ingesta.ts`, `.github/workflows/alias-ensayo.yml`, `docs/migraciones-propuestas/0020_destino_alias.sql` | `alias-ingest.test.ts` (con la migración en node:sqlite) | CUMPLIDO (apagado; migración, geonameid y escritura en D1 pendientes de OK) |
 | REQ-360…366 | Buscador S6: raíz Snowball (columna `stem`) y sinónimos en TourSearch, con pesos bm25 | `src/search/lib/{stem,synonyms,fts-stem}.ts`, `src/search/{fts-search,ranked,rebuild,synonyms}.ts`, `data/search-synonyms.json`, cron sync, `docs/migraciones-propuestas/0021_tour_search_stem.sql` | `stem-search.test.ts` (FTS5 real en node:sqlite) | CUMPLIDO (apagado: `SEARCH_STEM_ENABLED="false"`; migración sin aplicar) |
 | REQ-058 | Llave de caché del catálogo con firma de forma | `src/catalog/lib/query.ts`, `src/catalog/snapshot.ts` | `query.test.ts` | CUMPLIDO |
@@ -2592,7 +2599,7 @@ Siguiente paso en el sync (Ola 1, `src/catalog`; no se tocó aquí):
 
 ## Ola 2 (La Primera Pieza): comunicación en Modo 2 con FREETOUR (5 nov 2026)
 | REQ-079 | Correos de Modo 2: confirmación con 9 datos, recordatorio, cancelación y rechazo | `src/notifications/lib/booking-email.ts`, `status-emails.ts`, `src/booking/rejection.ts` | `booking-email.test.ts`, `status-emails.test.ts`, `rejection.test.ts` | CUMPLIDO |
-| REQ-080 | Release: FREETOUR no manda correos propios | `src/freetour/lib/release-email-check.ts`, `src/scripts/release-check-freetour.ts`, `docs/runbook/release-freetour-sin-correos.md` | `release-email-check.test.ts` | EN CURSO: la herramienta y la checklist están listas; falta la primera corrida con reserva de prueba (requiere OK del PO) |
+| REQ-080 | Release: FREETOUR no manda correos propios | `src/freetour/lib/release-email-check.ts`, `src/scripts/release-check-freetour.ts`, `docs/runbook/release-freetour-sin-correos.md` | `release-email-check.test.ts` | EN CURSO: primera corrida 1-1-2027 en verde (6782-20261229085140-764, spam revisado por el PO); falta cancelarla y avisar a FREETOUR el 10-01 |
 | REQ-081 | Post-tour y chatbot sin FREETOUR (`FREETOUR_POSTTOUR_PROMO_ENABLED` y `FREETOUR_CHATBOT_ENABLED` en `false`) | `src/freetour/lib/promo-policy.ts`, `src/booking/notify.ts` («Más planes» de todos los correos, gate en `docs/gates-comunicacion-freetour-2026-11.md`), rutas de reserva, rechazo, cancelar, modificar y cron | `promo-policy.test.ts`, `notify.test.ts` | CUMPLIDO |
 | REQ-082 | Sin premios por FREETOUR | `src/freetour/lib/rewards-guard.ts` (guarda lista; hoy no hay código de Rewards) | `rewards-guard.test.ts` | CUMPLIDO |
 | REQ-083 | Mensajes al proveedor sin enlaces y ≤ 5000; contacto adulto | `src/booking/lib/provider-message.ts`, `src/booking/lib/adult-contact.ts`, `service.ts`, formulario de reserva | `provider-message.test.ts`, `adult-contact.test.ts`, `service.test.ts` | EN CURSO: falta encender `ADULT_CONTACT_CHECK_ENABLED` con OK del PO; hoy no se envían mensajes al proveedor |
@@ -3606,7 +3613,7 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-11798 | Primer párrafo de cada guía pilar, elegido por Adri | NUEVO | src/blog/content/pilares.ts, src/components/blog/PillarGuide.tsx | src/blog/lib/pillar-guide.test.ts | CUMPLIDO (24-12-2026: #1752 en producción, revisado en vivo) |
 | REQ-11841 | LinkedIn y trayectoria de los socios en /nosotros y en el marcado | NUEVO | src/blog/content/authors.ts, src/seo/lib/entidad.ts, src/about/lib/content.ts, src/components/about/TeamMemberCard.tsx, src/components/blog/PillarTip.tsx | src/seo/lib/entidad.test.ts, src/about/lib/content.test.ts, src/blog/lib/eeat.test.ts | CUMPLIDO (24-12-2026: #1752 en producción, revisado en vivo) |
 | REQ-11882 | Los textos para Google, la IA y las páginas de destino nombran a Mila, no a un asesor | NUEVO (PO 22-12) | `src/seo/lib/meta.ts`, `src/seo/lib/robots.ts`, `src/about/lib/marca.ts`, `src/destinations/lib/hub-copy.ts` | `src/seo/lib/textos-mila.test.ts` | CUMPLIDO (24-12-2026: #1752 en producción, revisado en vivo) |
-| REQ-11762 | Primeros artículos de Caribe, Chile, Brasil y Ecuador | NUEVO | src/blog/content/calendario.ts, docs/blog/calendario.md | src/blog/lib/calendario.test.ts | EN CURSO (falta publicarlo) |
+| REQ-11762 | Primeros artículos de Caribe, Chile, Brasil y Ecuador | NUEVO | src/blog/content/calendario.ts, docs/blog/calendario.md | src/blog/lib/calendario.test.ts | CUMPLIDO (en producción, 22-12-2026) |
 | REQ-11750 | Medir el blog por pilar y compartir en LinkedIn | NUEVO | src/analitica/lib/ga.ts, src/analitica/ga-cliente.ts | src/analitica/lib/ga.test.ts | CUMPLIDO (en producción, 22-12-2026) |
 | REQ-11751 | Todo artículo enlaza a un hermano de su pilar | NUEVO | src/blog/content/diario.json | src/blog/lib/calendario.test.ts | CUMPLIDO (en producción, 22-12-2026) |
 | REQ-11752 | 15 temas o más por pilar | NUEVO | src/blog/content/calendario.ts, docs/blog/calendario.md, docs/seo/mapa-clusteres.md | src/blog/lib/calendario.test.ts | CUMPLIDO (en producción, 22-12-2026) |
@@ -3983,7 +3990,7 @@ Depende de #1739 (REQ-11812).
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |----|-----------|--------|------------|------|--------|
-| REQ-11641 | Webhook de Stripe, aviso al PO, voucher y detalle de Tangol no fallan callados | NUEVO | `payments/service.ts`, `notifications/whatsapp-po.ts`, `tangol/booking.ts`, `tangol/sync.ts` | sus `*.test.ts` | EN CURSO (falta publicar; hallazgos revisados el 31-12) |
+| REQ-11641 | Webhook de Stripe, aviso al PO, voucher y detalle de Tangol no fallan callados | NUEVO | `payments/service.ts`, `notifications/whatsapp-po.ts`, `tangol/booking.ts`, `tangol/sync.ts` | sus `*.test.ts` | CUMPLIDO (1-1-2027: publicado, despliegue 0911c441 en verde; pruebas en verde en la sesión) |
 
 REQ-11914, 11915 y 11916: REEMPLAZADOS por REQ-12266. REQ-307 (workflows) no entró en este paquete.
 
@@ -4014,7 +4021,7 @@ Falta el OK visual de Adri para encenderlo. REQ-12287, 12289 y 12290 (Holafly y 
 | REQ-12361 | Menú, carrusel y paginación nombrados en el idioma del sitio | Auditoría 24-12 | src/i18n/lib/aria-copy.ts, Navbar.tsx, SiteFooter.tsx, CardRail.tsx | src/lib/a11y-teclado.test.ts | EN CURSO |
 | REQ-12362 | Ficha traducida: lo que se compra en el idioma elegido; alemán de usted en la compra | Auditoría 24-12 | `ficha/adapters/trip.ts`, `trips/lib/translation.ts`, `ficha/lib/{visa-pais,correccion-agencia}.ts`, `components/trips/TripFichaUnica.tsx`, textos `de` | `src/ficha/lib/ficha-idiomas.req12362.test.ts` | EN CURSO (ver requisitos) |
 | REQ-12365 | hreflang es/en de la ficha de viaje y miles por idioma | Auditoría 24-12 | `destinations/repository.ts`, `components/tours/ToursHeader.tsx` | `src/ficha/lib/ficha-idiomas.req12362.test.ts` | EN CURSO (falta publicar) |
-| REQ-12472 | Turnstile invisible en los formularios (apagado sin llaves) | NUEVO | `src/ops/lib/turnstile.ts`, `turnstile-client.ts`, `worker.ts`, formularios | `src/ops/lib/turnstile.test.ts` | EN CURSO |
+| REQ-12472 | Turnstile invisible en los formularios (apagado sin llaves) | NUEVO | `src/ops/lib/turnstile.ts`, `turnstile-client.ts`, `worker.ts`, formularios | `src/ops/lib/turnstile.test.ts` | CUMPLIDO |
 
 ## Plan del itinerario digital (01-01-2027; olas 0 a 2 firmadas por el PO el 01-01-2027)
 
@@ -4030,28 +4037,32 @@ Falta el OK visual de Adri para encenderlo. REQ-12287, 12289 y 12290 (Holafly y 
 | REQ-12502 | Aviso cuando algo cambia | NUEVO | `itinerario/lib/dia.ts`, `load.ts` (marcas de la vigilancia; solo Tangol detecta solo) | `dia.test.ts`, `view.test.ts` | EN CURSO (falta OK visual) |
 | REQ-12503 | Mapa del día | NUEVO | `itinerario/lib/dia.ts`, `ItinerarioView.tsx` | `dia.test.ts` | EN CURSO (falta OK visual) |
 | REQ-12504 | Documentos del viajero | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12508 | Video del viaje | NUEVO | `itinerario/video/` | `video/lib/guion.test.ts` | EN CURSO (apagado) |
 | REQ-12505 | Clima del destino | NUEVO | por definir en su ola | por escribir | PENDIENTE |
 | REQ-12506 | Apple y Google Wallet | NUEVO | por definir en su ola | por escribir | PENDIENTE |
 | REQ-12507 | Instalar en el celular y abrir por código QR | NUEVO | `Herramientas.tsx`, `itinerario.webmanifest`, QR en `page.tsx` | sin prueba unitaria | EN CURSO (falta OK visual) |
 | REQ-12508 | Video del viaje | NUEVO | por definir en su ola | por escribir | PENDIENTE |
 | REQ-12509 | Itinerario desde un PDF o una cotización de la agencia | NUEVO | por definir en su ola | por escribir | PENDIENTE |
-| REQ-12510 | Propuesta digital con enlace de pago | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12504 | Documentos del viajero | NUEVO | `itinerario/documentos/`, `api/itinerario/[ref]/documentos` | `documentos/lib/acceso.test.ts`, `documentos/repo.test.ts` | EN CURSO (apagada) |
+| REQ-12510 | Propuesta digital con enlace de pago | NUEVO | `itinerario/propuesta/`, `app/propuesta/page.tsx` | `propuesta.test.ts`, `ga.test.ts` | EN CURSO (apagado; falta OK visual) |
 | REQ-12511 | Contacto con el guía por Mila desde el itinerario | NUEVO | `ItinerarioView.tsx` | sin prueba unitaria (capturas) | EN CURSO (falta OK visual) |
 | REQ-12516 | Itinerario y contacto con el guía en todos los proveedores | NUEVO | `src/itinerario/load.ts` (solicitudes, carrito y free tour de cualquier proveedor) | `carrito.test.ts` | EN CURSO (itinerario hecho; el contacto con el guía va en la ola 1) |
 | REQ-12529 | Foto y punto de encuentro en compras del carrito | NUEVO | `cart/autorizar.ts`, `itinerario/lib/carrito.ts`, `load.ts` | `autorizar.test.ts`, `carrito.test.ts` | EN CURSO (falta OK visual) |
 | REQ-12530 | Itinerario premium con las funciones de las olas 1 y 2 | NUEVO | `itinerario/ItinerarioView.tsx`, `lib/tramos.ts`, `lib/textos.ts` | `tramos.test.ts`, `view.test.ts`, `acompanante.test.ts` | EN CURSO (falta OK visual) |
 | REQ-12531 | Sin contacto del operador en el itinerario; «Operado por» una vez | NUEVO | `itinerario/lib/sin-contacto.ts`, `lib/view.ts` | `sin-contacto.test.ts`, `view.test.ts` | EN CURSO (falta OK visual) |
 | REQ-12532 | Mila ofrece en el sitio las funciones nuevas cuando existan | NUEVO | por definir | por escribir | PENDIENTE |
-| REQ-12512 | Chat de Mila en el inicio y en todas las secciones | NUEVO (PO 1-1-2027) | — | — | PENDIENTE |
-| REQ-12513 | Mila ofrece ayuda al viajero inactivo o que da vueltas | NUEVO (PO 1-1-2027) | — | — | PENDIENTE |
-| REQ-12514 | Momentos en que Mila ofrece ayuda, con guías UX/UI | NUEVO (PO 1-1-2027) | — | — | EN CURSO |
-| REQ-12515 | Mezcla de propuesta de valor de Bókun y MOGU para Mila | NUEVO (PO 1-1-2027) | — | — | EN CURSO |
+| REQ-12533 | Aviso de cambio de fecha con todos los proveedores | NUEVO | `acompanamiento/lib/lectores.ts`, `vigilancia.ts`, `deps.ts` | `lectores.test.ts`, `vigilancia.test.ts`, `responder.test.ts` | EN CURSO (olas 1 y 2; `reservas-proveedor/lib/correo-cambio.ts`, admin «Avisar al viajero»; falta prueba real y OK visual) |
+| REQ-12509 | Itinerario desde un PDF de cotización | NUEVO | `itinerario/cotizacion/lib/borrador.ts`, `api/admin/viajes/borrador-pdf`, `ItinerarioSection.tsx` | `itinerario/cotizacion/lib/borrador.test.ts` | EN CURSO (apagada) |
+| REQ-12512 | Chat de Mila en el inicio y en todas las secciones | NUEVO (PO 1-1-2027) | `src/components/reserva/MilaSitio.tsx`, `MilaChat.tsx`, `src/booking/lib/mila-sitio.ts`, `src/app/api/reserva/mila/sitio/route.ts`, `src/app/layout.tsx` | `src/booking/mila-sitio.test.ts` | EN CURSO (PO aprobó publicar 1-1-2027 19:41 UTC; `MILA_SITIO_ON`="true"; falta publicar y verlo en producción) |
+| REQ-12513 | Mila ofrece ayuda al viajero inactivo o que da vueltas | NUEVO (PO 1-1-2027) | `src/components/reserva/useOfrecerAyuda.ts`, `MilaSitio.tsx`, `src/booking/lib/mila-sitio-reglas.ts` | `src/booking/mila-sitio.test.ts` | EN CURSO (PO aprobó publicar 1-1-2027 19:41 UTC; `MILA_SITIO_ON`="true"; falta publicar y verlo en producción) |
+| REQ-12514 | Momentos en que Mila ofrece ayuda, con guías UX/UI | NUEVO (PO 1-1-2027) | `src/booking/lib/mila-sitio-reglas.ts` | `src/booking/mila-sitio.test.ts` | EN CURSO (PO firmó el plan 1-1-2027 12:03 UTC, «Chat y ayuda discreta») |
+| REQ-12515 | Mezcla de propuesta de valor de Bókun y MOGU para Mila | NUEVO (PO 1-1-2027) | — | — | EN CURSO (PO firmó el plan 1-1-2027 12:03 UTC) |
 
 ## Fantástica China: contacto del viajero (01-01-2027)
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
-| REQ-12519 | El chat del viajero de Fantástica China sale por correo, no por WhatsApp | NUEVO | `src/agente/lib/puente-proveedor.ts`, `src/reservas-proveedor/lib/{config,config-inicial}.ts` | `src/agente/puente-fantastica.test.ts` | EN CURSO |
+| REQ-12519 | El chat del viajero de Fantástica China sale por correo, no por WhatsApp | NUEVO | `src/agente/lib/puente-proveedor.ts`, `src/reservas-proveedor/lib/{config,config-inicial}.ts` | `src/agente/puente-fantastica.test.ts` | CUMPLIDO (1-1-2027: publicado, despliegue 0911c441 en verde; pruebas en verde en la sesión) |
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-12520 | Avisos push con la app cerrada (recordatorios y cambios) | NUEVO (rescate 1-1-2027) | `src/pwa/`, `src/app/api/push/`, `public/sw.js`, `migrations/0064_push.sql` | `src/pwa/lib/push.test.ts` | EN CURSO (falta OK, publicar y teléfono real) |
@@ -4065,3 +4076,7 @@ Falta el OK visual de Adri para encenderlo. REQ-12287, 12289 y 12290 (Holafly y 
 | REQ-12528 | Ningún pedido queda sin dueño ni seguimiento | NUEVO (rescate 1-1-2027) | — | — | EN CURSO |
 | REQ-12517 | Sitio instalable como app (manifiesto e íconos) | NUEVO (PO 1-1-2027) | `src/app/manifest.ts`, `public/brand/app-*.png` | `src/pwa/lib/instalar.test.ts` | CUMPLIDO |
 | REQ-12518 | Aviso «Instalar app» en 6 idiomas | NUEVO (PO 1-1-2027) | `src/pwa/lib/instalar.ts`, `src/components/pwa/AvisoInstalar.tsx` | `src/pwa/lib/instalar.test.ts` | CUMPLIDO |
+| REQ-12534 | Marca y eslogan una sola vez, en el encabezado | NUEVO (PO 1-1-2027) | `src/components/layout/Navbar.tsx`, `src/components/home/v2/HeroSearch.tsx`, `src/home/lib/slogan.ts` | `src/home/lib/marca-portada.test.ts` | EN CURSO (falta OK visual) |
+| REQ-12517 | Sitio instalable como app (manifiesto e íconos) | NUEVO (PO 1-1-2027) | `src/app/manifest.ts`, `public/brand/app-*.png` | `src/pwa/lib/instalar.test.ts` | CUMPLIDO (1-1-2027: publicado, despliegue 0911c441 en verde; pruebas en verde en la sesión) |
+| REQ-12518 | Aviso «Instalar app» en 6 idiomas | NUEVO (PO 1-1-2027) | `src/pwa/lib/instalar.ts`, `src/components/pwa/AvisoInstalar.tsx` | `src/pwa/lib/instalar.test.ts` | CUMPLIDO (1-1-2027: publicado, despliegue 0911c441 en verde; pruebas en verde en la sesión) |
+| REQ-12547 | La publicación no sube mapas de código | NUEVO (INC-046) | `wrangler.jsonc` | `src/ops/sourcemaps.test.ts` | EN CURSO (falta publicar) |

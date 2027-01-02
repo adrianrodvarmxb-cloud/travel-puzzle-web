@@ -7,6 +7,8 @@ import { sendBookingConfirmation, sendReviewRequest, sendStatusEmail } from '@/b
 import { correoDeCierre } from '@/booking/lib/cierre-organizador';
 import { runTripEmails } from '@/acompanamiento/viajes-correos';
 import { runVigilanciaTangol } from '@/acompanamiento/vigilancia';
+import { documentosDeps } from '@/itinerario/documentos/deps';
+import { DOCUMENTOS_ON } from '@/itinerario/documentos/lib/acceso';
 import { esHoraDeVigilancia } from '@/acompanamiento/lib/vigilancia';
 import { crossSellDepsFromEnv } from '@/notifications/cross-sell-deps';
 import { marketingDepsFromEnv } from '@/marketing/deps';
@@ -31,6 +33,8 @@ export async function GET(request: Request) {
     {
         return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+    // REQ-12504: retención de los documentos del viajero, una vez al día; no depende de los correos.
+    if (DOCUMENTOS_ON && esHoraDeVigilancia(new Date())) await documentosDeps()?.limpiar(new Date().toISOString().slice(0, 10)).catch((e) => console.error('[documentos] limpieza:', (e as Error).message));
     const enabled = isBookingsEnabled(process.env.EMAILS_ENABLED);
     if (!enabled) return NextResponse.json({ success: true, skipped: 'emails_disabled' });
 

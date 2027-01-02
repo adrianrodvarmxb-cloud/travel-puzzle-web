@@ -29,7 +29,7 @@ El JSON de remitentes no se sube al repo: contiene el buzón de prueba. Guárdal
 
 | Fecha | Release / PR | refNumber de prueba | Remitentes recibidos | Resultado | Cancelada y avisada |
 |---|---|---|---|---|---|
-| (pendiente: primera corrida con OK del PO) | | | | | |
+| 2027-01-01 | reserva hecha el 29-12 (OK del PO 1-1 para usarla) | 6782-20261229085140-764 | reservas@travelpuzzle.com.mx (2: enlace de acceso y confirmación); spam revisado por el PO, nada de FREETOUR | Verde (`release-check-freetour.ts`) | Pendiente: cancelar y avisar el 10-01-2027 |
 
 ## Registro de reservas de prueba (REQ-078)
 
