@@ -71,7 +71,7 @@ export async function resolverPieza(s: { ref: string; proveedorId: string }, e: 
   const r = leerRefPieza(s.ref);
   if (!r) return null;
   const p = await piezaViva(s.ref, d.repo);
-  const de = `Pieza del carrito (viaje ${r.folio}, sin retención)`;
+  const de = `Pieza del carrito (viaje ${r.folio}, monto retenido)`;
   if (!p) return pieza(`${de}: no se encontró su autorización. No se cobró nada.`);
   const { linea } = p;
   if (e.estado !== "confirmada") {

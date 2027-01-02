@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { useTripForm } from './useTripForm';
 import { IdentitySection } from './IdentitySection';
 import { InfoSection } from './InfoSection';
+import { ItinerarioSection } from './ItinerarioSection'; // REQ-12509
+import { COTIZACION_ON } from '@/itinerario/cotizacion/lib/borrador';
 import { DestinationSection } from './DestinationSection';
 import { MeetingPointsSection } from './MeetingPointsSection';
 import { OptionsSection } from './OptionsSection';
@@ -17,10 +19,12 @@ export function TripForm({ initial, id, agencies: initialAgencies, savedCode = n
 }) {
     const { v, patch, save, saving, message } = useTripForm(initial, id);
     const [agencies, setAgencies] = useState(initialAgencies);
+    const [imports, setImports] = useState(0); // REQ-12509: vuelve a pintar «Incluye»/«No incluye» tras importar
     return (
         <form className="space-y-6" onSubmit={(e) => { e.preventDefault(); save(); }}>
             <IdentitySection v={v} patch={patch} agencies={agencies} savedCode={savedCode} codeLocked={codeLocked} onAgencyCreated={(a) => setAgencies((cur) => [...cur, a].sort((x, y) => x.name.localeCompare(y.name)))} />
-            <InfoSection v={v} patch={patch} />
+            <InfoSection key={imports} v={v} patch={patch} />
+            {COTIZACION_ON && <ItinerarioSection v={v} patch={patch} onImport={() => setImports((n) => n + 1)} />}
             <DestinationSection v={v} patch={patch} />
             <MeetingPointsSection v={v} patch={patch} />
             <OptionsSection v={v} patch={patch} />

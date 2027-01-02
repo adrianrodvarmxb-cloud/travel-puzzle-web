@@ -15,6 +15,8 @@ export interface ReservaVigilada {
   /** AAAA-MM-DD reservada. */
   fecha: string;
   confirmacion: string | null;
+  /** REQ-12533: nombre del proveedor para el aviso al PO; sin él, Tangol. */
+  proveedor?: string;
 }
 
 export interface DetalleRemoto {
@@ -57,10 +59,11 @@ export const claveCambio = (c: Cambio) => (c.tipo === "cancelada" ? "viaje_vigil
 /** Aviso interno al PO. */
 // REQ-11362
 export function avisoCambioPO(r: ReservaVigilada & { tourTitle: string }, c: Cambio, adminUrl: string): { subject: string; text: string } {
-  const que = c.tipo === "cancelada" ? "Tangol la marca CANCELADA" : `Tangol cambió la fecha: ${r.fecha} → ${c.nueva}`;
+  const quien = r.proveedor ?? "Tangol"; // REQ-12533
+  const que = c.tipo === "cancelada" ? `${quien} la marca CANCELADA` : `${quien} cambió la fecha: ${r.fecha} → ${c.nueva}`;
   const subject = `Cambio del proveedor ${r.ref} · ${que}`;
   const text = [
-    `Folio: ${r.ref}`, `Tour: ${r.tourTitle}`, `Confirmación de Tangol: ${r.confirmacion ?? "—"}`, `Fecha reservada: ${r.fecha}`, `Qué cambió: ${que}`, "",
+    `Folio: ${r.ref}`, `Tour: ${r.tourTitle}`, `Confirmación de ${quien}: ${r.confirmacion ?? "—"}`, `Fecha reservada: ${r.fecha}`, `Qué cambió: ${que}`, "",
     "Al cliente ya le llegó un correo de aviso. Falta decidir con él otra fecha o la devolución según la política (nada se reembolsa solo).", "",
     `Panel: ${adminUrl}`,
   ].join("\n");

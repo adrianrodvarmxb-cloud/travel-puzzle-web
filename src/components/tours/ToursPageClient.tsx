@@ -529,7 +529,7 @@ export function ToursPageClient({
                                 <SearchRecovery q={uiFilters.search} language={language} onApply={applyRecovery} />
                             </SectionBoundary>
                         ) : tours.length === 0 ? (
-                            <div className="rounded-2xl border border-white/10 bg-[#121D45] px-6 py-14 text-center">
+                            <div data-sin-resultados className="rounded-2xl border border-white/10 bg-[#121D45] px-6 py-14 text-center">
                                 <p className="font-display text-2xl font-semibold text-white">{t('tours.noResults')}</p>
                                 <p className="mt-2 text-[#A9B6D6]">{t('tours.noResultsHelp', "Try another city or message us on WhatsApp and we'll help.")}</p>
                             </div>

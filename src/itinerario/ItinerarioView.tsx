@@ -16,7 +16,7 @@ const T = {
   it: ["Itinerario", "Il tuo viaggio", "Confermata", "Da confermare", "Annullata", "Come arrivare", "Punto d’incontro", "Include", "Cosa portare", "Il tuo hotel", "Messaggio della tua guida", "Domande sul viaggio?", "Scrivi a Mila", "Ancora nessuna attività in programma.", "Mostra la tua prenotazione aggiornata. Controlla anche i messaggi della guida.", "fino al", "Informazioni al", "Condividi con un accompagnatore", "Vede giorni, orari e mappe, senza codici né hotel. Scade il", "Invia su WhatsApp", "Extra richiesti"],
 } as const;
 
-const CSS = `
+export const CSS = `
 @font-face{font-family:'Sansita';font-style:italic;font-weight:800;font-display:swap;src:url(/fonts/itinerario/sansita-800.woff2) format('woff2')}
 @font-face{font-family:'Figtree';font-weight:400;font-display:swap;src:url(/fonts/itinerario/figtree-400.woff2) format('woff2')}
 @font-face{font-family:'Figtree';font-weight:600 700;font-display:swap;src:url(/fonts/itinerario/figtree-600.woff2) format('woff2')}
@@ -95,7 +95,7 @@ function Actividad({ p, data, wa }: { p: PiezaVista; data: Itinerario; wa: strin
   );
 }
 
-export function ItinerarioView({ data, whatsapp, compartir, herramientas, qr }: { data: Itinerario; whatsapp: string | null; /** REQ-12288: solo para el comprador. */ compartir?: { url: string; vence: string } | null; /** REQ-12530: PDF, instalar y copia sin internet (solo el comprador). */ herramientas?: boolean; /** REQ-12530: SVG del enlace, para abrirlo en el celular. */ qr?: string | null }) {
+export function ItinerarioView({ data, whatsapp, compartir, herramientas, qr, children }: { /** REQ-12504: bloques extra del comprador. */ children?: React.ReactNode; data: Itinerario; whatsapp: string | null; /** REQ-12288: solo para el comprador. */ compartir?: { url: string; vence: string } | null; /** REQ-12530: PDF, instalar y copia sin internet (solo el comprador). */ herramientas?: boolean; /** REQ-12530: SVG del enlace, para abrirlo en el celular. */ qr?: string | null }) {
   const t = T[data.lang], x = X[data.lang];
   const fechas = data.dias.map((d) => d.fecha).sort();
   const grupos = tramos(ordenarDias(data.dias, data.al), fechas[0] ?? data.al);
@@ -156,6 +156,7 @@ export function ItinerarioView({ data, whatsapp, compartir, herramientas, qr }: 
         </div>
         {herramientas && <Herramientas pdf={x.pdf} instalar={x.instalar} ios={x.ios} sinRed={x.sinRed} />}
         {qr && <div className="it-qr"><p className="it-gray">{x.qr}</p><div role="img" aria-label={x.qr} dangerouslySetInnerHTML={{ __html: qr }} /></div>}
+        {children}
         {compartir && (
           <div className="it-help">
             <p><b>{t[17]}</b></p>

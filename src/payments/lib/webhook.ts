@@ -40,8 +40,8 @@ export type PaymentEvent =
   | { type: "refunded"; paymentId: string | null; paymentIntent: string; refundedCentavos: number; amountCentavos: number; full: boolean }
   /** REQ-11425: Stripe canceló la intención de pago (retención liberada a mano o vencida a los 7 días). */
   | { type: "released"; paymentId: string | null; paymentIntent: string; reason: string | null }
-  /** REQ-11701 (dictamen 21-12-2026): el cliente autorizó su viaje (sesión mode=setup); el folio está en la metadata. */
-  | { type: "autorizado"; folio: string; sessionId: string; setupIntent: string }
+  /** REQ-11701 (dictamen 21-12-2026): el cliente autorizó su viaje (el monto quedó retenido, REQ-12537); el folio está en la metadata. */
+  | { type: "autorizado"; folio: string; sessionId: string; paymentIntent: string }
   /** REQ-11701 (condición 4): el cliente pagó con su clic el enlace de 24 h de una pieza que su banco había rechazado. */
   | { type: "pieza_pagada"; folio: string; itemId: string; paymentIntent: string | null }
   | { type: "ignore" };
@@ -74,10 +74,10 @@ export function parsePaymentEvent(event: unknown): PaymentEvent {
   const back = parseMoneyBack(String(e.type ?? ""), o); // REQ-11425
   if (back) return back;
   const m0 = (o.metadata as Record<string, unknown> | undefined) ?? {};
-  // REQ-11701: autorización del viaje del carrito (solo verifica la tarjeta; no cobra).
-  if (e.type === "checkout.session.completed" && o.mode === "setup" && m0.uso === "mismo_viaje") {
-    const folio = str(m0.folio), sessionId = str(o.id), setupIntent = str(o.setup_intent);
-    return folio && sessionId && setupIntent ? { type: "autorizado", folio, sessionId, setupIntent } : { type: "ignore" };
+  // REQ-11701 REQ-12537: autorización del viaje del carrito: retiene, no cobra.
+  if (e.type === "checkout.session.completed" && o.mode === "payment" && m0.uso === "mismo_viaje") {
+    const folio = str(m0.folio), sessionId = str(o.id), paymentIntent = str(o.payment_intent);
+    return folio && sessionId && paymentIntent ? { type: "autorizado", folio, sessionId, paymentIntent } : { type: "ignore" };
   }
   // REQ-11701: pago de una pieza del carrito por su enlace de 24 h (no tiene Payment: se registra en CarritoCargo).
   if (m0.uso === "pieza_carrito") {
