@@ -20,7 +20,7 @@ export interface StoreRepo {
   toursAfter(cursor: string, limit: number): Promise<TourWithStored[]>;
   writeRows(rows: StoredRow[]): Promise<void>;
   advance(passId: string, cursor: string, written: number, skipped: number): Promise<void>;
-  sample(version: string, n: number): Promise<SampleRow[]>;
+  sample(version: string, n: number, pivote?: string): Promise<SampleRow[]>;
   invalidate(ids: string[]): Promise<void>;
   finishPass(id: string, f: { status: "done" | "aborted"; mismatches: number; note: string | null; now: string }): Promise<void>;
 }
@@ -61,16 +61,20 @@ export function createStoreRepo(db: StoreD1): StoreRepo {
     async advance(passId, cursor, written, skipped) {
       await run(`UPDATE "ExperienceClassPass" SET "cursor"=?,"written"="written"+?,"skipped"="skipped"+? WHERE "id"=?`, cursor, written, skipped, passId);
     },
-    async sample(version, n) {
-      // REQ-12469: primero los ids (índice de versión) y luego la unión por llave; unir y sortear todo leía 59,422 filas.
-      // Se piden el doble por los tours apagados.
-      return (await all(
+    async sample(version, n, pivote = crypto.randomUUID()) {
+      // REQ-12546: los ids son UUID al azar, así que un bloque desde un pivote al azar ya es una muestra al azar.
+      // Se lee por llave (unas 4 mil filas); elegir por índice de versión y sortear leía 22 mil. Doble por los apagados.
+      const bloque = async (desde: string) => (await all(
         `SELECT ${TOUR_COLS}, ec."version", ec."inputHash", ec."sourceUpdatedAt", ec."formato", ec."seccion", ec."guiaEnPersona", ec."temas", ec."atributos"
          ${TOUR_JOINS}
          JOIN "ExperienceClass" ec ON ec."experienceKind" = 'tour' AND ec."experienceId" = t."id"
-         WHERE t."id" IN (SELECT "experienceId" FROM "ExperienceClass" WHERE "version" = ? AND "experienceKind" = 'tour' ORDER BY random() LIMIT ?)
-           AND +t."isActive" = 1 AND ec."version" = ? ORDER BY random() LIMIT ?`, version, n * 2, version, n,
+         WHERE t."id" IN (SELECT "experienceId" FROM "ExperienceClass" WHERE "experienceKind" = 'tour' AND "experienceId" >= ? AND +"version" = ? ORDER BY "experienceId" LIMIT ?)
+           AND +t."isActive" = 1 AND +ec."version" = ? LIMIT ?`, desde, version, n * 2, version, n,
       )) as unknown as SampleRow[];
+      const rows = await bloque(pivote);
+      if (rows.length >= n) return rows;
+      const vuelta = (await bloque("")).filter((r) => !rows.some((x) => x.id === r.id));
+      return [...rows, ...vuelta].slice(0, n);
     },
     async invalidate(ids) {
       for (let i = 0; i < ids.length; i += 90) {

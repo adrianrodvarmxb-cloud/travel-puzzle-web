@@ -1,6 +1,13 @@
 # STATUS — travel-puzzle-web
 
+Constructora 1-1-2027 08:38: REQ-11187, Mila ya entrega los pases de Extime (PR en la fila).
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11187 | Mila da los pases guardados de una reserva de Extime | NUEVO | `src/agente/lib/estado-proveedor.ts` | `estado-proveedor.test.ts` | EN CURSO (falta revisar los correos de los demás proveedores) |
+
 Constructora 1-1-2027 15:40: REQ-12545 EN CURSO (firmado), causa de los 503 medida (el código ocupaba 85 de 128 MB); paso 1 lo deja en 35.6 MB; plan en `docs/plan-memoria-fichas.md`.
+
+Constructora 1-1-2027 16:20: REQ-12546 EN CURSO, el presupuesto de D1 fallaba por la muestra de la clasificación (22 mil filas, ahora 1.5 mil) y el carrusel principal quedaba en el tope (19,983, ahora 2,366). Pruebas `store-sample.test.ts` y `load.test.ts` en verde; falta publicar.
 Constructora 1-1-2027 14:38: REQ-11399 NO CUMPLIDO, hoy hubo 7 fichas en 503 por memoria; mitigación del tope de memoria en PR, falta verificar. | `src/cache/lib/shared-cache.ts` | `l1-limits.test.ts` |
 Constructora 1-1-2027: REQ-10677, el resumen diario también sale por correo (falta publicar y confirmar que llega). | `src/proveedores/resumen-diario.ts` | `resumen-diario.test.ts` |
 Constructora 1-1-2027 02:38: CUMPLIDO con evidencia REQ-307, 11925, 12488, 12494 (publicados y prueba verde).
@@ -4030,11 +4037,13 @@ Falta el OK visual de Adri para encenderlo. REQ-12287, 12289 y 12290 (Holafly y 
 | REQ-12502 | Aviso cuando algo cambia | NUEVO | `itinerario/lib/dia.ts`, `load.ts` (marcas de la vigilancia; solo Tangol detecta solo) | `dia.test.ts`, `view.test.ts` | EN CURSO (falta OK visual) |
 | REQ-12503 | Mapa del día | NUEVO | `itinerario/lib/dia.ts`, `ItinerarioView.tsx` | `dia.test.ts` | EN CURSO (falta OK visual) |
 | REQ-12504 | Documentos del viajero | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12508 | Video del viaje | NUEVO | `itinerario/video/` | `video/lib/guion.test.ts` | EN CURSO (apagado) |
 | REQ-12505 | Clima del destino | NUEVO | por definir en su ola | por escribir | PENDIENTE |
 | REQ-12506 | Apple y Google Wallet | NUEVO | por definir en su ola | por escribir | PENDIENTE |
 | REQ-12507 | Instalar en el celular y abrir por código QR | NUEVO | `Herramientas.tsx`, `itinerario.webmanifest`, QR en `page.tsx` | sin prueba unitaria | EN CURSO (falta OK visual) |
 | REQ-12508 | Video del viaje | NUEVO | por definir en su ola | por escribir | PENDIENTE |
 | REQ-12509 | Itinerario desde un PDF o una cotización de la agencia | NUEVO | por definir en su ola | por escribir | PENDIENTE |
+| REQ-12504 | Documentos del viajero | NUEVO | `itinerario/documentos/`, `api/itinerario/[ref]/documentos` | `documentos/lib/acceso.test.ts`, `documentos/repo.test.ts` | EN CURSO (apagada) |
 | REQ-12510 | Propuesta digital con enlace de pago | NUEVO | `itinerario/propuesta/`, `app/propuesta/page.tsx` | `propuesta.test.ts`, `ga.test.ts` | EN CURSO (apagado; falta OK visual) |
 | REQ-12511 | Contacto con el guía por Mila desde el itinerario | NUEVO | `ItinerarioView.tsx` | sin prueba unitaria (capturas) | EN CURSO (falta OK visual) |
 | REQ-12516 | Itinerario y contacto con el guía en todos los proveedores | NUEVO | `src/itinerario/load.ts` (solicitudes, carrito y free tour de cualquier proveedor) | `carrito.test.ts` | EN CURSO (itinerario hecho; el contacto con el guía va en la ola 1) |
@@ -4047,6 +4056,11 @@ Falta el OK visual de Adri para encenderlo. REQ-12287, 12289 y 12290 (Holafly y 
 | REQ-12513 | Mila ofrece ayuda al viajero inactivo o que da vueltas | NUEVO (PO 1-1-2027) | `src/components/reserva/useOfrecerAyuda.ts`, `MilaSitio.tsx`, `src/booking/lib/mila-sitio-reglas.ts` | `src/booking/mila-sitio.test.ts` | EN CURSO (PO aprobó publicar 1-1-2027 19:41 UTC; `MILA_SITIO_ON`="true"; falta publicar y verlo en producción) |
 | REQ-12514 | Momentos en que Mila ofrece ayuda, con guías UX/UI | NUEVO (PO 1-1-2027) | `src/booking/lib/mila-sitio-reglas.ts` | `src/booking/mila-sitio.test.ts` | EN CURSO (PO firmó el plan 1-1-2027 12:03 UTC, «Chat y ayuda discreta») |
 | REQ-12515 | Mezcla de propuesta de valor de Bókun y MOGU para Mila | NUEVO (PO 1-1-2027) | — | — | EN CURSO (PO firmó el plan 1-1-2027 12:03 UTC) |
+| REQ-12509 | Itinerario desde un PDF de cotización | NUEVO | `itinerario/cotizacion/lib/borrador.ts`, `api/admin/viajes/borrador-pdf`, `ItinerarioSection.tsx` | `itinerario/cotizacion/lib/borrador.test.ts` | EN CURSO (apagada) |
+| REQ-12512 | Chat de Mila en el inicio y en todas las secciones | NUEVO (PO 1-1-2027) | — | — | PENDIENTE |
+| REQ-12513 | Mila ofrece ayuda al viajero inactivo o que da vueltas | NUEVO (PO 1-1-2027) | — | — | PENDIENTE |
+| REQ-12514 | Momentos en que Mila ofrece ayuda, con guías UX/UI | NUEVO (PO 1-1-2027) | — | — | EN CURSO |
+| REQ-12515 | Mezcla de propuesta de valor de Bókun y MOGU para Mila | NUEVO (PO 1-1-2027) | — | — | EN CURSO |
 
 ## Fantástica China: contacto del viajero (01-01-2027)
 

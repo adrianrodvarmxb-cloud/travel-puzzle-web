@@ -16,7 +16,7 @@ import { cancellationHours } from "@/tours/lib/practical-info";
 import { corteParaCliente } from "@/reservas-proveedor/lib/plazo-cliente";
 import { pasesOcto } from "@/octo/lib/pases";
 import type { Delivery } from "@/octo/lib/booking-flow";
-import type { EntregaPases } from "@/booking/lib/pases";
+import { hayPases, normalizarEntrega, type EntregaPases } from "@/booking/lib/pases";
 import { mismoTelefono } from "./cliente";
 import type { FuentePolitica } from "./gestion";
 
@@ -106,10 +106,20 @@ export function estadoConProveedor(filas: FilaSolicitudProveedor[]) {
   };
 }
 
+/** REQ-11187 · TourCMS (Extime) ya guarda los pases traducidos; si no trae códigos, queda el voucher del operador. */
+function pasesGuardados(d: { pases?: unknown; voucherUrl?: unknown }, servicio: string): EntregaPases | null {
+  const guardados = (d.pases as Partial<EntregaPases> | null | undefined)?.servicios;
+  const e = normalizarEntrega("Extime", Array.isArray(guardados) ? guardados : []);
+  if (hayPases(e)) return e;
+  const voucher = normalizarEntrega("Extime", [{ servicio, enlaces: [{ url: d.voucherUrl, formato: "html" }] }]);
+  return hayPases(voucher) ? voucher : null;
+}
+
 // REQ-11355
 export function pasesDeReservaApi(fila: { provider: string; status: string; delivery: string | null } | null | undefined, servicio: string): EntregaPases | null {
   if (!fila || String(fila.status).toUpperCase() !== "CONFIRMED" || !fila.delivery) return null;
-  const d = json(fila.delivery) as Partial<Delivery> | null;
+  const d = json(fila.delivery) as (Partial<Delivery> & { pases?: unknown; voucherUrl?: unknown }) | null;
+  if (fila.provider === "extime-tourcms") return d ? pasesGuardados(d, servicio) : null;
   if (!d || !Array.isArray(d.items)) return null;
   const items = d.items.filter((i) => i && typeof i === "object").map((i) => ({ kind: i.kind === "ticket" ? "ticket" as const : "voucher" as const,
     qr: typeof i.qr === "string" ? i.qr : null, pdfUrl: typeof i.pdfUrl === "string" ? i.pdfUrl : null }));
