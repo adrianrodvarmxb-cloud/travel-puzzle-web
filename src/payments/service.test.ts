@@ -242,12 +242,12 @@ describe("handleStripeWebhook", () => {
     expect(afterExpired).toHaveBeenCalledWith("pay_1");
   });
 
-  const ev = JSON.stringify({ type: "checkout.session.completed", data: { object: { id: "cs_v1", mode: "setup", setup_intent: "seti_1", metadata: { folio: "TPV-1", uso: "mismo_viaje" } } } });
+  const ev = JSON.stringify({ type: "checkout.session.completed", data: { object: { id: "cs_v1", mode: "payment", payment_status: "unpaid", payment_intent: "pi_v1", metadata: { folio: "TPV-1", uso: "mismo_viaje" } } } });
   it("REQ-11701: la autorización se registra una vez, sin tocar pagos ni solicitudes", async () => {
     const autorizoViaje = vi.fn(async () => true);
     const d = whDeps({ autorizoViaje });
     expect(await handleStripeWebhook(ev, "sig", d)).toBe("authorized");
-    expect(autorizoViaje).toHaveBeenCalledWith({ type: "autorizado", folio: "TPV-1", sessionId: "cs_v1", setupIntent: "seti_1" });
+    expect(autorizoViaje).toHaveBeenCalledWith({ type: "autorizado", folio: "TPV-1", sessionId: "cs_v1", paymentIntent: "pi_v1" });
     expect(d.markPaid).not.toHaveBeenCalled();
     expect(d.setRequestStatus).not.toHaveBeenCalled();
   });

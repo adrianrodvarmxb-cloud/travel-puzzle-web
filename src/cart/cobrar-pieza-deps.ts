@@ -66,13 +66,14 @@ export async function piezaDepsDeEntorno(env: Record<string, string | undefined>
   const secreto = secretoViaje(env);
   const cobro = cobroDeLaPieza(repo, {
     enviar: (m) => settleDeps().sendCustomer({ ...m, html: htmlDeTexto(m.text) }),
-    cobrar: (p) => stripe.chargeOffSession(p),
+    // REQ-12537: se cobra lo retenido; sin retención (autorización anterior) no se cobra solo: sale el enlace.
+    cobrar: async (p) => p.retencion ? stripe.captureHold(p.retencion, Math.round(p.montoMxn * 100), `cargo-${p.folio}-${p.itemId}`) : { ok: false },
     sesionPago: async (params) => (await stripe.createCheckoutSession(params)).url,
     siteUrl: env.NEXT_PUBLIC_SITE_URL ?? env.SITE_URL ?? "https://travelpuzzle.com.mx", secreto, now, log: console.error,
   });
   return {
     enabled: cartFlags(env).checkout, repo, cobro, now, secreto, log: console.error,
-    borrarTarjeta: async (customer) => { for (const id of await stripe.listCardIds(customer)) await stripe.detachPaymentMethod(id); },
+    borrarTarjeta: async (customer) => { await stripe.releaseCustomerHolds(customer); for (const id of await stripe.listCardIds(customer)) await stripe.detachPaymentMethod(id); },
     avisarEquipo: (subject, text) => settleDeps().sendTeam({ subject, text, html: htmlDeTexto(text) }),
   };
 }
