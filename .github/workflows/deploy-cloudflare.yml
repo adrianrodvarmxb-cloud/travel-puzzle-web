@@ -102,6 +102,9 @@ jobs:
 
       - name: Construir
         run: npx opennextjs-cloudflare build
+      # REQ-12545: candado de memoria; sin credenciales, no publica nada.
+      - name: Candado del tamaño del Worker
+        run: npx tsx src/scripts/revisar-paquete.ts
 
       # REQ-155 (INC-006): los secretos viajan DENTRO de la versión que se prueba y se despliega.
       # Antes se ponían con `wrangler secret put` después de publicar, y eso falla en cuanto un PR sube su propia

@@ -10,3 +10,15 @@ export function compactarCodigo(codigo: string): string {
       `${barras.slice(barras.length % 2)}\\u${c.charCodeAt(0).toString(16).padStart(4, "0")}`,
     );
 }
+
+// REQ-12545: hoy son 35.6 M; el tope es el criterio firmado (45 MB a 1 byte por carácter).
+export const TOPE_CARACTERES = 45_000_000;
+
+/** REQ-12545: motivos para no publicar el paquete; vacío = pasa. */
+export function revisarPaquete(codigo: string): string[] {
+  const anchos = codigo.match(/[\u0100-\uffff]/g)?.length ?? 0;
+  return [
+    ...(anchos ? [`El paquete tiene ${anchos} caracteres de 2 bytes: ocuparía el doble en memoria.`] : []),
+    ...(codigo.length > TOPE_CARACTERES ? [`El paquete mide ${codigo.length} caracteres, sobre el tope de ${TOPE_CARACTERES}.`] : []),
+  ];
+}
