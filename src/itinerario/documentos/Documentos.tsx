@@ -35,15 +35,18 @@ export function Documentos({ folio, lang }: { folio: string; lang: DetalleLang }
             <h2 id="it-docs">{t.titulo}</h2>
             <p className="it-gray">{t.ayuda}</p>
             {docs.length ? (
-                <ul>
+                <ul style={{ listStyle: 'none', padding: 0 }}>
                     {docs.map((d) => (
-                        <li key={d.id}><a className="it-ghost" href={`${url}?id=${encodeURIComponent(d.id)}`}>{d.nombre}</a> <button type="button" className="it-ghost" onClick={() => borrar(d.id)}>{t.borrar}</button></li>
+                        <li key={d.id} style={{ display: 'flex', gap: 12, alignItems: 'center', justifyContent: 'space-between', borderBottom: '1px solid #e5e7f0' }}>
+                            <a href={`${url}?id=${encodeURIComponent(d.id)}`} style={{ flex: 1, minWidth: 0, overflowWrap: 'anywhere', padding: '12px 0', textAlign: 'left', textDecoration: 'underline' }}>{d.nombre}</a>
+                            <button type="button" onClick={() => borrar(d.id)} aria-label={`${t.borrar} ${d.nombre}`} style={{ minHeight: 44, minWidth: 44, textDecoration: 'underline' }}>{t.borrar}</button>
+                        </li>
                     ))}
                 </ul>
             ) : <p className="it-gray">{t.vacio}</p>}
-            <form onSubmit={(e) => { e.preventDefault(); void subir(e.currentTarget); }}>
+            <form onSubmit={(e) => { e.preventDefault(); void subir(e.currentTarget); }} style={{ display: 'grid', gap: 12, justifyItems: 'center' }}>
                 <input type="file" name="archivo" required accept="application/pdf,image/jpeg,image/png" aria-label={t.subir} />
-                <label><input type="checkbox" name="acepto" value="si" required /> {t.acepto} <a href="/privacidad">{t.privacidad}</a></label>
+                <label style={{ minHeight: 44 }}><input type="checkbox" name="acepto" value="si" required /> {t.acepto} <a href="/privacidad" style={{ textDecoration: 'underline' }}>{t.privacidad}</a></label>
                 <button type="submit" className="it-ghost" disabled={busy}>{t.subir}</button>
                 <p role="status">{msg}</p>
             </form>
