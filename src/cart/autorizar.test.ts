@@ -52,12 +52,12 @@ describe("autorizar el viaje (dictamen 21-12-2026)", () => {
     const g = guardadas[0];
     expect(g.autorizacion.lineas.map((l) => [l.itemId, l.opera, l.montoMxn])).toEqual([["a|2027-01-10", "Tangol", 1000]]);
     expect(g.autorizacion.totalMxn).toBe(1000);
-    expect([g.cartId, g.email, g.userId, g.stripeCustomerId, g.setupSessionId, g.idioma, g.textoVersion]).toEqual(["cart1", "a@b.mx", "u1", "cus_T1", "cs_1", "en", "2026-12-26"]);
+    expect([g.cartId, g.email, g.userId, g.stripeCustomerId, g.setupSessionId, g.idioma, g.textoVersion]).toEqual(["cart1", "a@b.mx", "u1", "cus_T1", "cs_1", "en", "2027-01-01"]);
     expect(g.titular).toEqual({ nombre: "Ana", apellidos: "López" });
     expect(g.servicios).toEqual({ "a|2027-01-10": "Servicio a" });
     expect(g.personas).toEqual({ "a|2027-01-10": { adults: 2, children: 0 } }); // lo que se le pide al prestador
     const p = (crearSesion.mock.calls[0] as unknown as [Record<string, string>])[0];
-    expect([p.mode, p.customer, p["setup_intent_data[metadata][total_mxn]"]]).toEqual(["setup", "cus_T1", "1000.00"]);
+    expect([p.mode, p.customer, p["payment_intent_data[metadata][total_mxn]"]]).toEqual(["payment", "cus_T1", "1000.00"]);
     expect([p.success_url, p.locale]).toEqual(["https://travelpuzzle.com.mx/arma-tu-viaje?autorizado=TP-20261221-AB12&t=firma&nuevo=1", "en"]); // vuelve a su enlace firmado
   });
 

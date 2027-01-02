@@ -32,7 +32,9 @@ export function VerifyLogin({ email, exp, sig, returnTo = '/mi-cuenta/reservas',
     }
     return (
         <div className="mt-8 space-y-3">
-            <p className="text-sm text-[#A9B6D6]">{c.willEnter} <strong className="text-white">{email}</strong>.</p>
+            <p className="text-sm text-[#A9B6D6]">{c.willEnter} <strong className="break-all text-white">{email}</strong>.</p>
+            {/* REQ-12491 (F85): quien recibe un enlace ajeno lo nota antes de comprar dentro de otra cuenta. */}
+            <p className="text-sm text-[#A9B6D6]">{c.notYours}</p>
             <button type="button" onClick={enter} disabled={busy} className={primaryBtn}>{busy ? c.entering : returnTo === '/mi-cuenta/reservas' ? c.toAccount : c.toBooking}</button>
         </div>
     );

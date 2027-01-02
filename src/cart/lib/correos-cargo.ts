@@ -140,7 +140,7 @@ export function comprobanteAutorizacion(d: DatosComprobante, idioma?: string | n
   const l = cartLang(idioma), t = COMPROBANTE[l];
   const c: C = { f: d.folio, u4: d.ultimos4, aut: shortDateIn(d.autorizadaEl, l), tot: mxn(d.totalMxn), v: d.textoVersion, url: d.urlReserva };
   // REQ-12423: con el texto nuevo, «este viaje» en singular o «estos N servicios»; el mismo que el cliente autorizó.
-  const nuevo = d.textoVersion === "2026-12-26" ? pagoCopyNuevo(l) : null;
+  const nuevo = d.textoVersion >= "2026-12-26" ? pagoCopyNuevo(l) : null;
   const inicio = nuevo ? `${t.fecha(c)}\n${d.piezas.length === 1 ? nuevo.autorizaUno : nuevo.autorizaVarios(d.piezas.length)}` : t.inicio(c);
   const fin = nuevo ? [t.fin(c)[0], `${t.quitar} ${c.url}`, t.fin(c)[2]] : t.fin(c);
   return { asunto: t.asunto(d.folio), texto: [inicio, ...d.piezas.map((p) => t.linea({ s: p.servicio, o: p.opera, d: shortDateIn(p.fecha, l), m: mxn(p.montoMxn), p: p.politica })), ...fin].join("\n") };
