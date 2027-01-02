@@ -367,7 +367,7 @@ describe("REQ-11412: cifras y continentes del inicio se leen de D1 una vez para 
       groupBy: async (a: { by: string[]; take?: number }) => { if (a.by[0] !== "cityId" || !a.take) return []; calls.group++; return [{ cityId: 1, _count: { _all: 30 } }]; },
       findMany: async () => [], count: async () => 0,
     };
-    const prisma = { tour, city, country: { findMany: async () => [] }, $queryRaw: async (q: TemplateStringsArray) => { if (!q.join("").includes("FROM City c JOIN Tour t")) return []; calls.raw++; return [{ id: 1, countryId: 7, translations: JSON.stringify({ en: "Paris", es: "París" }), tours: 30 }]; } } as unknown as PrismaClient;
+    const prisma = { tour, city, country: { findMany: async () => [] }, $queryRaw: async (q: TemplateStringsArray) => { if (!q.join("").includes("FROM City c CROSS JOIN Tour t")) return []; calls.raw++; return [{ id: 1, countryId: 7, translations: JSON.stringify({ en: "Paris", es: "París" }), tours: 30 }]; } } as unknown as PrismaClient;
     const store = new Map<string, string>();
     const parts: string[] = [];
     const memoGeo = async <T,>(part: "hero" | "destinos", load: () => Promise<T>): Promise<T> => {
@@ -393,5 +393,12 @@ describe("REQ-11412: cifras y continentes del inicio se leen de D1 una vez para 
     expect(KV_FAMILIES as readonly string[]).toContain("homeGeo");
     expect(readFileSync("src/home/candidates-cache.ts", "utf8")).toMatch(/cacheKey\("homeGeo", \{ part, v: 1 \}\), POLICY\.home/);
     expect(readFileSync("src/app/page.tsx", "utf8")).toMatch(/memoGeo: homeGeoMemo/);
+  });
+});
+
+describe("REQ-12546: el carrusel principal no recorre todos los viajes", () => {
+  it("REQ-12546: parte de City (CROSS JOIN) y entra a Tour por ciudad; en producción de 19,983 a 2,366 filas", async () => {
+    const { readFileSync } = await import("node:fs");
+    expect(readFileSync("src/home/load.ts", "utf8")).toContain("FROM City c CROSS JOIN Tour t ON t.cityId = c.id AND +t.isActive = 1");
   });
 });

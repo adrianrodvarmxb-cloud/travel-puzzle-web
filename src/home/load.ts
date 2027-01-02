@@ -145,11 +145,12 @@ async function loadDestinations(prisma: PrismaClient) {
 }
 
 /** Ciudades del carrusel principal que tienen tours (búsqueda por nombre en inglés). */
+// REQ-12546: CROSS JOIN y «+» obligan a partir de City; partiendo de Tour se leían todos los viajes activos.
 async function loadHero(prisma: PrismaClient): Promise<HeroSlide[]> {
   const names = HERO_SEARCH_NAMES.map((n) => n.toLowerCase());
   const rows = await prisma.$queryRaw<{ id: number; countryId: number; translations: string; tours: number }[]>`
     SELECT c.id AS id, c.countryId AS countryId, c.translations AS translations, COUNT(t.id) AS tours
-    FROM City c JOIN Tour t ON t.cityId = c.id AND t.isActive = 1
+    FROM City c CROSS JOIN Tour t ON t.cityId = c.id AND +t.isActive = 1
     WHERE lower(json_extract(c.translations, '$.en')) IN (${Prisma.join(names)})
     GROUP BY c.id`;
   return pickHeroSlides(

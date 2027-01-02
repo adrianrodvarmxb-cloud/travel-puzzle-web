@@ -26,15 +26,21 @@ function db() {
 }
 
 describe("REQ-12469 muestra de la clasificación guardada", () => {
-  it("REQ-12469: solo devuelve tours activos de la versión, hasta n, y entra a Tour por llave, sin recorrerlo", async () => {
+  it("REQ-12469, REQ-12546: solo devuelve tours activos de la versión, hasta n, y entra a Tour por llave, sin recorrerlo", async () => {
     const d = db();
     let sql = "", args: unknown[] = [];
     const repo = createStoreRepo({ prepare: (s: string) => ({ bind: (...v: unknown[]) => ({ all: async () => { sql = s; args = v; return { results: d.prepare(s).all(...v) }; } }) }) } as unknown as StoreD1);
     const todos = await repo.sample("v1", 100);
     expect(todos.map((r) => r.id).sort()).toEqual(["t00", "t02", "t04", "t06", "t08", "t10", "t12", "t14", "t16"]);
     expect((await repo.sample("v1", 3)).length).toBeLessThanOrEqual(3);
+    // REQ-12546: un pivote al final da la vuelta al principio, y el bloque sale por la llave primaria.
+    expect((await repo.sample("v1", 100, "t15")).map((r) => r.id).sort()).toEqual(todos.map((r) => r.id).sort());
+    await repo.sample("v1", 3, "t00");
     const plan = d.prepare(`EXPLAIN QUERY PLAN ${sql}`).all(...args).map((r) => String(r.detail)).join(" | ");
     expect(plan).toMatch(/SEARCH t USING INDEX sqlite_autoindex_Tour_1 \(id=\?\)/);
     expect(plan).not.toMatch(/SCAN t\b|Tour_isActive_idx/);
+    // REQ-12546: nada recorre la clasificación entera por versión (en producción eran 22 mil filas por corrida).
+    expect(plan).toMatch(/experienceKind=\? AND experienceId>\?/);
+    expect(plan).not.toContain("ExperienceClass_version");
   });
 });
