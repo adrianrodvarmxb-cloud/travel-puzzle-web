@@ -1,5 +1,10 @@
 # STATUS — travel-puzzle-web
 
+Constructora 1-1-2027 08:38: REQ-11187, Mila ya entrega los pases de Extime (PR en la fila).
+| ID | Requisito | Origen | Archivo(s) | Test | Estado |
+|---|---|---|---|---|---|
+| REQ-11187 | Mila da los pases guardados de una reserva de Extime | NUEVO | `src/agente/lib/estado-proveedor.ts` | `estado-proveedor.test.ts` | EN CURSO (falta revisar los correos de los demás proveedores) |
+
 Constructora 1-1-2027 15:40: REQ-12545 EN CURSO (firmado), causa de los 503 medida (el código ocupaba 85 de 128 MB); paso 1 lo deja en 35.6 MB; plan en `docs/plan-memoria-fichas.md`.
 
 Constructora 1-1-2027 16:20: REQ-12546 EN CURSO, el presupuesto de D1 fallaba por la muestra de la clasificación (22 mil filas, ahora 1.5 mil) y el carrusel principal quedaba en el tope (19,983, ahora 2,366). Pruebas `store-sample.test.ts` y `load.test.ts` en verde; falta publicar.
