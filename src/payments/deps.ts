@@ -162,11 +162,12 @@ export function webhookDeps(): WebhookDeps {
           const j = JSON.parse(r.lineas) as { lineas: import("@/cart/lib/autorizacion-viaje").LineaAutorizada[]; servicios: Record<string, string> };
           return { folio: r.folio, cartId: r.cartId, customer: r.stripeCustomerId, email: r.email, setupSessionId: r.setupSessionId, estado: r.estado, idioma: r.idioma, textoVersion: r.textoVersion, lineas: j.lineas, servicios: j.servicios, totalMxn: r.totalMxn };
         },
-        tarjeta: (si) => stripe.retrieveSetupIntentCard(si),
+        tarjeta: (pi) => stripe.retrieveHoldCard(pi),
         marcar: (folio, t, at, cargos) => createCargoRepo(sql).autorizar(folio, t, at, cargos),
         repetidas: (cartId, folio) => createCargoRepo(sql).vivasDelCarrito(cartId, folio),
         descartar: async (folio, customer) => {
           await prisma.carritoAutorizacion.updateMany({ where: { folio, estado: "pendiente" }, data: { estado: "cerrada" } });
+          await stripe.releaseCustomerHolds(customer);
           for (const id of await stripe.listCardIds(customer)) await stripe.detachPaymentMethod(id);
         },
         enviar: (mm) => m.send({ ...mm, html: htmlDeTexto(mm.text) }),

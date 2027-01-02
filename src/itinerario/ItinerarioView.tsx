@@ -16,7 +16,7 @@ const T = {
   it: ["Itinerario", "Il tuo viaggio", "Confermata", "Da confermare", "Annullata", "Come arrivare", "Punto d’incontro", "Include", "Cosa portare", "Il tuo hotel", "Messaggio della tua guida", "Domande sul viaggio?", "Scrivi a Mila", "Ancora nessuna attività in programma.", "Mostra la tua prenotazione aggiornata. Controlla anche i messaggi della guida.", "fino al", "Informazioni al", "Condividi con un accompagnatore", "Vede giorni, orari e mappe, senza codici né hotel. Scade il", "Invia su WhatsApp", "Extra richiesti"],
 } as const;
 
-const CSS = `
+export const CSS = `
 @font-face{font-family:'Sansita';font-style:italic;font-weight:800;font-display:swap;src:url(/fonts/itinerario/sansita-800.woff2) format('woff2')}
 @font-face{font-family:'Figtree';font-weight:400;font-display:swap;src:url(/fonts/itinerario/figtree-400.woff2) format('woff2')}
 @font-face{font-family:'Figtree';font-weight:600 700;font-display:swap;src:url(/fonts/itinerario/figtree-600.woff2) format('woff2')}

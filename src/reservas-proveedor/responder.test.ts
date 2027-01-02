@@ -123,3 +123,26 @@ describe("respuesta por correo (REQ-11266)", () => {
     expect(t.avisos).toEqual([]);
   });
 });
+
+describe("REQ-12533: cambio de fecha avisado por correo tras confirmar", () => {
+  async function confirmada() {
+    const t = await enviada();
+    await responderEnlace(t.confirmar, FORM, t.deps());
+    t.avisos.length = 0;
+    return t;
+  }
+  const asunto = "Re: [TP-SOL-20261211-ABCD] Solicitud de reserva";
+  it("REQ-12533: un correo que habla de cambiar la fecha avisa al equipo y no mueve la reserva ni le escribe al cliente", async () => {
+    const t = await confirmada();
+    expect(await procesarRespuestaCorreo({ asunto, texto: "We need to reschedule the tour to March 11, sorry." }, t.deps())).toBeNull();
+    expect(t.fila().estado).toBe("confirmada");
+    expect(t.avisos).toHaveLength(1);
+    expect(t.avisos[0]).toContain("posible cambio");
+    expect(t.avisos[0]).toContain("/admin/solicitudes");
+  });
+  it("REQ-12533: un «gracias» tras confirmar no genera aviso", async () => {
+    const t = await confirmada();
+    await procesarRespuestaCorreo({ asunto, texto: "Thank you, see you soon.\n\n> please tell us if anything changes" }, t.deps());
+    expect(t.avisos).toEqual([]);
+  });
+});

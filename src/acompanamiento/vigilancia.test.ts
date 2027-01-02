@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
-import { runVigilanciaTangol, type VigilanciaDeps } from "./vigilancia";
+import { confirmarCambioFecha, notificarCambio, runVigilanciaTangol, type VigilanciaDeps } from "./vigilancia";
 
 const reserva = { ref: "SOL-1", fecha: "2026-12-20", confirmacion: "OX2528", tourTitle: "City tour", firstName: "Ana", email: "ana@example.com", language: "es" };
 function deps(remoto: { status: "confirmed" | "canceled" | "unknown"; travelDate: string | null }, o: Partial<VigilanciaDeps> = {}) {
@@ -52,5 +52,39 @@ describe("REQ-11419: la vigilancia consulta por el número OX y deja la base CAN
     expect(marcarCancelada).not.toHaveBeenCalled();
     const roto = deps({ status: "canceled", travelDate: null }, { marcarCancelada: vi.fn(async () => { throw new Error("D1"); }) });
     expect(await runVigilanciaTangol(roto.d)).toEqual({ checked: 1, changed: 1, failed: 0 });
+  });
+});
+
+describe("REQ-12533: la vigilancia con varios proveedores", () => {
+  it("REQ-12533: el aviso al PO nombra al proveedor de la reserva", async () => {
+    const t = deps({ status: "confirmed", travelDate: "2026-12-22" }, { listConfirmadas: vi.fn(async () => [{ ...reserva, proveedor: "Big Bus" }]) });
+    await runVigilanciaTangol(t.d);
+    expect(t.d.avisarPO).toHaveBeenCalledWith(expect.objectContaining({ subject: expect.stringContaining("Big Bus cambió la fecha") }));
+  });
+  it("REQ-12533: si la fecha regresa a la reservada, queda marcada sin escribirle otra vez al cliente", async () => {
+    const t = deps({ status: "confirmed", travelDate: "2026-12-20" });
+    t.marks.add("SOL-1|viaje_vigilancia_fecha_2026-12-22");
+    await runVigilanciaTangol(t.d);
+    expect(t.marks.has("SOL-1|viaje_vigilancia_fecha_2026-12-20")).toBe(true);
+    expect(t.d.sendCustomer).not.toHaveBeenCalled();
+  });
+});
+
+describe("REQ-12533: fecha confirmada por el equipo", () => {
+  it("REQ-12533: escribe al viajero en su idioma y deja la marca que lee el itinerario", async () => {
+    const t = deps({ status: "unknown", travelDate: null });
+    await notificarCambio({ ...reserva }, { tipo: "fecha", nueva: "2026-12-23" }, t.d);
+    expect(t.d.sendCustomer).toHaveBeenCalledWith(expect.objectContaining({ to: reserva.email }));
+    expect(t.marks.has(`${reserva.ref}|viaje_vigilancia_fecha_2026-12-23`)).toBe(true);
+  });
+});
+
+describe("REQ-12533: confirmarCambioFecha", () => {
+  it("REQ-12533: avisa una sola vez y no escribe si la fecha es la reservada", async () => {
+    const t = deps({ status: "unknown", travelDate: null });
+    expect(await confirmarCambioFecha({ ...reserva }, reserva.fecha, t.d)).toBe("sin_cambio");
+    expect(await confirmarCambioFecha({ ...reserva }, "2026-12-23", t.d)).toBe("avisado");
+    expect(await confirmarCambioFecha({ ...reserva }, "2026-12-23", t.d)).toBe("sin_cambio");
+    expect(t.d.sendCustomer).toHaveBeenCalledTimes(1);
   });
 });

@@ -8,6 +8,7 @@
 // con 0 (los 8 hoy) el aviso al PO le pide hacerlo desde el panel. Un rechazo leído en un correo queda 'revision'.
 // REQ-11319: cada 'confirmada' o 'rechazada' se le avisa al viajero (Mila o correo de respaldo).
 // `alResolver` (PR 3) se conserva por compatibilidad; deps.ts ya no la pasa.
+import { pareceCambio } from "./lib/correo-cambio"; // REQ-12533
 import { confirmar, transitar, type EstadoSolicitud } from "./lib/estado";
 import { folioDelToken, verificarToken } from "./lib/token";
 import { folioReserva, horaProveedor } from "./lib/solicitud";
@@ -157,6 +158,16 @@ export function deLaSolicitud(de: string, detalle: { para?: string[]; cc?: strin
   return pedidos.includes(quien) || (!CORREO_GRATUITO.test(dominio) && pedidos.some((p) => p.split("@")[1] === dominio));
 }
 
+/** REQ-12533: un proveedor sin API habla de cambiar una reserva ya confirmada: se avisa al equipo; nada se mueve solo. */
+async function avisarCambioPorCorreo(c: Parameters<typeof procesarRespuestaCorreo>[0], d: DepsResponder): Promise<void> {
+  if (!pareceCambio(c.texto)) return;
+  const confirmadas = await d.repo.porEstado(["confirmada"]);
+  const cl = clasificarRespuesta(c, confirmadas.map((s) => ({ folio: ref(s).folio, messageId: s.messageId })));
+  const s = cl && confirmadas.find((x) => ref(x).folio === cl.folio);
+  if (!s || (c.de && !deLaSolicitud(c.de, s.detalle))) return;
+  await avisar(d, { asunto: `${ref(s).folio}: posible cambio en una reserva confirmada`, texto: `${ref(s).proveedor} escribió sobre ${ref(s).viaje}. No cambié nada ni le escribí al viajero.\nSi la fecha cambió, regístrala en /admin/solicitudes y el viajero recibe el aviso.\nDice: «${textoPropio(c.texto).slice(0, 400)}»` });
+}
+
 /**
  * REQ-11266: un correo que llega a comercial@. Si es de una solicitud abierta (por hilo o por [TP-…] en el asunto):
  * queda 'revision' (el enlace sigue sirviendo para «Confirmo» o «No hay lugar»). Nunca 'confirmada'.
@@ -168,7 +179,7 @@ export async function procesarRespuestaCorreo(c: { asunto: string; texto: string
   const porFolio = new Map(abiertas.map((s) => [ref(s).folio, s]));
   const cl = clasificarRespuesta(c, abiertas.map((s) => ({ folio: ref(s).folio, messageId: s.messageId })));
   const s = cl ? porFolio.get(cl.folio) : undefined;
-  if (!cl || !s) return null;
+  if (!cl || !s) { await avisarCambioPorCorreo(c, d); return null; }
   // REQ-12267: el folio lo conoce también el viajero; de una dirección ajena no se mueve nada y se dice de quién llegó.
   if (c.de && !deLaSolicitud(c.de, s.detalle)) {
     await avisar(d, { asunto: `Reserva ${cl.folio}: correo de una dirección que no es la del proveedor`, texto: `Llegó de ${c.de} y no cambié nada. Si sí es del proveedor, confírmalo en /admin/solicitudes.\nDice: «${textoPropio(c.texto).slice(0, 400)}»` });

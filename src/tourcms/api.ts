@@ -3,6 +3,7 @@
  * Recibe config, fetch y reloj por parámetro (inyección): se prueba sin red y nunca lee el entorno por su cuenta.
  * Solo existe si EXTIME_TOURCMS_ENABLED = "true" y están el Agent ID, la clave y el canal (ver lib/config.ts).
  */
+import { fechaDeTourcms } from "@/acompanamiento/lib/lectores"; // REQ-12533
 import type { TourcmsConfig } from "./lib/config";
 import { tourcmsHeaders, type TourcmsVerb } from "./lib/signature";
 import { cancelBookingXml, commitBookingXml, parseTourcmsXml, startBookingXml, text, type StartBookingInput, type XmlNode } from "./lib/xml";
@@ -82,7 +83,7 @@ export function createTourcmsApi({ config, fetch: fetchImpl, now = Date.now }: D
     showBooking: async (bookingId: string) => {
       const r = ok(await call("GET", `/c/booking/show.xml?booking_id=${encodeURIComponent(bookingId)}`));
       const b = (r.booking ?? {}) as XmlNode;
-      return { voucherUrl: text(b.voucher_url), pases: pasesTourcms(b), porPagar: porPagarTourcms(b) };
+      return { voucherUrl: text(b.voucher_url), pases: pasesTourcms(b), porPagar: porPagarTourcms(b), fecha: fechaDeTourcms(b) };
     },
     /** Cancelación por API, obligatoria según Palisis. */
     cancelBooking: async (bookingId: string, note?: string) =>
