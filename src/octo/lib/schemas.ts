@@ -134,6 +134,8 @@ export const bookingSchema = z.object({
   productId: z.string(),
   optionId: z.string(),
   availabilityId: nstr,
+  /** REQ-12533: para detectar que el proveedor movió la fecha. */
+  availability: z.object({ localDateTimeStart: nstr }).nullish(),
   cancellable: z.boolean().nullish().transform((v) => v ?? false),
   deliveryMethods: z.array(z.string()).nullish().transform((v) => v ?? []),
   voucher: ticketSchema.nullish().transform((v) => v ?? null),

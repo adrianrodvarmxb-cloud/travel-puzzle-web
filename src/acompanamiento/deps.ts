@@ -20,7 +20,9 @@ import { RECORDATORIOS_VIAJE_ON, type ContextoViaje, type TripEmailDeps, type Vi
 import type { VigilanciaDeps } from "./vigilancia";
 import { avisoMilaPostcompra } from "./aviso-mila";
 import type { AlternativasDeps } from "./alternativas";
-import { PROVEEDOR_TANGOL, type EstadoOperador } from "./lib/candado-operador";
+import { estadoOcto, PROVEEDOR_BIGBUS, PROVEEDOR_TANGOL, type EstadoOperador } from "./lib/candado-operador";
+import { fechaDeOcto } from "./lib/lectores"; // REQ-12533
+import type { DetalleRemoto } from "./lib/vigilancia";
 import { estadoOperadorCon } from "./estado-operador";
 import { consultarEstadoTangol } from "@/tangol/consulta-estado";
 import { conWhatsAppPO } from "@/notifications/whatsapp-po";
@@ -216,33 +218,56 @@ export async function vigilanciaDepsFromEnv(e: Env = process.env as Env): Promis
   const [{ tangolConfig }, { createTangolApi }] = await Promise.all([import("@/tangol/lib/config"), import("@/tangol/api")]);
   const config = tangolConfig(e);
   const api = config ? createTangolApi({ config, fetch }) : null;
+  // REQ-12533: un lector por proveedor; solo los que están configurados y encendidos.
+  const [{ octoApiFromEnv }, { createTourcmsApi }, { tourcmsConfig }] = await Promise.all([import("@/octo/deps"), import("@/tourcms/api"), import("@/tourcms/lib/config")]);
+  const octo = octoApiFromEnv();
+  const tc = tourcmsConfig(e);
+  const tourcms = tc ? createTourcmsApi({ config: tc, fetch }) : null;
+  type Leer = (ref: string, confirmacion: string | null | undefined, uuid?: string) => Promise<DetalleRemoto>;
+  const lectores: Record<string, { nombre: string; leer: Leer }> = {
+    ...(api && e.TANGOL_RESERVA_AUTO_ENABLED === "true" ? { tangol: { nombre: "Tangol", leer: async (ref, confirmacion) => {
+      // REQ-11419 REQ-11453: con el número OX (por folio Tangol responde «unknown» a las reservas reales).
+      const d = await consultarEstadoTangol((q) => api.getBookingDetails(q), { ref, ox: confirmacion ?? null });
+      return { status: d.status, travelDate: d.travelDate };
+    } } } : {}),
+    ...(octo ? { [PROVEEDOR_BIGBUS]: { nombre: "Big Bus", leer: async (_ref, _c, uuid) => {
+      const b = await octo.getBooking(uuid!);
+      return { status: estadoOcto(b.status), travelDate: fechaDeOcto(b) };
+    } } } : {}),
+    // shortcut: de TourCMS solo se lee la fecha; su estado de cancelación se agrega con una respuesta real de Palisis.
+    ...(tourcms ? { "extime-tourcms": { nombre: "Extime", leer: async (_ref, confirmacion) => {
+      const fecha = confirmacion ? (await tourcms.showBooking(confirmacion)).fecha : null;
+      return { status: fecha ? "confirmed" as const : "unknown" as const, travelDate: fecha };
+    } } } : {}),
+  };
+  const deQuien = new Map<string, { proveedor: string; uuid: string }>();
   const prisma = getPrisma();
   const m = marcas();
   const send = mailer(e);
   return {
-    enabled: api !== null && e.TANGOL_RESERVA_AUTO_ENABLED === "true",
+    enabled: Object.keys(lectores).length > 0,
     now: new Date(),
     logoUrl: `${site(e)}/brand/logo-tp-oscuro.png`,
     adminUrl: `${site(e)}/admin/solicitudes`,
     ...(e.WHATSAPP_NUMBER ? { whatsapp: e.WHATSAPP_NUMBER } : {}),
     async listConfirmadas() {
+      const ids = Object.keys(lectores);
       const r = await d1()
-        .prepare(`SELECT "requestId", "supplierReference", "uuid" FROM "OctoBooking" WHERE "provider" = 'tangol' AND "status" = 'CONFIRMED' ORDER BY "createdAt" DESC LIMIT 200`)
-        .bind()
-        .all<{ requestId: string; supplierReference: string | null; uuid: string }>();
+        .prepare(`SELECT "requestId", "supplierReference", "uuid", "provider" FROM "OctoBooking" WHERE "provider" IN (${ids.map(() => "?").join(",")}) AND "status" = 'CONFIRMED' ORDER BY "createdAt" DESC LIMIT 200`)
+        .bind(...ids)
+        .all<{ requestId: string; supplierReference: string | null; uuid: string; provider: string }>();
       const filas = r.results ?? [];
       if (!filas.length) return [];
       const reqs = await prisma.tripRequest.findMany({ where: { id: { in: filas.map((x) => x.requestId) }, status: "paid" }, select: { id: true, ref: true, date: true, tripTitle: true, firstName: true, email: true, language: true } });
       const fila = new Map(filas.map((x) => [x.requestId, x]));
-      return reqs.map((q) => ({ ref: q.ref, fecha: q.date, confirmacion: fila.get(q.id)?.supplierReference ?? null, uuid: fila.get(q.id)?.uuid, tourTitle: q.tripTitle, firstName: q.firstName, email: q.email, language: q.language }));
+      for (const q of reqs) deQuien.set(q.ref, { proveedor: fila.get(q.id)!.provider, uuid: fila.get(q.id)!.uuid });
+      return reqs.map((q) => ({ proveedor: lectores[fila.get(q.id)!.provider].nombre, ref: q.ref, fecha: q.date, confirmacion: fila.get(q.id)?.supplierReference ?? null, uuid: fila.get(q.id)?.uuid, tourTitle: q.tripTitle, firstName: q.firstName, email: q.email, language: q.language }));
     },
-    // REQ-11419: con el número OX (por folio Tangol responde «unknown» a las reservas reales).
     details: async (ref, confirmacion) => {
-      // REQ-11453: OX solo primero, luego OX + folio, luego folio (INC-036, reincidencia).
-      const d = await consultarEstadoTangol((q) => api!.getBookingDetails(q), { ref, ox: confirmacion ?? null });
-      return { status: d.status, travelDate: d.travelDate };
+      const q = deQuien.get(ref);
+      return q ? lectores[q.proveedor].leer(ref, confirmacion, q.uuid) : { status: "unknown", travelDate: null };
     },
-    marcarCancelada: (r) => marcarOctoCancelada(r.uuid, PROVEEDOR_TANGOL),
+    marcarCancelada: (r) => marcarOctoCancelada(r.uuid, deQuien.get(r.ref)?.proveedor ?? PROVEEDOR_TANGOL),
     sentKinds: m.sentKinds,
     markSent: m.markSent,
     avisarPO: (x) => send({ to: e.EMAIL_REPLY_TO ?? "info@travelpuzzle.com.mx", subject: x.subject, text: x.text, html: `<pre style="font-family:inherit;white-space:pre-wrap">${x.text.replace(/&/g, "&amp;").replace(/</g, "&lt;")}</pre>` }),
