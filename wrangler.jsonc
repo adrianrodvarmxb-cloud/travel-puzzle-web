@@ -106,5 +106,7 @@
     // Cada minuto. El catálogo arranca a diario a las 3:00 a. m. (CDMX); el resto del tiempo actualiza reseñas.
     "crons": ["* * * * *"]
   },
+  // REQ-12547 (INC-046): con observability prendida los mapas de código se suben solos y pasan el tope de 60 MiB.
+  "upload_source_maps": false,
   "observability": { "enabled": true }
 }
