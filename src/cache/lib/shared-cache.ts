@@ -57,7 +57,8 @@ export function cacheKey(prefix: string, parts: Record<string, unknown>): string
 }
 
 /** REQ-12264: tope de las familias sin tope propio (fichas, listados…). */
-export const L1_DEFAULT = 200;
+// REQ-11399: de 200 a 40 (fichas en 503 por memoria el 1-1-2027). Lo que sale de L1 se relee de L2, sin tocar D1.
+export const L1_DEFAULT = 40;
 
 export function createSharedCache(deps: {
   l2: L2Store; now?: () => number; onError?: (where: string, err: unknown) => void;

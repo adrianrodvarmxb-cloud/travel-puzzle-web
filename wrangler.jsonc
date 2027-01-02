@@ -6,6 +6,10 @@
   "name": "travel-puzzle-web",
   "main": "worker.ts",
   "compatibility_date": "2025-09-01",
+  // REQ-12545: menos código en los 128 MB de cada proceso. Regreso: quitar esta línea.
+  "minify": true,
+  // REQ-12545: corre antes de cada empaquetado de wrangler (dev, upload, deploy).
+  "build": { "command": "npx tsx src/scripts/empaquetar-worker.ts" },
   // Dominio propio (zona en Cloudflare).
   // Mantener viva la dirección workers.dev: correos ya enviados usan esas URLs (logos, "Mi reserva").
   "workers_dev": true,

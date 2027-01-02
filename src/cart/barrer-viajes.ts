@@ -26,6 +26,8 @@ const CONCILIAR_HASTA = 22 * H;
 const ENLACE_VENCIDO = 25 * H;
 /** Sin el enlace, el cliente no sabe que debe pagar: pasado esto, le avisa una persona. */
 const ENLACE_SIN_ENVIAR = 3 * H;
+/** REQ-12537: Stripe suelta la retención a los 7 días; a los 6 se cierra y se libera, como en las fichas. */
+const RETENCION_HASTA = 6 * 24 * H;
 
 // REQ-11701
 export async function barrerViajes(d: BarridoDeps): Promise<{ conciliados: number; porRevisar: number; noPagadas: number; tarjetasBorradas: number; errores: number }> {
@@ -80,9 +82,10 @@ export async function barrerViajes(d: BarridoDeps): Promise<{ conciliados: numbe
       const estados = a.lineas.map((l) => a.cargos[l.itemId]?.estado);
       if (estados.some((e) => !e || e === "cobrando")) return; // un cargo en el aire, o los cargos aún no se crean
       const inicia = a.lineas.map((l) => l.fecha).sort()[0] ?? "9999";
-      if (estados.includes("pendiente") && inicia > d.now.toISOString().slice(0, 10)) return;
+      const vigente = !a.autorizadaAt || a.autorizadaAt > hace(RETENCION_HASTA).toISOString(); // REQ-12537
+      if (estados.includes("pendiente") && vigente && inicia > d.now.toISOString().slice(0, 10)) return;
       const sinCobro = await d.repo.cerrar(folio, d.now);
-      if (sinCobro.length) await d.avisarEquipo(`Viaje ${folio}: empezó con servicios sin confirmar`, `Quedaron sin confirmar y sin cobro: ${sinCobro.map((i) => a.servicios[i] ?? i).join(", ")}. La tarjeta se borra, como dice la autorización.`);
+      if (sinCobro.length) await d.avisarEquipo(`Viaje ${folio}: venció con servicios sin confirmar`, `Quedaron sin confirmar y sin cobro: ${sinCobro.map((i) => a.servicios[i] ?? i).join(", ")}. Lo retenido se libera y la tarjeta se borra. Avísale al prestador.`);
       for (const id of sinCobro) {
         const l = a.lineas.find((x) => x.itemId === id)!;
         const m = correoDePieza("no_confirmada", { servicio: a.servicios[id] ?? id, prestador: l.opera, fecha: l.fecha, montoMxn: l.montoMxn, folio, urlReserva: await d.cobro.urlReserva(folio) }, a.idioma);
