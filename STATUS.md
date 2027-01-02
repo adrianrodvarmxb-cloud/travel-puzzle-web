@@ -1,5 +1,7 @@
 # STATUS — travel-puzzle-web
 
+Constructora 1-1-2027 21:45: REQ-12545 EN CURSO, paso 1 en producción y candado del paso 3 (`bundle-memoria.test.ts`); faltan paso 2 y 48 h sin `exceededMemory`.
+
 Constructora 1-1-2027 15:40: REQ-12545 EN CURSO (firmado), causa de los 503 medida (el código ocupaba 85 de 128 MB); paso 1 lo deja en 35.6 MB; plan en `docs/plan-memoria-fichas.md`.
 
 Constructora 1-1-2027 16:20: REQ-12546 EN CURSO, el presupuesto de D1 fallaba por la muestra de la clasificación (22 mil filas, ahora 1.5 mil) y el carrusel principal quedaba en el tope (19,983, ahora 2,366). Pruebas `store-sample.test.ts` y `load.test.ts` en verde; falta publicar.

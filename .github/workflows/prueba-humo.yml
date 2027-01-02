@@ -76,6 +76,9 @@ jobs:
         run: npx tsc --noEmit
       - name: Construir
         run: npx opennextjs-cloudflare build
+      # REQ-12545: candado de memoria; sin credenciales, no publica nada.
+      - name: Candado del tamaño del Worker
+        run: npx tsx src/scripts/revisar-paquete.ts
       # REQ-226: si main está publicando, se espera (máx. 20 min). Una versión de PR subida a la mitad de la publicación
       # deja a main sin poder cargar sus secretos ni correr la prueba de humo en producción (6 nov 2026, 15e7cfd).
       # REQ-11672: con varias instancias del runner propio el deploy y este job sí corren a la vez, así que también se
