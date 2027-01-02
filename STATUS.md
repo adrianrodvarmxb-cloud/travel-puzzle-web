@@ -3606,7 +3606,7 @@ Actualizado: 12 dic 2026 (CDMX): frente #1200 «Destino Colombia: corregir ficha
 | REQ-11798 | Primer párrafo de cada guía pilar, elegido por Adri | NUEVO | src/blog/content/pilares.ts, src/components/blog/PillarGuide.tsx | src/blog/lib/pillar-guide.test.ts | CUMPLIDO (24-12-2026: #1752 en producción, revisado en vivo) |
 | REQ-11841 | LinkedIn y trayectoria de los socios en /nosotros y en el marcado | NUEVO | src/blog/content/authors.ts, src/seo/lib/entidad.ts, src/about/lib/content.ts, src/components/about/TeamMemberCard.tsx, src/components/blog/PillarTip.tsx | src/seo/lib/entidad.test.ts, src/about/lib/content.test.ts, src/blog/lib/eeat.test.ts | CUMPLIDO (24-12-2026: #1752 en producción, revisado en vivo) |
 | REQ-11882 | Los textos para Google, la IA y las páginas de destino nombran a Mila, no a un asesor | NUEVO (PO 22-12) | `src/seo/lib/meta.ts`, `src/seo/lib/robots.ts`, `src/about/lib/marca.ts`, `src/destinations/lib/hub-copy.ts` | `src/seo/lib/textos-mila.test.ts` | CUMPLIDO (24-12-2026: #1752 en producción, revisado en vivo) |
-| REQ-11762 | Primeros artículos de Caribe, Chile, Brasil y Ecuador | NUEVO | src/blog/content/calendario.ts, docs/blog/calendario.md | src/blog/lib/calendario.test.ts | EN CURSO (falta publicarlo) |
+| REQ-11762 | Primeros artículos de Caribe, Chile, Brasil y Ecuador | NUEVO | src/blog/content/calendario.ts, docs/blog/calendario.md | src/blog/lib/calendario.test.ts | CUMPLIDO (en producción, 22-12-2026) |
 | REQ-11750 | Medir el blog por pilar y compartir en LinkedIn | NUEVO | src/analitica/lib/ga.ts, src/analitica/ga-cliente.ts | src/analitica/lib/ga.test.ts | CUMPLIDO (en producción, 22-12-2026) |
 | REQ-11751 | Todo artículo enlaza a un hermano de su pilar | NUEVO | src/blog/content/diario.json | src/blog/lib/calendario.test.ts | CUMPLIDO (en producción, 22-12-2026) |
 | REQ-11752 | 15 temas o más por pilar | NUEVO | src/blog/content/calendario.ts, docs/blog/calendario.md, docs/seo/mapa-clusteres.md | src/blog/lib/calendario.test.ts | CUMPLIDO (en producción, 22-12-2026) |
@@ -3983,7 +3983,7 @@ Depende de #1739 (REQ-11812).
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |----|-----------|--------|------------|------|--------|
-| REQ-11641 | Webhook de Stripe, aviso al PO, voucher y detalle de Tangol no fallan callados | NUEVO | `payments/service.ts`, `notifications/whatsapp-po.ts`, `tangol/booking.ts`, `tangol/sync.ts` | sus `*.test.ts` | EN CURSO (falta publicar; hallazgos revisados el 31-12) |
+| REQ-11641 | Webhook de Stripe, aviso al PO, voucher y detalle de Tangol no fallan callados | NUEVO | `payments/service.ts`, `notifications/whatsapp-po.ts`, `tangol/booking.ts`, `tangol/sync.ts` | sus `*.test.ts` | CUMPLIDO (1-1-2027: publicado, despliegue 0911c441 en verde; pruebas en verde en la sesión) |
 
 REQ-11914, 11915 y 11916: REEMPLAZADOS por REQ-12266. REQ-307 (workflows) no entró en este paquete.
 
@@ -4052,7 +4052,7 @@ Falta el OK visual de Adri para encenderlo. REQ-12287, 12289 y 12290 (Holafly y 
 
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
-| REQ-12519 | El chat del viajero de Fantástica China sale por correo, no por WhatsApp | NUEVO | `src/agente/lib/puente-proveedor.ts`, `src/reservas-proveedor/lib/{config,config-inicial}.ts` | `src/agente/puente-fantastica.test.ts` | EN CURSO |
+| REQ-12519 | El chat del viajero de Fantástica China sale por correo, no por WhatsApp | NUEVO | `src/agente/lib/puente-proveedor.ts`, `src/reservas-proveedor/lib/{config,config-inicial}.ts` | `src/agente/puente-fantastica.test.ts` | CUMPLIDO (1-1-2027: publicado, despliegue 0911c441 en verde; pruebas en verde en la sesión) |
 | ID | Requisito | Origen | Archivo(s) | Test | Estado |
 |---|---|---|---|---|---|
 | REQ-12520 | Avisos push con la app cerrada | NUEVO (rescate 1-1-2027) | — | — | PENDIENTE |
@@ -4064,5 +4064,5 @@ Falta el OK visual de Adri para encenderlo. REQ-12287, 12289 y 12290 (Holafly y 
 | REQ-12526 | Plugin que documente chats para un agente | NUEVO (rescate 1-1-2027) | — | — | PENDIENTE |
 | REQ-12527 | Publicar o cerrar el trabajo construido sin publicar | NUEVO (rescate 1-1-2027) | — | — | EN CURSO |
 | REQ-12528 | Ningún pedido queda sin dueño ni seguimiento | NUEVO (rescate 1-1-2027) | — | — | EN CURSO |
-| REQ-12517 | Sitio instalable como app (manifiesto e íconos) | NUEVO (PO 1-1-2027) | `src/app/manifest.ts`, `public/brand/app-*.png` | `src/pwa/lib/instalar.test.ts` | EN CURSO |
-| REQ-12518 | Aviso «Instalar app» en 6 idiomas | NUEVO (PO 1-1-2027) | `src/pwa/lib/instalar.ts`, `src/components/pwa/AvisoInstalar.tsx` | `src/pwa/lib/instalar.test.ts` | EN CURSO |
+| REQ-12517 | Sitio instalable como app (manifiesto e íconos) | NUEVO (PO 1-1-2027) | `src/app/manifest.ts`, `public/brand/app-*.png` | `src/pwa/lib/instalar.test.ts` | CUMPLIDO (1-1-2027: publicado, despliegue 0911c441 en verde; pruebas en verde en la sesión) |
+| REQ-12518 | Aviso «Instalar app» en 6 idiomas | NUEVO (PO 1-1-2027) | `src/pwa/lib/instalar.ts`, `src/components/pwa/AvisoInstalar.tsx` | `src/pwa/lib/instalar.test.ts` | CUMPLIDO (1-1-2027: publicado, despliegue 0911c441 en verde; pruebas en verde en la sesión) |
