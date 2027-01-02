@@ -26,7 +26,7 @@ describe('REQ-11043: header de 64 px en celular y alt en /arma-tu-viaje', () => 
     expect(barra).toContain('className="container mx-auto px-4 md:py-2"');
     expect(barra).not.toMatch(/(?<![\w-])border-b(?![\w-])/); // un borde sumaba 1 px (65 en producción)
     expect(barra.match(/className="[^"]*"/g)!.join(' ')).not.toMatch(/(?<![:\w-])(py|pt|pb|h|min-h)-(?!16\b)\d+/); // sin padding ni alto extra en celular
-    expect(nav).toContain('<Logo size="lg" shape="circle" />');
+    expect(nav).toContain('src="/brand/icono-tp-320.webp" alt="" width={56} height={56} className="h-12 w-auto md:h-14"'); // REQ-12534: 48 px en celular, cabe en la fila de 64
     expect(readFileSync('src/components/layout/Logo.tsx', 'utf8')).toMatch(/\blg: 64,/);
     // La página con el carrito apagado pinta: Navbar (logo), carrusel de ExperienceCard, pie y burbuja de WhatsApp.
     const page = readFileSync('src/app/arma-tu-viaje/page.tsx', 'utf8');
